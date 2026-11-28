@@ -1,0 +1,27 @@
+---
+import { splitFigureRefs } from '../lib/figure-refs';
+import type { RegisteredFigure } from '../lib/figure-refs';
+import FigureBlock from './FigureBlock.astro';
+
+/**
+ * 课程正文：把 slot 里的 <Content /> 渲染成字符串，按图引用占位元素切成段，
+ * 文字段用 set:html 原样放回，图块交给 FigureBlock（和页尾画廊同一个组件）。
+ * Markdown 里单独成段的 `![<id>](figure:<id>)` 先由 scripts/satteri-figure-ref.mjs 换成占位元素（ADR 0002）。
+ * 引用了没登记的 id 在这里抛错，构建失败。
+ */
+interface Props {
+  /** 本课 frontmatter 的 figures 登记表 */
+  figures: readonly RegisteredFigure[];
+  /** 课的 id：报错信息里用 */
+  lessonId: string;
+}
+
+const { figures, lessonId } = Astro.props;
+const segments = splitFigureRefs(await Astro.slots.render('default'), figures, lessonId);
+---
+
+{
+  segments.map((s) =>
+    'figure' in s ? <FigureBlock figure={s.figure} placement="body" /> : s.html.trim() ? <Fragment set:html={s.html} /> : null,
+  )
+}

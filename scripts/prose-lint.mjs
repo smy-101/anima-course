@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 文风检查（prose-lint）：对 src/content 跑《站点文风》（docs/文风.md）的硬规则，规则本身在 src/lib/prose-lint.ts。
- *   - lessons / troubleshooting / resources 查 H1–H6（字段不存在的规则自然跳过）；nodes / tags 只查加粗（H2）与引号（H6）
+ *   - lessons 查 H1–H7（H7 步骤完整只对有「第 N 步」标题的手把手课生效）；troubleshooting / resources 查 H2 H3 H4 H6（字段不存在的规则自然跳过）；nodes / tags 只查加粗（H2）与引号（H6）
  *   - 报告按文件分组写到 reports/prose-lint.json，每条违规带位置与说明；终端打汇总表和每个有违规的文件一行
  *   - 任何一处违规都退出码 1
  * 用法：node scripts/prose-lint.mjs [--content <目录>] [--report <路径>]
@@ -82,7 +82,7 @@ function describe(findings) {
       const hits = findings.filter((f) => f.rule === rule);
       const n = hits[0].numbers;
       if (rule === 'H2') return `H2 ${n.bold} 处/${n.chars} 字≈${n.perKilo}/千字`;
-      if (n) return `${rule} ${n.length} 字`;
+      if (n && 'length' in n) return `${rule} ${n.length} 字`;
       return `${rule}×${hits.length}`;
     })
     .join('  ');
@@ -92,7 +92,7 @@ const where = (f) => f.field ?? (f.line === undefined ? '正文' : `L${f.line}${
 const out = [];
 out.push('## 文风检查（prose-lint）');
 out.push('');
-out.push(`- 规则：docs/文风.md 的硬规则（H2 加粗 ≤ ${LIMITS.boldPerKilo} 处/千字，H3 标题 ≤ ${LIMITS.titleChars} 字，H4 导语 ≤ ${LIMITS.summaryChars} 字）；每条违规的位置与说明见 ${REPORT}`);
+out.push(`- 规则：docs/文风.md 的硬规则（H2 加粗 ≤ ${LIMITS.boldPerKilo} 处/千字，H3 标题 ≤ ${LIMITS.titleChars} 字，H4 导语 ≤ ${LIMITS.summaryChars} 字，H7 步骤完整：有「第 N 步」标题的课才查）；每条违规的位置与说明见 ${REPORT}`);
 out.push('- 下表是「有该违规的文件数」；— 表示这个集合不查这条规则');
 out.push('');
 out.push(`| 集合 | 文件 | ${RULES.map((r) => `${r} ${RULE_TITLE[r]}`).join(' | ')} |`);

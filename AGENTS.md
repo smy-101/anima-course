@@ -7,7 +7,7 @@
 改内容前先读 `docs/文风.md`，硬规则与软规则都在那里；硬规则由第 2 步强制，软规则靠通读。
 
 1. `npm run build`——frontmatter 不合 schema 会在这里报错，错误信息给出文件与字段。
-2. `npm run check:site`——列出待补图、死链、站点地图、未渲染的加粗、分享标签与文风违规。除待补图外，任一项有问题都退出码 1（站点地图：成人附录进了 sitemap 或 sitemap 缺失；未渲染的加粗：闭合 `**` 前是标点、后接汉字，页面上显示星号，写成 `**…**。`）。
+2. `npm run check:site`——列出待补图、死链、站点地图、未渲染的加粗、残留的图引用、分享标签与文风违规。除待补图外，任一项有问题都退出码 1（站点地图：成人附录进了 sitemap 或 sitemap 缺失；未渲染的加粗：闭合 `**` 前是标点、后接汉字，页面上显示星号，写成 `**…**。`）。
 3. `npx astro check`——类型检查。
 4. `npm test`——提示词检查器与文风检查的规则测试（`tests/`，改 `src/lib/prompt-lint.ts` 或 `src/lib/prose-lint.ts` 后必跑）。
 
@@ -15,7 +15,7 @@
 
 ## 按任务分支
 
-- **写课程 / 节点 / 标签 / 排错**：照同目录已有文件的 frontmatter 写；字段含义见 `src/content.config.ts` 的注释。
+- **写课程 / 节点 / 标签 / 排错**：照同目录已有文件的 frontmatter 写；字段含义见 `src/content.config.ts` 的注释。操作课（有「第 N 步」的）按 `docs/文风.md`「手把手课文」写，正文图用 `![id](figure:id)` 引用本课 `figures` 里登记的图。
 - **正文里链站内页面**：写 `/lessons/…/`、`/nodes/…/` 这种根路径，不写 base；`scripts/satteri-base-links.mjs` 会加前缀。`.astro` 模板里用 `src/lib/env.ts` 的 `url()`。
 - **改 `astro.config.mjs` 的 `markdown` 段**：先 `rm -rf .astro node_modules/.astro`，内容层缓存按文件摘要复用已渲染正文，配置变了也不会重渲染。
 - **改界面 / 写新页面**：设计令牌与约定见 `src/styles/global.css` 顶部和 README 的「界面与样式」；类名是模板与 React 组件共用的契约。改完在浏览器里过一遍 375 / 768 / 1280 三个宽度和浅 / 深两套（dev server 的 `127.0.0.1:4321` 可从 chrome-devtools MCP 直接打开；页面很长时别截整页图，会卡住标签页）。

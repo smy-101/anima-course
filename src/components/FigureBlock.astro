@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import type { RegisteredFigure } from '../lib/figure-refs';
+
+/**
+ * 一张图 → 图块。页尾画廊（FigureGallery）和正文里跟着步骤走的步骤图（ProseBody）共用，
+ * 两处渲染出来的是同一种块：缩略图、点开原尺寸的链接、说明；缺 src 时是「待补图」占位块。
+ * 类名是模板与 React 组件共用的契约（README「界面与样式」），改名要一起改。
+ */
+interface Props {
+  figure: RegisteredFigure;
+  /** gallery：页尾画廊里的缩略图；body：正文里按文章列宽给尺寸（步骤图文字密集，不能沿用缩略图的 18rem） */
+  placement: 'gallery' | 'body';
+}
+
+const { figure: f, placement } = Astro.props;
+
+/** 正文图的 sizes 跟着布局令牌走（global.css）：文章列 --entry-w 54rem；48rem 以下页面左右各留 1rem，以上各 1.5rem；64rem 起右边多出 --toc-w 15rem 的目录和 3rem 间距 */
+const BODY_SIZES = '(min-width: 75rem) 54rem, (min-width: 64rem) calc(100vw - 21rem), (min-width: 48rem) calc(100vw - 3rem), calc(100vw - 2rem)';
+const { widths, sizes } =
+  placement === 'body'
+    ? { widths: [480, 768, 960], sizes: BODY_SIZES }
+    : { widths: [320, 480, 640], sizes: '(max-width: 640px) 100vw, 18rem' };
+---
+
+<figure
+  class="figure"
+  class:list={{ 'figure-body': placement === 'body' }}
+  data-figure-id={f.id}
+  data-figure-group={placement === 'gallery' ? f.group : undefined}
+>
+  {
+    f.src ? (
+      <a class="figure-open" href={f.src.src} target="_blank" rel="noopener" title="在新标签页查看原尺寸" aria-label={`查看大图：${f.caption}`}>
+        <Image src={f.src} alt={f.caption} widths={widths} sizes={sizes} />
+      </a>
+    ) : (
+      <div class="figure-placeholder" data-figure-todo={f.caption}>
+        <span class="tag">待补图</span>
+      </div>
+    )
+  }
+  <figcaption>{f.caption}</figcaption>
+</figure>

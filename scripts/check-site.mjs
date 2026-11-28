@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * 构建后检查：
- *   1. 汇总所有"待补图"占位块 → reports/figures-todo.json
+ *   1. 汇总所有"待补图"占位块 → reports/figures-todo.json（页尾画廊的按「对照组」归类；正文里跟着步骤走的步骤图没有组，记「—」）
  *   2. 检查站内链接是否都能落到 dist 里的文件 → 死链则退出码 1
  *   3. 检查站点地图里没有成人附录的地址（docs/学习网站方案.md §5.2）→ 有，或 sitemap 文件缺失，退出码 1
  *   4. 检查渲染后的可见文字里没有残留的 **（加粗没闭合，页面上原样显示星号）→ 有则退出码 1
  *   5. 检查分享标签：canonical 恰好一个，指向页面自己的地址（base 不多不少，目录页以 / 结尾）；og:image / twitter:image
  *      落到 dist 里的文件，声明的宽高与 PNG 一致 → 否则退出码 1。成人附录（noindex）与搜索页、404 不带这些标签，不查。
+ *   6. 检查没有残留的图引用：课程正文写了 ![id](figure:id)，占位元素（data-figure-ref）却没经 ProseBody 展开（写在了别的集合里、或换了渲染路径）；
+ *      或引用没单独成段（夹在文字中间、在引用块 / 表格里），没换成图块，页面上是一张裂图 → 有则退出码 1
  * 用法：node scripts/check-site.mjs [dist] [basePath]
  */
 import { readdir, readFile, writeFile, mkdir, stat } from 'node:fs/promises';
@@ -53,6 +55,7 @@ const fileSet = new Set(files.map((f) => relative(DIST, f)));
 const figures = [];
 const broken = [];
 const unrendered = [];
+const staleRefs = [];
 const share = [];
 let shareable = 0;
 const pageByUrl = new Map();
@@ -84,8 +87,18 @@ for (const f of html) {
     unrendered.push({ from: rel, excerpt: visible.slice(Math.max(0, m.index - 24), m.index + 30).replace(/\s+/g, ' ') });
   }
 
-  for (const m of src.matchAll(/<figure[^>]*data-figure-group="([^"]*)"[^>]*>[\s\S]*?data-figure-todo="([^"]*)"/g)) {
-    figures.push({ page, group: m[1], caption: decode(m[2]) });
+  // 图引用只该在 ProseBody 里被展开成图块。占位元素（scripts/satteri-figure-ref.mjs 换出来的）留在产物里：有页面写了 ![id](figure:id) 却没走课程页；
+  // 没换掉的 <img src="figure:…">：引用没单独成段（夹在文字中间、在引用块 / 表格里），H7 只查步骤里的，所以在这里兜底
+  for (const m of src.matchAll(/<figure\s+data-figure-ref="([^"]+)"/g)) {
+    staleRefs.push({ from: rel, id: m[1], why: '占位元素没有展开' });
+  }
+  for (const m of src.matchAll(/<img\b[^>]*\ssrc="figure:([^"]+)"/g)) {
+    staleRefs.push({ from: rel, id: m[1], why: '没有单独成段，没换成图块' });
+  }
+
+  // 待补图占位块：页尾画廊的带 data-figure-group，正文里的（ADR 0002 的步骤图）没有。只在这一个 <figure> 内部找，不会越过 </figure> 把下一张的占位算到这张头上
+  for (const m of src.matchAll(/<figure\b([^>]*)>(?:(?!<\/figure>)[\s\S])*?data-figure-todo="([^"]*)"/g)) {
+    figures.push({ page, group: m[1].match(/data-figure-group="([^"]*)"/)?.[1] ?? '', caption: decode(m[2]) });
   }
 
   // 分享标签。canonical 的路径要和这页在站内的地址一模一样：base 重复或漏掉、结尾少一个 /，搜索引擎都会当成另一个地址
@@ -191,7 +204,9 @@ if (!sitemaps.length) {
 }
 out.push(`- 未渲染的加粗（可见文字里的 **）：${unrendered.length}`);
 for (const u of unrendered.slice(0, 100)) out.push(`  - ${u.from}：…${u.excerpt}…`);
+out.push(`- 残留的图引用（没展开的占位元素、没换成图块的 figure: 图片）：${staleRefs.length}`);
+for (const r of staleRefs.slice(0, 100)) out.push(`  - ${r.from}：![${r.id}](figure:${r.id}) ${r.why}`);
 out.push(`- 分享标签：${shareable} 页带 canonical，问题 ${share.length} 处`);
 for (const s of share.slice(0, 100)) out.push(`  - ${s.from}：${s.reason}`);
 console.log(out.join('\n'));
-process.exit(broken.length || !sitemaps.length || nsfwInSitemap.length || unrendered.length || share.length ? 1 : 0);
+process.exit(broken.length || !sitemaps.length || nsfwInSitemap.length || unrendered.length || staleRefs.length || share.length ? 1 : 0);

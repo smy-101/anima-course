@@ -136,6 +136,92 @@ test('H6 豁免：代码跨度与代码块里的直引号、frontmatter 外层 Y
   assert.equal(byRule(lesson(escaped, ''), 'H6').length, 1);
 });
 
+// ---- H7 步骤完整（手把手课文，ADR 0002）----
+
+const SEE = '你会看到：弹出一个搜索框。';
+const REF = '![a](figure:a)';
+const FIGS = { figures: [{ id: 'a', caption: '搜索框' }] };
+/** 一个步骤：四级标题 + 几段正文 */
+const step = (n, paras, action = '双击空白处') => [`#### 第 ${n} 步 ${action}`, '', ...paras].join('\n') + '\n';
+
+test('H7：步骤缺「你会看到」的一段就报，给出行号与步骤标题', () => {
+  const h7 = byRule(lesson(FIGS, step(1, [REF])), 'H7');
+  assert.equal(h7.length, 1);
+  assert.equal(h7[0].severity, 'error');
+  assert.equal(h7[0].line, 1);
+  assert.match(h7[0].message, /你会看到/);
+  assert.equal(h7[0].excerpt, '#### 第 1 步 双击空白处');
+});
+
+test('H7：步骤缺图引用就报；alt 与 id 不同、引用没登记的 id 也报；带 title 的引用算数', () => {
+  assert.match(byRule(lesson(FIGS, step(1, [SEE])), 'H7')[0].message, /figure:/);
+  // alt 与 id 不同：id 取 URL 里的，alt 要写成一样
+  const alt = byRule(lesson(FIGS, step(1, [SEE, '', '![搜索框](figure:a)'])), 'H7');
+  assert.equal(alt.length, 1);
+  assert.match(alt[0].message, /alt「搜索框」与 id「a」不同/);
+  // 没登记的 id：行号落在引用那一行
+  const unregistered = byRule(lesson(FIGS, step(1, [SEE, '', '![zzz](figure:zzz)'])), 'H7');
+  assert.equal(unregistered.length, 1);
+  assert.equal(unregistered[0].line, 5);
+  assert.match(unregistered[0].message, /「zzz」/);
+  assert.match(unregistered[0].message, /figures/);
+  // 带 title 的引用也算步骤图（title 里的直引号归 H6 管，这里只看 H7）
+  assert.deepEqual(byRule(lesson(FIGS, step(1, [SEE, '', '![a](figure:a "说明")'])), 'H7'), []);
+});
+
+test('H7：图引用要单独成段的一行：夹在文字中间的报一条并指到那一行，这一步同时也算没有步骤图', () => {
+  const h7 = byRule(lesson(FIGS, step(1, [SEE, '', '看这里 ![a](figure:a)，然后继续。'])), 'H7');
+  assert.deepEqual(h7.map((f) => [f.line, f.message.match(/单独成段|没有步骤图/)[0]]), [[5, '单独成段'], [1, '没有步骤图']]);
+  assert.equal(h7[0].excerpt, '看这里 ![a](figure:a)，然后继续。');
+});
+
+test('H7：步骤编号要从 1 起连续递增，跳号、不从 1 开始都报', () => {
+  const jumped = byRule(lesson(FIGS, step(1, [SEE, '', REF]) + '\n' + step(3, [SEE, '', REF], '回车')), 'H7');
+  assert.equal(jumped.length, 1);
+  assert.equal(jumped[0].line, 7);
+  assert.match(jumped[0].message, /这里是第 3 步，应为第 2 步/);
+  assert.deepEqual(jumped[0].numbers, { step: 3, expected: 2 });
+  assert.match(byRule(lesson(FIGS, step(2, [SEE, '', REF])), 'H7')[0].message, /这里是第 2 步，应为第 1 步/);
+  // 跳号之后的每一步都跟着错：1、2、4、5 在 4 和 5 各报一条
+  const tail = byRule(lesson(FIGS, step(1, [SEE, '', REF]) + '\n' + step(2, [SEE, '', REF]) + '\n' + step(4, [SEE, '', REF]) + '\n' + step(5, [SEE, '', REF])), 'H7');
+  assert.deepEqual(tail.map((f) => [f.numbers.step, f.numbers.expected]), [[4, 3], [5, 4]]);
+});
+
+test('H7：四样齐全不报（步骤之间夹着正文、列表、表格都行）', () => {
+  const body = [
+    step(1, ['双击画布空白处。', '', SEE, '', REF]),
+    '## 加载模型', '',
+    '| 节点 | 值 |', '|---|---|', '| K采样器 | 种子 42 |', '',
+    step(2, ['- 双击节点标题', '- 输入 Positive', '', '你会看到：标题变了。', '', '![a](figure:a)']),
+    step(3, [SEE, '', '![a](figure:a)', '', '不对的话：搜不到类名，看输入法是不是在中文状态。']),
+  ].join('\n');
+  assert.deepEqual(lesson(FIGS, body), []);
+});
+
+test('H7：违规的 excerpt 是步骤标题的原文（标题里的行内代码不被遮罩抹掉）', () => {
+  const h7 = byRule(lesson(FIGS, step(1, [], '输入 `KSampler`')), 'H7');
+  assert.deepEqual(h7.map((f) => f.message.match(/你会看到|figure:/)[0]), ['你会看到', 'figure:']);
+  assert.ok(h7.every((f) => f.excerpt === '#### 第 1 步 输入 `KSampler`'));
+});
+
+test('H7：没有步骤标题的课不报；步骤只到下一个任意级别的标题为止', () => {
+  const prose = '## 机制\n\n你会看到：这三个字本身不触发检查。\n\n![a](figure:a)\n\n#### 不是步骤的四级标题\n\n![zzz](figure:zzz)\n';
+  assert.deepEqual(lesson(FIGS, prose), []);
+  // 「你会看到」和图引用都在下一个小节里：不算这一步的
+  const next = byRule(lesson(FIGS, step(1, ['双击空白处。']) + '\n### 搜索框\n\n' + SEE + '\n\n' + REF), 'H7');
+  assert.deepEqual(next.map((f) => f.message.match(/你会看到|figure:/)[0]), ['你会看到', 'figure:']);
+  // 其他集合不查 H7
+  assert.equal(lint('resources', {}, step(2, ['没有你会看到，也没有图。']))
+    .some((f) => f.rule === 'H7'), false);
+});
+
+test('H7 豁免：代码块里的步骤标题不算；「你会看到」要在段落开头，行内代码里的引用不算', () => {
+  const inCode = byRule(lesson(FIGS, '```md\n#### 第 2 步 在代码块里\n```\n'), 'H7');
+  assert.deepEqual(inCode, []);
+  const mid = byRule(lesson(FIGS, step(1, ['做完以后你会看到：搜索框。', '', '`![a](figure:a)`'])), 'H7');
+  assert.deepEqual(mid.map((f) => f.message.match(/你会看到|figure:/)[0]), ['你会看到', 'figure:']);
+});
+
 test('集合规则集：troubleshooting / resources 查 H2 H3 H4 H6，字段不存在就跳过；nodes / tags 只查 H2 H6', () => {
   const frontmatter = { title: '甲'.repeat(30), summary: '字'.repeat(80), meaning: '闭眼。没有"open eyes"反义标签' };
   const body = '## 目标\n\n## 验收\n\n' + '字'.repeat(200) + '\n\n**甲** **乙**\n';

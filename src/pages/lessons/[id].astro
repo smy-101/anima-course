@@ -3,11 +3,13 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import SourceBadge from '../../components/SourceBadge.astro';
 import FigureGallery from '../../components/FigureGallery.astro';
+import ProseBody from '../../components/ProseBody.astro';
 import Acceptance from '../../components/Acceptance';
 import Toc from '../../components/Toc.astro';
 import { getCollection, render } from 'astro:content';
 import { STAGES } from '../../stages';
 import { url } from '../../lib/env';
+import { figureRefsIn } from '../../lib/prose-lint';
 
 export async function getStaticPaths() {
   const lessons = (await getCollection('lessons')).sort(
@@ -35,12 +37,17 @@ const prereqs = d.prerequisites
   .map((p) => lessonEntries.find((l) => l.id === p))
   .filter((l): l is NonNullable<typeof l> => Boolean(l));
 
+/** 正文里用 ![id](figure:id) 引用了的图渲染在正文里（ProseBody），不再进页尾画廊（ADR 0002） */
+const referenced = new Set(figureRefsIn(lesson.body ?? ''));
+const gallery = d.figures.filter((f) => !referenced.has(f.id));
+const todo = d.figures.filter((f) => !f.src).length;
+
 /** 本页目录：正文的二、三级标题（render() 给的字段是 slug），加上正文之后的两个固定区块 */
 const toc = [
   ...headings
     .filter((h) => h.depth === 2 || h.depth === 3)
     .map((h) => ({ depth: h.depth, id: h.slug, text: h.text })),
-  ...(d.figures.length > 0 ? [{ depth: 2, id: 'figures-h', text: '对照图' }] : []),
+  ...(gallery.length > 0 ? [{ depth: 2, id: 'figures-h', text: '对照图' }] : []),
   ...(d.acceptance.length > 0 ? [{ depth: 2, id: 'acceptance-h', text: '验收清单' }] : []),
 ];
 const days = d.days.map((n) => `第 ${n} 天`).join('、');
@@ -90,7 +97,9 @@ const days = d.days.map((n) => `第 ${n} 天`).join('、');
       )}
 
       <div class="prose">
-        <Content />
+        <ProseBody figures={d.figures} lessonId={lesson.id}>
+          <Content />
+        </ProseBody>
       </div>
 
       {d.transfers && (
@@ -136,7 +145,7 @@ const days = d.days.map((n) => `第 ${n} 天`).join('、');
         </section>
       )}
 
-      <FigureGallery figures={d.figures} />
+      <FigureGallery figures={gallery} todo={todo} />
 
       {d.deliverable && (
         <div class="note">

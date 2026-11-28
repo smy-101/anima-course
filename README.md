@@ -13,7 +13,7 @@
 npm install
 npm run dev          # Windows 浏览器打开 http://127.0.0.1:4321/anima-course/（项目在 WSL 也能访问；别用 localhost，见下）
 npm run build        # 构建到 dist/，随后 pagefind 自动建索引（postbuild）
-npm run check:site   # 待补图清单 + 死链 + 站点地图 + 未渲染的加粗 + 分享标签 + 文风检查（文风违规在 reports/prose-lint.json；除待补图外任一项有问题都退出码 1）
+npm run check:site   # 待补图清单 + 死链 + 站点地图 + 未渲染的加粗 + 残留的图引用 + 分享标签 + 文风检查（文风违规在 reports/prose-lint.json；除待补图外任一项有问题都退出码 1）
 npm run check        # astro check：TS / .astro 类型检查
 npm test             # 提示词检查器与文风检查的规则测试（node --test）
 npm run preview      # 预览 dist/，地址同上
@@ -42,10 +42,10 @@ src/content/            内容（六个 Content Collections，schema 见 src/con
   resources/            参数基线、启动参数、模型清单、模板、工作流文件、误区、链接、换模型时什么不变
   nsfw/                 成人附录（构建开关 NSFW）：规则、词表、负向、模板、合规
 src/pages/              路由：/ 阶段地图、/lessons/[id]、/nodes、/tags、/troubleshooting、/resources、/tools、/nsfw、/search
-src/components/         FigureGallery、Toc（本页目录）、SourceBadge、Icon（内联 SVG）、Acceptance、AgeGate、PromptLint（提示词检查器）、LabLog（实验记录本）
-src/lib/               prompt-lint.ts（提示词检查器规则）、lab-log.ts（实验记录本规则）、prose-lint.ts（文风硬规则）：纯函数，tests/ 有测试；client-filter.ts（列表页即时筛选）、env.ts（模板里用的 url()）
+src/components/         FigureGallery（页尾对照图）、FigureBlock（一张图 → 图块，画廊与正文共用）、ProseBody（课程正文，展开正文里的图引用）、Toc（本页目录）、SourceBadge、Icon（内联 SVG）、Acceptance、AgeGate、PromptLint（提示词检查器）、LabLog（实验记录本）
+src/lib/               prompt-lint.ts（提示词检查器规则）、lab-log.ts（实验记录本规则）、prose-lint.ts（文风硬规则）、figure-refs.ts（正文按图引用切段）：纯函数，tests/ 有测试；client-filter.ts（列表页即时筛选）、env.ts（模板里用的 url()）
 src/lib/client-filter.ts 列表页的即时筛选（标签 / 节点 / 排错共用：计数、无结果提示）
-scripts/                check-site.mjs（构建后检查）、prose-lint.mjs（文风检查）、satteri-base-links.mjs（正文链接加 base）、satteri-table-wrap.mjs（正文表格包滚动容器）、og-cover.mjs（分享卡片图）、figures/（补图：出图、界面截图、转 WebP、转工作流 JSON、把工作流嵌进 PNG）
+scripts/                check-site.mjs（构建后检查）、prose-lint.mjs（文风检查）、satteri-base-links.mjs（正文链接加 base）、satteri-table-wrap.mjs（正文表格包滚动容器）、satteri-figure-ref.mjs（正文里的图引用换成占位元素）、og-cover.mjs（分享卡片图）、figures/（补图：出图、界面截图、转 WebP、转工作流 JSON、把工作流嵌进 PNG）
 .github/workflows/      deploy.yml → GitHub Pages
 ```
 
@@ -55,8 +55,8 @@ scripts/                check-site.mjs（构建后检查）、prose-lint.mjs（�
 
 - 改内容前先读 `docs/文风.md`：它的硬规则由 `npm run check:site` 里的文风检查（prose-lint）强制，违规退出码 1；软规则靠通读。
 
-- **课程**：`stage` / `order` 决定顺序；`acceptance` 是可勾选的验收清单；`figures[]` 省略 `src` 即渲染"待补图"占位并进入 `npm run check:site` 的清单。补图用 `scripts/figures/`：先在开着 ComfyUI 的机器上 `python figures.py <组>` 出 PNG 到 `figures-out/`（不入库），再 `node scripts/figures/prepare-site.mjs` 转成 `src/assets/figures/<id>.webp` 并自动写入 `src: ../../assets/figures/<id>.webp`。
-- **界面截图**：`node scripts/figures/screenshots.mjs`（可加 `--only <id,…>`）。它用 Windows 上的 Chrome 无头模式打开本机 ComfyUI 前端，在页面里用前端自己的接口把画面摆好再截，输出到 `figures-out/screens/`；这类图按原始 2 倍分辨率存（`prepare-site.mjs` 的 MAP 里单独给了 `edge`），画廊里点开可以看原尺寸。
+- **课程**：`stage` / `order` 决定顺序；`acceptance` 是可勾选的验收清单；`figures[]` 省略 `src` 即渲染"待补图"占位并进入 `npm run check:site` 的清单。正文里要放图，单独成段写一行 `![<id>](figure:<id>)` 引用本课 `figures` 里登记的图：渲染成和页尾画廊一样的图块（点开看原尺寸；缺 `src` 是占位块，同样进清单），被引用的图不再进页尾画廊，引用没登记的 id 构建报错。操作课的每个步骤都必须配图，写法见 `docs/文风.md`「手把手课文」（硬规则 H7）。补图用 `scripts/figures/`：先在开着 ComfyUI 的机器上 `python figures.py <组>` 出 PNG 到 `figures-out/`（不入库），再 `node scripts/figures/prepare-site.mjs` 转成 `src/assets/figures/<id>.webp` 并自动写入 `src: ../../assets/figures/<id>.webp`。
+- **界面截图**：`node scripts/figures/screenshots.mjs`（可加 `--only <id,…>`）。它用 Windows 上的 Chrome 无头模式打开本机 ComfyUI 前端，在页面里用前端自己的接口把画面摆好再截，输出到 `figures-out/screens/`；这类图按原始 2 倍分辨率存（`prepare-site.mjs` 的 MAP 里单独给了 `edge`），正文或画廊里点开可以看原尺寸。
 - **正文链接**写站内绝对路径（`/nodes/KSampler/`），构建时自动加 base。
 - **节点**卡片文件名保留类名大小写；**标签**卡片文件名用小写连字符 slug。
 - `verified` 写 `YYYY-MM-DD`；`sources` 的 `badge` 只能是 官方 / 源码 / 作者 / 平台 / 社区 / Danbooru。
@@ -69,7 +69,7 @@ scripts/                check-site.mjs（构建后检查）、prose-lint.mjs（�
 - 对比度：正文 ≥ 4.5:1，大字与控件描边、焦点环 ≥ 3:1。状态色因此分成"文字用深色、填充用亮色"两套（`--ok` / `--ok-fill` 等）。最小字号 12px，移动端正文保持 16px。
 - 中文正文用系统自带的 CJK 字体，不加载 Web 字体；图标用 `Icon.astro` 的内联 SVG，不用 emoji。
 - 类名是模板和 React 组件共用的契约，改名要一起改。新页面先用 `global.css` 里已有的组件（`.page-head`、`.cards`、`.pill`、`.note`、`.table-wrap`、`.filter-bar` 等），别另起一套。
-- 对照图在画廊里是缩略图，外面包了一层链接（`.figure-open`）到原尺寸文件：生成的图看不出差别，界面截图全靠点开才读得出字，所以新加的图不要绕过这层链接。
+- 图块只有一个来源：`FigureBlock.astro`，页尾画廊（`FigureGallery`）和正文里的图引用（`ProseBody`）共用，类名（`.figure` / `.figure-open` / `figcaption` / `.figure-placeholder`）和结构都从它来。画廊里是缩略图，外面包了一层链接（`.figure-open`）到原尺寸文件：生成的图看不出差别，界面截图全靠点开才读得出字，所以新加的图不要绕过这层链接。正文里的图块按文章列宽给 `sizes`（步骤图文字密集，不用画廊缩略图的 18rem）。
 - 搜索索引只收 `<main>` 里的内容（`Base.astro` 的 `data-pagefind-body`），页头导航和页脚不进索引。放在 `<main>` 里的导航文字（面包屑、目录、翻页器、无结果时的提示）要带 `data-pagefind-ignore`，否则每个页都会因为这些词被搜到。没有可查内容的页面（搜索页、404）给 `Base` 传 `noSearch`。
 - 分享卡片：每页输出 canonical 与 Open Graph / X 标签（`Base.astro`；成人附录、搜索页、404 不输出），`npm run check:site` 核对 canonical 指向页面自己、缩略图文件存在且尺寸与声明一致。缩略图是 `public/og-cover.png`（1200 × 630），由 `node scripts/og-cover.mjs` 生成；首页 hero 的文案或令牌改了就重跑。它渲染文字要用系统字体，脚本默认取 Windows 的微软雅黑与 Consolas，字体在别处时设 `OG_FONT_DIR`。
 

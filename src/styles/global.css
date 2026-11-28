@@ -1666,6 +1666,21 @@ a.pill:hover {
   line-height: 1.5;
 }
 
+/* 正文里跟着步骤走的步骤图（ADR 0002；FigureBlock 的 placement="body"，由 ProseBody 放进 .prose）：
+   占满文章列，上下留出行距；.prose img 自带的居中外边距在这里不要。
+   占位块：按 16:9 给高度、最高 16rem；width 要明写 100%，否则高度被 max-height 截短后浏览器会按比例把宽度也缩小 */
+.prose > .figure-body {
+  margin: 1.5em 0 2em;
+}
+.prose .figure-body img {
+  margin: 0;
+}
+.prose .figure-body .figure-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 16rem;
+}
+
 /* 验收清单（React） */
 .acceptance {
   margin: 2.5rem 0;
