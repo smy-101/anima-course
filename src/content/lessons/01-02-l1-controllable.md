@@ -22,7 +22,7 @@ acceptance:
   - 三个切换节点的 switch 都接到同一个布尔值；关 Turbo 时 30 步 / CFG 4，开 Turbo 时 8 步 / CFG 1
   - 开 Turbo 用同 seed、同提示词出了试稿；关 Turbo 用同 seed 出了成品
   - 比较了 Turbo LoRA 强度 1.0 / 0.8 / 0.7 并记入实验记录本
-  - 拖入官方“Anima Base v1”模板，双击子图，逐节点、逐数值、逐连线对照过自己的工作流
+  - 从侧栏「模板」加载官方“Anima Base v1”，双击子图，在它的 17 个节点里找到自己的 9 个，逐节点、逐数值、逐连线对照过
 figures:
   - id: l1-wiring
     src: ../../assets/figures/l1-wiring.webp
@@ -123,15 +123,16 @@ PrimitiveBoolean(turbo_mode).BOOLEAN ──▶ 三个 ComfySwitchNode.switch
 
 ## 动手步骤
 
-1. 在 L0 的工作流上另存为 `L1`。
-2. 添加 `ResolutionSelector`，把 `EmptyLatentImage` 的 width、height 控件拖成输入口并连线。
-3. 加 `LoraLoaderModelOnly`，选 `anima-turbo-lora-v0.2`。把 `UNETLoader.MODEL` 分两路：一路直连切换节点的 `on_false`，一路经 LoRA 连 `on_true`。
-4. 加两个 `PrimitiveInt`（30 / 8）和两个 `PrimitiveFloat`（4 / 1），各接一个切换节点。
-5. 加一个 `PrimitiveBoolean`，接到三个切换节点的 `switch`。
-6. 打开 `turbo_mode`，填提示词，换 seed 找构图。8 步一张，很快。
-7. 关掉 `turbo_mode`，用同一个 seed、同一条提示词出成品，和 Turbo 那张并排看。
+1. 先和官方模板对一遍。点侧栏的「模板」，在整屏的浏览对话框里搜 Anima Base v1，选“Anima Base v1: 文生图”。画布上会出现一个子图节点，双击进去。在它的 17 个节点里找你上一课搭的那 9 个：三个加载器、两个 CLIP文本编码、空Latent图像、K采样器、VAE解码、保存图像。逐节点、逐数值、逐连线核对，确认你搭的和子图内部一致。答案在下面几步里。
+2. 在 L0 的工作流上另存为 `L1`。
+3. 添加 `ResolutionSelector`，把 `EmptyLatentImage` 的 width、height 控件拖成输入口并连线。
+4. 加 `LoraLoaderModelOnly`，选 `anima-turbo-lora-v0.2`。把 `UNETLoader.MODEL` 分两路：一路直连切换节点的 `on_false`，一路经 LoRA 连 `on_true`。
+5. 加两个 `PrimitiveInt`（30 / 8）和两个 `PrimitiveFloat`（4 / 1），各接一个切换节点。
+6. 加一个 `PrimitiveBoolean`，接到三个切换节点的 `switch`。
+7. 打开 `turbo_mode`，填提示词，换 seed 找构图。8 步一张，很快。
+8. 关掉 `turbo_mode`，用同一个 seed、同一条提示词出成品，和 Turbo 那张并排看。
 
-做完后把官方模板“Anima Base v1”拖进画布，双击子图。逐节点、逐数值、逐连线核对，确认你搭的和子图内部一致。
+搭完后再回子图对一遍，这次每个节点你都认得了。
 
 把这个工作流存好。阶段 3 复盘时会把它收成一个子图 `Anima T2T`，以后每个新工作流直接从节点库拖。
 

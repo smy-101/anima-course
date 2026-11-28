@@ -29,37 +29,137 @@ tags:
   - sepia
 deliverable: "第一张自己从零搭出来的 Anima 图，保存前缀 Anima/L0。"
 acceptance:
+  - 按课文的固定值照做，出的图和课文里那张一致
   - 9 个节点、9 条线全部连对，运行出图
   - 能指着每条线说出数据类型与颜色（MODEL 薰衣草 / CLIP 黄 / VAE 玫瑰 / CONDITIONING 橙 / LATENT 粉 / IMAGE 蓝）
-  - seed 已设为 fixed；同一条提示词换了 3 个 seed 各出一张
-  - seed 不变、只换提示词，出了 3 张
+  - 种子已选「固定值」并设为 42；同一条提示词换了 3 个种子各出一张
+  - 种子不变、只换提示词，用模板 B 出了一张，并和模板 A 那张比过差别
   - 把输出的 PNG 拖回空白画布，还原出了工作流
-  - 换 seed、换提示词出的两组图都记进了实验记录本，并写下今天的“今日基线”
-  - 把官方模板“Anima Base v1”拖进画布，双击子图，和自己搭的对比过节点、数值与连线
+  - 换种子、换提示词出的两组图都记进了实验记录本，并写下今天的“今日基线”
 figures:
   - id: l0-pipeline
     src: ../../assets/figures/l0-pipeline.webp
-    caption: "L0 基线管线：9 节点连线截图，标注端口颜色与数据类型"
-    group: 管线
+    caption: "搭完应该长这样：9 个节点、9 条线，端口颜色与数据类型标在图下（图里提示词已填好）"
+  - id: l0-expected
+    src: ../../assets/figures/l0-prompt-tags.webp
+    caption: "照课文做出来的图：种子 42、模板 A、1024 × 1024、30 步、cfg 4、euler / simple。樱花树下的黑长直少女，白色水手服、红丝带，上半身"
+  - id: l0-new-tab
+    caption: "顶栏近景：工作流标签页右边的「+」标了编号 1；点完后多出的 Unsaved Workflow 标签页"
+  - id: l0-save-dialog
+    caption: "整屏：按 Ctrl+S 后弹出的「保存工作流」对话框，输入文件名的输入框里预填着 Unsaved Workflow 且已全选，下方是「确认」按钮"
+  - id: l0-tab-renamed
+    caption: "顶栏近景：对话框消失，标签页改名成 L0"
+  - id: l0-search-empty
+    caption: "双击后弹出的搜索框：居中的对话框，输入框（占位文字“添加节点...”）标了编号 1，下面是「最相关」节点列表"
+  - id: l0-search-unetloader
+    caption: "搜索框里输入 UNETLoader 之后：列表只剩几条，第一条「UNet加载器」被标出"
+  - id: l0-node-follows-cursor
+    caption: "回车之后：UNet加载器 节点贴在鼠标下面，标题栏在鼠标下方；鼠标处标了编号 1"
+  - id: l0-unet-placed
+    caption: "画布左上角的 UNet加载器 节点：UNet名称 下拉框（编号 1）、底部的「显示高级输入」（编号 2）、右侧薰衣草色的「模型」输出圆点（编号 3）"
+  - id: l0-unet-dropdown
+    caption: "UNet加载器 近景：点开 UNet名称 后的下拉列表，anima-base-v1.0.safetensors 这一项被标出"
+  - id: l0-cliploader-values
+    caption: "加载CLIP 节点近景：CLIP名称 标着 qwen_3_06b_base.safetensors（编号 1），类型 标着 stable_diffusion（编号 2），右侧黄色 CLIP 圆点（编号 3）；上方是 UNet加载器"
+  - id: l0-vaeloader-value
+    caption: "加载VAE 节点近景：vae名称 标着 qwen_image_vae.safetensors（编号 1），右侧玫瑰色 VAE 圆点（编号 2）"
+  - id: l0-canvas-loaders
+    caption: "整幅画布：左上角一列三个加载器（UNet加载器、加载CLIP、加载VAE），各自选好了文件，还没连线"
+  - id: l0-link-search
+    caption: "从 加载CLIP 的 CLIP 圆点（编号 1）拖到空白处松手后：弹出搜索框，顶部多了带黄点的筛选标签「输入」，列表里只剩能接 CLIP 的节点"
+  - id: l0-textencode-connected
+    caption: "CLIP文本编码 节点放在 加载CLIP 右边：一条黄线从 加载CLIP 连到它左边的 clip 圆点"
+  - id: l0-title-edit
+    caption: "双击标题之后：CLIP文本编码 的标题变成一个输入框，里面的字全选着"
+  - id: l0-renamed-positive
+    caption: "改名后的节点：标题显示 Positive，黄线还在"
+  - id: l0-negative-added
+    caption: "Positive 正下方多了一个 CLIP文本编码，标题已改成 Negative，还没连线"
+  - id: l0-link-clip-negative
+    caption: "从 加载CLIP 的黄色圆点（编号 1）拖到 Negative 左边的 clip 圆点（编号 2）松手：第二条黄线连上"
+  - id: l0-canvas-encoded
+    caption: "整幅画布：三个加载器，加 Positive、Negative 两个节点，两条黄线从 加载CLIP 出来"
+  - id: l0-emptylatent-values
+    caption: "空Latent图像 节点近景：宽度 和 高度 都标着 1024（编号 1、2），批量大小 标着 1（编号 3），右侧粉色 Latent 圆点"
+  - id: l0-ksampler-added
+    caption: "K采样器 节点近景：左边四个输入圆点从上到下标着 模型（薰衣草）、正面条件（橙）、负面条件（橙）、Latent图像（粉），右边 Latent 输出（粉），下面六栏参数"
+  - id: l0-link-model
+    caption: "UNet加载器 右侧的薰衣草色圆点（编号 1）连到 K采样器 的「模型」圆点（编号 2）：一条薰衣草色的线"
+  - id: l0-link-positive
+    caption: "Positive 右侧的橙色圆点（编号 1）连到 K采样器 的「正面条件」圆点（编号 2）"
+  - id: l0-link-negative
+    caption: "Negative 右侧的橙色圆点（编号 1）连到 K采样器 的「负面条件」圆点（编号 2）"
+  - id: l0-link-latent
+    caption: "空Latent图像 右侧的粉色圆点（编号 1）连到 K采样器 的「Latent图像」圆点（编号 2）；左边四个圆点都有线了"
+  - id: l0-seed-42
+    caption: "K采样器 近景：种子 一栏的数字框标着 42（编号 1），框右边的按钮（编号 2）是下一步要点的"
+  - id: l0-seed-fixed
+    caption: "种子框右边的按钮点开后的「自动更新该值」小面板：固定值 / 递增值 / 递减值 / 随机值 四项，「固定值」被标出"
+  - id: l0-seed-fixed-done
+    caption: "K采样器 近景：小面板已收起，种子一栏仍是 42，种子框右边按钮的图标是固定值的样子"
+  - id: l0-ksampler-values
+    caption: "K采样器 近景：每个控件旁标着取值，种子 42、步数 30、cfg 4.0、采样器名称 euler、调度器 simple、降噪 1.00"
+  - id: l0-canvas-sampler
+    caption: "整幅画布：K采样器 左边连了四条线（薰衣草、橙、橙、粉），参数已填"
+  - id: l0-vaedecode-added
+    caption: "VAE解码 节点近景：左边 Latent（粉）和 vae（玫瑰色）两个输入圆点，右边蓝色的「图像」圆点"
+  - id: l0-link-ksampler-decode
+    caption: "K采样器 右侧的粉色圆点（编号 1）连到 VAE解码 的「Latent」圆点（编号 2）"
+  - id: l0-link-vae-decode
+    caption: "加载VAE 右侧的玫瑰色圆点（编号 1）连到 VAE解码 的「vae」圆点（编号 2）：玫瑰色的线横跨画布"
+  - id: l0-saveimage-added
+    caption: "保存图像 节点近景：左边蓝色的「图片」输入圆点，文件名前缀 一栏写着 ComfyUI"
+  - id: l0-link-decode-save
+    caption: "VAE解码 右侧的蓝色圆点（编号 1）连到 保存图像 的「图片」圆点（编号 2）"
+  - id: l0-filename-prefix
+    caption: "保存图像 近景：文件名前缀 已改成 Anima/L0"
+  - id: l0-positive-filled
+    caption: "Positive 节点近景：文本框里是模板 A 的全文"
+  - id: l0-prompt-breakdown
+    caption: "模板 A 拆解图：两行提示词分段框出并标注，第一行是质量词（masterpiece、best quality）、安全等级（score_7、safe）、年代与分辨率（newest、highres），第二行是人数（1girl、solo）、外貌（long black hair、amber eyes）、服饰（white sailor dress、hair ribbon）、动作与构图（standing、looking at viewer、gentle smile、upper body）、场景（outdoors、cherry blossoms、wind、sunlight、depth of field）"
+  - id: l0-negative-filled
+    caption: "Negative 节点近景：文本框里是负向的全文"
+  - id: l0-canvas-prompts
+    caption: "整幅画布：Positive、Negative 里填好了提示词，其它和上一张整幅画布一样"
+  - id: l0-running
+    caption: "运行中的画布：Run 栏显示 1 个活动任务，K采样器 节点上有一条进度条"
+  - id: l0-output-folder
+    caption: "文件管理器截图：输出目录下的 Anima/L0 文件夹，里面一张 L0_00001_.png"
+  - id: l0-png-restored
+    caption: "把 L0_00001_.png 拖回画布之后：9 个节点、9 条线原样出现"
+  - id: l0-seed-11
+    caption: "种子改成 11 之后：K采样器 的种子栏和 保存图像 里新出的图"
+  - id: l0-seed-88
+    caption: "种子 88：K采样器 的种子栏和 保存图像 里新出的图"
+  - id: l0-seed-23
+    caption: "种子 23：K采样器 的种子栏和 保存图像 里新出的图"
+  - id: l0-prompt-b
+    caption: "种子 42、Positive 换成模板 B：文本框里的三行英文，和 保存图像 里新出的图"
+  - id: l0-lab-log
+    caption: "实验记录本页面：「生成扫描」里变量选 seed、取值填 11, 88, 23，生成了三行"
+  - id: l0-lab-log-rows
+    caption: "实验记录本页面：四行记录都填了目的和结论，最后一行是今日基线"
+  - id: l0-canvas-final
+    caption: "整幅画布：练习做完的样子，种子 42，Positive 里是模板 B，保存图像 里是最后出的图"
   - id: l0-seed-a
     src: ../../assets/figures/l0-seed-a.webp
-    caption: "同一提示词，seed 固定为 A 的构图"
+    caption: "种子 11：同一提示词，换了构图"
     group: 种子
   - id: l0-seed-b
     src: ../../assets/figures/l0-seed-b.webp
-    caption: "同一提示词，seed B"
+    caption: "种子 88：同一提示词"
     group: 种子
   - id: l0-seed-c
     src: ../../assets/figures/l0-seed-c.webp
-    caption: "同一提示词，seed C，体会“种子决定构图”"
+    caption: "种子 23：同一提示词，体会“种子决定构图”"
     group: 种子
   - id: l0-prompt-tags
     src: ../../assets/figures/l0-prompt-tags.webp
-    caption: "同一 seed，模板 A（纯标签）"
+    caption: "模板 A（纯标签），种子 42"
     group: 提示词
   - id: l0-prompt-prose
     src: ../../assets/figures/l0-prompt-prose.webp
-    caption: "同一 seed，模板 B（自然语言）"
+    caption: "模板 B（自然语言），种子 42"
     group: 提示词
 transfers: true
 sources:
@@ -78,97 +178,541 @@ sources:
 verified: 2026-11-24
 ---
 
-## 数据类型
+## 名词表
 
-这一级你要从空白画布搭出最短的管线，跑出第一张图。目的不是出好图，而是弄清每个端口为什么连到那里。
+**这一课只认这几个名字，碰到不认识的就回来查。**
 
-端口用颜色区分类型，只有同颜色的端口才能连。先认这几种：
+界面上的词：
 
-| 数据类型 | 颜色 | 里面装的是什么 | 谁产生 |
-|---|---|---|---|
-| 扩散模型 MODEL | 薰衣草色 | 去噪网络的权重，含 LoRA、采样修补的叠加效果 | 各类加载器、LoRA 加载器 |
-| CLIP | 黄色 | 文本编码器 | 加载CLIP |
-| VAE | 玫瑰色 | 图像与潜空间之间的编解码器 | 加载VAE |
-| 条件 CONDITIONING | 橙色 | 编码后的提示词向量 | CLIP文本编码 |
-| 潜空间图像 LATENT | 粉色 | 压缩表示的图，一张或一批 | 空Latent图像、K采样器 |
-| 像素图像 IMAGE | 蓝色 | 真正的图，浮点数 0–1 | VAE解码 |
-| 数字 INT / FLOAT | 灰色 | 整数、小数 | 数字节点 |
+| 名字 | 它是什么 | 在哪 |
+|---|---|---|
+| 画布 | 中间那块深色网格，节点都摆在这上面 | 整个中间区域 |
+| 节点 | 一个带标题的小方块，只做一件事，比如读一个模型文件 | 画布上 |
+| 端口 | 节点左右两侧的小圆点，左进右出，颜色代表传的是什么 | 每个节点两侧 |
+| 连线 | 从一个端口拉到另一个端口的线，把数据从左边送到右边 | 端口与端口之间 |
+| 运行 | 让整张工作流从头到尾跑一遍，出一张图 | 画布上方 Run 栏里的「运行」按钮 |
+| 工作流标签页 | 顶栏上的一个个标签，每个是一张独立的工作流；旁边的「+」新建一个 | 顶栏左上 |
 
-强类型省掉了猜测：**接不上的线就是真的不兼容，不用硬试。**
+端口和连线的六种颜色：
 
-## 节点清单
+| 名字 | 它是什么 | 在哪 |
+|---|---|---|
+| 模型 MODEL（薰衣草色） | 会画画的那部分模型 | UNet加载器 右侧 |
+| CLIP（黄色） | 读提示词的那部分模型 | 加载CLIP 右侧 |
+| VAE（玫瑰色） | 把压缩的图还原成能看的图的部件 | 加载VAE 右侧 |
+| 条件 CONDITIONING（橙色） | 提示词被读过之后变成的东西 | CLIP文本编码 右侧 |
+| Latent LATENT（粉色） | 压缩小图，模型在它上面画，画完才还原成图片 | 空Latent图像、K采样器 右侧 |
+| 图像 IMAGE（蓝色） | 能看的图 | VAE解码 右侧 |
 
-一共 9 个节点：
+K采样器 上的六个参数：
 
-| # | 节点 `类名` | 作用 | 关键参数 |
-|---|---|---|---|
-| 1 | UNet加载器 `UNETLoader` | 读入 2B 去噪模型 | `unet_name = anima-base-v1.0.safetensors`，`weight_dtype = default` |
-| 2 | 加载CLIP `CLIPLoader` | 读入 Qwen3-0.6B 文本编码器 | `clip_name = qwen_3_06b_base.safetensors`，`type = stable_diffusion` |
-| 3 | 加载VAE `VAELoader` | 读入 Qwen-Image VAE | `vae_name = qwen_image_vae.safetensors` |
-| 4 | CLIP文本编码 `CLIPTextEncode`（正向） | 把提示词变成条件 | `text` |
-| 5 | CLIP文本编码 `CLIPTextEncode`（负向） | 把负向变成条件 | `text` 为模板默认负向 |
-| 6 | 空Latent图像 `EmptyLatentImage` | 起始画布 | `1024 × 1024`，`batch_size = 1` |
-| 7 | K采样器 `KSampler` | 采样 | `seed fixed`，`steps 30`，`cfg 4`，`euler`，`simple`，`denoise 1` |
-| 8 | VAE解码 `VAEDecode` | 把潜空间图变成像素图 | — |
-| 9 | 保存图像 `SaveImage` | 写 PNG，内嵌工作流 | `filename_prefix = Anima/L0` |
+| 名字 | 它是什么 | 在哪 |
+|---|---|---|
+| 种子 | 一个数字，决定从哪团噪声开始画；同一个数字出同一张图 | K采样器 第 1 栏 |
+| 步数 | 画多少遍；越多越慢，也越细 | K采样器 第 2 栏 |
+| cfg | 提示词的话听几分，4 左右合适 | K采样器 第 3 栏 |
+| 采样器名称 | 每一步用什么方法去噪，这一课固定 euler | K采样器 第 4 栏 |
+| 调度器 | 每一步去掉多少噪声，这一课固定 simple | K采样器 第 5 栏 |
+| 降噪 | 重画的程度，1 是全部重画 | K采样器 第 6 栏 |
 
-每一行都可以点进 [节点字典](/nodes/) 看端口与参数：[UNETLoader](/nodes/UNETLoader/) · [CLIPLoader](/nodes/CLIPLoader/) · [VAELoader](/nodes/VAELoader/) · [CLIPTextEncode](/nodes/CLIPTextEncode/) · [EmptyLatentImage](/nodes/EmptyLatentImage/) · [KSampler](/nodes/KSampler/) · [VAEDecode](/nodes/VAEDecode/) · [SaveImage](/nodes/SaveImage/)
+这一课要加的 9 个节点。界面上显示的是中文名，搜索框里输的是英文类名：
 
-## 连线
+| 节点（搜索用的类名） | 一句话 |
+|---|---|
+| [UNet加载器](/nodes/UNETLoader/)（`UNETLoader`） | 读入会画画的模型文件 |
+| [加载CLIP](/nodes/CLIPLoader/)（`CLIPLoader`） | 读入读提示词的模型文件 |
+| [加载VAE](/nodes/VAELoader/)（`VAELoader`） | 读入还原图片的部件 |
+| [CLIP文本编码](/nodes/CLIPTextEncode/)（`CLIPTextEncode`），两个 | 把一段提示词变成条件；正向、负向各一个 |
+| [空Latent图像](/nodes/EmptyLatentImage/)（`EmptyLatentImage`） | 给一张空白的压缩小图当起点 |
+| [K采样器](/nodes/KSampler/)（`KSampler`） | 在小图上一步步把画面画出来 |
+| [VAE解码](/nodes/VAEDecode/)（`VAEDecode`） | 把压缩小图还原成能看的图 |
+| [保存图像](/nodes/SaveImage/)（`SaveImage`） | 把图存成 PNG |
+
+## 空白工作流
+
+从一张空白的开始，不碰官方模板。
+
+#### 第 1 步 点顶栏的「+」
+
+点工作流标签页右边的「+」。
+
+你会看到：多了一个叫 Unsaved Workflow 的新标签页，名字后面可能带 (2)、(3)，没关系。画布是空的。
+
+![l0-new-tab](figure:l0-new-tab)
+
+#### 第 2 步 按 `Ctrl+S`
+
+按 `Ctrl+S`，给这张工作流起名字。
+
+你会看到：弹出「保存工作流」对话框，输入框里预填着 Unsaved Workflow，而且已经全选了。
+
+![l0-save-dialog](figure:l0-save-dialog)
+
+#### 第 3 步 输入 `L0`，点「确认」
+
+输入 `L0`，点「确认」。
+
+你会看到：对话框消失，标签页的名字变成 L0。以后每搭一段就按一次 `Ctrl+S`。
+
+![l0-tab-renamed](figure:l0-tab-renamed)
+
+## 三个加载器
+
+Anima 是拆分模型，画画的、读提示词的、还原图片的是三个文件，各用一个加载器读进来。
+
+#### 第 4 步 双击画布中间的空白处
+
+在画布中间的空白处双击。
+
+你会看到：屏幕中间弹出一个搜索框，输入框里光标在闪，下面是一长串节点的列表。
+
+![l0-search-empty](figure:l0-search-empty)
+
+#### 第 5 步 输入 `UNETLoader`
+
+输入 `UNETLoader`。
+
+你会看到：列表只剩几条，第一条是「UNet加载器」。
+
+不对的话：一条都没有，看输入法是不是在中文状态。
+
+![l0-search-unetloader](figure:l0-search-unetloader)
+
+#### 第 6 步 按回车
+
+按回车，加的是第一条。
+
+你会看到：搜索框消失，一个 UNet加载器 节点贴在鼠标下面，鼠标动它也跟着动。
+
+![l0-node-follows-cursor](figure:l0-node-follows-cursor)
+
+#### 第 7 步 把节点移到画布左上角，点一下
+
+移动鼠标，把节点带到画布左上角，点一下。
+
+你会看到：节点停在那里，鼠标再动它也不动了。
+
+![l0-unet-placed](figure:l0-unet-placed)
+
+#### 第 8 步 点「UNet名称」下拉框，选 `anima-base-v1.0.safetensors`
+
+点节点上的「UNet名称」下拉框，选 `anima-base-v1.0.safetensors`。
+
+你会看到：下拉收起，框里显示 anima-base-v1.0.safetensors。
+
+不对的话：列表里没有这个文件，回[准备课](/lessons/00-01-setup/)把三个模型文件放好，放好后按 `R` 刷新。
+
+![l0-unet-dropdown](figure:l0-unet-dropdown)
+
+看节点右边那个薰衣草色的小圆点，它是输出端口，名字叫「模型」。这一课只有同色的端口才能连。节点底下的「显示高级输入」里还有一栏权重类型，保持默认不动。
+
+#### 第 9 步 加一个 加载CLIP，选好文件和类型
+
+在 UNet加载器 下方双击空白处，输入 `CLIPLoader`，回车，把节点放到 UNet加载器 正下方点一下。然后把「CLIP名称」选成 `qwen_3_06b_base.safetensors`，「类型」选成 `stable_diffusion`。
+
+你会看到：一个 加载CLIP 节点，两个下拉框分别是 qwen_3_06b_base.safetensors 和 stable_diffusion，右边有一个黄色的圆点。
+
+![l0-cliploader-values](figure:l0-cliploader-values)
+
+#### 第 10 步 加一个 加载VAE，选好文件
+
+同样再加一个：双击空白处，输入 `VAELoader`，回车，放到 加载CLIP 正下方点一下。然后把「vae名称」选成 `qwen_image_vae.safetensors`。
+
+你会看到：一个 加载VAE 节点，右边有一个玫瑰色的圆点。
+
+![l0-vaeloader-value](figure:l0-vaeloader-value)
+
+**三个文件各归各的加载器，选错了后面会报错或出乱图。** 现在画布上是这样：
+
+![l0-canvas-loaders](figure:l0-canvas-loaders)
+
+## 提示词编码
+
+提示词要先变成模型能读的东西，这一步交给 CLIP文本编码。正向一个，负向一个。
+
+**从输出圆点拖到空白处松手，是加下游节点最快的办法。**
+
+#### 第 11 步 按住 加载CLIP 右边的黄色圆点，拖到空白处松手
+
+把鼠标移到 加载CLIP 右边的黄色圆点上，按住左键往右拖，在空白处松手。
+
+你会看到：弹出一个搜索框，顶上多了一个带黄点的筛选标签「输入」，列表里只剩能接 CLIP 的节点。
+
+![l0-link-search](figure:l0-link-search)
+
+#### 第 12 步 输入 `CLIPTextEncode`，回车，把节点放到右边点一下
+
+输入 `CLIPTextEncode`，回车，把节点放到 加载CLIP 的右边点一下。
+
+你会看到：一个 CLIP文本编码 节点，一条黄线已经从 加载CLIP 连到它左边的 clip 圆点；放下之后线还在。
+
+![l0-textencode-connected](figure:l0-textencode-connected)
+
+#### 第 13 步 双击节点的标题
+
+双击节点的标题「CLIP文本编码」。
+
+你会看到：标题变成一个输入框，里面的字全选着。
+
+![l0-title-edit](figure:l0-title-edit)
+
+#### 第 14 步 输入 `Positive`，回车
+
+输入 `Positive`，回车。
+
+你会看到：节点改名成 Positive。
+
+![l0-renamed-positive](figure:l0-renamed-positive)
+
+#### 第 15 步 再加一个 CLIP文本编码，改名 `Negative`
+
+在 Positive 下方双击空白处，输入 `CLIPTextEncode`，回车，放到 Positive 正下方点一下。再双击它的标题，输入 `Negative`，回车。
+
+你会看到：第二个节点改名成 Negative，还没连线。
+
+![l0-negative-added](figure:l0-negative-added)
+
+#### 第 16 步 连 加载CLIP 到 Negative 的线
+
+从 加载CLIP 右边的黄色圆点按住左键，拖到 Negative 左边的黄色圆点上松手。
+
+你会看到：第二条黄线连上了。一个输出可以连到几个输入。
+
+不对的话：松手后弹出的是搜索框，不是连线。那是没对准圆点，线拖到了空白处。按 Esc 关掉搜索框，对准圆点重拖。
+
+![l0-link-clip-negative](figure:l0-link-clip-negative)
+
+![l0-canvas-encoded](figure:l0-canvas-encoded)
+
+## 起始画布
+
+#### 第 17 步 加一个 空Latent图像，把尺寸改成 1024
+
+在 Negative 右下方双击空白处，输入 `EmptyLatentImage`，回车，放到 Negative 下方点一下。点「宽度」的数字框，直接输入 `1024`，回车；「高度」同样。
+
+你会看到：空Latent图像 节点的 宽度、高度 两栏都是 1024，批量大小 是 1，右边一个粉色圆点。
+
+不对的话：数字接在了原来后面。先 `Ctrl+A` 全选，再输入。
+
+![l0-emptylatent-values](figure:l0-emptylatent-values)
+
+## 采样
+
+K采样器 是整条管线的心脏，六个参数都在它身上。先把四条线连上，再填参数。
+
+#### 第 18 步 加一个 K采样器
+
+在 空Latent图像 右边双击空白处，输入 `KSampler`，回车，放到 空Latent图像 的右边点一下。
+
+你会看到：K采样器 节点，左边四个输入圆点，右边一个粉色圆点，下面六栏参数。
+
+![l0-ksampler-added](figure:l0-ksampler-added)
+
+#### 第 19 步 连「模型」这条线
+
+从 UNet加载器 右边的薰衣草色圆点按住左键，拖到 K采样器 左边的「模型」圆点上松手。
+
+你会看到：一条薰衣草色的线连上了。
+
+![l0-link-model](figure:l0-link-model)
+
+#### 第 20 步 连「正面条件」这条线
+
+从 Positive 右边的橙色圆点按住左键，拖到 K采样器 的「正面条件」圆点上松手。
+
+你会看到：一条橙线连上了。
+
+![l0-link-positive](figure:l0-link-positive)
+
+#### 第 21 步 连「负面条件」这条线
+
+从 Negative 右边的橙色圆点按住左键，拖到 K采样器 的「负面条件」圆点上松手。
+
+你会看到：第二条橙线连上了。
+
+![l0-link-negative](figure:l0-link-negative)
+
+#### 第 22 步 连「Latent图像」这条线
+
+从 空Latent图像 右边的粉色圆点按住左键，拖到 K采样器 的「Latent图像」圆点上松手。
+
+你会看到：一条粉线连上了。K采样器 左边四个圆点都有线了。
+
+![l0-link-latent](figure:l0-link-latent)
+
+**种子固定的图才能复现，以后每一次对比都靠它。**
+
+#### 第 23 步 把种子改成 `42`
+
+点「种子」的数字框，输入 `42`，回车。
+
+你会看到：种子 一栏显示 42。
+
+![l0-seed-42](figure:l0-seed-42)
+
+#### 第 24 步 点种子框右边的按钮
+
+点种子框右边的按钮。
+
+你会看到：弹出一个写着「自动更新该值」的小面板，四项是 固定值 / 递增值 / 递减值 / 随机值。
+
+![l0-seed-fixed](figure:l0-seed-fixed)
+
+#### 第 25 步 选「固定值」
+
+在小面板里点「固定值」。
+
+你会看到：小面板收起，种子停在 42。以后每次运行它都不变。
+
+![l0-seed-fixed-done](figure:l0-seed-fixed-done)
+
+#### 第 26 步 填 K采样器 剩下的五栏
+
+照着图填：步数 `30`、cfg `4`、采样器名称 `euler`、调度器 `simple`、降噪 `1.00`。数字框点一下直接输，回车确认；下拉框点开选。
+
+你会看到：六栏从上到下是 42、30、4.0、euler、simple、1.00。
+
+![l0-ksampler-values](figure:l0-ksampler-values)
+
+![l0-canvas-sampler](figure:l0-canvas-sampler)
+
+## 解码与保存
+
+K采样器 出来的还是压缩小图，要还原成能看的图再存盘。
+
+#### 第 27 步 加一个 VAE解码
+
+在 K采样器 右边双击空白处，输入 `VAEDecode`，回车，放到 K采样器 的右边点一下。
+
+你会看到：VAE解码 节点，左边 Latent（粉）和 vae（玫瑰色）两个圆点，右边一个蓝色的「图像」圆点。
+
+![l0-vaedecode-added](figure:l0-vaedecode-added)
+
+#### 第 28 步 连 K采样器 到 VAE解码 的线
+
+从 K采样器 右边的粉色圆点按住左键，拖到 VAE解码 的「Latent」圆点上松手。
+
+你会看到：一条粉线连上了。
+
+![l0-link-ksampler-decode](figure:l0-link-ksampler-decode)
+
+#### 第 29 步 连 加载VAE 到 VAE解码 的线
+
+从 加载VAE 右边的玫瑰色圆点按住左键，拖到 VAE解码 的「vae」圆点上松手。
+
+你会看到：一条玫瑰色的线从左边横跨画布连上了。
+
+不对的话：拖不过去这么远。先用滚轮把画布缩小，连完再放大。
+
+![l0-link-vae-decode](figure:l0-link-vae-decode)
+
+#### 第 30 步 加一个 保存图像
+
+在 VAE解码 右边双击空白处，输入 `SaveImage`，回车，放到 VAE解码 的右边点一下。
+
+你会看到：保存图像 节点，左边一个蓝色的「图片」圆点，一栏「文件名前缀」写着 ComfyUI。
+
+![l0-saveimage-added](figure:l0-saveimage-added)
+
+#### 第 31 步 连 VAE解码 到 保存图像 的线
+
+从 VAE解码 右边的蓝色圆点按住左键，拖到 保存图像 的「图片」圆点上松手。
+
+你会看到：一条蓝线连上了。现在一共 9 个节点、9 条线。
+
+![l0-link-decode-save](figure:l0-link-decode-save)
+
+#### 第 32 步 把文件名前缀改成 `Anima/L0`
+
+点「文件名前缀」的文本框，`Ctrl+A` 全选，输入 `Anima/L0`，回车。
+
+你会看到：框里显示 Anima/L0。斜杠表示子文件夹，图会存进输出目录的 Anima/L0 里。
+
+![l0-filename-prefix](figure:l0-filename-prefix)
+
+按 `Ctrl+S` 存一下。
+
+![l0-pipeline](figure:l0-pipeline)
+
+**记住这条管线，后面每一级都是在它上面加节点。**
+
+## 正向与负向
+
+要填的全文都在这里，照抄就行。
+
+#### 第 33 步 把模板 A 粘进 Positive
+
+点 Positive 里的「文本」框，粘贴下面这段：
 
 ```
-①加载   UNETLoader(anima-base-v1.0, default) ───────────────────────MODEL──▶ KSampler.model
-        CLIPLoader(qwen_3_06b_base, type=stable_diffusion, device=default)
-        VAELoader(qwen_image_vae)
-②编码   CLIPLoader.CLIP ──▶ CLIPTextEncode(正向).clip  ──CONDITIONING──▶ KSampler.positive
-        CLIPLoader.CLIP ──▶ CLIPTextEncode(负向).clip  ──CONDITIONING──▶ KSampler.negative
-③画布   EmptyLatentImage(1024×1024, batch 1) ──LATENT──▶ KSampler.latent_image
-④采样   KSampler(seed 固定, steps 30, cfg 4, euler, simple, denoise 1)
-⑤解码   KSampler.LATENT ──▶ VAEDecode.samples      VAELoader.VAE ──▶ VAEDecode.vae
-⑥保存   VAEDecode.IMAGE ──▶ SaveImage(filename_prefix = "Anima/L0")
+masterpiece, best quality, score_7, newest, highres, safe,
+1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, standing, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field
 ```
 
-一共 9 个节点、9 条线。**记住这条管线，后面每一级都是在它上面插入或追加节点。**
+你会看到：文本框里填进了模板 A 的全部词。
 
-## 动手步骤
+![l0-positive-filled](figure:l0-positive-filled)
 
-1. 先按 `Ctrl+S` 存一个叫 `L0` 的工作流。
-2. 双击空白处，输入英文类名添加节点。输 `KSampler`、`VAEDecode` 这种类名一定能搜到。
-3. 从输出圆点拖到同色输入圆点。连下游最快的方式是从输出圆点拖线到空白处松手。弹出搜索框后选中节点，线就连好了。
-4. 把 K采样器 seed 控件右侧的选项设为 **fixed**。
-5. 填提示词。正向先用[提示词模板](/resources/prompt-templates/)里的 A（纯标签）跑一张，再换 B（自然语言）跑一张，seed 不动。
-6. 负向填模板默认那一串，见下一节的表。
-7. 按 `Ctrl+Enter` 运行。图出现在保存图像节点和 `ComfyUI/output/Anima/L0/`。
-8. 把输出的 PNG 拖回一个空白画布，工作流会原样还原。
+这段提示词长这样：
 
-搭完并出图后，把官方模板“Anima Base v1”拖进画布，双击子图。看看它和你搭的在节点、数值、连线上有什么不同，答案在下一课。
+![l0-prompt-breakdown](figure:l0-prompt-breakdown)
 
-## 参数与取值
+每个词管什么、正向怎么写，规则在[提示词基础](/lessons/01-03-prompt-basics/)。
+
+#### 第 34 步 把负向粘进 Negative
+
+点 Negative 里的「文本」框，粘贴下面这段：
+
+```
+worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia
+```
+
+你会看到：文本框里填进了负向的全部词。
+
+![l0-negative-filled](figure:l0-negative-filled)
+
+![l0-canvas-prompts](figure:l0-canvas-prompts)
+
+## 运行
+
+#### 第 35 步 点「运行」
+
+点画布上方 Run 栏里的「运行」。按 `Ctrl+Enter` 也一样。
+
+你会看到：Run 栏显示 1 个活动任务，K采样器 节点上出现一条进度条。
+
+![l0-running](figure:l0-running)
+
+#### 第 36 步 等进度条走完
+
+等进度条走完。
+
+你会看到：保存图像 节点里出现一张图，和下面这张一样。
+
+不对的话：出图全黑，是 vae 那条线没接，回第 29 步。报错的内容看右侧面板的「问题」页。
+
+![l0-expected](figure:l0-expected)
+
+#### 第 37 步 打开输出文件夹
+
+在文件管理器里打开输出目录下的 `Anima/L0` 文件夹。输出目录是 `ComfyUI/output/`；桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`。
+
+你会看到：一张 `L0_00001_.png`，再出一张序号加一。
+
+![l0-output-folder](figure:l0-output-folder)
+
+#### 第 38 步 点「+」再新建一张空白工作流
+
+点顶栏的「+」。
+
+你会看到：多了一个空白的 Unsaved Workflow 标签页，原来的 L0 标签页还在。
+
+![l0-new-tab](figure:l0-new-tab)
+
+#### 第 39 步 把 PNG 拖回画布
+
+切到新标签页，把 `L0_00001_.png` 拖到画布上。
+
+你会看到：画布上出现和刚才一样的 9 个节点、9 条线，参数都在。PNG 里存着工作流，这就是以后分享工作流的办法。
+
+![l0-png-restored](figure:l0-png-restored)
+
+## 练习
+
+下面每次只改一个地方，改完和页尾的对照图比一比。
+
+**一次只改一个变量。**
+
+#### 第 40 步 只把种子改成 `11`，再运行
+
+把 K采样器 的种子改成 `11`，点「运行」。
+
+你会看到：换了构图的一张图，和页尾「种子」组第一张一样。
+
+![l0-seed-11](figure:l0-seed-11)
+
+#### 第 41 步 只把种子改成 `88`，再运行
+
+把种子改成 `88`，点「运行」。
+
+你会看到：又换了一个构图，和页尾「种子」组第二张一样。
+
+![l0-seed-88](figure:l0-seed-88)
+
+#### 第 42 步 只把种子改成 `23`，再运行
+
+把种子改成 `23`，点「运行」。
+
+你会看到：第三个构图，和页尾「种子」组第三张一样。
+
+![l0-seed-23](figure:l0-seed-23)
+
+三张的提示词、尺寸、步数都没动，只有构图在变。种子决定从哪团噪声开始画。
+
+#### 第 43 步 把种子改回 `42`，只换提示词再运行
+
+把种子改回 `42`。删掉 Positive 里的文字，粘贴下面这段，点「运行」：
+
+```
+An anime illustration of a young woman with long black hair and amber eyes, standing under a cherry tree in full bloom.
+She wears a white sailor dress with a red ribbon, and petals drift around her in the wind.
+Warm afternoon sunlight falls on her face, and the background is soft and out of focus.
+```
+
+你会看到：还是樱花树下的水手服少女，光线变暖，画法更像动画截图。和页尾「提示词」组第二张一样。
+
+![l0-prompt-b](figure:l0-prompt-b)
+
+#### 第 44 步 用「生成扫描」记下三行种子记录
+
+打开[实验记录本](/tools/lab-log/)。在「生成扫描」里变量选 seed，取值填 `11, 88, 23`（逗号或换行分隔），点「生成扫描」。
+
+你会看到：表里多了三行，只有 seed 一列不同。
+
+![l0-lab-log](figure:l0-lab-log)
+
+#### 第 45 步 补上模板 B 那一行，写今日基线
+
+点「+ 新实验」再加一行：seed 填 `42`，提示词（摘要）列写“模板 B”。四行的 目的 与 结论 两列手写，文件名列写 `Anima/L0`。最后点「+ 今日基线」。
+
+你会看到：四行记录加一条今日基线，检查结果里没有红色。
+
+![l0-lab-log-rows](figure:l0-lab-log-rows)
+
+![l0-canvas-final](figure:l0-canvas-final)
+
+## 页尾速查
+
+### 参数与取值
 
 下表的数值都是起点值，用固定种子出过图、看过结果再改。
 
 | 参数 | 取值 | 说明 |
 |---|---|---|
 | 画布尺寸 | 1024×1024 起步 | 宽高都必须是 8 的倍数，这是节点限制。Anima 建议 16 的倍数：官方模板的 `ResolutionSelector.multiple=16`，kohya 的训练桶步长也是 16 |
-| `batch_size` | 1 | 同一批次里每张的噪声不同。调参时保持 1，省显存，结果也可控 |
-| `steps` | 30 | 30 够用，40 出成品 |
-| `cfg` | 4 | 甜点在 3 到 5 之间。画面过饱和、线条发硬，就是偏高了 |
-| 采样器 / 调度器 | `euler` / `simple`（模板默认）或 `er_sde`（作者默认） | 采样器会明显影响画风，下一阶段用对照图选 |
+| 批量大小 | 1 | 同一批次里每张的噪声不同。调参时保持 1，省显存，结果也可控 |
+| 步数 | 30 | 30 够用，40 出成品 |
+| cfg | 4 | 甜点在 3 到 5 之间。画面过饱和、线条发硬，就是偏高了 |
+| 采样器名称 / 调度器 | `euler` / `simple`（模板默认）或 `er_sde`（作者默认） | 采样器会明显影响画风，下一阶段用对照图选 |
+| 种子 | 42，选「固定值」 | 对照时不动它，找构图时再换 |
 | 正向 | 模板 A 或 B | 两种都试一次 |
-| 负向 | `worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia` | 模板默认 |
+| 负向 | 见第 34 步 | 模板默认 |
 
 三个版本完整的参数基线见[三版本参数基线](/resources/param-baseline/)。
 
-## 调参顺序
+### 常见问题
 
-先什么都不调，跑通。然后固定 seed，只换提示词跑 3 次，再只换 seed 跑 3 次，体会种子决定构图。这是“一次只改一个变量”的第一次练习。
-
-## 常见问题
-
-| 现象 | 原因 / 处理 |
-|---|---|
-| 三个加载器变成橙色、带“问题”角标 | 文件没下或放错目录，对照[准备课](/lessons/00-01-setup/)的目录表。放好后按 `R` |
-| 下拉里没有刚放进去的文件 | 按 `R` 刷新。子文件夹里的文件可能检测不到，手动在节点里选 |
-| 出图全黑 | `VAEDecode.vae` 没接 |
-| 显存不足 | 降到 768×1024 一类约 0.8 MP 的尺寸。`weight_dtype` 保持 default，Anima 以 bf16 为主，fp16 的显存估算系数反而更高 |
-| 出图重复人像 / 构图乱 | 分辨率保持在约 1 MP |
+| 现象 | 原因 / 处理 | 回到 |
+|---|---|---|
+| 三个加载器变成橙色、带“问题”角标 | 文件没下或放错目录，对照[准备课](/lessons/00-01-setup/)的目录表。放好后按 `R` | 第 8 步 |
+| 下拉里没有要选的文件 | 按 `R` 刷新。子文件夹里的文件可能检测不到，手动在节点里选 | 第 8 步 |
+| 搜索框里搜不到类名 | 输入法在中文状态，切到英文再输 | 第 5 步 |
+| 回车后节点一直跟着鼠标 | 它要你点一下才放下。把节点带到要放的位置，点一下空白处 | 第 7 步 |
+| 两个端口连不上 | 颜色不同就是类型不同。照第 19 步的图检查连的是不是那个圆点 | 第 19 步 |
+| 每次运行出的图都不一样 | 种子没固定。点种子框右边的按钮，选「固定值」 | 第 25 步 |
+| 出图全黑 | VAE解码 的 vae 没接 | 第 29 步 |
+| 出的图和课文里的不一样 | 先核对种子是不是 42 并选了「固定值」，再核对提示词是不是全文照抄 | 第 23 步 |
+| 显存不足 | 降到 768×1024 一类约 0.8 MP 的尺寸。权重类型保持默认，Anima 以 bf16 为主，fp16 的显存估算系数反而更高 | 第 17 步 |
+| 出图重复人像 / 构图乱 | 分辨率保持在约 1 MP | 第 17 步 |
+| 节点和课文里的图画得不一样 | 你看到的是传统画布节点。回[准备课](/lessons/00-01-setup/)把 Nodes 2.0 打开（设置里的 Modern Node Design 开关），再刷新页面 | 准备课 |
+| 点「运行」后右侧面板「问题」页有报错 | 看报错指向哪个节点，回到加那个节点的那一步重做 | 第 35 步 |
