@@ -20,17 +20,34 @@
  *   DESKTOP_CDP   设了就不另起 Chrome，改连 Comfy Desktop 的调试端口（Electron 带
  *                 --remote-debugging-port=<端口> 启动）。只有 setup-missing 用它：那张要的是 Desktop 自己的窗口。
  *                 实测 Desktop 和浏览器的界面几乎一样（见 comfyui skill §6 第 19 条）。
- *
+ *   COMFYUI_OUTPUT_DIR  ComfyUI 输出目录在 WSL 里的路径（默认 D:\Comfy-Desktop\ComfyUI-Shared\output）。l0-output-folder 按它列文件
+ *   COMFYUI_USER_DIR    ComfyUI 的 user/default 在 WSL 里的路径（默认 D:\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\user\default）。l0-tab-renamed 拍完删 workflows/L0.json
+ *   SITE_URL_LOCAL      站点 dev / preview 的地址（默认 http://127.0.0.1:4322）。l0-lab-log* 截的是站点自己的页面，要先把它跑起来
+ * *
  * Chrome 用独立的临时配置目录（Windows 的 %TEMP% 下），跑完即删：不碰平时用的浏览器，也不改
- * ComfyUI 的服务端状态。唯一的例外是 review-library：它把子图发布到节点库，会在 ComfyUI 的用户
- * 数据里留下一个 Anima T2T 蓝图（不想要就在 Desktop 的节点库里删掉）。
+ * ComfyUI 的服务端状态（comfy.settings.json、workflows/、subgraphs/ 每次跑完都与开跑前比对，不一致就报）。
+ * 例外有三处：review-library 把子图发布到节点库，会在用户数据里留下一个 Anima T2T 蓝图（不想要就在
+ * Desktop 的节点库里删掉）；l0-tab-renamed 走真实的保存流程，写到 workflows/L0.json，拍完由脚本删掉
+ * （服务端没有删除接口，直接删文件；目录用 COMFYUI_USER_DIR 指定）；真出图的几张在出图前 POST /free
+ * 清执行缓存（不卸模型）——同一张图刚跑过的话全部节点命中缓存，会瞬间完成、没有进度条。
  * l8-filenames 会真的跑 3 次放大（每次约 1 分钟），产物在 ComfyUI 的 output/Anima/ 下。
+ * l0-running / l0-seed-* / l0-prompt-b 要真出图（L0 每张约 30 秒），产物是 output/Anima/L0_00001_.png 起
+ * 的五张（输出目录用 COMFYUI_OUTPUT_DIR 指定）：l0-running 连着拍 l0-png-restored、l0-output-folder，
+ * l0-prompt-b 连着拍 l0-canvas-final，其余各自一次。
  *
- * 输出：figures-out/screens/<图 id>.png 与同目录 manifest.json（视口、前端版本、时间）。
- * 之后由 prepare-site.mjs 转 WebP 并把 src 写进 frontmatter。
+ * 01-01 的步骤图（l0-*）每张开头都 fresh()：重新打开页面、注入辅助函数，上一张留下的标签页、弹层、
+ * 标注都不串。弹层（搜索框、下拉、种子菜单、保存对话框）用 CDP 原生输入触发（Page.click / key /
+ * insertText，和学习者的动作一样），静态画面（节点、数值、连线）照旧用 app.loadGraphData 摆。
+ *
+ * 调试：
+ *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
+ *   SHOT_DEBUG=1 node scripts/figures/screenshots.mjs --only <id>   # 额外存一份整屏 <id>.full.png 并画出裁剪框
+ *
+ * 输出：figures-out/screens/<图 id>.png 与同目录 manifest.json（视口、前端版本、时间；每次跑完比对服务端
+ * comfy.settings.json、workflows/、subgraphs/ 与开跑前是否一致）。之后由 prepare-site.mjs 转 WebP 并把 src 写进 frontmatter。
  */
 import { spawn, spawnSync, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,7 +64,8 @@ const DRY = process.argv.includes('--dry');
 const DPR = 2;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const die = (msg) => { console.error(msg); process.exit(1); };
+/** 出错退出前先把自己起的无头 Chrome 和临时配置目录清掉（Ctrl+C 也一样，见下面的 SIGINT） */
+const die = (msg) => { console.error(msg); cleanupSync(); process.exit(1); };
 
 // ---------- Chrome / CDP ----------
 const winToWsl = (p) => {
@@ -63,14 +81,25 @@ async function freePort(start) {
   die(`找不到空闲端口（${start} 起）`);
 }
 
+/** 按命令行参数只杀用这个临时目录的无头 Chrome（上次没退干净的那些；-EncodedCommand 免去引号转义） */
+function killStrayChrome() {
+  const ps = `Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Where-Object { \$_.CommandLine -match 'anima-course-shots' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+  spawnSync('powershell.exe', ['-NoProfile', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { stdio: 'ignore', cwd: '/mnt/c' });
+}
+/** 同步清场：die() 和 Ctrl+C 用。正常路径走 closeBrowser() */
+function cleanupSync() {
+  try { killStrayChrome(); } catch { /* 没装 PowerShell 也只能这样 */ }
+  if (PROFILE_WSL) { try { rmSync(PROFILE_WSL, { recursive: true, force: true }); } catch { /* 已经不在了 */ } }
+}
+process.on('SIGINT', () => { cleanupSync(); process.exit(130); });
+for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, (e) => { console.error(ev, e?.message || e); cleanupSync(); process.exit(1); });
+
 async function launchChrome(port, width, height) {
   if (!existsSync(CHROME)) die(`找不到 Chrome：${CHROME}（用 CHROME_EXE 指定）`);
   const winTemp = execSync('cmd.exe /c echo %TEMP%', { encoding: 'utf8', cwd: '/mnt/c' }).trim();
   const profileWin = `${winTemp}\\anima-course-shots`;
   PROFILE_WSL = winToWsl(profileWin);
-  // 上次没退干净的无头 Chrome 会占着这个目录：按命令行参数只杀用这个临时目录的（-EncodedCommand 免去引号转义）
-  const ps = `Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Where-Object { \$_.CommandLine -match 'anima-course-shots' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force -ErrorAction SilentlyContinue }`;
-  spawnSync('powershell.exe', ['-NoProfile', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { stdio: 'ignore', cwd: '/mnt/c' });
+  killStrayChrome();
   await sleep(500);
   rmSync(PROFILE_WSL, { recursive: true, force: true });
   const args = [
@@ -88,7 +117,7 @@ async function launchChrome(port, width, height) {
 }
 
 class Page {
-  constructor(wsUrl) { this.wsUrl = wsUrl; this.id = 0; this.pending = new Map(); }
+  constructor(wsUrl) { this.wsUrl = wsUrl; this.id = 0; this.pending = new Map(); this.listeners = new Set(); }
   async connect() {
     this.ws = new WebSocket(this.wsUrl);
     await new Promise((res, rej) => {
@@ -102,24 +131,48 @@ class Page {
         this.pending.delete(m.id);
         m.error ? rej(new Error(`${m.error.message} ${m.error.data || ''}`)) : res(m.result);
       }
+      if (m.method) for (const fn of this.listeners) fn(m.method, m.params);
     });
   }
-  send(method, params = {}) {
+  /** 等一个 CDP 事件（如 Page.loadEventFired）。要先调再触发，免得错过 */
+  waitForEvent(method, timeoutMs = 30000) {
+    return new Promise((res, rej) => {
+      const fn = (name, params) => { if (name !== method) return; this.listeners.delete(fn); clearTimeout(timer); res(params); };
+      const timer = setTimeout(() => { this.listeners.delete(fn); rej(new Error(`等 CDP 事件 ${method} 超时`)); }, timeoutMs);
+      this.listeners.add(fn);
+    });
+  }
+  /** 带超时的 CDP 调用。探测时全量连跑挂过一次（Page.navigate 之后紧接 Runtime.evaluate，某条调用没有返回，原因没定位），
+   *  超时把它变成一个能 Catch 的错误，不至于让整个进程卡死 */
+  send(method, params = {}, timeoutMs = 30000) {
     return new Promise((res, rej) => {
       const i = ++this.id;
-      this.pending.set(i, { res, rej });
-      this.ws.send(JSON.stringify({ id: i, method, params }));
+      const timer = setTimeout(() => { this.pending.delete(i); rej(new Error(`CDP ${method} ${timeoutMs / 1000} 秒没有返回`)); }, timeoutMs);
+      this.pending.set(i, { res: (v) => { clearTimeout(timer); res(v); }, rej: (e) => { clearTimeout(timer); rej(e); } });
+      try { this.ws.send(JSON.stringify({ id: i, method, params })); } catch (e) { clearTimeout(timer); this.pending.delete(i); rej(e); }
     });
   }
-  async evaluate(expr) {
-    const r = await this.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error('页面脚本出错：' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
-    return r.result.value;
+  /** retries 只给没有副作用的表达式用（等页面就绪、读状态）；超时了重发一次，迟到的回复按 id 对不上会被丢掉 */
+  async evaluate(expr, { retries = 0, timeoutMs = 30000 } = {}) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const r = await this.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }, timeoutMs);
+        if (r.exceptionDetails) throw new Error('页面脚本出错：' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+        return r.result.value;
+      } catch (e) {
+        if (attempt >= retries || !/没有返回/.test(e.message)) throw e;
+      }
+    }
   }
   /** 调页面里的辅助函数（见 P）：window.__shot.<name>(...args) */
   call(name, ...args) { return this.evaluate(`window.__shot[${JSON.stringify(name)}](${args.map((a) => JSON.stringify(a)).join(',')})`); }
-  async viewport(width, height) {
-    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: DPR, mobile: false });
+  /** 视口与像素比（默认 DPR；实验记录本那两张在 FIGURES 里给 dpr: 1） */
+  /** 导航：Page.navigate 偶尔永远不返回（Chrome 的毛病），所以不等它的回复，靠 load 事件确认导航完成 */
+  async navigate(url) {
+    this.send('Page.navigate', { url }, 15000).catch((e) => console.log(`  （Page.navigate 没有返回，忽略：${e.message}）`));
+  }
+  async viewport(width, height, dpr = DPR) {
+    await this.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: false });
     await sleep(700);
   }
   /**
@@ -158,6 +211,51 @@ class Page {
       if (String(text).startsWith('__shot')) console.log('  [page]', String(text).replace('__shot ', ''));
     });
   }
+  // ---- CDP 原生输入：走浏览器的输入管线，页面收到的是 isTrusted 的事件，和点鼠标 / 敲键盘一样 ----
+  mouse(type, x, y, extra = {}) {
+    return this.send('Input.dispatchMouseEvent', { type, x: Math.round(x), y: Math.round(y), button: 'none', pointerType: 'mouse', ...extra });
+  }
+  /** 点击：clickCount=2 且 button='left' 时浏览器会补 dblclick */
+  async click(x, y, { button = 'left', clickCount = 1, modifiers = 0, delay = 40 } = {}) {
+    await this.mouse('mouseMoved', x, y, { button: 'none', modifiers });
+    await this.mouse('mousePressed', x, y, { button, clickCount, modifiers });
+    await sleep(delay);
+    await this.mouse('mouseReleased', x, y, { button, clickCount, modifiers });
+  }
+  async doubleClick(x, y, gap = 60) {
+    await this.click(x, y, { clickCount: 1 });
+    await sleep(gap);
+    await this.click(x, y, { clickCount: 2 });
+  }
+  /** 从 (from.x, from.y) 按住左键拖到 (to.x, to.y) 松手。按下后要等 ≥ 100 ms 再动：立刻移动只算一次点击 */
+  async drag(from, to, { steps = 14, settle = 140 } = {}) {
+    await this.mouse('mouseMoved', from.x, from.y);
+    await this.mouse('mousePressed', from.x, from.y, { button: 'left', clickCount: 1 });
+    await sleep(settle);
+    for (let i = 1; i <= steps; i++) {
+      await this.mouse('mouseMoved', from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps, { button: 'left', buttons: 1 });
+      await sleep(25);
+    }
+    await sleep(120);
+    await this.mouse('mouseReleased', to.x, to.y, { button: 'left', clickCount: 1 });
+  }
+  /** key：'Escape' / 'Enter' / 's'；ctrl / shift / alt 为真时同时带 modifiers 位和按下的事件 */
+  async key(key, { ctrl = false, shift = false, alt = false } = {}) {
+    const KEYS = { Escape: { code: 'Escape', vk: 27 }, Enter: { code: 'Enter', vk: 13, text: '\r' }, Tab: { code: 'Tab', vk: 9 }, Backspace: { code: 'Backspace', vk: 8 }, Delete: { code: 'Delete', vk: 46 }, ArrowUp: { code: 'ArrowUp', vk: 38 }, ArrowDown: { code: 'ArrowDown', vk: 40 } };
+    const k = KEYS[key] || { code: /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key, vk: key.toUpperCase().charCodeAt(0), text: key };
+    const modifiers = (alt ? 1 : 0) | (ctrl ? 2 : 0) | (shift ? 8 : 0);
+    const base = { key, code: k.code, windowsVirtualKeyCode: k.vk, nativeVirtualKeyCode: k.vk, modifiers };
+    if (ctrl) await this.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, modifiers });
+    if (shift) await this.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16, modifiers });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, ...(k.text && !ctrl ? { text: k.text, unmodifiedText: k.text } : {}) });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+    if (shift) await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16 });
+    if (ctrl) await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17 });
+  }
+  /** 往当前焦点的输入框里插字（等价于输入法上屏；Vue 的 v-model 也能收到 input 事件）。全选后插字就是替换 */
+  insertText(text) { return this.send('Input.insertText', { text }); }
+  /** 把鼠标挪开，免得悬停提示入镜（新标签页会弹在鼠标下面） */
+  async parkMouse(x, y) { await this.mouse('mouseMoved', x, y); await sleep(350); }
   close() { this.ws.close(); }
 }
 
@@ -198,11 +296,19 @@ const P = {
     await app.loadGraphData(json, true, true, null, { showMissingNodesDialog: false, showMissingModelsDialog: false });
     await P.wait(800);
     const ws = app.extensionManager.workflow;
+    // 先改名再关别的标签页：关标签页会切换活动标签页，改在前面才稳。改完读回来核对，没改上就再试
+    if (name) {
+      for (let i = 0; i < 3; i++) {
+        const act = ws.activeWorkflow;
+        try { ws.renameWorkflow(act, name); } catch { /* 改不了标签名不影响截图 */ }
+        await P.wait(300);
+        if ((ws.activeWorkflow?.path || ws.activeWorkflow?.name || '').includes(name)) break;
+      }
+    }
     const act = ws.activeWorkflow;
     for (const w of [...ws.workflows]) {
       if (w !== act && String(w.path || w.name || '').startsWith('workflows/')) await ws.closeWorkflow(w, true);
     }
-    if (name && act) { try { ws.renameWorkflow(act, name); } catch { /* 改不了标签名不影响截图 */ } }
     await P.wait(400);
     return { nodes: app.graph._nodes.length, name: act?.path || act?.name };
   },
@@ -230,7 +336,7 @@ const P = {
     P.hide(document.querySelector('.litegraph-minimap'));
     document.querySelectorAll('.p-toast').forEach((e) => e.remove());
     await P.wait(400);
-    return { queueOpen };
+    return { queueOpen, found: !!clear };
   },
   /** 临时藏掉一个元素（记下来，resetUi 时恢复） */
   hide(el) {
@@ -545,6 +651,101 @@ const P = {
     if (!r.prompt_id) throw new Error(`POST /prompt 没返回 prompt_id：${text.slice(0, 300)}`);
     return { prompt_id: r.prompt_id };
   },
+
+  // ---- 读界面元素的位置（Nodes 2.0 的节点是 DOM：[data-node-id]、[data-widget-name]、data-testid）----
+  /** DOMRect 经 JSON 序列化会变成空对象，一律拷成普通对象 */
+  rect(el) { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; },
+  /** 选择器或元素 → 矩形（没命中返回 null） */
+  domRect(sel) { return P.rect(typeof sel === 'string' ? document.querySelector(sel) : sel); },
+  /** 选择器或元素 → 中心点 */
+  center(sel) { const r = P.domRect(sel); return r ? { ...r, x: r.x + r.w / 2, y: r.y + r.h / 2 } : null; },
+  nodeEl(id) { return document.querySelector(`[data-node-id="${id}"]`); },
+  nodeRect(id) { return P.rect(P.nodeEl(id)); },
+  titleRect(id) { return P.rect(P.nodeEl(id)?.querySelector('[data-testid="node-title"]')); },
+  /** 节点上某个控件的矩形 */
+  widgetRect(id, name) { return P.rect(P.nodeEl(id)?.querySelector(`[data-widget-name="${name}"]`)); },
+  /** 端口圆点：key 形如 "10-out-0"（节点 id、输出口 / 输入口、第几个） */
+  slotRect(id, key) { return P.rect(P.nodeEl(id)?.querySelector(`[data-testid="slot-dot"][data-slot-key="${key}"]`) || document.querySelector(`[data-testid="slot-dot"][data-slot-key="${key}"]`)); },
+  /** 按文字或 aria-label 找按钮 / 菜单项（正则） */
+  byText(re, scope = document, sel = 'button, [role=menuitem], [role=option], label, a, span') {
+    return [...scope.querySelectorAll(sel)].find((e) => re.test((e.innerText || '').trim()) || re.test(e.getAttribute('aria-label') || '')) || null;
+  },
+  /** 当前页面上可见的弹层：对话框 / 菜单 / 下拉，每条带 via（哪个选择器命中）、矩形、文字摘要 */
+  overlays() {
+    const vis = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+    const sel = ['[role=dialog]', '.p-dialog', '.p-dialog-mask', '.comfy-modal', '.litecontextmenu', '.p-contextmenu', '[role=menu]', '[data-reka-popper-content-wrapper]', '[data-radix-popper-content-wrapper]', '[role=listbox]'];
+    const out = [];
+    for (const s of sel) for (const el of document.querySelectorAll(s)) {
+      if (!vis(el) || out.find((o) => o.el === el)) continue;
+      out.push({ el, via: s, tag: el.tagName, testid: el.getAttribute('data-testid') || '', text: (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 160), rect: P.rect(el) });
+    }
+    for (const o of out) delete o.el;
+    return out;
+  },
+  /** 等一个文字 / via / testid 匹配正则（传源码串）的弹层出现；超时返回 null。出现后再等两帧，让动画走完 */
+  async waitOverlay(source, timeoutMs = 4000, flags = '') {
+    const re = new RegExp(source, flags);
+    const t0 = Date.now();
+    let hit = null;
+    while (Date.now() - t0 < timeoutMs) {
+      hit = P.overlays().find((o) => re.test(`${o.via} ${o.testid} ${o.text}`)) || null;
+      if (hit) break;
+      await P.wait(100);
+    }
+    if (hit) { await P.nextFrame(); await P.wait(200); }
+    return hit;
+  },
+  /** 新版搜索框（NodeSearchBoxImpl V2）是一个 [role=dialog] */
+  searchBox() {
+    const ds = [...document.querySelectorAll('[role=dialog]')].filter((d) => d.getBoundingClientRect().height > 100);
+    const d = ds.find((d) => /搜索|search/i.test(d.innerText)) || null;
+    if (!d) return null;
+    const inp = d.querySelector('input');
+    const rows = [...d.querySelectorAll('[data-testid=result-item]')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => ({ text: e.innerText.trim().replace(/\s+/g, ' ').slice(0, 60), rect: P.rect(e) }));
+    return { rect: P.rect(d), text: d.innerText.trim().replace(/\s+/g, ' ').slice(0, 200), inputValue: inp?.value ?? null, placeholder: inp?.placeholder ?? null, input: P.rect(inp), inputFocused: !!inp && document.activeElement === inp, rows };
+  },
+  /** 视口摆位：让图坐标 anchorGraph 落在视口点 anchorScreen 上（scale 固定）。像素 = (图坐标 + ds.offset) × ds.scale */
+  place(scale, anchorGraph, anchorScreen) {
+    const r = app.canvas.canvas.getBoundingClientRect();
+    app.canvas.ds.scale = scale;
+    app.canvas.ds.offset = [(anchorScreen[0] - r.left) / scale - anchorGraph[0], (anchorScreen[1] - r.top) / scale - anchorGraph[1]];
+    app.canvas.setDirty(true, true);
+    return true;
+  },
+  /** 页面刚打开时自带的那个 Unsaved Workflow 标签页是开着的；返回顶栏标签页的名字列表 */
+  /** 顶栏上看得见的标签页（前端还会在后台预载用户上次打开的工作流，它不算） */
+  tabs() { return [...document.querySelectorAll('[data-testid="workflow-tab"]')].map((e) => (e.innerText || '').trim()); },
+  /** 收拾成「页面刚打开」的样子：只剩一张空白的 Unsaved Workflow。前端在 vueAppReady 之后才把上次开着的工作流恢复成标签页
+   *  （用户上次打开的那张会成为当前标签页，上一张图留下的临时标签页也会回来），所以先等标签页集合稳定；当前标签页上有节点就点「+」
+   *  新建一张空白的，再把其余的关掉。返回剩下的标签页数和当前图里的节点数 */
+  async ensureBlankTab() {
+    const ws = app.extensionManager.workflow;
+    const tabs = () => ws.workflows.filter((w) => !String(w.path || w.name || '').startsWith('subgraphs/'));
+    // 等顶栏的标签页出现并且连续两次一致（默认那张 Unsaved Workflow 也要等它挂上）
+    let last = null;
+    for (let i = 0; i < 50; i++) {
+      const t = JSON.stringify(P.tabs());
+      if (t !== '[]' && t === last) break;
+      last = t;
+      await P.wait(200);
+    }
+    if (!P.tabs().length) throw new Error('页面打开 10 秒后顶栏还没有标签页');
+    if (app.graph._nodes.length > 0) {
+      const plus = [...document.querySelectorAll('button')].find((b) => /空白工作流|blank/i.test((b.getAttribute('aria-label') || '') + b.title));
+      if (!plus) throw new Error('顶栏没找到「创建空白工作流」按钮');
+      plus.click();
+      await P.wait(900);
+    }
+    for (let round = 0; round < 4; round++) {
+      for (const w of [...tabs()]) {
+        if (w !== ws.activeWorkflow) await ws.closeWorkflow(w, { warnIfUnsaved: false });
+      }
+      await P.wait(500);
+      if (P.tabs().length === 1) break;
+    }
+    await P.wait(300);
+    return { tabs: P.tabs(), background: tabs().filter((w) => w !== ws.activeWorkflow).map((w) => w.path || w.name), nodes: app.graph._nodes.length };
+  },
 };
 
 /** 把 P 注入页面：简写方法 toString() 自带名字，拼成 `key: function name(...) {}`；箭头函数原样 */
@@ -564,6 +765,157 @@ function padRect(rect, margin, vw, vh, min = { x: 0, y: 0 }) {
   const x = clamp(rect.x - margin, min.x, vw), y = clamp(rect.y - margin, min.y, vh);
   return { x, y, width: clamp(rect.x + rect.w + margin, 0, vw) - x, height: clamp(rect.y + rect.h + margin, 0, vh) - y };
 }
+
+// ---------- 近景：裁剪与标注（01-01 的步骤图） ----------
+/** 几个矩形的并集 */
+/** rects 结果里若是 { row, ctrl } 这种成对的，摊平 */
+const flatten = (r) => Object.values(r).flatMap((v) => (v && v.row ? [v.row, v.ctrl] : [v]));
+function union(...rects) {
+  const rs = rects.filter(Boolean);
+  if (!rs.length) return null;
+  const x0 = Math.min(...rs.map((r) => r.x)), y0 = Math.min(...rs.map((r) => r.y));
+  const x1 = Math.max(...rs.map((r) => r.x + r.w)), y1 = Math.max(...rs.map((r) => r.y + r.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+/** 以 rect 为中心裁一块至少 minW×minH 的近景，四周外扩 pad，夹在视口内 */
+function cropAround(rect, { pad = 120, minW = 900, minH = 600 } = {}, [vw, vh]) {
+  if (!rect) return { x: 0, y: 0, width: vw, height: vh };
+  const w = Math.max(rect.w + pad * 2, minW), h = Math.max(rect.h + pad * 2, minH);
+  const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
+  const x = clamp(cx - w / 2, 0, Math.max(0, vw - w)), y = clamp(cy - h / 2, 0, Math.max(0, vh - h));
+  return { x: Math.round(x), y: Math.round(y), width: Math.round(Math.min(w, vw - x)), height: Math.round(Math.min(h, vh - y)) };
+}
+/** 编号圆点，压在 (x, y) 上 */
+const pin = (x, y, text, color = C.blue) => ({ kind: 'pin', x: x - 18, y: y - 18, text, color });
+/** 编号圆点贴在矩形旁边：left / right 放在那一侧的外面，不盖住控件上的字；center 压在中心 */
+function pinBeside(r, text, color = C.blue, side = 'left') {
+  if (!r) throw new Error(`标注 ${text}：没找到要标的元素`);
+  const cy = r.y + r.h / 2;
+  if (side === 'left') return pin(r.x - 32, cy, text, color);
+  if (side === 'right') return pin(r.x + r.w + 32, cy, text, color);
+  return pin(r.x + r.w / 2, cy, text, color);
+}
+/** 中文标注块：主句 + 可选副标题 */
+const label = (x, y, text, color = C.blue, sub) => ({ kind: 'label', x, y, text, color, sub });
+
+// ---------- 服务端状态：开跑前 / 跑完后比对（设置、workflows/、subgraphs/） ----------
+async function snapshotServer() {
+  const get = async (p) => (await fetch(`${COMFY}${p}`)).json();
+  const [settings, workflows, subgraphs] = await Promise.all([get('/api/userdata/comfy.settings.json'), get('/api/userdata?dir=workflows&recurse=true&split=false'), get('/api/userdata?dir=subgraphs&recurse=true&split=false')]);
+  return { settings, workflows, subgraphs };
+}
+/** 01-01 的步骤图每张开头都来一遍：重新打开页面、注入辅助函数。先等 load 事件再求值：导航刚开始时求值会落在旧页面上，
+ *  或者在执行上下文切换时没有返回（探测里那次卡死多半是这个）。 */
+async function fresh(page, [vw, vh]) {
+  await page.viewport(vw, vh);
+  const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+  await page.navigate(`${COMFY}/`);
+  await loaded;
+  await page.evaluate(`(${fnSource(P.waitApp)})()`, { retries: 3, timeoutMs: 20000 });
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await page.evaluate(`(() => { const P = ${pageSource()}; window.__shot = P; window.__shotDebug = ${DEBUG_LEVEL}; return true; })()`);
+  const st = await page.call('ensureBlankTab');
+  if (st.tabs.length !== 1 || st.nodes !== 0) throw new Error('页面收拾完不是「一张空白标签页」：' + JSON.stringify(st));
+  await hideOverlays(page);
+}
+/** 藏浮层，直到任务队列浮层真的不见了。它是延迟挂载的（开跑后一两秒才出现），开头那一次不一定扑得到，
+ *  而它正好盖在画布中间偏右，不清掉的话双击、拖线松手都落在它上面 */
+async function hideOverlays(page, waitMs = 3500) {
+  const t0 = Date.now();
+  let found = false;
+  while (Date.now() - t0 < waitMs) {
+    const r = await page.call('cleanUi');
+    if (r.found) { found = true; if (!r.queueOpen) break; }
+    await sleep(250);
+  }
+  if (!found) console.log('\n  （任务队列浮层没出现，或没找到「清除已执行」按钮）');
+}
+/** 弹层那几张（不载入工作流）截图前的收拾：藏浮层、收起右侧面板、取消选中 */
+async function tidy(page, { panel = false } = {}) {
+  await hideOverlays(page);
+  await page.call('rightPanel', panel);
+  await page.call('deselect');
+  await page.call('nextFrame');
+}
+/** 摆一张静态画面：载入工作流（开新标签页、关掉旧的）、藏浮层、收起右侧面板、取消选中 */
+async function stage(page, wf, name, { panel = false } = {}) {
+  const loaded = await page.call('load', wf, name);
+  await hideOverlays(page);
+  await page.call('rightPanel', panel);
+  await page.call('deselect');
+  await page.call('nextFrame');
+  return loaded;
+}
+
+// ---------- 01-01 步骤图的通用取景 ----------
+const VP = [1600, 1000], VP_WIDE = [2100, 1000];
+/** 图坐标 (0, 10)（L0 布局最上面的节点）落在视口的这里；scale 1，节点上的字和实际大小一致 */
+const ANCHOR = [[0, 10], [150, 120]];
+const CANVAS_MIN = { x: 56, y: 44 }; // 整幅画布从左侧栏右缘、标签栏下缘开始截
+/** 在页面里用 P 的辅助函数读一组矩形：`{ ks: P.nodeRect(31), dot: P.slotRect(10, '10-out-0') }` */
+const rects = (page, expr) => page.evaluate(`(() => { const P = window.__shot; return ${expr}; })()`);
+/** 近景：摆好画面，按 rectExpr 收集矩形，并集外扩 pad、不小于 minW×minH */
+async function closeUp(page, wf, name, rectExpr, { pad = 100, minW = 900, minH = 600, vw = VP, panel = false, scale = 1, anchor = ANCHOR } = {}) {
+  await stage(page, wf, name, { panel });
+  await page.call('place', scale, ...anchor);
+  await page.call('nextFrame');
+  const r = await rects(page, rectExpr);
+  return { r, clip: cropAround(union(...flatten(r)), { pad, minW, minH }, vw) };
+}
+/** 整幅画布的裁剪框：从左侧栏右缘 / 标签栏下缘起，到画布右缘；高度至少 900 */
+const canvasClip = (all) => {
+  const x = CANVAS_MIN.x, y = Math.max(CANVAS_MIN.y, all.y - 120);
+  const y1 = Math.min(VP_WIDE[1], Math.max(all.y + all.h + 120, y + 900));
+  return { x, y, width: VP_WIDE[0] - x, height: y1 - y };
+};
+/** 整幅画布：视口 2100×1000，9 节点布局 scale 1 放得下；从左侧栏右缘 / 标签栏下缘起截到画布右缘，高度至少 900，顶上 Run 栏完整入镜 */
+async function canvasView(page, wf, name, rectExpr, scale = 1, anchor = ANCHOR) {
+  await stage(page, wf, name);
+  await page.call('place', scale, ...anchor);
+  await page.call('nextFrame');
+  const r = await rects(page, rectExpr);
+  return { r, clip: canvasClip(union(...flatten(r))) };
+}
+const shot = (page, clip, id, annotations = []) => page.call('annotate', annotations).then(() => page.call('nextFrame')).then(() => page.capture(clip, id));
+/** 截图前的收束：在空白画布上点一下（焦点离开刚才点过的按钮，否则它的悬停 / 焦点提示会回来；节点也取消选中，四角手柄消失），
+ *  鼠标停在那里，等弹层（含悬停提示）都没了 */
+async function settle(page, x = 700, y = 820) {
+  await page.click(x, y);
+  await page.call('deselect');
+  await page.parkMouse(x, y);
+  for (let i = 0; i < 10 && (await page.call('overlays')).length; i++) { await page.parkMouse(x + 30, y); await sleep(200); }
+  await page.call('nextFrame');
+  return page.call('overlays');
+}
+/** 标注：编号贴在控件行 / 按钮的左边或右边，不盖住字；小按钮上方 */
+/** 控件行的标注：框住行里的控件，编号贴在行的左边（不盖住界面上的字） */
+const rowPin = ({ row, ctrl }, text, color = C.blue) => [{ kind: 'box', x: ctrl.x - 2, y: ctrl.y - 2, w: ctrl.w + 4, h: ctrl.h + 4, color }, pinBeside(row, text, color, 'left')];
+const dotPin = (r, text, color = C.blue, side = 'right') => pinBeside(r, text, color, side);
+const abovePin = (r, text, color = C.blue) => pin(r.x + r.w / 2, r.y - 20, text, color);
+
+// ---------- 01-01 步骤图：页面里读矩形的表达式 ----------
+const valCtrl = (id) => `P.domRect('[data-node-id="${id}"] [data-widget-name="seed"] button[data-testid=value-control]')`;
+const N = (id) => `P.nodeRect(${id})`;
+/** 控件行：row 是整行，ctrl 是行里的输入框 / 下拉按钮（框它） */
+const W = (id, name) => `(() => { const el = P.nodeEl(${id})?.querySelector('[data-widget-name="${name}"]'); return { row: P.rect(el), ctrl: P.rect(el?.querySelector('input, textarea, button[role=combobox]')) }; })()`;
+const S = (key) => `P.slotRect(${key.split('-')[0]}, '${key}')`;
+/** 9 个节点都在、连线可增减的 L0（解码与保存段起用）。prompts：PROMPTS.positive / negative；ks：K采样器的值；prefix：保存图像的文件名前缀 */
+function l0All({ prompts = { 20: [''], 21: [''] }, ks = KS_FINAL, prefix = 'ComfyUI', ...rest } = {}) {
+  return l0Stage(L0_UP_TO.all, { ...rest, values: { 10: [UNET_BASE, 'default'], 20: prompts[20], 21: prompts[21], 30: [1024, 1024, 1], 31: ks, 33: [prefix] } });
+}
+/** 几种数据类型在画布上的实际颜色（和 l0-pipeline 图例同一个来源） */
+async function typeColors(page, types) { const out = {}; for (const t of types) out[t] = await page.call('typeColor', t); return out; }
+/** 两个端口之间的连线：编号 ① 在输出圆点外、② 在输入圆点外，裁剪框是两个节点的并集 */
+/** 两个端口之间的连线：编号 ① 在输出圆点外、② 在输入圆点外，用画布上这种类型的实际颜色；裁剪框是两个节点的并集 */
+async function linkShot(page, id, outKey, inKey, type, wf, opts = {}) {
+  const { r, clip } = await closeUp(page, wf, 'Unsaved Workflow', `{ a: ${N(outKey.split('-')[0])}, b: ${N(inKey.split('-')[0])}, out: ${S(outKey)}, inn: ${S(inKey)} }`, { pad: 90, ...opts });
+  const color = await page.call('typeColor', type);
+  return shot(page, clip, id, [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')]);
+}
+/** 1600 宽的视口放不下右半边时，把摆位锚点挪到右边的节点上（左边的节点出不了镜没关系，裁剪框只围住要看的） */
+const ANCHOR_KS = [[880, 10], [300, 120]]; // K采样器 的左上角在 (300, 120)
+const ANCHOR_DEC = [[1260, 10], [160, 120]]; // VAE解码 的左上角在 (160, 120)
+const ANCHOR_SAVE = [[1540, 10], [300, 120]]; // 保存图像 的左上角在 (300, 120)
 /** 把一段 HTML 排成一页再整页截掉（拼对照图、目录树这类） */
 async function compose(page, html, width) {
   await page.send('Page.navigate', { url: 'about:blank' });
@@ -597,6 +949,48 @@ const L0 = (compact) => {
   if (compact) for (const n of wf.nodes) if (L0_POS[n.id]) n.pos = L0_POS[n.id];
   return wf;
 };
+
+/** 01-01 的 L0 在某一步的样子：按节点取子集，两端节点都在的连线留下；布局和 l0-pipeline 一样（L0_POS）。
+ *  values：节点 id → widgets_values；sizes：节点 id → [w, h] */
+/** 课文第 33 / 34 / 43 步里要粘贴的全文（和 01-01 的代码块一字不差，含换行） */
+/** 两段都写成一行：换行会被分词器当成一个词，出图就和页尾的对照图不一样了（2026-11-28 实测） */
+const L0_PROMPT_A = 'masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, standing, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field';
+const L0_PROMPT_B = 'An anime illustration of a young woman with long black hair and amber eyes, standing under a cherry tree in full bloom. She wears a white sailor dress with a red ribbon, and petals drift around her in the wind. Warm afternoon sunlight falls on her face, and the background is soft and out of focus.';
+const L0_NEGATIVE = 'worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia';
+/** K采样器 各阶段的值：刚加上时是节点默认值（种子随机）；第 23–25 步只动种子；第 26 步起是课里的值 */
+const KS_ADDED = [123456789, 'randomize', 20, 8, 'euler', 'normal', 1];
+const KS_SEED42 = [42, 'randomize', 20, 8, 'euler', 'normal', 1];
+const KS_FINAL = [42, 'fixed', 30, 4, 'euler', 'simple', 1];
+/** UNet加载器 刚加上时下拉框里是列表的第一个（按字母序），第 8 步才选成 anima-base-v1.0 */
+const UNET_FIRST = 'anima-aesthetic-v1.1.safetensors';
+const UNET_BASE = 'anima-base-v1.0.safetensors';
+function l0Stage(nodes, { values = {}, sizes = {}, titles = {}, dropLinks = [] } = {}) {
+  const wf = L0(true);
+  const keep = new Set(nodes);
+  const drop = new Set(dropLinks);
+  wf.nodes = wf.nodes.filter((n) => keep.has(n.id));
+  wf.links = wf.links.filter((l) => keep.has(l[1]) && keep.has(l[3]) && !drop.has(l[0]));
+  const linkIds = new Set(wf.links.map((l) => l[0]));
+  for (const n of wf.nodes) {
+    for (const o of n.outputs || []) if (o.links) o.links = o.links.filter((id) => linkIds.has(id));
+    for (const i of n.inputs || []) if (i.link != null && !linkIds.has(i.link)) i.link = null;
+    if (values[n.id]) { n.widgets_values = values[n.id]; delete n.widgets_values_named; }
+    if (sizes[n.id]) n.size = sizes[n.id];
+    if (titles[n.id]) n.title = titles[n.id];
+  }
+  wf.last_node_id = Math.max(...wf.nodes.map((n) => n.id));
+  wf.last_link_id = wf.links.length ? Math.max(...wf.links.map((l) => l[0])) : 0;
+  return wf;
+}
+/** 第 N 步时画布上已有的节点（按加进来的顺序） */
+const L0_UP_TO = { loaders: [10, 11, 12], positive: [10, 11, 12, 20], negative: [10, 11, 12, 20, 21], latent: [10, 11, 12, 20, 21, 30], ks: [10, 11, 12, 20, 21, 30, 31], dec: [10, 11, 12, 20, 21, 30, 31, 32], all: [10, 11, 12, 20, 21, 30, 31, 32, 33] };
+const L0_ALL_LINKS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** 只留某几条连线 */
+const onlyLinks = (ids) => ({ dropLinks: L0_ALL_LINKS.filter((id) => !ids.includes(id)) });
+/** 填好提示词的那两个节点 */
+const PROMPTS = { positive: { 20: [L0_PROMPT_A], 21: [''] }, negative: { 20: [L0_PROMPT_A], 21: [L0_NEGATIVE] } };
+/** 到 K采样器 为止各节点的值（提示词空着、尺寸 1024）；K采样器 自己的值按阶段另给 */
+const L0V = (extra = {}) => ({ 10: [UNET_BASE, 'default'], 20: [''], 21: [''], 30: [1024, 1024, 1], ...extra });
 
 /** 文件名变量那张用的放大工作流：L0 的 9 节点 + 潜空间放大 + 第二个采样器。ks、up 是节点标题，保存前缀用变量引用它们 */
 function hiresWorkflow() {
@@ -936,13 +1330,726 @@ const FIGURES = {
       <div style="border:1px solid #333;border-radius:12px;overflow:hidden;background:#1b1b1f;">${rows}</div></div></body></html>`;
     return compose(page, html, 1560);
   } },
+
+  // ================= 01-01 步骤图（手把手课文） =================
+  // 每张都 fresh：重新打开页面，上一张的标签页、弹层、标注不串。静态画面用 l0Stage 摆（节点子集 + 布局同 l0-pipeline），
+  // 弹层用 CDP 原生输入触发；近景用 closeUp（控件行的矩形并集 → 裁剪），整幅画布用 canvasView（2100 宽视口，scale 1）。
+  // 控件行框出控件、编号贴在行的左边；端口圆点的编号贴在节点外侧，用这种类型在画布上的实际颜色。都不盖住界面上的字。
+
+  /** 第 7 步：画布左上角的 UNet加载器（第 8 步之前，下拉框里还是列表的第一个） */
+  'l0-unet-placed': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage([10], { values: { 10: [UNET_FIRST, 'default'] } }), 'Unsaved Workflow',
+      `{ unet: ${N(10)}, unetName: ${W(10, 'unet_name')}, adv: P.domRect('[data-node-id="10"] [data-testid=advanced-inputs-button]'), dot: ${S('10-out-0')} }`);
+    const col = await typeColors(page, ['MODEL']);
+    return shot(page, clip, 'l0-unet-placed', [...rowPin(r.unetName, '①'), pinBeside(r.adv, '②', C.blue, 'right'), dotPin(r.dot, '③', col.MODEL)]);
+  } },
+
+  /** 第 9 步：加载CLIP 的两个下拉框与 CLIP 圆点，上方是已选好的 UNet加载器 */
+  'l0-cliploader-values': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage(L0_UP_TO.loaders, { values: L0V() }), 'Unsaved Workflow',
+      `{ unet: ${N(10)}, clip: ${N(11)}, name: ${W(11, 'clip_name')}, type: ${W(11, 'type')}, dot: ${S('11-out-0')} }`);
+    const col = await typeColors(page, ['CLIP']);
+    return shot(page, clip, 'l0-cliploader-values', [...rowPin(r.name, '①'), ...rowPin(r.type, '②'), dotPin(r.dot, '③', col.CLIP)]);
+  } },
+
+  /** 第 10 步：加载VAE 的下拉框与 VAE 圆点 */
+  'l0-vaeloader-value': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage(L0_UP_TO.loaders, { values: L0V() }), 'Unsaved Workflow',
+      `{ vae: ${N(12)}, name: ${W(12, 'vae_name')}, dot: ${S('12-out-0')} }`);
+    const col = await typeColors(page, ['VAE']);
+    return shot(page, clip, 'l0-vaeloader-value', [...rowPin(r.name, '①'), dotPin(r.dot, '②', col.VAE)]);
+  } },
+
+  /** 三个加载器段末的整幅画布 */
+  'l0-canvas-loaders': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { clip } = await canvasView(page, l0Stage(L0_UP_TO.loaders, { values: L0V() }), 'L0', `{ a: ${N(10)}, b: ${N(11)}, c: ${N(12) } }`);
+    return shot(page, clip, 'l0-canvas-loaders');
+  } },
+
+  /** 第 12 步：刚从 加载CLIP 拖出来的 CLIP文本编码，线已连上、还没改名 */
+  'l0-textencode-connected': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0Stage(L0_UP_TO.positive, { values: L0V(), titles: { 20: 'CLIP文本编码' } }), 'L0', `{ clip: ${N(11)}, enc: ${N(20) }, dot: ${S('11-out-0')} }`);
+    return shot(page, clip, 'l0-textencode-connected');
+  } },
+
+  /** 第 14 步：改名成 Positive */
+  'l0-renamed-positive': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0Stage(L0_UP_TO.positive, { values: L0V() }), 'L0', `{ clip: ${N(11)}, enc: ${N(20)} }`);
+    return shot(page, clip, 'l0-renamed-positive');
+  } },
+
+  /** 第 15 步：Positive 正下方多了一个 Negative，还没连线 */
+  'l0-negative-added': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage(L0_UP_TO.negative, { ...onlyLinks([1]), values: L0V() }), 'L0', `{ pos: ${N(20)}, neg: ${N(21)}, dot: ${S('21-in-0')} }`);
+    return shot(page, clip, 'l0-negative-added', [{ kind: 'box', x: r.dot.x - 70, y: r.neg.y - 36, w: r.neg.w + 80, h: r.neg.h + 44, color: C.amber }]);
+  } },
+
+  /** 第 16 步：加载CLIP → Negative 的第二条黄线 */
+  'l0-link-clip-negative': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-clip-negative', '11-out-0', '21-in-0', 'CLIP', l0Stage(L0_UP_TO.negative, { values: L0V() }));
+  } },
+
+  /** 提示词编码段末的整幅画布 */
+  'l0-canvas-encoded': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { clip } = await canvasView(page, l0Stage(L0_UP_TO.negative, { values: L0V() }), 'L0', `{ a: ${N(10)}, b: ${N(11)}, c: ${N(12)}, d: ${N(20)}, e: ${N(21)} }`);
+    return shot(page, clip, 'l0-canvas-encoded');
+  } },
+
+  /** 第 17 步：空Latent图像 的三个值 */
+  'l0-emptylatent-values': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage(L0_UP_TO.latent, { values: L0V() }), 'L0',
+      `{ node: ${N(30)}, w: ${W(30, 'width')}, h: ${W(30, 'height')}, b: ${W(30, 'batch_size')} }`);
+    return shot(page, clip, 'l0-emptylatent-values', [...rowPin(r.w, '①'), ...rowPin(r.h, '②'), ...rowPin(r.b, '③')]);
+  } },
+
+  /** 第 18 步：刚加上的 K采样器 */
+  'l0-ksampler-added': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0Stage(L0_UP_TO.ks, { ...onlyLinks([1, 2]), values: L0V({ 31: KS_ADDED }) }), 'L0', `{ ks: ${N(31)} }`);
+    return shot(page, clip, 'l0-ksampler-added');
+  } },
+
+  /** 第 19–22 步：四条线各一张 */
+  'l0-link-model': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-model', '10-out-0', '31-in-0', 'MODEL', l0Stage(L0_UP_TO.ks, { ...onlyLinks([3]), values: L0V({ 31: KS_ADDED }) }));
+  } },
+  'l0-link-positive': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-positive', '20-out-0', '31-in-1', 'CONDITIONING', l0Stage(L0_UP_TO.ks, { ...onlyLinks([1, 4]), values: L0V({ 31: KS_ADDED }) }));
+  } },
+  'l0-link-negative': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-negative', '21-out-0', '31-in-2', 'CONDITIONING', l0Stage(L0_UP_TO.ks, { ...onlyLinks([1, 2, 5]), values: L0V({ 31: KS_ADDED }) }));
+  } },
+  'l0-link-latent': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-latent', '30-out-0', '31-in-3', 'LATENT', l0Stage(L0_UP_TO.ks, { ...onlyLinks([1, 2, 4, 5, 6]), values: L0V({ 31: KS_ADDED }) }));
+  } },
+
+  /** 第 23 步：种子已改成 42，按钮还是随机值的样子（第 24 步要点它） */
+  'l0-seed-42': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage(L0_UP_TO.ks, { values: L0V({ 31: KS_SEED42 }) }), 'L0', `{ ks: ${N(31)}, seed: ${W(31, 'seed')}, btn: ${valCtrl(31)} }`);
+    return shot(page, clip, 'l0-seed-42', [...rowPin(r.seed, '①'), abovePin(r.btn, '②')]);
+  } },
+
+  /** 第 26 步：六栏都填好，每个控件旁标着编号 */
+  'l0-ksampler-values': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0Stage(L0_UP_TO.ks, { values: L0V({ 31: KS_FINAL }) }), 'L0',
+      `{ ks: ${N(31)}, seed: ${W(31, 'seed')}, steps: ${W(31, 'steps')}, cfg: ${W(31, 'cfg')}, sampler: ${W(31, 'sampler_name')}, sched: ${W(31, 'scheduler')}, denoise: ${W(31, 'denoise')} }`);
+    return shot(page, clip, 'l0-ksampler-values', [...rowPin(r.seed, '①'), ...rowPin(r.steps, '②'), ...rowPin(r.cfg, '③'), ...rowPin(r.sampler, '④'), ...rowPin(r.sched, '⑤'), ...rowPin(r.denoise, '⑥')]);
+  } },
+
+  /** 采样段末的整幅画布 */
+  'l0-canvas-sampler': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { clip } = await canvasView(page, l0Stage(L0_UP_TO.ks, { values: L0V({ 31: KS_FINAL }) }), 'L0', `{ a: ${N(10)}, b: ${N(31)} }`);
+    return shot(page, clip, 'l0-canvas-sampler');
+  } },
+
+  /** 第 27 步：刚加上的 VAE解码 */
+  'l0-vaedecode-added': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0Stage(L0_UP_TO.dec, { ...onlyLinks([1, 2, 3, 4, 5, 6]), values: L0V({ 31: KS_FINAL }) }), 'L0', `{ dec: ${N(32)} }`, { anchor: ANCHOR_DEC });
+    return shot(page, clip, 'l0-vaedecode-added');
+  } },
+
+  /** 第 28–29、31 步：解码与保存的三条线 */
+  'l0-link-ksampler-decode': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-ksampler-decode', '31-out-0', '32-in-0', 'LATENT', l0Stage(L0_UP_TO.dec, { ...onlyLinks([1, 2, 3, 4, 5, 6, 7]), values: L0V({ 31: KS_FINAL }) }), { anchor: ANCHOR_KS });
+  } },
+  'l0-link-vae-decode': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-vae-decode', '12-out-0', '32-in-1', 'VAE', l0Stage(L0_UP_TO.dec, { values: L0V({ 31: KS_FINAL }) }), { scale: 0.9, anchor: [[0, 10], [76, 120]] });
+  } },
+  'l0-link-decode-save': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l0-link-decode-save', '32-out-0', '33-in-0', 'IMAGE', l0All({}), { anchor: ANCHOR_DEC });
+  } },
+
+  /** 第 30 步：刚加上的 保存图像，文件名前缀还是 ComfyUI */
+  'l0-saveimage-added': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0All({ ...onlyLinks([1, 2, 3, 4, 5, 6, 7, 8]), prefix: 'ComfyUI' }), 'L0', `{ save: ${N(33)} }`, { anchor: ANCHOR_SAVE });
+    return shot(page, clip, 'l0-saveimage-added');
+  } },
+
+  /** 第 32 步：文件名前缀改成 Anima/L0 */
+  'l0-filename-prefix': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0All({ prefix: 'Anima/L0' }), 'L0', `{ save: ${N(33)} }`, { anchor: ANCHOR_SAVE });
+    return shot(page, clip, 'l0-filename-prefix');
+  } },
+
+  /** 第 33 / 34 步：填好的 Positive、Negative */
+  'l0-positive-filled': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0All({ prompts: PROMPTS.positive }), 'L0', `{ enc: ${N(20)} }`, { pad: 80 });
+    return shot(page, clip, 'l0-positive-filled');
+  } },
+  'l0-negative-filled': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await closeUp(page, l0All({ prompts: PROMPTS.negative }), 'L0', `{ enc: ${N(21)} }`, { pad: 80 });
+    return shot(page, clip, 'l0-negative-filled');
+  } },
+
+  /** 填完提示词的整幅画布 */
+  'l0-canvas-prompts': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { clip } = await canvasView(page, l0All({ prompts: PROMPTS.negative, prefix: 'Anima/L0' }), 'L0', `{ a: ${N(10)}, b: ${N(33)} }`);
+    return shot(page, clip, 'l0-canvas-prompts');
+  } },
+
+  // ---- 弹层：CDP 原生输入触发，打开 → 截 → Escape，收尾用 P.overlays() 确认弹层为空 ----
+
+  /** 第 1 / 38 步：顶栏「+」与多出来的 Unsaved Workflow 标签页 */
+  'l0-new-tab': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const before = await page.call('tabs');
+    await clickPlus(page);
+    const r = await rects(page, `{ plus: P.center(${JSON.stringify(PLUS)}), tabs: P.domRect('.workflow-tabs') }`);
+    const after = await page.call('tabs');
+    if (after.length !== before.length + 1) throw new Error(`点「+」后标签页没多一个：${JSON.stringify({ before, after })}`);
+    return shot(page, TABC, 'l0-new-tab', [
+      pinBeside(r.plus, '①', C.blue, 'right'),
+      label(r.plus.x + r.plus.w + 62, 4, '点这里：新建一张空白工作流', C.blue, '多出来的标签页叫 Unsaved Workflow，名字后面可能带 (2)'),
+    ]);
+  } },
+
+  /** 第 2 步：Ctrl+S 的保存对话框（整屏）。只打开 → 截 → Escape，不点确认，workflows/ 不会多出文件 */
+  'l0-save-dialog': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page, { panel: true });
+    await clickPlus(page);
+    await page.key('s', { ctrl: true });
+    const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000);
+    if (!dlg) throw new Error('Ctrl+S 后没有看到保存对话框：' + JSON.stringify(await page.call('overlays')));
+    await page.parkMouse(800, 900);
+    await page.call('wait', 600);
+    const r = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { dlg: P.rect(d), input: P.rect(i), ok: P.rect(P.byText(/^确认$/, d)), selected: i ? (i.selectionEnd - i.selectionStart) : 0 }; })()`);
+    if (!r.input || !r.ok) throw new Error('保存对话框里没找到输入框 / 确认按钮');
+    if (r.selected < 1) throw new Error('输入框里的文字没有全选');
+    const png = await shot(page, null, 'l0-save-dialog', [pin(r.input.right - 24, r.input.y + r.input.h / 2, '①'), pin(r.ok.right - 24, r.ok.y + r.ok.h / 2, '②')]);
+    await page.key('Escape');
+    await sleep(700);
+    await page.parkMouse(800, 600);
+    const left = (await page.call('overlays')).filter((o) => !/创建空白工作流/.test(o.text));
+    if (left.length) throw new Error('Escape 后弹层没关干净：' + JSON.stringify(left));
+    return png;
+  } },
+
+  /** 第 3 步：输入 L0、回车（等于点「确认」）。这是真实的保存，会写服务端的 workflows/L0.json：用户已有同名文件就不拍（不覆盖别人的），
+   *  拍完把文件删掉（服务端没有删除接口，直接删文件），再核对 workflows/ 列表回到开跑前 */
+  'l0-tab-renamed': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const listWorkflows = async () => (await fetch(`${COMFY}/api/userdata?dir=workflows&recurse=true&split=false`)).json();
+    const before = await listWorkflows();
+    if (before.includes('L0.json')) throw new Error(`workflows/ 里已经有 L0.json（${before.join(', ')}），不覆盖用户的文件`);
+    const file = join(USER_DIR, 'workflows', 'L0.json');
+    try {
+      await saveAsL0(page);
+      await settle(page, 800, 600);
+      const r = await rects(page, `{ l0: P.rect([...document.querySelectorAll('[data-testid="workflow-tab"]')].find((b) => /^L0/.test((b.innerText || '').trim()))) }`);
+      if (!r.l0) throw new Error('顶栏没找到叫 L0 的标签页');
+      return await shot(page, TABC, 'l0-tab-renamed', [{ kind: 'box', x: r.l0.x - 4, y: -1, w: r.l0.w + 8, h: 40, color: C.green }]);
+    } finally {
+      if (existsSync(file)) rmSync(file);
+      const after = await listWorkflows();
+      if (JSON.stringify(after) !== JSON.stringify(before)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+    }
+  } },
+
+  /** 第 38 步：L0 存好之后再点「+」，多出一张空白的 Unsaved Workflow，L0 还在。同样走真实保存，拍完删 workflows/L0.json */
+  'l0-new-tab-l0': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const listWorkflows = async () => (await fetch(`${COMFY}/api/userdata?dir=workflows&recurse=true&split=false`)).json();
+    const before = await listWorkflows();
+    if (before.includes('L0.json')) throw new Error(`workflows/ 里已经有 L0.json（${before.join(', ')}），不覆盖用户的文件`);
+    const file = join(USER_DIR, 'workflows', 'L0.json');
+    try {
+      await saveAsL0(page);
+      // 存成 L0 后只留这一张标签页（页面自带的那张 Unsaved Workflow 不在课文里），再点「+」
+      await page.call('ensureBlankTab');
+      await clickPlus(page);
+      await settle(page, 800, 600);
+      const r = await rects(page, `{ tabs: P.tabs(), plus: P.center(${JSON.stringify(PLUS)}), unsaved: P.rect([...document.querySelectorAll('[data-testid="workflow-tab"]')].find((b) => /^Unsaved Workflow/.test((b.innerText || '').trim()))) }`);
+      if (r.tabs.length !== 2 || !r.unsaved) throw new Error(`点「+」后标签页不对：${JSON.stringify(r.tabs)}`);
+      return await shot(page, TABC, 'l0-new-tab-l0', [pinBeside(r.plus, '①', C.blue, 'right'), { kind: 'box', x: r.unsaved.x - 4, y: -1, w: r.unsaved.w + 8, h: 40, color: C.green }]);
+    } finally {
+      if (existsSync(file)) rmSync(file);
+      const after = await listWorkflows();
+      if (JSON.stringify(after) !== JSON.stringify(before)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+    }
+  } },
+
+  /** 第 4 步：双击后弹出的搜索框（空状态） */
+  'l0-search-empty': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const sb = await openSearch(page, { x: 1000, y: 560 });
+    // 鼠标停在输入框上：学习者的光标就在那里，也不会带出结果行的悬停高亮
+    await page.parkMouse(sb.input.x + 60, sb.input.y + sb.input.h / 2);
+    const clip = searchClip(sb.rect);
+    const png = await shot(page, clip, 'l0-search-empty', [pin(sb.input.x + 22, sb.input.y - 24, '①')]);
+    await page.key('Escape'); await sleep(500);
+    if ((await page.call('overlays')).length) throw new Error('Escape 后搜索框没关');
+    return png;
+  } },
+
+  /** 第 5 步：输入 UNETLoader 后的列表，第一条「UNet加载器」被标出 */
+  'l0-search-unetloader': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const sb = await openSearch(page, { x: 1000, y: 560 });
+    await page.insertText('UNETLoader');
+    await sleep(900);
+    const sb2 = await page.call('searchBox');
+    await page.parkMouse(sb2.input.x + 200, sb2.input.y + sb2.input.h / 2);
+    const first = sb2.rows[0];
+    if (!first || !/UNet加载器/.test(first.text)) throw new Error('第一条不是 UNet加载器：' + JSON.stringify(sb2.rows));
+    const clip = searchClip(sb2.rect);
+    const png = await shot(page, clip, 'l0-search-unetloader', [
+      { kind: 'box', x: first.rect.x - 6, y: first.rect.y - 4, w: first.rect.w + 12, h: first.rect.h + 8, color: C.amber },
+      pinBeside(first.rect, '①', C.amber, 'right'),
+    ]);
+    await page.key('Escape'); await sleep(500);
+    if ((await page.call('overlays')).length) throw new Error('Escape 后搜索框没关');
+    return png;
+  } },
+
+  /** 第 6 步：回车之后，节点贴在鼠标下面 */
+  'l0-node-follows-cursor': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const at = { x: 760, y: 470 };
+    await openSearch(page, at);
+    await page.insertText('UNETLoader');
+    await sleep(700);
+    const count = await page.evaluate(`app.graph._nodes.length`);
+    await page.key('Enter');
+    await sleep(900);
+    const n = await page.evaluate(`(() => { const P = window.__shot; const g = app.graph; const n = g._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { count: g._nodes.length, type: n.type, rect: P.nodeRect(n.id), popups: P.overlays().length }; })()`);
+    if (n.count !== count + 1 || n.type !== 'UNETLoader' || n.popups) throw new Error('回车后没加上节点或搜索框没关：' + JSON.stringify(n));
+    const clip = cropAround(n.rect, { pad: 170, minW: 900, minH: 600 }, VP);
+    return shot(page, clip, 'l0-node-follows-cursor', [pin(at.x, at.y, '①'), label(at.x + 40, at.y + 36, '鼠标在这里，节点贴着它走', C.blue, '移动鼠标把节点带走，到位置后点一下才放下')]);
+  } },
+
+  /** 第 8 步：点开 UNet名称 后的下拉列表，anima-base-v1.0 那项被标出 */
+  'l0-unet-dropdown': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await closeUp(page, l0Stage([10], { values: { 10: [UNET_FIRST, 'default'] } }), 'Unsaved Workflow', `{ node: ${N(10)}, combo: P.domRect('[data-node-id="10"] [data-widget-name="unet_name"] button[role=combobox]') }`);
+    await page.click(r.combo.x + r.combo.w / 2, r.combo.y + r.combo.h / 2);
+    const pop = await page.call('waitOverlay', 'anima-base-v1\\.0', 4000);
+    if (!pop) throw new Error('点下拉框后没有列表：' + JSON.stringify(await page.call('overlays')));
+    await page.parkMouse(r.node.x - 60, r.node.y + 200);
+    const d = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const opt = w ? [...w.querySelectorAll('[role=option]')].find((e) => /anima-base-v1\\.0/.test(e.innerText)) : null; return { popper: P.rect(w), opt: P.rect(opt), optText: opt?.innerText.trim() }; })()`);
+    if (!d.opt) throw new Error('下拉里没有 anima-base-v1.0.safetensors');
+    const clip = cropAround(union(r.node, d.popper), { pad: 110, minW: 900, minH: 600 }, VP);
+    const png = await shot(page, clip, 'l0-unet-dropdown', [
+      { kind: 'box', x: d.opt.x + 2, y: d.opt.y + 2, w: d.opt.w - 4, h: d.opt.h - 4, color: C.amber },
+      pinBeside(d.opt, '①', C.amber, 'left'),
+    ]);
+    await page.key('Escape'); await sleep(500);
+    if (await page.evaluate(`!!document.querySelector('[data-reka-popper-content-wrapper]')`)) throw new Error('Escape 后下拉没关');
+    return png;
+  } },
+
+  /** 第 11 步：从 加载CLIP 的 CLIP 圆点拖到空白处松手，弹出带筛选标签的搜索框 */
+  'l0-link-search': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { r } = await closeUp(page, l0Stage(L0_UP_TO.loaders, { values: L0V() }), 'Unsaved Workflow', `{ dot: ${S('11-out-0')}, clip: ${N(11)} }`);
+    const to = { x: 1500, y: 600 };
+    await page.drag({ x: r.dot.x + 4, y: r.dot.y + 4 }, to);
+    const sb = await page.call('searchBox');
+    if (!sb || !/输入/.test(sb.text)) throw new Error('松手后没有带筛选标签的搜索框：' + JSON.stringify(sb));
+    const links = await page.evaluate(`app.graph.links.size`);
+    if (links !== 0) throw new Error(`松手后多出了连线（${links} 条）`);
+    await page.parkMouse(sb.input.x + 60, sb.input.y + sb.input.h / 2);
+    const chip = await rects(page, `(() => { const d = [...document.querySelectorAll('[role=dialog]')].find((x) => /搜索节点/.test(x.innerText)); const el = [...(d?.querySelectorAll('button, span, div') || [])].find((e) => { const b = e.getBoundingClientRect(); return /^输入/.test((e.innerText || '').trim()) && b.height > 10 && b.height < 40 && b.width > 30 && b.width < 200; }); return { chip: P.rect(el), text: el?.innerText.trim() }; })()`);
+    // 从 加载CLIP 的左边起到搜索框的右缘：左面看到拖线的起点，右面不带出对话框旁边的节点预览卡
+    const x0 = Math.round(r.clip.x - 40);
+    const clip = { x: x0, y: Math.round(sb.rect.y - 60), width: Math.round(sb.rect.right + 8 - x0), height: Math.round(sb.rect.h + 120) };
+    const png = await shot(page, clip, 'l0-link-search', [
+      dotPin(r.dot, '①', (await typeColors(page, ['CLIP'])).CLIP),
+      ...(chip.chip ? [{ kind: 'box', x: chip.chip.x - 6, y: chip.chip.y - 4, w: chip.chip.w + 12, h: chip.chip.h + 8, color: C.amber }] : []),
+    ]);
+    await page.key('Escape'); await sleep(500);
+    if ((await page.call('overlays')).length) throw new Error('Escape 后搜索框没关');
+    return png;
+  } },
+
+  /** 第 13 步：双击标题后变成输入框，字全选着 */
+  'l0-title-edit': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await closeUp(page, l0Stage(L0_UP_TO.positive, { values: L0V(), titles: { 20: 'CLIP文本编码' } }), 'L0', `{ enc: ${N(20)}, title: P.titleRect(20) }`);
+    await page.doubleClick(r.title.x + r.title.w / 2, r.title.y + r.title.h / 2);
+    await sleep(600);
+    const inp = await rects(page, `(() => { const i = document.querySelector('input[data-testid=node-title-input]'); return { input: P.rect(i), selected: i ? (i.selectionEnd - i.selectionStart) : 0, value: i?.value }; })()`);
+    if (!inp.input || inp.selected < 1) throw new Error('双击标题后没有出现全选的输入框：' + JSON.stringify(inp));
+    await page.parkMouse(r.enc.x + 200, r.enc.y + 200);
+    const clip = cropAround(r.enc, { pad: 120, minW: 900, minH: 600 }, VP);
+    const png = await shot(page, clip, 'l0-title-edit', [{ kind: 'box', x: inp.input.x - 4, y: inp.input.y - 4, w: inp.input.w + 8, h: inp.input.h + 8, color: C.amber }]);
+    await page.key('Escape'); await sleep(400);
+    return png;
+  } },
+
+
+  /** 第 24 步：按钮点开后的「自动更新该值」小面板，「固定值」被标出 */
+  'l0-seed-fixed': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l0Stage(L0_UP_TO.ks, { values: L0V({ 31: KS_SEED42 }) }), 'L0');
+    await page.call('place', 1, ...ANCHOR);
+    await page.call('nextFrame');
+    const m = await openSeedMenu(page);
+    const fixed = await rects(page, seedRow('/^固定值/'));
+    if (!fixed.row) throw new Error('面板里没有「固定值」：' + JSON.stringify(await page.call('overlays')));
+    const clip = cropAround(union(m.ks, m.popper), { pad: 100, minW: 900, minH: 600 }, VP);
+    const png = await shot(page, clip, 'l0-seed-fixed', [
+      { kind: 'box', x: fixed.row.x - 2, y: fixed.row.y - 2, w: fixed.row.w + 4, h: fixed.row.h + 4, color: C.amber },
+      pin(m.popper.x + m.popper.w + 26, fixed.row.y + fixed.row.h / 2, '①', C.amber),
+    ]);
+    await closeSeedMenu(page);
+    const left = await page.call('overlays');
+    if (left.length) throw new Error('面板没关干净：' + JSON.stringify(left));
+    return png;
+  } },
+
+  /** 第 25 步：选了「固定值」之后，面板收起、种子仍是 42、按钮图标变成固定值的样子。
+   *  原本就是固定值的话点「固定值」看不出变化，所以照学习者的路径走：先点「随机值」再点回「固定值」 */
+  'l0-seed-fixed-done': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l0Stage(L0_UP_TO.ks, { values: L0V({ 31: KS_SEED42 }) }), 'L0');
+    await page.call('place', 1, ...ANCHOR);
+    await page.call('nextFrame');
+    for (const name of ['随机值', '固定值']) {
+      const m = await openSeedMenu(page);
+      const row = await rects(page, seedRow(`/^${name}/`));
+      if (!row.row) throw new Error(`面板里没有「${name}」`);
+      await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+      await sleep(700);
+      await closeSeedMenu(page);
+    }
+    const after = await rects(page, `({ btn: ${valCtrl(31)}, ks: ${N(31)}, seed: ${W(31, 'seed')}, mode: ${seedMode()}, value: app.graph._nodes.find((n) => n.id == 31).widgets.find((w) => w.name === 'seed').value, popups: P.overlays().length })`);
+    if (after.mode !== 'fixed' || after.value !== 42 || after.popups) throw new Error('选「固定值」后的状态不对：' + JSON.stringify(after));
+    const left = await settle(page, after.ks.x - 250, after.ks.y + 420);
+    if (left.length) throw new Error('鼠标挪开后还有弹层：' + JSON.stringify(left));
+    const clip = cropAround(after.ks, { pad: 100, minW: 900, minH: 600 }, VP);
+    return shot(page, clip, 'l0-seed-fixed-done', [{ kind: 'box', x: after.btn.x - 3, y: after.btn.y - 3, w: after.btn.w + 6, h: after.btn.h + 6, color: C.green }]);
+  } },
+
+  /** 第 35–39 步：点「运行」，进度条出来时截一张；跑完后目录里只有这一张时补目录列表，再把 PNG 拖回画布截一张 */
+  'l0-running': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await assertQueueEmpty();
+    await stage(page, l0All({ prompts: PROMPTS.negative, prefix: 'Anima/L0' }), 'L0');
+    await page.call('place', 1, ...ANCHOR);
+    await page.call('nextFrame');
+    await page.evaluate(`(() => { window.__shotProgress = 0; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); }); return true; })()`);
+    const run = await clickRun(page);
+    console.log(`\n  提交方式：${run.via === 'button' ? '点「运行」按钮' : 'graphToPrompt + /prompt'}`);
+    lastPage = page;
+    // 等进度条走到一半左右再截：刚开头时那条蓝条只有几个像素宽
+    const t0 = Date.now();
+    while (Date.now() - t0 < 180000 && (await page.evaluate(`window.__shotProgress`)) < 0.45) await sleep(150);
+    const progress = await page.evaluate(`window.__shotProgress`);
+    const st = await rects(page, `{ run: P.domRect('button[data-testid=queue-button]'), cancel: P.rect(document.querySelector('button[aria-label="取消当前任务"]')), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), ks: P.nodeRect(31) }`);
+    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText || ''`);
+    if (!/1 个活动任务/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText.replace(/\s+/g, ' ')}」（进度 ${progress}）`);
+    const running = await shot(page, cropAround(union(st.run, st.cancel, st.counter, st.ks), { pad: 90, minW: 900, minH: 600 }, VP_WIDE), 'l0-running');
+    const entry = await waitHistory(run.before, 8 * 60 * 1000);
+    const files = outputFiles(entry);
+    console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
+    const extra = {};
+    extra['l0-png-restored'] = await restorePng(page, files[0]);
+    const listing = readdirSync(L0_DIR, { withFileTypes: true }).filter((d) => d.isFile() && isL0(d.name)).map((d) => ({ name: d.name, ...statSync(join(L0_DIR, d.name)) })).sort((a, b) => a.name.localeCompare(b.name));
+    if (listing.length === 1 && listing[0].name === files[0].filename) extra['l0-output-folder'] = await compose(page, dirListingHtml(listing), 1560);
+    else console.log(`\n  目录里有 ${listing.length} 个 L0 文件（${listing.map((f) => f.name).join(', ')}），不是「一张 L0_00001_.png」的样子，跳过 l0-output-folder`);
+    return { png: running, extra };
+  } },
+
+  'l0-seed-11': { fresh: true, viewport: VP_WIDE, async run(page) { return rerunShot(page, 'l0-seed-11', { prompts: PROMPTS.negative, ks: KS_SEED(11), prefix: 'Anima/L0' }); } },
+  'l0-seed-88': { fresh: true, viewport: VP_WIDE, async run(page) { return rerunShot(page, 'l0-seed-88', { prompts: PROMPTS.negative, ks: KS_SEED(88), prefix: 'Anima/L0' }); } },
+  'l0-seed-23': { fresh: true, viewport: VP_WIDE, async run(page) { return rerunShot(page, 'l0-seed-23', { prompts: PROMPTS.negative, ks: KS_SEED(23), prefix: 'Anima/L0' }); } },
+  'l0-prompt-b': { fresh: true, viewport: VP_WIDE, async run(page) { return rerunShot(page, 'l0-prompt-b', { prompts: { 20: [L0_PROMPT_B], 21: [L0_NEGATIVE] }, ks: KS_FINAL, prefix: 'Anima/L0' }, { extraId: 'l0-canvas-final', focus: [20, 33] }); } },
+
+  /** 第 33 步：模板 A 的拆解图（拼页：两行提示词按组分段框出、标上组名） */
+  'l0-prompt-breakdown': { fresh: true, viewport: VP, async run(page) {
+    return compose(page, promptBreakdownHtml(), 1680);
+  } },
+
+  /** 第 44 / 45 步：站点自己的实验记录本页面。要 dev / preview 在跑（SITE_URL_LOCAL，默认 127.0.0.1:4322） */
+  'l0-lab-log': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await openSite(page);
+    await labScan(page);
+    return captureLab(page, 'l0-lab-log');
+  } },
+  'l0-lab-log-rows': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await openSite(page);
+    await labScan(page);
+    await labFillRows(page);
+    return captureLab(page, 'l0-lab-log-rows');
+  } },
 };
+
+// ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
+const PLUS = 'button[aria-label="创建空白工作流"]';/** 页面自带的 Unsaved Workflow 之外再点一个「+」（第 1 步的动作）。点完把鼠标挪开，等它的悬停提示消失 */
+async function clickPlus(page) {
+  const p = await rects(page, `{ plus: P.center(${JSON.stringify(PLUS)}) }`);
+  if (!p.plus) throw new Error('顶栏没找到「创建空白工作流」按钮');
+  await page.click(p.plus.x, p.plus.y);
+  await sleep(700);
+  await page.parkMouse(800, 600);
+  await sleep(500);
+  return p.plus;
+}
+const TABC = { x: 0, y: 0, width: 900, height: 300 };
+/** 双击画布空白处 → 搜索框；返回搜索框的信息（矩形、输入框、结果行） */
+async function openSearch(page, at) {
+  // 偶尔第一次双击没反应（多半是页面刚收拾完、还没接住事件）：没弹就再双击一次
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await hideOverlays(page);
+    await page.doubleClick(at.x, at.y);
+    const hit = await page.call('waitOverlay', '搜索节点|添加节点', attempt === 2 ? 5000 : 1500);
+    if (hit) return page.call('searchBox');
+    await sleep(500);
+  }
+  const dbg = DEBUG ? await page.evaluate(`(() => { const el = document.elementFromPoint(${at.x}, ${at.y}); const chain = []; for (let e = el; e && chain.length < 6; e = e.parentElement) chain.push(e.tagName + '.' + String(e.className).slice(0, 50)); return { chain, hidden: (window.__shotHidden || []).map((e) => e.tagName + '.' + String(e.className).slice(0, 40)), popups: window.__shot.overlays().length }; })()`) : null;
+  if (DEBUG) { writeFileSync('/tmp/l0-shots/dbg-search.png', await page.capture(null)); console.log(JSON.stringify(dbg)); }
+  throw new Error('双击后没有搜索框：' + JSON.stringify(await page.call('overlays')));
+}
+/** 搜索框的裁剪：四周 60，右边只留 8——再往右是对话框旁边的节点预览卡，截一半更难看 */
+const searchClip = (r) => ({ x: Math.round(r.x - 60), y: Math.round(r.y - 60), width: Math.round(r.w + 68), height: Math.round(r.h + 120) });
+/** 第 2–3 步的真实保存：Ctrl+S → 输入框里全选着标签名，插入 L0 替换 → 回车（等于点「确认」）。写的是服务端的 workflows/L0.json，调用方负责删 */
+async function saveAsL0(page) {
+  await clickPlus(page);
+  await page.key('s', { ctrl: true });
+  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000);
+  if (!dlg) throw new Error('Ctrl+S 后没有看到保存对话框：' + JSON.stringify(await page.call('overlays')));
+  await page.parkMouse(800, 900);
+  await page.insertText('L0');
+  await sleep(300);
+  const value = await page.evaluate(`document.querySelector('[role=dialog] input')?.value`);
+  if (value !== 'L0') throw new Error(`输入框里是「${value}」，不是 L0`);
+  await page.key('Enter');
+  await sleep(1200);
+  // 「+」的悬停提示会残留几百毫秒，不算弹层
+  const left = (await page.call('overlays')).filter((o) => !/创建空白工作流/.test(o.text));
+  if (left.length) throw new Error('回车后对话框没关：' + JSON.stringify(left));
+}
+/** 点种子框右边的按钮，等「自动更新该值」面板出现，返回面板和四项里匹配 re 的那一行 */
+async function openSeedMenu(page) {
+  const b = await rects(page, `{ btn: ${valCtrl(31)}, ks: ${N(31)} }`);
+  await page.click(b.btn.x + b.btn.w / 2, b.btn.y + b.btn.h / 2);
+  const pop = await page.call('waitOverlay', '固定值.*递增值|递增值.*固定值', 4000);
+  if (!pop) throw new Error('点按钮后没有看到「自动更新该值」面板：' + JSON.stringify(await page.call('overlays')));
+  await page.parkMouse(b.ks.x - 80, b.ks.y + 320);
+  return { btn: b.btn, ks: b.ks, popper: pop.rect };
+}
+const seedRow = (source) => `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const el = [...(w?.querySelectorAll('label') || [])].find((e) => ${source}.test(e.innerText.trim())); return { row: P.rect(el), text: el?.innerText.trim().replace(/\\s+/g, ' ') }; })()`;
+const seedMode = () => `app.graph._nodes.find((n) => n.id == 31).widgets.find((w) => w.name === 'control_after_generate').value`;
+/** 面板开着时收起它：这个气泡不一定认 Escape，点一下面板外也行。返回还剩的弹层 */
+async function closeSeedMenu(page) {
+  const open = () => page.evaluate(`!!document.querySelector('[data-reka-popper-content-wrapper]')`);
+  if (!(await open())) return [];
+  await page.key('Escape'); await sleep(500);
+  if (await open()) { await page.mouse('mouseMoved', 300, 820); await sleep(100); await page.click(300, 820); await sleep(500); }
+  return page.call('overlays');
+}
+// ---- 真出图：走前端提交（点「运行」）。前缀 Anima/L0 的产物是 output/Anima/L0_00001_.png（斜杠前是子文件夹，后面是文件名开头） ----
+const OUTPUT_DIR = process.env.COMFYUI_OUTPUT_DIR || '/mnt/d/Comfy-Desktop/ComfyUI-Shared/output';
+const USER_DIR = process.env.COMFYUI_USER_DIR || '/mnt/d/Comfy-Desktop/ComfyUI-Installs/ComfyUI/ComfyUI/user/default';
+const L0_DIR = join(OUTPUT_DIR, 'Anima');
+const isL0 = (name) => /^L0_\d+_\.png$/.test(name);
+/** 出图前：队列必须是空的；再清掉执行缓存（不卸模型）。同一张图刚跑过的话，全部节点命中缓存会瞬间完成、没有进度条，保存图像也不落盘 */
+async function assertQueueEmpty() {
+  const q = await (await fetch(`${COMFY}/queue`)).json();
+  if (q.queue_running.length || q.queue_pending.length) throw new Error('队列不空，先等它跑完再出图');
+  if (!existsSync(OUTPUT_DIR)) throw new Error(`找不到 ComfyUI 的输出目录 ${OUTPUT_DIR}（用 COMFYUI_OUTPUT_DIR 指定）：l0-output-folder 要按它列文件，先于出图检查`);
+  await fetch(`${COMFY}/free`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ free_memory: true, unload_models: false }) });
+}
+/** 点 Run 栏的「运行」，确认进了队列；按钮没提交上去时退回 graphToPrompt + /prompt（提交的内容一样） */
+async function clickRun(page) {
+  const before = await historyIds();
+  const b = await rects(page, `{ run: P.center('button[data-testid=queue-button]') }`);
+  if (!b.run) throw new Error('Run 栏没找到「运行」按钮');
+  await page.click(b.run.x, b.run.y);
+  for (let i = 0; i < 20; i++) {
+    await sleep(250);
+    const q = await (await fetch(`${COMFY}/queue`)).json();
+    if (q.queue_running.length || q.queue_pending.length) return { via: 'button', before };
+  }
+  console.log('\n  点「运行」5 秒后队列还是空的，改用 graphToPrompt + /prompt 提交（和按钮提交的内容一样）');
+  await page.call('queue');
+  return { via: 'api', before };
+}
+const outputFiles = (entry) => Object.values(entry.outputs).flatMap((o) => o.images || []);
+/** 第 38–39 步：点「+」新建一张，再把 PNG 拖回画布。拖放走的也是 app.handleFile，这里直接调它；节点位置来自 PNG 里嵌的工作流 */
+async function restorePng(page, file) {
+  await page.call('cleanUi');
+  await clickPlus(page);
+  const n = await page.evaluate(`(async () => {
+    const r = await app.api.fetchApi(${JSON.stringify(`/view?filename=${encodeURIComponent(file.filename)}&subfolder=${encodeURIComponent(file.subfolder)}&type=output`)});
+    const f = new File([await r.blob()], ${JSON.stringify(file.filename)}, { type: 'image/png' });
+    await app.handleFile(f);
+    return app.graph._nodes.length;
+  })()`);
+  await sleep(1500);
+  await page.call('cleanUi'); await page.call('rightPanel', false); await page.call('deselect');
+  await page.call('place', 1, ...ANCHOR); await page.call('nextFrame');
+  const r = await rects(page, `{ a: ${N(10)}, b: ${N(33)} }`);
+  const links = await page.evaluate(`app.graph.links.size`);
+  console.log(`\n  PNG 拖回画布：${n} 个节点、${links} 条线`);
+  return shot(page, canvasClip(union(r.a, r.b)), 'l0-png-restored');
+}
+/** 输出目录 Anima 文件夹里以 L0 开头的文件，按实际目录内容生成（不是文件管理器的截图） */
+function dirListingHtml(files) {
+  const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`);
+  const p = (n) => String(n).padStart(2, '0');
+  const stamp = (ms) => { const d = new Date(ms); return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const td = 'padding:12px 18px;border-bottom:1px solid #2a2a2e;';
+  const rows = files.map((f) => `<tr>
+    <td style="${td}"><svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-8px;margin-right:12px;"><rect x="3" y="4" width="18" height="16" rx="2" fill="#6ea8fe"/><path fill="#fff" opacity=".9" d="M8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 18l4.5-5 3 3 2.5-2.5L19 18z"/></svg><span style="font-size:23px;">${f.name}</span></td>
+    <td style="${td}color:#a9a9b4;font-size:19px;">${stamp(f.mtimeMs)}</td>
+    <td style="${td}color:#a9a9b4;font-size:19px;">PNG 图像</td>
+    <td style="${td}color:#a9a9b4;font-size:19px;text-align:right;">${fmt(f.size)}</td></tr>`).join('');
+  const code = 'font-family:Consolas,monospace;color:#ffd479;';
+  const th = 'padding:10px 18px;border-bottom:1px solid #2a2a2e;text-align:left;font-weight:400;color:#8f8f99;font-size:18px;';
+  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1560px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 10px;">输出目录下的 Anima 文件夹</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 24px;line-height:1.6;">保存图像 的文件名前缀写的是 <code style="${code}">Anima/L0</code>：斜杠前面是子文件夹，后面是文件名开头。所以图存进了输出目录的 Anima 文件夹，文件名是 <code style="${code}">L0_00001_.png</code>，再出一张序号加一。下面只列 L0 开头的文件。</div>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-bottom:none;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+      <span>输出目录</span><span style="color:#666;">›</span><span style="color:#fff;font-weight:700;">Anima</span>
+    </div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #333;border-radius:0 0 12px 12px;background:#1b1b1f;"><tr><th style="${th}">名称</th><th style="${th}">修改日期</th><th style="${th}">类型</th><th style="${th}text-align:right;">大小</th></tr>${rows}</table></div></body></html>`;
+}
+
+// ---- 拼页与站点自己的页面 ----
+/** 模板 A 的拆解图：两行提示词按组分段框出、标上组名 */
+function promptBreakdownHtml() {
+  const seg = ([name, color, words]) => `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><div style="font-size:17px;font-weight:700;color:${color};letter-spacing:.5px;">${name}</div><div style="font-family:Consolas,'Cascadia Mono',monospace;font-size:25px;line-height:1.3;color:#f2f2f5;background:${color}1f;border:2px solid ${color};border-radius:10px;padding:6px 12px;">${words}</div></div>`;
+  const row = (groups) => `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 22px;">${groups.map(seg).join('')}</div>`;
+  const line1 = [['质量词', '#7ee2a8', 'masterpiece, best quality'], ['安全等级', '#6ea8fe', 'score_7, safe'], ['年代与分辨率', '#c9b3ff', 'newest, highres']];
+  const line2 = [['人数', '#ffc46b', '1girl, solo'], ['外貌', '#ff9cf9', 'long black hair, amber eyes'], ['服饰', '#ff8f8f', 'white sailor dress, hair ribbon'], ['动作与构图', '#8fd3ff', 'standing, looking at viewer, gentle smile, upper body'], ['场景', '#b8e986', 'outdoors, cherry blossoms, wind, sunlight, depth of field']];
+  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:40px 48px;width:1680px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 6px;">模板 A 的两行提示词，按组分段</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 28px;line-height:1.6;">逗号隔开一组词。第一行说画得要多好，第二行说画谁、穿什么、在做什么、在哪。</div>
+    <div style="display:flex;flex-direction:column;gap:30px;padding:30px 32px;border:1px solid #333;border-radius:14px;background:#1b1b1f;">${row(line1)}${row(line2)}</div>
+  </div></body></html>`;
+}
+
+const SITE = process.env.SITE_URL_LOCAL || 'http://127.0.0.1:4322';
+const LAB_URL = `${SITE}/anima-course/tools/lab-log/`;
+/** 打开站点上的实验记录本，注入辅助函数，等 React 挂载好；开发模式的工具条藏掉。记录只存在这个临时配置目录的 localStorage 里 */
+async function openSite(page) {
+  const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+  await page.navigate(LAB_URL);
+  await loaded;
+  await page.evaluate(`localStorage.removeItem('anima:lab-log'); true`, { retries: 2, timeoutMs: 15000 });
+  const reloaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+  await page.navigate(LAB_URL);
+  await reloaded;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 30000) {
+    if (await page.evaluate(`!!document.querySelector('.lab-scan select') && document.querySelectorAll('.lint-summary').length > 0`, { timeoutMs: 10000 }).catch(() => false)) break;
+    await sleep(200);
+  }
+  await sleep(800);
+  await page.evaluate(`(() => { document.querySelector('astro-dev-toolbar')?.remove(); const P = ${pageSource()}; window.__shot = P; return true; })()`);
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+}
+/** 第 44 步：变量选 seed、取值填 11, 88, 23、点「生成扫描」 */
+async function labScan(page) {
+  // 下拉默认在 cfg；选项顺序是 模型 / 提示词 / seed / …，往上按 3 次到 seed
+  await page.evaluate(`document.querySelector('.lab-scan select').focus(); true`);
+  for (let i = 0; i < 3; i++) { await page.key('ArrowUp'); await sleep(150); }
+  let variable = await page.evaluate(`document.querySelector('.lab-scan select').value`);
+  if (variable !== 'seed') {
+    await page.evaluate(`(() => { const s = document.querySelector('.lab-scan select'); s.value = 'seed'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await sleep(200);
+    variable = await page.evaluate(`document.querySelector('.lab-scan select').value`);
+  }
+  if (variable !== 'seed') throw new Error(`变量没选到 seed：${variable}`);
+  const ta = await rects(page, `{ ta: P.domRect('.lab-scan textarea') }`);
+  await page.click(ta.ta.x + 30, ta.ta.y + 20);
+  await page.insertText('11, 88, 23');
+  await sleep(300);
+  const btn = await rects(page, `{ btn: P.center(P.byText(/^生成扫描/, document.querySelector('.lab-scan'), 'button')) }`);
+  if (!btn.btn) throw new Error('没找到「生成扫描」按钮');
+  await page.click(btn.btn.x, btn.btn.y);
+  await sleep(900);
+  const rows = await page.evaluate(`document.querySelectorAll('.lab-table tbody tr').length`);
+  if (rows !== 3) throw new Error(`生成扫描后表里是 ${rows} 行，不是 3 行`);
+  await page.parkMouse(1000, 12);
+}
+/** 把一个输入框的内容替换成 text：聚焦并全选（相当于点进去全选），再用 CDP 输入；写完读回核对，不对就重试 */
+async function typeInto(page, sel, text) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ok = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); el.focus(); el.select?.(); return true; })()`);
+    if (!ok) throw new Error(`实验记录本里没找到 ${sel}`);
+    await sleep(150);
+    await page.insertText(text);
+    await sleep(200);
+    const value = await page.evaluate(`document.querySelector(${JSON.stringify(sel)})?.value`);
+    if (value === text) return;
+    console.log(`\n  ${sel} 写进去的是「${value}」，不是「${text}」，重试`);
+  }
+  throw new Error(`${sel} 写不进「${text}」`);
+}
+/** 第 45 步：「+ 新实验」加一行，四行的 目的 / 结论 / 文件名 手写，第四行 seed 42、提示词“模板 B”，再点「+ 今日基线」。
+ *  结论要写得下输入框的宽度（页面上那一栏不宽） */
+const LAB_ROWS = [
+  { purpose: '种子对构图的影响', result: '换了构图：人偏左', file: 'Anima/L0' },
+  { purpose: '种子对构图的影响', result: '换了构图：正面近景', file: 'Anima/L0' },
+  { purpose: '种子对构图的影响', result: '换了构图：侧面半身', file: 'Anima/L0' },
+  { purpose: '模板 A 和模板 B 的差别', result: '更像动画截图，光更暖', file: 'Anima/L0', seed: '42', prompt: '模板 B' },
+];
+async function labFillRows(page) {
+  const clickToolbar = async (re) => {
+    const b = await rects(page, `{ btn: P.center(P.byText(${re}, document.querySelector('.lint-toolbar'), 'button')) }`);
+    if (!b.btn) throw new Error(`工具条上没找到 ${re}`);
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(500);
+  };
+  await clickToolbar('/^\\+ 新实验$/');
+  for (const [i, row] of LAB_ROWS.entries()) {
+    const tr = `.lab-table tbody tr:nth-child(${i + 1})`;
+    await typeInto(page, `${tr} input[aria-label="目的"]`, row.purpose);
+    await typeInto(page, `${tr} input[aria-label="结论（好 / 坏 / 为什么）"]`, row.result);
+    await typeInto(page, `${tr} input[aria-label="文件名或目录"]`, row.file);
+    if (row.seed) await typeInto(page, `${tr} input[aria-label="seed"]`, row.seed);
+    if (row.prompt) await typeInto(page, `${tr} input[aria-label="提示词（摘要）"]`, row.prompt);
+  }
+  await clickToolbar('/^\\+ 今日基线$/');
+  await sleep(500);
+  const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 40)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' ') })`);
+  if (st.rows !== 4 || st.baselines !== 1 || st.findings.length) throw new Error('四行加一条基线后的状态不对：' + JSON.stringify(st));
+  console.log(`\n  检查结果：${st.text}`);
+}
+/** 截实验记录本组件。记录表比页面容器（78rem）宽，页面里靠 .table-wrap 横向滚动；为了一次看全，截图时把容器放开到表格的实际宽度（caption 里要说明） */
+async function captureLab(page, id) {
+  const tw = await page.evaluate(`(() => {
+    const s = document.createElement('style'); s.id = '__shot_wide';
+    s.textContent = '.page { max-width: none !important; } .lint .table-wrap { overflow: visible !important; } .lint table { width: max-content !important; }';
+    document.head.appendChild(s); window.scrollTo(0, 0);
+    return document.querySelector('.lab-table')?.scrollWidth || 0;
+  })()`);
+  const vw = Math.max(1300, Math.ceil(tw) + 200);
+  await page.viewport(vw, 1200, 1);
+  await sleep(700);
+  const m = await rects(page, `{ y: P.domRect('.lab').y, h: P.domRect('.lab').h }`);
+  const vh = Math.min(2800, Math.ceil(m.y + m.h + 40));
+  await page.viewport(vw, vh, 1);
+  await sleep(600);
+  await page.evaluate(`window.scrollTo(0, 0); true`);
+  const r = await rects(page, `{ lab: P.domRect('.lab') }`);
+  await page.parkMouse(Math.round(vw / 2), 12);
+  const x = Math.max(0, r.lab.x - 24), y = Math.max(0, r.lab.y - 24);
+  return page.capture({ x, y, width: Math.min(vw - x, r.lab.w + 48), height: Math.min(vh - y, r.lab.h + 48) }, id);
+}
+
+/** 练习：只改一个值再运行；截 K采样器 的参数栏和 保存图像 里新出的图（extraId：再加一张整幅画布） */async function rerunShot(page, id, values, { extraId, focus = [31, 33] } = {}) {
+  await assertQueueEmpty();
+  await stage(page, l0All(values), 'L0');
+  await page.call('place', 1, ...ANCHOR);
+  await page.call('nextFrame');
+  const run = await clickRun(page);
+  if (run.via !== 'button') console.log('\n  提交方式：graphToPrompt + /prompt');
+  lastPage = page;
+  const entry = await waitHistory(run.before, 8 * 60 * 1000);
+  const files = outputFiles(entry);
+  console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
+  await page.call('cleanUi'); await page.call('deselect'); await page.call('nextFrame');
+  const r = await rects(page, `{ first: ${N(10)}, last: ${N(33)}, focus: [${focus.map((id) => N(id)).join(', ')}] }`);
+  const png = await shot(page, cropAround(union(...r.focus), { pad: 80, minW: 900, minH: 600 }, VP_WIDE), id);
+  const extra = {};
+  if (extraId) extra[extraId] = await shot(page, canvasClip(union(r.first, r.last)), extraId);
+  return { png, extra };
+}
+const KS_SEED = (seed) => [seed, 'fixed', 30, 4, 'euler', 'simple', 1];
+
 
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
 if (args.includes('--list')) {
-  for (const id of Object.keys(FIGURES)) console.log(`${id.padEnd(22)} ${FIGURES[id].needsDesktop ? '（要 Desktop 调试端口）' : ''}`);
+  for (const id of Object.keys(FIGURES)) console.log(`${id.padEnd(22)} ${FIGURES[id].needsDesktop ? '（要 Desktop 调试端口）' : ''}${FIGURES[id].site ? '（站点页面）' : ''}`);
   process.exit(0);
 }
 const onlyArg = args.find((a) => a === '--only' || a.startsWith('--only='));
@@ -952,18 +2059,40 @@ const ids = Object.keys(FIGURES).filter((id) => !only.size || only.has(id));
 if (!ids.length) die('没有要拍的图');
 
 mkdirSync(OUT, { recursive: true });
+// 调试：起无头 Chrome、打开前端、注入辅助函数，然后在页面里跑这段 async 函数体，打印返回值
+const evalAt = args.indexOf('--eval');
+if (evalAt >= 0) {
+  const file = args[evalAt + 1];
+  if (!file || !existsSync(file)) die('--eval 要给一个脚本文件');
+  const port = await freePort(9333);
+  await launchChrome(port, 1600, 1000);
+  const page = await connectPage(port);
+  try {
+    try { await fresh(page, [1600, 1000]); } catch (e) { console.error('（fresh 没收拾干净，--eval 照常继续）' + e.message); }
+    if (DEBUG) page.pipeConsole();
+    const code = readFileSync(file, 'utf8');
+    console.log(JSON.stringify(await page.evaluate(`(async () => { const P = window.__shot; ${code}\n})()`), null, 1));
+  } finally {
+    page.close();
+    await closeBrowser(port);
+  }
+  process.exit(0);
+}
+
 const manifest = { generatedAt: new Date().toISOString(), comfyui: COMFY, dpr: DPR, figures: {} };
+const serverBefore = await snapshotServer();
 
 async function shoot(id, page) {
   process.stdout.write(`${id.padEnd(22)} … `);
   const t0 = Date.now();
   try {
-    await page.viewport(...FIGURES[id].viewport);
-    await page.call('resetUi');
-    const png = await FIGURES[id].run(page);
-    writeFileSync(join(OUT, `${id}.png`), png);
-    manifest.figures[id] = { viewport: FIGURES[id].viewport, bytes: png.length, seconds: +((Date.now() - t0) / 1000).toFixed(1) };
-    console.log(`✅ ${(png.length / 1024).toFixed(0)} KB，${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    if (FIGURES[id].fresh) await fresh(page, FIGURES[id].viewport);
+    else { await page.viewport(...FIGURES[id].viewport, FIGURES[id].dpr); await page.call('resetUi'); }
+    const out = await FIGURES[id].run(page);
+    const files = Buffer.isBuffer(out) ? { [id]: out } : { [id]: out.png, ...out.extra };
+    for (const [name, png] of Object.entries(files)) writeFileSync(join(OUT, `${name}.png`), png);
+    manifest.figures[id] = { viewport: FIGURES[id].viewport, bytes: files[id].length, seconds: +((Date.now() - t0) / 1000).toFixed(1), ...(Buffer.isBuffer(out) ? {} : { extra: Object.keys(out.extra || {}) }) };
+    console.log(`✅ ${(files[id].length / 1024).toFixed(0)} KB，${((Date.now() - t0) / 1000).toFixed(1)} s${Buffer.isBuffer(out) ? '' : `，另存 ${Object.keys(out.extra || {}).join(', ') || '无'}`}`);
   } catch (e) {
     console.log(`❌ ${e.message}`);
     manifest.figures[id] = { error: e.message };
@@ -987,7 +2116,10 @@ if (browserIds.length) {
     const frontend = await page.evaluate(`window.__COMFYUI_FRONTEND_VERSION__`);
     console.log(`前端 ${frontend}，Chrome 调试端口 ${port}`);
     manifest.frontend = frontend;
-    for (const id of browserIds) { await ensureApp(page); await shoot(id, page); }
+    for (const id of browserIds) {
+      try { await ensureApp(page); } catch (e) { console.log(`${id.padEnd(22)} … ❌ ${e.message}`); manifest.figures[id] = { error: e.message }; process.exitCode = 1; continue; }
+      await shoot(id, page);
+    }
   } finally {
     page.close();
     await closeBrowser(port);
@@ -1026,4 +2158,11 @@ for (const id of desktopIds) {
   }
 }
 const prev = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')) : { figures: {} };
-writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, figures: { ...prev.figures, ...manifest.figures } }, null, 2));
+// 服务端状态与开跑前比对：设置、workflows/、subgraphs/ 都不该被截图改动
+const serverAfter = await snapshotServer();
+const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
+if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
+else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
+const queueNow = await (await fetch(`${COMFY}/queue`)).json();
+if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
+writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

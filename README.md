@@ -56,7 +56,7 @@ scripts/                check-site.mjs（构建后检查）、prose-lint.mjs（�
 - 改内容前先读 `docs/文风.md`：它的硬规则由 `npm run check:site` 里的文风检查（prose-lint）强制，违规退出码 1；软规则靠通读。
 
 - **课程**：`stage` / `order` 决定顺序；`acceptance` 是可勾选的验收清单；`figures[]` 省略 `src` 即渲染"待补图"占位并进入 `npm run check:site` 的清单。正文里要放图，单独成段写一行 `![<id>](figure:<id>)` 引用本课 `figures` 里登记的图：渲染成和页尾画廊一样的图块（点开看原尺寸；缺 `src` 是占位块，同样进清单），被引用的图不再进页尾画廊，引用没登记的 id 构建报错。操作课的每个步骤都必须配图，写法见 `docs/文风.md`「手把手课文」（硬规则 H7）。补图用 `scripts/figures/`：先在开着 ComfyUI 的机器上 `python figures.py <组>` 出 PNG 到 `figures-out/`（不入库），再 `node scripts/figures/prepare-site.mjs` 转成 `src/assets/figures/<id>.webp` 并自动写入 `src: ../../assets/figures/<id>.webp`。
-- **界面截图**：`node scripts/figures/screenshots.mjs`（可加 `--only <id,…>`）。它用 Windows 上的 Chrome 无头模式打开本机 ComfyUI 前端，在页面里用前端自己的接口把画面摆好再截，输出到 `figures-out/screens/`；这类图按原始 2 倍分辨率存（`prepare-site.mjs` 的 MAP 里单独给了 `edge`），正文或画廊里点开可以看原尺寸。
+- **界面截图**：`node scripts/figures/screenshots.mjs`（可加 `--only <id,…>`）。它用 Windows 上的 Chrome 无头模式打开本机 ComfyUI 前端，在页面里用前端自己的接口把画面摆好再截，输出到 `figures-out/screens/`；这类图按原始 2 倍分辨率存（`prepare-site.mjs` 的 MAP 里单独给了 `edge`），正文或画廊里点开可以看原尺寸。01-01 的步骤图（`l0-*`，49 张）也是它拍的：每张开头重新打开页面，静态画面用 `app.loadGraphData` 按步骤取节点子集摆好，弹层（搜索框、下拉、种子菜单、保存对话框、改名、拖线松手）用 CDP 原生输入触发，截完 Escape 并确认弹层为空；近景裁剪加编号标注。每次跑完拿服务端的 `comfy.settings.json`、`workflows/`、`subgraphs/` 和开跑前比对，不一致就报。真出图的几张（`l0-running`、`l0-seed-*`、`l0-prompt-b`）产物落在 ComfyUI 的 `output/Anima/` 下。
 - **正文链接**写站内绝对路径（`/nodes/KSampler/`），构建时自动加 base。
 - **节点**卡片文件名保留类名大小写；**标签**卡片文件名用小写连字符 slug。
 - `verified` 写 `YYYY-MM-DD`；`sources` 的 `badge` 只能是 官方 / 源码 / 作者 / 平台 / 社区 / Danbooru。
@@ -92,6 +92,7 @@ scripts/                check-site.mjs（构建后检查）、prose-lint.mjs（�
 | 成人附录 | 规则、合规、词表（到 `nsfw` 级：表情 / 身体 / 衣物 / 展示与暗示）、负向、sensitive～nsfw 级模板（纯文字）；性行为 / 体液 / 群交 / 癖好 / 极端标签不进站 |
 | 开发者选修（《补充B》：HTTP API / 无界面 / 自定义节点） | 已迁移为阶段 5 末尾的两篇选修课（`elective: true`，不计入 14 天进度） |
 | 示例图（76 处占位，清单见 `npm run check:site`） | 64 张已补：55 张对照图（`scripts/figures/figures.py`，全部用官方 `anima-base-v1.0` 等权重）+ 9 张界面截图（`scripts/figures/screenshots.mjs`：界面地图、官方模板画布、问题页、L0 / L1 连线、子图内部对照、收成子图的画布、节点库里的蓝图、输出目录结构）。剩 12 张：8 张等插件或角色 LoRA（WD14、Impact Pack、UltimateSDUpscale、Depth Anything 3 节点、Civitai 角色 LoRA），3 张在 v1.0 与 preview3 上都没复现课程说法（标签传染、eye contact 标签优势、路线 A 背景加物件），三处都已在课里注明本站没复现。NAG 那张原先的对照组设错了（正负向都写了 cherry blossoms），2026-11-28 改成正向写 `spring` 后重出：挂不挂 NAG 樱花都在，课文按实测写 |
+| 操作课的步骤图（01-01 起手把手课文，49 张） | 49 张已补（`screenshots.mjs`，2026-11-28）：每一步一张近景，编号标在控件行或端口圆点旁；每段末一张整幅画布；弹层用 CDP 原生输入触发；运行后的图、种子 11 / 88 / 23、模板 B 五张真出图（产物在 ComfyUI 的 `output/Anima/` 下）；实验记录本两张截的是站点自己的页面 |
 | L0–L8 工作流 JSON、四个工具（实验记录本 / 提示词检查器 / 排错向导 / 误区自测） | 提示词检查器已做（`/tools/prompt-lint/`，18 条规则）；L0 / L1 / L2 / L3 / L4 / L5 / L6 / L7 / L8 的工作流 JSON 由 `scripts/figures/to_workflow.py --all` 生成到 `public/workflows/`（自动布局，拖进画布即可加载），下载入口在 `/resources/workflows/`；实验记录本已做（`/tools/lab-log/`，7 条规则）；排错向导、误区自测待做 |
 | 示例图原图（内嵌工作流的 PNG）→ GitHub Releases | Release `figures-v1` 已上传，54 张；NAG 重出后本地 zip 已重打成 55 张，还没传，传成 `figures-v2`。站内入口在 `/resources/workflows/` 和每课的对照图说明里，链接走 `releases/latest/download/…`，以后补图传成新的正式 Release 即可 |
 

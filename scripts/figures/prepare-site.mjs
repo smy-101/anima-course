@@ -34,6 +34,17 @@ const MAP = {
   'review-subgraph': { lesson: '03-03-review-blueprint', dir: 'screens', pattern: /^review-subgraph\.png$/, edge: 3200 },
   'review-library': { lesson: '03-03-review-blueprint', dir: 'screens', pattern: /^review-library\.png$/, edge: 3200 },
   'l8-filenames': { lesson: '05-03-l8-compare-loop', dir: 'screens', pattern: /^l8-filenames\.png$/, edge: 3200 },
+  // 01-01 的步骤图（screenshots.mjs 里的 l0-*：ComfyUI 界面近景 / 整幅画布、两张拼页、两张站点页面）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l0-new-tab', 'l0-save-dialog', 'l0-tab-renamed', 'l0-search-empty', 'l0-search-unetloader', 'l0-node-follows-cursor',
+    'l0-unet-placed', 'l0-unet-dropdown', 'l0-cliploader-values', 'l0-vaeloader-value', 'l0-canvas-loaders', 'l0-link-search',
+    'l0-textencode-connected', 'l0-title-edit', 'l0-renamed-positive', 'l0-negative-added', 'l0-link-clip-negative', 'l0-canvas-encoded',
+    'l0-emptylatent-values', 'l0-ksampler-added', 'l0-link-model', 'l0-link-positive', 'l0-link-negative', 'l0-link-latent',
+    'l0-seed-42', 'l0-seed-fixed', 'l0-seed-fixed-done', 'l0-ksampler-values', 'l0-canvas-sampler', 'l0-vaedecode-added',
+    'l0-link-ksampler-decode', 'l0-link-vae-decode', 'l0-saveimage-added', 'l0-link-decode-save', 'l0-filename-prefix', 'l0-positive-filled',
+    'l0-prompt-breakdown', 'l0-negative-filled', 'l0-canvas-prompts', 'l0-running', 'l0-output-folder', 'l0-png-restored',
+    'l0-seed-11', 'l0-seed-88', 'l0-seed-23', 'l0-prompt-b', 'l0-lab-log', 'l0-lab-log-rows', 'l0-canvas-final', 'l0-new-tab-l0',
+  ].map((id) => [id, { lesson: '01-01-l0-minimal', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   'l0-seed-a': { lesson: '01-01-l0-minimal', dir: 'l0-seed-a', pattern: /^l0-seed-a_.*\.png$/ },
   'l0-seed-b': { lesson: '01-01-l0-minimal', dir: 'l0-seed-b', pattern: /^l0-seed-b_.*\.png$/ },

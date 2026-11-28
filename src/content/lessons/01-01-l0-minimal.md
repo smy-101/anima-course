@@ -44,102 +44,154 @@ figures:
     src: ../../assets/figures/l0-prompt-tags.webp
     caption: "照课文做出来的图：种子 42、模板 A、1024 × 1024、30 步、cfg 4、euler / simple。樱花树下的黑长直少女，白色水手服、红丝带，上半身"
   - id: l0-new-tab
+    src: ../../assets/figures/l0-new-tab.webp
     caption: "顶栏近景：工作流标签页右边的「+」标了编号 1；点完后多出的 Unsaved Workflow 标签页"
   - id: l0-save-dialog
-    caption: "整屏：按 Ctrl+S 后弹出的「保存工作流」对话框，输入文件名的输入框里预填着 Unsaved Workflow 且已全选，下方是「确认」按钮"
+    src: ../../assets/figures/l0-save-dialog.webp
+    caption: "整屏：按 Ctrl+S 后弹出的「保存工作流」对话框，输入文件名的输入框（编号 1）里预填着 Unsaved Workflow 且已全选，下方是「确认」按钮（编号 2）"
   - id: l0-tab-renamed
+    src: ../../assets/figures/l0-tab-renamed.webp
     caption: "顶栏近景：对话框消失，标签页改名成 L0"
+  - id: l0-new-tab-l0
+    src: ../../assets/figures/l0-new-tab-l0.webp
+    caption: "顶栏近景：L0 存好之后再点「+」（编号 1），多出一个空白的 Unsaved Workflow 标签页（框出），左边的 L0 还在"
   - id: l0-search-empty
+    src: ../../assets/figures/l0-search-empty.webp
     caption: "双击后弹出的搜索框：居中的对话框，输入框（占位文字“添加节点...”）标了编号 1，下面是「最相关」节点列表"
   - id: l0-search-unetloader
+    src: ../../assets/figures/l0-search-unetloader.webp
     caption: "搜索框里输入 UNETLoader 之后：列表只剩几条，第一条「UNet加载器」被标出"
   - id: l0-node-follows-cursor
+    src: ../../assets/figures/l0-node-follows-cursor.webp
     caption: "回车之后：UNet加载器 节点贴在鼠标下面，标题栏在鼠标下方；鼠标处标了编号 1"
   - id: l0-unet-placed
+    src: ../../assets/figures/l0-unet-placed.webp
     caption: "画布左上角的 UNet加载器 节点：UNet名称 下拉框（编号 1）、底部的「显示高级输入」（编号 2）、右侧薰衣草色的「模型」输出圆点（编号 3）"
   - id: l0-unet-dropdown
+    src: ../../assets/figures/l0-unet-dropdown.webp
     caption: "UNet加载器 近景：点开 UNet名称 后的下拉列表，anima-base-v1.0.safetensors 这一项被标出"
   - id: l0-cliploader-values
+    src: ../../assets/figures/l0-cliploader-values.webp
     caption: "加载CLIP 节点近景：CLIP名称 标着 qwen_3_06b_base.safetensors（编号 1），类型 标着 stable_diffusion（编号 2），右侧黄色 CLIP 圆点（编号 3）；上方是 UNet加载器"
   - id: l0-vaeloader-value
+    src: ../../assets/figures/l0-vaeloader-value.webp
     caption: "加载VAE 节点近景：vae名称 标着 qwen_image_vae.safetensors（编号 1），右侧玫瑰色 VAE 圆点（编号 2）"
   - id: l0-canvas-loaders
+    src: ../../assets/figures/l0-canvas-loaders.webp
     caption: "整幅画布：左上角一列三个加载器（UNet加载器、加载CLIP、加载VAE），各自选好了文件，还没连线"
   - id: l0-link-search
-    caption: "从 加载CLIP 的 CLIP 圆点（编号 1）拖到空白处松手后：弹出搜索框，顶部多了带黄点的筛选标签「输入」，列表里只剩能接 CLIP 的节点"
+    src: ../../assets/figures/l0-link-search.webp
+    caption: "从 加载CLIP 的 CLIP 圆点（编号 1）拖到空白处松手后：弹出搜索框，顶部多了带黄点的筛选标签「输入: CLIP」，列表里只剩能接 CLIP 的节点"
   - id: l0-textencode-connected
+    src: ../../assets/figures/l0-textencode-connected.webp
     caption: "CLIP文本编码 节点放在 加载CLIP 右边：一条黄线从 加载CLIP 连到它左边的 clip 圆点"
   - id: l0-title-edit
-    caption: "双击标题之后：CLIP文本编码 的标题变成一个输入框，里面的字全选着"
+    src: ../../assets/figures/l0-title-edit.webp
+    caption: "双击标题之后：CLIP文本编码 的标题变成一个输入框（框出），里面的字全选着"
   - id: l0-renamed-positive
+    src: ../../assets/figures/l0-renamed-positive.webp
     caption: "改名后的节点：标题显示 Positive，黄线还在"
   - id: l0-negative-added
-    caption: "Positive 正下方多了一个 CLIP文本编码，标题已改成 Negative，还没连线"
+    src: ../../assets/figures/l0-negative-added.webp
+    caption: "Positive 正下方多了一个 CLIP文本编码（框出），标题已改成 Negative，还没连线"
   - id: l0-link-clip-negative
+    src: ../../assets/figures/l0-link-clip-negative.webp
     caption: "从 加载CLIP 的黄色圆点（编号 1）拖到 Negative 左边的 clip 圆点（编号 2）松手：第二条黄线连上"
   - id: l0-canvas-encoded
+    src: ../../assets/figures/l0-canvas-encoded.webp
     caption: "整幅画布：三个加载器，加 Positive、Negative 两个节点，两条黄线从 加载CLIP 出来"
   - id: l0-emptylatent-values
+    src: ../../assets/figures/l0-emptylatent-values.webp
     caption: "空Latent图像 节点近景：宽度 和 高度 都标着 1024（编号 1、2），批量大小 标着 1（编号 3），右侧粉色 Latent 圆点"
   - id: l0-ksampler-added
+    src: ../../assets/figures/l0-ksampler-added.webp
     caption: "K采样器 节点近景：左边四个输入圆点从上到下标着 模型（薰衣草）、正面条件（橙）、负面条件（橙）、Latent图像（粉），右边 Latent 输出（粉），下面六栏参数"
   - id: l0-link-model
+    src: ../../assets/figures/l0-link-model.webp
     caption: "UNet加载器 右侧的薰衣草色圆点（编号 1）连到 K采样器 的「模型」圆点（编号 2）：一条薰衣草色的线"
   - id: l0-link-positive
+    src: ../../assets/figures/l0-link-positive.webp
     caption: "Positive 右侧的橙色圆点（编号 1）连到 K采样器 的「正面条件」圆点（编号 2）"
   - id: l0-link-negative
+    src: ../../assets/figures/l0-link-negative.webp
     caption: "Negative 右侧的橙色圆点（编号 1）连到 K采样器 的「负面条件」圆点（编号 2）"
   - id: l0-link-latent
+    src: ../../assets/figures/l0-link-latent.webp
     caption: "空Latent图像 右侧的粉色圆点（编号 1）连到 K采样器 的「Latent图像」圆点（编号 2）；左边四个圆点都有线了"
   - id: l0-seed-42
+    src: ../../assets/figures/l0-seed-42.webp
     caption: "K采样器 近景：种子 一栏的数字框标着 42（编号 1），框右边的按钮（编号 2）是下一步要点的"
   - id: l0-seed-fixed
+    src: ../../assets/figures/l0-seed-fixed.webp
     caption: "种子框右边的按钮点开后的「自动更新该值」小面板：固定值 / 递增值 / 递减值 / 随机值 四项，「固定值」被标出"
   - id: l0-seed-fixed-done
-    caption: "K采样器 近景：小面板已收起，种子一栏仍是 42，种子框右边按钮的图标是固定值的样子"
+    src: ../../assets/figures/l0-seed-fixed-done.webp
+    caption: "K采样器 近景：小面板已收起，种子一栏仍是 42，种子框右边的按钮（框出）图标是固定值的样子"
   - id: l0-ksampler-values
+    src: ../../assets/figures/l0-ksampler-values.webp
     caption: "K采样器 近景：每个控件旁标着取值，种子 42、步数 30、cfg 4.0、采样器名称 euler、调度器 simple、降噪 1.00"
   - id: l0-canvas-sampler
+    src: ../../assets/figures/l0-canvas-sampler.webp
     caption: "整幅画布：K采样器 左边连了四条线（薰衣草、橙、橙、粉），参数已填"
   - id: l0-vaedecode-added
+    src: ../../assets/figures/l0-vaedecode-added.webp
     caption: "VAE解码 节点近景：左边 Latent（粉）和 vae（玫瑰色）两个输入圆点，右边蓝色的「图像」圆点"
   - id: l0-link-ksampler-decode
+    src: ../../assets/figures/l0-link-ksampler-decode.webp
     caption: "K采样器 右侧的粉色圆点（编号 1）连到 VAE解码 的「Latent」圆点（编号 2）"
   - id: l0-link-vae-decode
+    src: ../../assets/figures/l0-link-vae-decode.webp
     caption: "加载VAE 右侧的玫瑰色圆点（编号 1）连到 VAE解码 的「vae」圆点（编号 2）：玫瑰色的线横跨画布"
   - id: l0-saveimage-added
+    src: ../../assets/figures/l0-saveimage-added.webp
     caption: "保存图像 节点近景：左边蓝色的「图片」输入圆点，文件名前缀 一栏写着 ComfyUI"
   - id: l0-link-decode-save
+    src: ../../assets/figures/l0-link-decode-save.webp
     caption: "VAE解码 右侧的蓝色圆点（编号 1）连到 保存图像 的「图片」圆点（编号 2）"
   - id: l0-filename-prefix
+    src: ../../assets/figures/l0-filename-prefix.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L0"
   - id: l0-positive-filled
+    src: ../../assets/figures/l0-positive-filled.webp
     caption: "Positive 节点近景：文本框里是模板 A 的全文"
   - id: l0-prompt-breakdown
+    src: ../../assets/figures/l0-prompt-breakdown.webp
     caption: "模板 A 拆解图：两行提示词分段框出并标注，第一行是质量词（masterpiece、best quality）、安全等级（score_7、safe）、年代与分辨率（newest、highres），第二行是人数（1girl、solo）、外貌（long black hair、amber eyes）、服饰（white sailor dress、hair ribbon）、动作与构图（standing、looking at viewer、gentle smile、upper body）、场景（outdoors、cherry blossoms、wind、sunlight、depth of field）"
   - id: l0-negative-filled
+    src: ../../assets/figures/l0-negative-filled.webp
     caption: "Negative 节点近景：文本框里是负向的全文"
   - id: l0-canvas-prompts
-    caption: "整幅画布：Positive、Negative 里填好了提示词，其它和上一张整幅画布一样"
+    src: ../../assets/figures/l0-canvas-prompts.webp
+    caption: "整幅画布：Positive、Negative 里填好了提示词，文件名前缀已是 Anima/L0，其余和「解码与保存」段末那张一样"
   - id: l0-running
+    src: ../../assets/figures/l0-running.webp
     caption: "运行中的画布：Run 栏显示 1 个活动任务，K采样器 节点上有一条进度条"
   - id: l0-output-folder
-    caption: "文件管理器截图：输出目录下的 Anima/L0 文件夹，里面一张 L0_00001_.png"
+    src: ../../assets/figures/l0-output-folder.webp
+    caption: "输出目录下 Anima 文件夹里的文件列表（按实际目录生成，只列 L0 开头的文件）：一张 L0_00001_.png"
   - id: l0-png-restored
+    src: ../../assets/figures/l0-png-restored.webp
     caption: "把 L0_00001_.png 拖回画布之后：9 个节点、9 条线原样出现"
   - id: l0-seed-11
+    src: ../../assets/figures/l0-seed-11.webp
     caption: "种子改成 11 之后：K采样器 的种子栏和 保存图像 里新出的图"
   - id: l0-seed-88
+    src: ../../assets/figures/l0-seed-88.webp
     caption: "种子 88：K采样器 的种子栏和 保存图像 里新出的图"
   - id: l0-seed-23
+    src: ../../assets/figures/l0-seed-23.webp
     caption: "种子 23：K采样器 的种子栏和 保存图像 里新出的图"
   - id: l0-prompt-b
+    src: ../../assets/figures/l0-prompt-b.webp
     caption: "种子 42、Positive 换成模板 B：文本框里的三行英文，和 保存图像 里新出的图"
   - id: l0-lab-log
-    caption: "实验记录本页面：「生成扫描」里变量选 seed、取值填 11, 88, 23，生成了三行"
+    src: ../../assets/figures/l0-lab-log.webp
+    caption: "实验记录本页面：「生成扫描」里变量选 seed、取值填 11, 88, 23，生成了三行（为了一次看全，按表格实际宽度截；页面里表格要横向滚动）"
   - id: l0-lab-log-rows
-    caption: "实验记录本页面：四行记录都填了目的和结论，最后一行是今日基线"
+    src: ../../assets/figures/l0-lab-log-rows.webp
+    caption: "实验记录本页面：四行记录都填了目的和结论，最后一行是今日基线，检查结果里没有红色（为了一次看全，按表格实际宽度截；页面里表格要横向滚动）"
   - id: l0-canvas-final
+    src: ../../assets/figures/l0-canvas-final.webp
     caption: "整幅画布：练习做完的样子，种子 42，Positive 里是模板 B，保存图像 里是最后出的图"
   - id: l0-seed-a
     src: ../../assets/figures/l0-seed-a.webp
@@ -296,7 +348,7 @@ Anima 是拆分模型，画画的、读提示词的、还原图片的是三个�
 
 把鼠标移到 加载CLIP 右边的黄色圆点上，按住左键往右拖，在空白处松手。
 
-你会看到：弹出一个搜索框，顶上多了一个带黄点的筛选标签「输入」，列表里只剩能接 CLIP 的节点。
+你会看到：弹出一个搜索框，顶上多了一个带黄点的筛选标签「输入: CLIP」，列表里只剩能接 CLIP 的节点。
 
 ![l0-link-search](figure:l0-link-search)
 
@@ -508,7 +560,7 @@ VAE解码 右边蓝色的端口叫「图像」，传的是 IMAGE，也就是能�
 
 点「文件名前缀」的文本框，`Ctrl+A` 全选，输入 `Anima/L0`，回车。
 
-你会看到：框里显示 Anima/L0。斜杠表示子文件夹，图会存进输出目录的 Anima/L0 里。
+你会看到：框里显示 Anima/L0。斜杠前面是子文件夹，后面是文件名开头。图会存进输出目录的 Anima 文件夹，文件名以 L0 开头。
 
 ![l0-filename-prefix](figure:l0-filename-prefix)
 
@@ -527,8 +579,7 @@ VAE解码 右边蓝色的端口叫「图像」，传的是 IMAGE，也就是能�
 点 Positive 里的「文本」框，粘贴下面这段：
 
 ```
-masterpiece, best quality, score_7, newest, highres, safe,
-1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, standing, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field
+masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, standing, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field
 ```
 
 你会看到：文本框里填进了模板 A 的全部词。
@@ -579,7 +630,7 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 #### 第 37 步 打开输出文件夹
 
-在文件管理器里打开输出目录下的 `Anima/L0` 文件夹。输出目录是 `ComfyUI/output/`；桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`。
+在文件管理器里打开输出目录下的 `Anima` 文件夹。输出目录是 `ComfyUI/output/`；桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`。
 
 你会看到：一张 `L0_00001_.png`，再出一张序号加一。
 
@@ -591,7 +642,7 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 你会看到：多了一个空白的 Unsaved Workflow 标签页，原来的 L0 标签页还在。
 
-![l0-new-tab](figure:l0-new-tab)
+![l0-new-tab-l0](figure:l0-new-tab-l0)
 
 #### 第 39 步 把 PNG 拖回画布
 
@@ -638,9 +689,7 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 把种子改回 `42`。删掉 Positive 里的文字，粘贴下面这段，点「运行」：
 
 ```
-An anime illustration of a young woman with long black hair and amber eyes, standing under a cherry tree in full bloom.
-She wears a white sailor dress with a red ribbon, and petals drift around her in the wind.
-Warm afternoon sunlight falls on her face, and the background is soft and out of focus.
+An anime illustration of a young woman with long black hair and amber eyes, standing under a cherry tree in full bloom. She wears a white sailor dress with a red ribbon, and petals drift around her in the wind. Warm afternoon sunlight falls on her face, and the background is soft and out of focus.
 ```
 
 你会看到：还是樱花树下的水手服少女，光线变暖，画法更像动画截图。和页尾「提示词」组第二张一样。
@@ -657,7 +706,7 @@ Warm afternoon sunlight falls on her face, and the background is soft and out of
 
 #### 第 45 步 补上模板 B 那一行，写今日基线
 
-点「+ 新实验」再加一行：seed 填 `42`，提示词（摘要）列写“模板 B”。四行的 目的 与 结论 两列手写，文件名列写 `Anima/L0`。最后点「+ 今日基线」。
+点「+ 新实验」再加一行：seed 填 `42`，提示词（摘要）列写“模板 B”。四行的 目的 与 结论（好 / 坏 / 为什么）两列手写，文件名或目录列写 `Anima/L0`。最后点「+ 今日基线」。
 
 你会看到：四行记录加一条今日基线，检查结果里没有红色。
 
@@ -673,8 +722,6 @@ Warm afternoon sunlight falls on her face, and the background is soft and out of
 
 界面上的词：
 
-| 名字 | 它是什么 | 在哪 |
-|---|---|---|
 | 名字 | 它是什么，起什么作用 | 在哪 |
 |---|---|---|
 | 画布 | 中间那块深色网格，节点和连线都摆在上面 | 整个中间区域 |
@@ -701,7 +748,6 @@ Warm afternoon sunlight falls on her face, and the background is soft and out of
 | 采样器名称 | 每一步怎么去噪；换一个画风就变 | K采样器 第 4 栏 |
 | 调度器 | 每一步去掉多少噪声；和采样器搭配影响画面 | K采样器 第 5 栏 |
 | 降噪 | 重画多少；1 是全画，图生图时调低 | K采样器 第 6 栏 |
-| 降噪 | 重画的程度，1 是全部重画 | K采样器 第 6 栏 |
 
 这一课加的 9 个节点。界面上显示的是中文名，搜索框里输的是英文类名：
 
