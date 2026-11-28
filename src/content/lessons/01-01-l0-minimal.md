@@ -48,7 +48,7 @@ figures:
     caption: "顶栏近景：工作流标签页右边的「+」标了编号 1；点完后多出的 Unsaved Workflow 标签页"
   - id: l0-save-dialog
     src: ../../assets/figures/l0-save-dialog.webp
-    caption: "整屏：按 Ctrl+S 后弹出的「保存工作流」对话框，输入文件名的输入框（编号 1）里预填着 Unsaved Workflow 且已全选，下方是「确认」按钮（编号 2）"
+    caption: "对话框近景：按 Ctrl+S 后弹出的「保存工作流」对话框，输入文件名的输入框（编号 1）里预填着标签页的名字且已全选，下方是「确认」按钮（编号 2）"
   - id: l0-tab-renamed
     src: ../../assets/figures/l0-tab-renamed.webp
     caption: "顶栏近景：对话框消失，标签页改名成 L0"
@@ -156,7 +156,7 @@ figures:
     caption: "Positive 节点近景：文本框里是模板 A 的全文"
   - id: l0-prompt-breakdown
     src: ../../assets/figures/l0-prompt-breakdown.webp
-    caption: "模板 A 拆解图：两行提示词分段框出并标注，第一行是质量词（masterpiece、best quality）、安全等级（score_7、safe）、年代与分辨率（newest、highres），第二行是人数（1girl、solo）、外貌（long black hair、amber eyes）、服饰（white sailor dress、hair ribbon）、动作与构图（standing、looking at viewer、gentle smile、upper body）、场景（outdoors、cherry blossoms、wind、sunlight、depth of field）"
+    caption: "模板 A 拆解图：一行提示词按组分段框出并标注，先是质量词（masterpiece、best quality）、安全等级（score_7、safe）、年代与分辨率（newest、highres），再是人数（1girl、solo）、外貌（long black hair、amber eyes）、服饰（white sailor dress、hair ribbon）、动作与构图（standing、looking at viewer、gentle smile、upper body）、场景（outdoors、cherry blossoms、wind、sunlight、depth of field）"
   - id: l0-negative-filled
     src: ../../assets/figures/l0-negative-filled.webp
     caption: "Negative 节点近景：文本框里是负向的全文"
@@ -240,15 +240,17 @@ verified: 2026-11-24
 
 你会看到：多了一个叫 Unsaved Workflow 的新标签页，名字后面可能带 (2)、(3)，没关系。画布是空的。
 
+不对的话：画布右边的「任务队列」面板和右下角的「小地图」挡住了要放节点的位置。小地图点它右上角的 ×；任务队列面板点右上角的「⋯」，取消勾选「停靠的作业历史」，它会变成左侧一条「任务历史」栏，点那一栏右上角的 × 关掉。
+
 ![l0-new-tab](figure:l0-new-tab)
 
-顶栏上的每个标签是一张独立的工作流，叫工作流标签页，这一课搭的所有东西都摆在当前这张里。中间那块深色网格叫画布，节点和连线都放在它上面。
+顶栏上的每个标签是一张独立的工作流，叫工作流标签页，这一课搭的所有东西都摆在当前这张里。中间那块深色网格叫画布，节点和连线都放在它上面。画布右边浮着的「任务队列」是出图的历史和排队情况，右下角的「小地图」是整张画布的缩略图，课文截图里这两个是收起来的。
 
 #### 第 2 步 按 `Ctrl+S`
 
 按 `Ctrl+S`，给这张工作流起名字。
 
-你会看到：弹出「保存工作流」对话框，输入框里预填着 Unsaved Workflow，而且已经全选了。
+你会看到：弹出「保存工作流」对话框。输入框里预填着这张标签页的名字（Unsaved Workflow，可能带 (2)），而且已经全选了。
 
 ![l0-save-dialog](figure:l0-save-dialog)
 
@@ -306,7 +308,7 @@ Anima 是拆分模型，画画的、读提示词的、还原图片的是三个�
 
 点节点上的「UNet名称」下拉框，选 `anima-base-v1.0.safetensors`。
 
-你会看到：下拉收起，框里显示 anima-base-v1.0.safetensors。
+你会看到：下拉收起，框里显示 anima-base-v1.0.safetensors。画布缩得小时框里只显示前半截，全名看右侧面板的「参数」。
 
 不对的话：列表里没有这个文件，回[准备课](/lessons/00-01-setup/)把三个模型文件放好，放好后按 `R` 刷新。
 
@@ -358,7 +360,9 @@ Anima 是拆分模型，画画的、读提示词的、还原图片的是三个�
 
 输入 `CLIPTextEncode`，回车，把节点放到 加载CLIP 的右边点一下。
 
-你会看到：一个 CLIP文本编码 节点，一条黄线已经从 加载CLIP 连到它左边的 clip 圆点；放下之后线还在。
+你会看到：一个半透明的 CLIP文本编码 节点出现在圆点旁边，压着 加载CLIP。一条黄线已经连到它左边的 clip 圆点。它跟着鼠标走，但不在鼠标正下方，带到右边点一下才放下。
+
+不对的话：放下后线是白色的，是节点还选中着；在空白处点一下就变回黄色。
 
 ![l0-textencode-connected](figure:l0-textencode-connected)
 
@@ -404,7 +408,7 @@ CLIP文本编码 把一段提示词变成模型能读的东西。它右边橙色
 
 #### 第 17 步 加一个 空Latent图像，把尺寸改成 1024
 
-在 Negative 右下方双击空白处，输入 `EmptyLatentImage`，回车，放到 Negative 下方点一下。点「宽度」的数字框，直接输入 `1024`，回车；「高度」同样。
+在 加载VAE 下方双击空白处，输入 `EmptyLatentImage`，回车，放到 加载VAE 正下方点一下。点「宽度」的数字框，直接输入 `1024`，回车；「高度」同样。
 
 你会看到：空Latent图像 节点的 宽度、高度 两栏都是 1024，批量大小 是 1，右边一个粉色圆点。
 
@@ -420,7 +424,7 @@ K采样器 是整条管线的心脏，六个参数都在它身上。先把四条
 
 #### 第 18 步 加一个 K采样器
 
-在 空Latent图像 右边双击空白处，输入 `KSampler`，回车，放到 空Latent图像 的右边点一下。
+在 Positive 右边双击空白处，输入 `KSampler`，回车，放到 Positive、Negative 的右边点一下。
 
 你会看到：K采样器 节点，左边四个输入圆点，右边一个粉色圆点，下面六栏参数。
 
@@ -482,9 +486,9 @@ K采样器 是真正画画的地方：看着两个条件，在压缩小图上一
 
 #### 第 25 步 选「固定值」
 
-在小面板里点「固定值」。
+在小面板里点「固定值」，再按 `Esc` 把面板关掉。
 
-你会看到：小面板收起，种子停在 42。以后每次运行它都不变。
+你会看到：面板里「固定值」被选中，种子框右边的按钮变成铅笔图标，种子停在 42。面板不会自己收起。以后每次运行种子都不变。
 
 ![l0-seed-fixed-done](figure:l0-seed-fixed-done)
 
@@ -518,6 +522,8 @@ K采样器 出来的还是压缩小图，要还原成能看的图再存盘。
 
 你会看到：VAE解码 节点，左边 Latent（粉）和 vae（玫瑰色）两个圆点，右边一个蓝色的「图像」圆点。
 
+不对的话：右边放不下了，再往右是右侧面板。先用滚轮向下滚把画布缩到 60% 左右（右下角显示百分比），再放；已经放下的，拖标题栏把它挪到 K采样器 右边。
+
 ![l0-vaedecode-added](figure:l0-vaedecode-added)
 
 VAE解码 右边蓝色的端口叫「图像」，传的是 IMAGE，也就是能看的像素图。保存图像 把它写成 PNG，并把这张工作流嵌进去。
@@ -545,6 +551,8 @@ VAE解码 右边蓝色的端口叫「图像」，传的是 IMAGE，也就是能�
 在 VAE解码 右边双击空白处，输入 `SaveImage`，回车，放到 VAE解码 的右边点一下。
 
 你会看到：保存图像 节点，左边一个蓝色的「图片」圆点，一栏「文件名前缀」写着 ComfyUI。
+
+不对的话：右边又放不下了。再往下滚一两格缩小画布；已经放下的节点，拖标题栏把它挪到 VAE解码 右边。
 
 ![l0-saveimage-added](figure:l0-saveimage-added)
 
@@ -608,6 +616,8 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 ![l0-canvas-prompts](figure:l0-canvas-prompts)
 
+按 `Ctrl+S` 存一下。
+
 ## 运行
 
 #### 第 35 步 点「运行」
@@ -624,15 +634,17 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 你会看到：保存图像 节点里出现一张图，和下面这张一样。
 
+不对的话：保存图像 只露出半截，被右侧面板挡着。在空白处按住左键往左拖动画布，让它整个露出来。
+
 不对的话：出图全黑，是 vae 那条线没接，回第 29 步。报错的内容看右侧面板的「问题」页。
 
 ![l0-expected](figure:l0-expected)
 
 #### 第 37 步 打开输出文件夹
 
-在文件管理器里打开输出目录下的 `Anima` 文件夹。输出目录是 `ComfyUI/output/`；桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`。
+在文件管理器里打开输出目录下的 `Anima` 文件夹。输出目录是 `ComfyUI/output/`；桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`。装 Desktop 时改过位置，就在你选的那个目录里的 `ComfyUI-Shared\output\`。
 
-你会看到：一张 `L0_00001_.png`，再出一张序号加一。
+你会看到：一张 `L0_00001_.png`，序号从 1 往后排；以前出过 L0 的图，就从下一个数接着排。
 
 ![l0-output-folder](figure:l0-output-folder)
 
@@ -646,9 +658,9 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 #### 第 39 步 把 PNG 拖回画布
 
-切到新标签页，把 `L0_00001_.png` 拖到画布上。
+切到新标签页，把刚出的那张 PNG（`L0_00001_.png`）拖到画布上。
 
-你会看到：画布上出现和刚才一样的 9 个节点、9 条线，参数都在。PNG 里存着工作流，这就是以后分享工作流的办法。
+你会看到：工作流在一个新标签页里打开，标签名就是文件名。画布上是和刚才一样的 9 个节点、9 条线，参数都在。刚新建的空白标签页用不上，可以关掉，后面的练习就在新标签页上做。PNG 里存着工作流，这就是以后分享工作流的办法。
 
 ![l0-png-restored](figure:l0-png-restored)
 
@@ -789,10 +801,13 @@ An anime illustration of a young woman with long black hair and amber eyes, stan
 | 下拉里没有要选的文件 | 按 `R` 刷新。子文件夹里的文件可能检测不到，手动在节点里选 | 第 8 步 |
 | 搜索框里搜不到类名 | 输入法在中文状态，切到英文再输 | 第 5 步 |
 | 回车后节点一直跟着鼠标 | 它要你点一下才放下。把节点带到要放的位置，点一下空白处 | 第 7 步 |
+| 节点或圆点被面板盖住，拖圆点没反应 | 被任务队列面板或小地图挡住了，先收起来 | 第 1 步 |
+| 新节点没地方放 | 窗口不够宽。滚轮向下滚把画布缩到 60% 左右，再拖标题栏挪节点 | 第 27 步 |
 | 两个端口连不上 | 颜色不同就是类型不同。照第 19 步的图检查连的是不是那个圆点 | 第 19 步 |
 | 每次运行出的图都不一样 | 种子没固定。点种子框右边的按钮，选「固定值」 | 第 25 步 |
 | 出图全黑 | VAE解码 的 vae 没接 | 第 29 步 |
 | 出的图和课文里的不一样 | 先核对种子是不是 42 并选了「固定值」，再核对提示词是不是全文照抄 | 第 23 步 |
+| 改了数字，出的图和对照图不一样 | 数字接在了原来后面。点数字框后按 `Ctrl+A` 再输 | 第 40 步 |
 | 显存不足 | 降到 768×1024 一类约 0.8 MP 的尺寸。权重类型保持默认，Anima 以 bf16 为主，fp16 的显存估算系数反而更高 | 第 17 步 |
 | 出图重复人像 / 构图乱 | 分辨率保持在约 1 MP | 第 17 步 |
 | 节点和课文里的图画得不一样 | 你看到的是传统画布节点。回[准备课](/lessons/00-01-setup/)把 Nodes 2.0 打开（设置里的 Modern Node Design 开关），再刷新页面 | 准备课 |

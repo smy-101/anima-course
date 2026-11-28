@@ -1502,7 +1502,7 @@ const FIGURES = {
     ]);
   } },
 
-  /** 第 2 步：Ctrl+S 的保存对话框（整屏）。只打开 → 截 → Escape，不点确认，workflows/ 不会多出文件 */
+  /** 第 2 步：Ctrl+S 的保存对话框（近景，2026-11-28 冷跑后从整屏改成对话框裁剪：整屏缩略图上看不清输入框和「确认」）。只打开 → 截 → Escape，不点确认，workflows/ 不会多出文件 */
   'l0-save-dialog': { fresh: true, viewport: VP, async run(page) {
     await tidy(page, { panel: true });
     await clickPlus(page);
@@ -1514,7 +1514,7 @@ const FIGURES = {
     const r = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { dlg: P.rect(d), input: P.rect(i), ok: P.rect(P.byText(/^确认$/, d)), selected: i ? (i.selectionEnd - i.selectionStart) : 0 }; })()`);
     if (!r.input || !r.ok) throw new Error('保存对话框里没找到输入框 / 确认按钮');
     if (r.selected < 1) throw new Error('输入框里的文字没有全选');
-    const png = await shot(page, null, 'l0-save-dialog', [pin(r.input.right - 24, r.input.y + r.input.h / 2, '①'), pin(r.ok.right - 24, r.ok.y + r.ok.h / 2, '②')]);
+    const png = await shot(page, cropAround(r.dlg, { pad: 160 }, VP), 'l0-save-dialog', [pin(r.input.right - 24, r.input.y + r.input.h / 2, '①'), pin(r.ok.right - 24, r.ok.y + r.ok.h / 2, '②')]);
     await page.key('Escape');
     await sleep(700);
     await page.parkMouse(800, 600);
@@ -1748,7 +1748,7 @@ const FIGURES = {
   'l0-seed-23': { fresh: true, viewport: VP_WIDE, async run(page) { return rerunShot(page, 'l0-seed-23', { prompts: PROMPTS.negative, ks: KS_SEED(23), prefix: 'Anima/L0' }); } },
   'l0-prompt-b': { fresh: true, viewport: VP_WIDE, async run(page) { return rerunShot(page, 'l0-prompt-b', { prompts: { 20: [L0_PROMPT_B], 21: [L0_NEGATIVE] }, ks: KS_FINAL, prefix: 'Anima/L0' }, { extraId: 'l0-canvas-final', focus: [20, 33] }); } },
 
-  /** 第 33 步：模板 A 的拆解图（拼页：两行提示词按组分段框出、标上组名） */
+  /** 第 33 步：模板 A 的拆解图（拼页：提示词按组分段框出、标上组名）。课文里的提示词是一行（换行会改图），图上不写「两行 / 第一行 / 第二行」，只是排版分两排 */
   'l0-prompt-breakdown': { fresh: true, viewport: VP, async run(page) {
     return compose(page, promptBreakdownHtml(), 1680);
   } },
@@ -1901,16 +1901,16 @@ function dirListingHtml(files) {
 }
 
 // ---- 拼页与站点自己的页面 ----
-/** 模板 A 的拆解图：两行提示词按组分段框出、标上组名 */
+/** 模板 A 的拆解图：提示词按组分段框出、标上组名；课文里的提示词是一行，这里只是排版分两排（row1 前半句：画得要多好，row2 后半句：画谁、穿什么、在哪） */
 function promptBreakdownHtml() {
   const seg = ([name, color, words]) => `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><div style="font-size:17px;font-weight:700;color:${color};letter-spacing:.5px;">${name}</div><div style="font-family:Consolas,'Cascadia Mono',monospace;font-size:25px;line-height:1.3;color:#f2f2f5;background:${color}1f;border:2px solid ${color};border-radius:10px;padding:6px 12px;">${words}</div></div>`;
   const row = (groups) => `<div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 22px;">${groups.map(seg).join('')}</div>`;
-  const line1 = [['质量词', '#7ee2a8', 'masterpiece, best quality'], ['安全等级', '#6ea8fe', 'score_7, safe'], ['年代与分辨率', '#c9b3ff', 'newest, highres']];
-  const line2 = [['人数', '#ffc46b', '1girl, solo'], ['外貌', '#ff9cf9', 'long black hair, amber eyes'], ['服饰', '#ff8f8f', 'white sailor dress, hair ribbon'], ['动作与构图', '#8fd3ff', 'standing, looking at viewer, gentle smile, upper body'], ['场景', '#b8e986', 'outdoors, cherry blossoms, wind, sunlight, depth of field']];
+  const row1 = [['质量词', '#7ee2a8', 'masterpiece, best quality'], ['安全等级', '#6ea8fe', 'score_7, safe'], ['年代与分辨率', '#c9b3ff', 'newest, highres']];
+  const row2 = [['人数', '#ffc46b', '1girl, solo'], ['外貌', '#ff9cf9', 'long black hair, amber eyes'], ['服饰', '#ff8f8f', 'white sailor dress, hair ribbon'], ['动作与构图', '#8fd3ff', 'standing, looking at viewer, gentle smile, upper body'], ['场景', '#b8e986', 'outdoors, cherry blossoms, wind, sunlight, depth of field']];
   return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:40px 48px;width:1680px;box-sizing:border-box;">
-    <div style="font-size:30px;font-weight:700;margin:0 0 6px;">模板 A 的两行提示词，按组分段</div>
-    <div style="font-size:20px;color:#b5b5c0;margin:0 0 28px;line-height:1.6;">逗号隔开一组词。第一行说画得要多好，第二行说画谁、穿什么、在做什么、在哪。</div>
-    <div style="display:flex;flex-direction:column;gap:30px;padding:30px 32px;border:1px solid #333;border-radius:14px;background:#1b1b1f;">${row(line1)}${row(line2)}</div>
+    <div style="font-size:30px;font-weight:700;margin:0 0 6px;">模板 A 的提示词，按组分段</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 28px;line-height:1.6;">逗号隔开一组词。前半句说画得要多好，后半句说画谁、穿什么、在做什么、在哪。整段是一行，照原样贴进去。</div>
+    <div style="display:flex;flex-direction:column;gap:30px;padding:30px 32px;border:1px solid #333;border-radius:14px;background:#1b1b1f;">${row(row1)}${row(row2)}</div>
   </div></body></html>`;
 }
 
