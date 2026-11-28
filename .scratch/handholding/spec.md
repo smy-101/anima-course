@@ -76,7 +76,7 @@ Status: ready-for-agent（票 01–03 可开工；04 是作者的冷跑；05 在
 
 **图的机制**
 - `figures` 登记表不变：id、caption、可选 group、可选 src；缺 src 就是待补图。
-- 正文用 `![<id>](figure:<id>)` 引用，渲染成与页尾画廊相同的图块（缩略图、点开原尺寸、说明）。被正文引用的图不出现在页尾画廊；同一张图既要进正文又要留在画廊对照时，登记两个 id。
+- 正文用 `![<id>](figure:<id>)` 引用（单独成段的一行），渲染成与页尾画廊相同的图块（缩略图、点开原尺寸、说明）。夹在文字中间的不渲染成图块（H7 会报）。被正文引用的图不出现在页尾画廊；同一张图既要进正文又要留在画廊对照时，登记两个 id。
 - 正文里的占位块照常进 `check:site` 的待补图清单。
 - 引用了未登记的 id，构建期报错。
 
@@ -117,7 +117,7 @@ Status: ready-for-agent（票 01–03 可开工；04 是作者的冷跑；05 在
 ## Testing Decisions
 
 - H7：`tests/prose-lint.test.mjs` 加用例——缺「你会看到」、缺图引用、引用未登记的 id、编号跳号各报一条；四样齐全不报；没有步骤标题的课不报。
-- 引用图的替换是纯函数（HTML + figures → HTML），用例覆盖有 src、无 src、未登记的 id（报错）。
+- 引用图的替换是纯函数（HTML + figures → 文字段与图块段，图块由共用的组件渲染），用例覆盖有 src、无 src、未登记的 id（报错）。
 - 构建后核对：正文图块带 `.figure-open` 与 `figcaption`；占位块带 `data-figure-todo` 并进了 `reports/figures-todo.json`；被引用的图不在页尾画廊。
 - 「够不够手把手」只由作者的冷跑判定（票 04），代理不自评。
 - 每张票收尾跑四项（build / check:site / check / test）。
