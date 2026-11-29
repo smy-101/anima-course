@@ -19,7 +19,7 @@
 
 **Blocked by:** 06
 
-**Status:** needs-triage（2026-11-29 草稿；06 结票后转 ready-for-agent）
+**Status:** ready-for-agent（06 已于 2026-11-29 结票；上面「留给 07 核的界面事实」在 06 的 Comments 里）
 
 - [ ] `npm run check:site` 的待补图清单里没有 `00-01`；近景点开能读清界面上的字
 - [ ] 设置页那张能看见开关是开着的；拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致
