@@ -39,15 +39,18 @@
  * 标注都不串。弹层（搜索框、下拉、种子菜单、保存对话框）用 CDP 原生输入触发（Page.click / key /
  * insertText，和学习者的动作一样），静态画面（节点、数值、连线）照旧用 app.loadGraphData 摆。
  *
- * 00-01 的步骤图（setup-*，2026-11-29）同样每张 fresh()，另外三条规矩：
+ * 00-01 的步骤图（setup-*，2026-11-29）同样每张 fresh()（只有 setup-refreshed 例外，它要留着标签页和提示条），另外三条规矩：
  *   - 设置页只截不点开关：Nodes 2.0 的开关是服务端设置（作者机器上开着），「关着的样子」用页面里加的一条样式画
  *     （styleNodes2SwitchOff），不点它、不写 comfy.settings.json；
  *   - 「第一次加载缺模型」的两张（setup-template、setup-missing）靠 before 钩子拦下 /object_info（Page.interceptJson），把四个模型文件从
- *     加载器的下拉列表里拿掉，前端就标出缺模型，文件名还是真的；不碰模型文件、不写设置。顶部「发现 N 个问题」的提示条只活四五秒，这两张走快路；
+ *     加载器的下拉列表里拿掉，前端就标出缺模型，文件名还是真的；不碰模型文件、不写设置。顶部「发现 N 个问题」的提示条走快路（不等任务队列浮层挂载；
+ *     票 08 冷跑实测它不会自己消失，加载 76 秒后还在，点「查看详情」或它的 × 才收）；
+ *   - setup-refreshed 拍的是学习者按 F5 之后真实看到的样子：前端自带的工作流加“xx 缺失”提示条，不是空画布（票 08 冷跑发现的，原因见该条注释）；
  *   - setup-running 走模板浏览对话框加载（和学习者一样）、种子按钮选「固定值」、点「运行」真出图（约 30 秒），产物是
  *     output/Anima_0000N_.png（模板前缀 Anima 没有斜杠，直接落在输出目录下），拍完删掉；拖回画布的那张把产物复制到
  *     %TEMP% 改名成学习者第一次出图的 Anima_00001_.png 再用 Input.dispatchDragEvent 拖（新标签页叫 Anima_00001_，不带 .png）。
- *     模型卡文件列表（setup-download-files）是无头 Chrome 开 huggingface.co 截的三张拼页；目录树和输出目录列表是画出来的。
+ *     仓库文件列表（setup-download-files）是无头 Chrome 开 huggingface.co 截的四张拼页（模型卡 split_files 下的三个子文件夹，加 LoRA 仓库
+ *     Anima-Official-LoRAs 的根目录：模板子图里的 turbo_lora 在那里，模型卡里没有）；目录树和输出目录列表是画出来的。
  *   - 导航前先 closeWorkflowTabs()：点过「查看详情」、拖过 PNG、挪过视图的标签页算已修改，beforeunload 会挡住 Page.navigate。
  *
  * 调试：
@@ -1853,10 +1856,35 @@ const FIGURES = {
     return png;
   } },
 
-  /** 第 5 步：刷新之后的整屏，一张空白的画布（fresh() 本身就是重新打开页面） */
-  'setup-refreshed': { fresh: true, viewport: VP, async run(page) {
-    await page.parkMouse(800, 900);
+  /** 第 5 步：按 F5 之后的整屏。学习者这时看到的不是空画布（2026-11-29 票 08 冷跑实测）：第一次打开之后前端已把
+   *  Comfy.TutorialCompleted 置真，再加载就走“恢复上次的标签页”，新的浏览器配置目录里没有存档，落回前端自带的工作流
+   *  （十来个节点），右上角有一条“xx 缺失”的提示条，「运行」带警告图标，这些第 8 步的模板一加载就都不相干了。
+   *  所以这张不走 fresh()（它会把标签页都关掉，拍出来是空画布）：自己重新打开页面，留着标签页和提示条；
+   *  右侧面板按第一次打开的样子收起（样式藏掉，不写设置），小地图和任务队列浮层照别的图一样藏掉。
+   *  自带工作流里各节点填的文件名、提示里缺的文件名是这台机器上次用过的值，学习者那里不一样。
+   *  作者机器上模型齐全，自带工作流的加载器会退到已装的模型，什么都不缺、没有提示；学习者没有模型，加载器留着模板里的原名，才缺。
+   *  所以和 setup-template / setup-missing 一样用 before 钩子把四个文件从下拉列表里拿掉（2026-11-29 实测：不拦时 30 秒内都没有提示条） */
+  'setup-refreshed': { viewport: VP, before: hideModels, after: restoreModels, async run(page) {
+    await closeWorkflowTabs(page);
+    const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+    await page.navigate(`${COMFY}/`);
+    if (!(await loaded)) throw new Error('重新打开页面 30 秒没有载入');
+    await page.evaluate(`(${fnSource(P.waitApp)})()`, { retries: 3, timeoutMs: 20000 });
+    await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    await page.evaluate(`(() => { const P = ${pageSource()}; window.__shot = P; window.__shotDebug = ${DEBUG_LEVEL}; return true; })()`);
+    const toastThere = `!![...document.querySelectorAll('[role=status]')].find((e) => /缺失/.test(e.innerText || '') && e.getBoundingClientRect().height > 0)`;
+    let st;
+    for (let i = 0; i < 40; i++) {
+      await sleep(250);
+      st = await rects(page, `({ nodes: app.graph._nodes.length, toast: ${toastThere}, run: (document.querySelector('button[data-testid=queue-button]')?.innerText || '').trim() })`);
+      if (st.nodes >= 5 && st.toast) break;
+    }
+    if (st.nodes < 5 || !st.toast) throw new Error('重新打开后不是「自带的工作流 + 缺失提示」：' + JSON.stringify(st));
+    await page.call('cleanUi', true);
+    await page.call('rightPanel', false);
+    await page.parkMouse(300, 950);
     await page.call('nextFrame');
+    if (!(await page.evaluate(toastThere))) throw new Error('收拾界面的时候提示条没了');
     return page.capture(null, 'setup-refreshed');
   } },
 
@@ -1918,10 +1946,11 @@ const FIGURES = {
     return shot(page, wholeCanvasClip(...VP), 'setup-missing', [...(t1.toast ? [pinBeside(t1.toast, '①', C.blue, 'left')] : []), pinBeside(r.tab, '②', C.blue, 'left')]);
   } },
 
-  /** 第 10 步：官方模型卡的文件列表（三个文件各在一个子文件夹里）。拼页：三张列表截图，要下的那一行框出 */
+  /** 第 10 步：两个官方仓库的文件列表拼页。上面三张是模型卡 split_files 下的三个子文件夹（三个模型文件各在一个里），
+   *  第四张是 LoRA 仓库的根目录（模板子图里 turbo_lora 用的 anima-turbo-lora-v0.2 在那里，模型卡里没有它）；要下的那一行框出 */
   'setup-download-files': { viewport: [1400, 900], async run(page) {
     const panels = [];
-    for (const [folder, file] of HF_FILES) panels.push({ folder, png: await shotHfFolder(page, folder, file) });
+    for (const loc of HF_FILES) panels.push({ ...loc, png: await shotHfFolder(page, loc) });
     return compose(page, hfFilesHtml(panels), 1320);
   } },
 
@@ -2362,9 +2391,16 @@ const MISSING_FILES = [['UNETLoader', 'unet_name', 'anima-base-v1.0.safetensors'
 const wholeCanvasClip = (vw, vh) => ({ x: 56, y: 44, width: vw - 56, height: vh - 44 });
 /** 子图近景的摆位：scale 1，子图左上角落在 (560, 150)；分辨率选择器 在它左下、保存图像 在右 */
 const SUB_ANCHOR = [[0, 130], [560, 150]];
-/** 官方模型卡：三个文件各在 split_files 下的一个子文件夹里 */
+/** 两个官方仓库：模型卡（三个模型文件在 split_files 下的三个子文件夹里）和 LoRA 仓库（Turbo LoRA 在根目录；模型卡里没有 LoRA） */
 const HF_BASE = 'https://huggingface.co/circlestone-labs/Anima';
-const HF_FILES = [['diffusion_models', 'anima-base-v1.0.safetensors'], ['text_encoders', 'qwen_3_06b_base.safetensors'], ['vae', 'qwen_image_vae.safetensors']];
+const HF_LORAS = 'https://huggingface.co/circlestone-labs/Anima-Official-LoRAs';
+/** 要下的四个文件各在哪：仓库地址、仓库内目录（空串是根目录）、文件名、列表上给它的一句话 */
+const HF_FILES = [
+  { base: HF_BASE, folder: 'split_files/diffusion_models', file: 'anima-base-v1.0.safetensors', tag: '主模型' },
+  { base: HF_BASE, folder: 'split_files/text_encoders', file: 'qwen_3_06b_base.safetensors', tag: '文本编码器' },
+  { base: HF_BASE, folder: 'split_files/vae', file: 'qwen_image_vae.safetensors', tag: 'VAE' },
+  { base: HF_LORAS, folder: '', file: 'anima-turbo-lora-v0.2.safetensors', tag: 'Turbo LoRA，子图里 turbo_lora 用的' },
+];
 
 // ---- 第一次加载（缺模型）的复现：拦下 /object_info，把四个文件从加载器的下拉列表里拿掉 ----
 /** 改 /object_info 的响应：四个加载器的下拉列表里去掉那四个文件名。前端按「下拉里没有这个值」判定缺模型，文件名还是真的 */
@@ -2528,11 +2564,15 @@ async function selectSeedMode(page, nodeId, name) {
 }
 
 // ---- 模型卡页面与目录树（拼页） ----
-/** 模型卡 split_files/<folder> 的文件列表截图：从面包屑那一行起到列表底部，要下的那一行框出、下载图标旁一个小箭头。
+/** 仓库文件列表的截图：从面包屑那一行起到列表底部，要下的那一行框出、下载图标旁一个小箭头。
+ *  loc = { base, folder, file }：folder 是仓库内目录（split_files/diffusion_models），空串是根目录。
  *  页面 20 秒没载入就再导一次（模型卡在境外，偶尔卡） */
-async function shotHfFolder(page, folder, file) {
+async function shotHfFolder(page, { base, folder, file }) {
   const hasRow = () => page.evaluate(`document.readyState === 'complete' && [...document.querySelectorAll('li')].some((li) => (li.innerText || '').trim().startsWith(${JSON.stringify(file)}) && li.getBoundingClientRect().height < 80)`, { timeoutMs: 10000 }).catch(() => false);
-  const url = `${HF_BASE}/tree/main/split_files/${folder}`;
+  const url = `${base}/tree/main${folder ? '/' + folder : ''}`;
+  // 面包屑那一行：子文件夹写的是最末一级目录名，仓库根目录写的是仓库名
+  const crumb = folder.split('/').pop() || new URL(base).pathname.split('/').pop();
+  const shotId = `setup-download-files-${folder.split('/').pop() || 'root'}`;
   // 上一张（setup-missing）点过「查看详情」的标签页算已修改，不关掉的话导航到站外会被 beforeunload 挡住
   await closeWorkflowTabs(page);
   let ok = false;
@@ -2542,36 +2582,37 @@ async function shotHfFolder(page, folder, file) {
     await Promise.race([loaded, sleep(20000)]);
     const t0 = Date.now();
     while (!(ok = await hasRow()) && Date.now() - t0 < 20000) await sleep(400);
-    if (!ok) console.log(`\n  （模型卡 ${folder} 20 秒没载入${attempt ? '' : '，再导一次'}）`);
+    if (!ok) console.log(`\n  （模型卡 ${crumb} 20 秒没载入${attempt ? '' : '，再导一次'}）`);
   }
-  if (!ok) throw new Error(`模型卡页面没载入 split_files/${folder}（${url}）`);
+  if (!ok) throw new Error(`仓库页面没载入 ${crumb}（${url}）`);
   await inject(page);
   await sleep(1500);
   const r = await rects(page, `(() => {
     const row = [...document.querySelectorAll('li')].find((li) => (li.innerText || '').trim().startsWith(${JSON.stringify(file)}) && li.getBoundingClientRect().height < 80);
     const dl = row?.querySelector('a[href*="/resolve/main/"][href$="download=true"], a[download], button[aria-label*=ownload]');
-    const head = [...document.querySelectorAll('header')].find((h) => /split_files/.test(h.innerText || ''));
+    const head = [...document.querySelectorAll('header')].find((h) => (h.innerText || '').includes(${JSON.stringify(crumb)}));
     const list = row?.parentElement;
     return { row: P.rect(row), dl: P.rect(dl), head: P.rect(head), list: P.rect(list), text: (row?.innerText || '').replace(/\\s+/g, ' ').slice(0, 120), vw: innerWidth };
   })()`);
-  if (!r.row || !r.head || !r.list) throw new Error(`模型卡 ${folder} 列表里没找到 ${file}：` + JSON.stringify(r));
-  console.log(`\n  ${folder}: ${r.text}`);
+  if (!r.row || !r.head || !r.list) throw new Error(`仓库 ${crumb} 的列表里没找到 ${file}：` + JSON.stringify(r));
+  console.log(`\n  ${crumb}: ${r.text}`);
   const clip = { x: r.head.x, y: r.head.y - 4, width: r.head.w, height: r.list.bottom - r.head.y + 8 };
-  return shot(page, clip, `setup-download-files-${folder}`, [
+  return shot(page, clip, shotId, [
     { kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber },
     // 下载图标右边紧挨着提交信息那一栏，放大块标签会盖住字；用一个小箭头圆点
     pinBeside(r.dl, '⬇', C.amber, 'right'),
   ]);
 }
-/** 三个文件夹的列表拼成一页（浅色，像网页） */
+/** 四张列表拼成一页（浅色，像网页）：三个模型文件在模型卡的子文件夹里，Turbo LoRA 在另一个仓库的根目录 */
 function hfFilesHtml(panels) {
   const img = (png, w) => `<img src="data:image/png;base64,${png.toString('base64')}" style="display:block;width:${w}px;height:auto;border:1px solid #d0d0d8;border-radius:10px;">`;
   const cap = (t) => `<div style="font-size:20px;color:#333;margin:16px 0 8px;font-weight:700;">${t}</div>`;
-  const names = Object.fromEntries(HF_FILES);
+  const repo = (base) => base.split('/').pop();
+  const where = (p) => (p.folder ? `${repo(p.base)} › ${p.folder.replaceAll('/', ' › ')}：下载 ${p.file}（${p.tag}）` : `${repo(p.base)}（根目录）：下载 ${p.file}（${p.tag}）`);
   return `<!doctype html><html><body style="margin:0;background:#fff;color:#111;font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif;"><div id="root" style="padding:32px 36px;width:1320px;box-sizing:border-box;">
-    <div style="font-size:30px;font-weight:700;margin:0 0 8px;">官方模型卡的「Files and versions」页：三个文件各在一个子文件夹里</div>
-    <div style="font-size:20px;color:#444;margin:0 0 12px;line-height:1.6;">模型卡的地址是 huggingface.co/circlestone-labs/Anima。点「Files and versions」，进 <code>split_files</code>，再进下面三个文件夹；每一行右边的下载图标（箭头标出）就是下载。框出的是要下的那一个；diffusion_models 里别的版本（aesthetic、preview、turbo）这一课不用。</div>
-    ${panels.map(({ folder, png }) => `${cap(`split_files › ${folder}：下载 ${names[folder]}`)}${img(png, 1248)}`).join('\n')}
+    <div style="font-size:30px;font-weight:700;margin:0 0 8px;">两个官方仓库的文件列表：要下的四个文件各在哪一行</div>
+    <div style="font-size:20px;color:#444;margin:0 0 12px;line-height:1.6;">三个模型文件在模型卡 huggingface.co/circlestone-labs/Anima：点「Files and versions」，进 <code>split_files</code>，再进下面三个文件夹。第四个在另一个官方仓库 circlestone-labs/Anima-Official-LoRAs，打开就是文件列表。每一行右边的下载图标（箭头标出）就是下载，框出的是要下的那一个；diffusion_models 里别的版本（aesthetic、preview、turbo）和 LoRA 仓库里的 v0.1、anima-rl 都不要。</div>
+    ${panels.map((p) => `${cap(where(p))}${img(p.png, 1248)}`).join('\n')}
   </div></body></html>`;
 }
 /** 模型目录的目录树（示意图，不是截图）：ComfyUI-Shared\models 下四个文件夹各放哪个文件 */
@@ -2579,11 +2620,11 @@ function modelDirsHtml() {
   const mono = `font-family:Consolas,'Cascadia Mono',monospace;`;
   const code = `${mono}color:#ffd479;`;
   const folder = (name) => `<span style="color:#ffc46b;">📁</span> <span style="${mono}font-size:26px;color:#f2f2f5;">${name}</span>`;
-  const file = (name, tag, color) => `<span style="color:#cfcfd8;">└─</span> <span style="color:#a9a9b4;">📄</span> <span style="${mono}font-size:26px;color:${color};background:${color}1f;border:2px solid ${color};border-radius:8px;padding:2px 10px;">${name}</span> <span style="font-size:22px;color:#d6d6dd;margin-left:22px;">${tag}</span>`;
+  const file = (name, tag, color) => `<span style="color:#cfcfd8;">└─</span> <span style="color:#a9a9b4;">📄</span> <span style="${mono}font-size:26px;color:${color};background:${color}1f;border:2px solid ${color};border-radius:8px;padding:2px 10px;white-space:nowrap;">${name}</span> <span style="font-size:22px;color:#d6d6dd;margin-left:22px;">${tag}</span>`;
   const line = (html, pad = 0) => `<div style="display:flex;align-items:center;gap:14px;padding:9px 0 9px ${pad}px;">${html}</div>`;
   return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1320px;box-sizing:border-box;">
     <div style="font-size:30px;font-weight:700;margin:0 0 10px;">模型目录：ComfyUI-Shared\\models 下各放哪个文件</div>
-    <div style="font-size:20px;color:#b5b5c0;margin:0 0 22px;line-height:1.6;">桌面版默认在 <code style="${code}">%LOCALAPPDATA%\\Comfy-Desktop\\ComfyUI-Shared\\models\\</code>；装的时候改过位置，就在你选的那个目录里的 <code style="${code}">ComfyUI-Shared\\models\\</code>。把下载文件夹里的三个文件各挪进下面的文件夹。这是画出来的示意图，不是截图。</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 22px;line-height:1.6;">桌面版默认在 <code style="${code}">%LOCALAPPDATA%\\Comfy-Desktop\\ComfyUI-Shared\\models\\</code>；装的时候改过位置，就在你选的那个目录里的 <code style="${code}">ComfyUI-Shared\\models\\</code>。把下载文件夹里的四个文件各挪进下面的文件夹。这是画出来的示意图，不是截图。</div>
     <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">
       <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
       <span>ComfyUI-Shared</span><span style="color:#666;">›</span><span style="color:#fff;font-weight:700;">models</span>
@@ -2592,7 +2633,7 @@ function modelDirsHtml() {
       ${line(folder('diffusion_models'))}${line(file('anima-base-v1.0.safetensors', '主模型，负责画画', C.blue), 44)}
       ${line(folder('text_encoders'))}${line(file('qwen_3_06b_base.safetensors', '文本编码器，负责读提示词', C.green), 44)}
       ${line(folder('vae'))}${line(file('qwen_image_vae.safetensors', 'VAE，在压缩小图和能看的图之间转换', C.pink), 44)}
-      ${line(folder('loras'))}${line(`<span style="color:#cfcfd8;">└─</span> <span style="font-size:23px;color:#8f8f99;">这一课不用放东西（子图里 Turbo 开关用的 LoRA 才放这里）</span>`, 44)}
+      ${line(folder('loras'))}${line(file('anima-turbo-lora-v0.2.safetensors', 'LoRA，子图里 Turbo 开关用的；不开开关，但文件要在', C.amber), 44)}
     </div>
     <div style="font-size:20px;color:#b5b5c0;margin:22px 0 0;line-height:1.6;">三个文件不放 <code style="${code}">checkpoints</code>：Anima 是拆分模型，三个文件各有各的文件夹和加载器。</div>
   </div></body></html>`;

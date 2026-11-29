@@ -18,7 +18,7 @@ acceptance:
   - ComfyUI 已更新到最新版
   - 设置里的 Nodes 2.0 已打开，界面和课文里的截图一个样子
   - 模板库里能搜到“Anima Base v1”，模板已加载到画布上
-  - 三个模型文件放在正确目录，右侧面板“问题”里没有缺失模型
+  - 三个模型文件和 Turbo LoRA 放在正确目录，右侧面板“问题”里没有缺失模型
   - 按课文做出的第一张图，和课文里那张一致
   - 知道出的图存在哪个目录
   - 把生成的 PNG 拖回画布，看到了内嵌的工作流
@@ -28,7 +28,7 @@ acceptance:
 figures:
   - id: setup-ui
     src: ../../assets/figures/setup-ui.webp
-    caption: "ComfyUI 的整屏：① 左侧栏（主菜单、节点、模型、工作流、模板），② 顶栏（工作流标签页和旁边的「+」），③ Run 栏（批量次数、「运行」、队列模式），④ 右侧面板（选中节点的参数 / 信息 / 设置）。图里画布上是一张搭好的工作流，只为标出四个区域；你刚打开时画布是空的"
+    caption: "ComfyUI 的整屏：① 左侧栏（主菜单、节点、模型、工作流、模板），② 顶栏（工作流标签页和旁边的「+」），③ Run 栏（批量次数、「运行」、队列模式），④ 右侧面板（选中节点的参数 / 信息 / 设置）。图里画布上是一张搭好的工作流，只为标出四个区域；你刚打开时画布是空的，④ 右侧面板也是收着的，到第 9 步才展开"
   - id: setup-settings-open
     src: ../../assets/figures/setup-settings-open.webp
     caption: "点左下角「设置」后弹出的设置页，占满整个窗口：左上的搜索框（编号 1），下面一列分类，右边是设置项。图里 Comfy 分类下各个开关是作者机器上的状态，你第一次打开时不一定一样"
@@ -40,7 +40,7 @@ figures:
     caption: "设置页近景：「现代节点设计（Nodes 2.0）」右边的开关（编号 1）已打开"
   - id: setup-refreshed
     src: ../../assets/figures/setup-refreshed.webp
-    caption: "刷新后的整屏：一张空白的画布，和刚打开时一样"
+    caption: "按 F5 之后的整屏：画布上是一张自带的工作流，十来个节点，其中一个节点是橙色的，右上角有一条“xx 缺失”的提示，「运行」旁多了个警告图标。节点里的文件名和提示里缺的文件名每台机器不一样，都不用管；第 8 步的模板会另开一张标签页"
   - id: setup-template-browser
     src: ../../assets/figures/setup-template-browser.webp
     caption: "点侧栏「模板」后弹出的浏览对话框，占满整个窗口：右上的搜索框（编号 1），左边一列分类，下面一格一格的模板缩略图，每张写着名字"
@@ -52,10 +52,10 @@ figures:
     caption: "第一次加载模板后的画布（四个文件都还没下时的样子）：左边一张 Markdown Note 便签，中间是橙色的子图「Text to Image (Anima Base v1.0)」，左边连着 分辨率选择器，右边连着 保存图像。子图底部的「问题」角标（编号 2）说明缺模型，缺的四个文件名在子图里标红；右上角的提示“发现 4 个问题”（编号 1），下一步点它的「查看详情」。模型放好之后子图不是橙色，见第 12 步的图"
   - id: setup-missing
     src: ../../assets/figures/setup-missing.webp
-    caption: "点提示里的「查看详情」之后：提示条收起，右侧面板切到「问题」页（编号 2），列出缺的四个文件和各自该放的目录与大小：三个模型文件加子图里 Turbo 开关用的 anima-turbo-lora-v0.2.safetensors。每行点文件名是它的模型页面，旁边有「复制链接」、「下载」和「在画布上定位节点」，底部还有「全部下载」；这一课不用它们，第 10、11 步从官方模型卡下、自己放进目录。左上角的子图还是橙色，缺的文件名标红。是在浏览器里按第一次加载的样子拍的，Desktop 里几乎一样"
+    caption: "点提示里的「查看详情」之后：提示条收起，右侧面板切到「问题」页（编号 2），列出缺的四个文件和各自该放的目录与大小：三个模型文件加子图里 Turbo 开关用的 anima-turbo-lora-v0.2.safetensors。每行点文件名是它的模型页面，旁边有「复制链接」、「下载」和「在画布上定位节点」，底部还有「全部下载」；这一课不用「下载」按钮，第 10、11 步自己下、自己放进目录（LoRA 在另一个官方仓库）。左上角的子图还是橙色，缺的文件名标红。是在浏览器里按第一次加载的样子拍的，Desktop 里几乎一样"
   - id: setup-download-files
     src: ../../assets/figures/setup-download-files.webp
-    caption: "官方模型卡的「Files and versions」页，三个文件夹各截一张拼起来：三个文件各在 split_files 下的一个子文件夹里，要下的那一行框出，每行右边的下载图标（箭头）就是下载。diffusion_models 里还有 aesthetic、preview、turbo 的版本，别选错"
+    caption: "两个官方仓库的文件列表拼起来：上面三张是模型卡「Files and versions」页里 split_files 下的三个子文件夹，各下框出的那一行；最下面一张是 LoRA 仓库 Anima-Official-LoRAs 的根目录，下 anima-turbo-lora-v0.2.safetensors。每行右边的下载图标（箭头）就是下载。diffusion_models 里还有 aesthetic、preview、turbo 的版本，LoRA 仓库里还有 v0.1，别选错"
   - id: setup-model-dirs
     src: ../../assets/figures/setup-model-dirs.webp
     caption: "模型目录的目录树（画出来的示意图，不是截图）：models/ 下的 diffusion_models/、text_encoders/、vae/、loras/ 四个文件夹，各放进哪个文件"
@@ -95,6 +95,9 @@ sources:
   - badge: 官方
     url: https://huggingface.co/circlestone-labs/Anima
     note: 模型卡（版本、许可、硬件）
+  - badge: 官方
+    url: https://huggingface.co/circlestone-labs/Anima-Official-LoRAs
+    note: 官方 LoRA 仓库，模板子图里 turbo_lora 用的 anima-turbo-lora-v0.2.safetensors 在这里
   - badge: 官方
     url: https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_anima_base_v1.json
     note: 官方 Anima Base v1 模板的示例提示词、种子 755918130909406 与子图结构
@@ -152,15 +155,13 @@ Anima 是 CircleStone Labs 与 Comfy Org 联合出品的文生图模型，专注
 
 #### 第 1 步 打开 ComfyUI
 
-桌面版双击桌面上的 Comfy Desktop 图标；便携版双击 `run_nvidia_gpu.bat`，AMD 是 `run_amd_gpu.bat`。等它启动完。
+桌面版双击桌面上的 Comfy Desktop 图标；便携版双击 `run_nvidia_gpu.bat`，AMD 是 `run_amd_gpu.bat`。等它启动完。第一次打开会自动弹出占满窗口的「模板」对话框，点它右上角的 × 关掉。
 
 你会看到：一个页面打开，中间是一块深色的网格，什么都没有。
 
-不对的话：画布右边的「任务队列」浮层和右下角的「小地图」挡住了地方。小地图点它右上角的 ×；任务队列浮层点右上角的「⋯」，取消勾选「停靠的作业历史」，它会变成左侧一条「任务历史」栏，点那一栏右上角的 × 关掉。
-
 ![setup-ui](figure:setup-ui)
 
-左边那条竖栏叫侧栏，模板、资产、模型都从这里打开，最下面是「设置」。顶栏上是一排工作流标签页，每个标签是一张独立的工作流，旁边的「+」新建一个。中间那块深色网格叫画布，节点和连线都摆在上面。画布上方浮着的一条叫 Run 栏，「运行」按钮在这里。右边是右侧面板，选中一个节点时显示它的参数，没选中时是整张工作流的总览。缺模型、报错都在它的「问题」页里。画布右边浮着的「任务队列」是出图的历史和排队情况，右下角的「小地图」是整张画布的缩略图。课文截图里这两个是收起来的。
+左边那条竖栏叫侧栏，模板、资产、模型都从这里打开，最下面是「设置」。顶栏上是一排工作流标签页，每个标签是一张独立的工作流，旁边的「+」新建一个。中间那块深色网格叫画布，节点和连线都摆在上面。画布上方浮着的一条叫 Run 栏，「运行」按钮在这里。右边是右侧面板，选中一个节点时显示它的参数，没选中时是整张工作流的总览。缺模型、报错都在它的「问题」页里。它第一次打开时是收着的，第 9 步会自己展开；要自己开，点窗口右上角的「开关属性面板」图标。顶栏右边的「活动任务」显示排队和运行中的任务数。右下角的「小地图」是整张画布的缩略图，挡地方就点它右上角的 ×。课文截图里小地图是收起来的。
 
 #### 第 2 步 点左下角的「设置」
 
@@ -192,7 +193,7 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 按 `F5` 刷新页面。
 
-你会看到：页面重新加载，还是一张空画布。开关已经保存，以后打开 ComfyUI 都是这个样子。
+你会看到：页面重新加载，画布上多出一张自带的工作流，有十来个节点。右上角有一条“xx 缺失”的提示，「运行」旁多了个警告图标。这些都不用管：第 8 步的模板会另开一张标签页。开关已经保存，以后打开 ComfyUI 都是这个样子。
 
 ![setup-refreshed](figure:setup-refreshed)
 
@@ -226,7 +227,7 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 点「Anima Base v1：文生图」那一张。
 
-你会看到：对话框关闭，画布上出现四样东西：一张便签、一个子图、子图左边的 分辨率选择器、右边的 保存图像。子图是橙色的，底部带「问题」角标，右上角弹出提示“发现 4 个问题”。橙色是缺模型，下一步看缺什么。
+你会看到：对话框关闭，模板在一张新标签页里打开，原来那张标签页还在。画布上出现四样东西：一张便签、一个子图、子图左边的 分辨率选择器、右边的 保存图像。子图是橙色的，底部带「问题」角标，右上角弹出提示“发现 4 个问题”。橙色是缺模型，下一步看缺什么。
 
 不对的话：界面语言是英文的，那一张叫「Anima Base v1: Text to Image」。
 
@@ -238,43 +239,44 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 点右上角提示里的「查看详情」。
 
-你会看到：提示条收起，右侧面板切到「问题」页，列出缺的四个文件和各自该放的目录。三个是模型文件，第四个 anima-turbo-lora-v0.2.safetensors 是子图里 Turbo 开关用的，这一课不用管。每行点文件名是它的模型页面，旁边有「复制链接」、「下载」和「在画布上定位节点」，底部还有「全部下载」。这一课不用「下载」按钮，第 10、11 步从官方模型卡下、自己放进目录，顺便弄清文件该放在哪。
+你会看到：提示条收起，右侧面板切到「问题」页，列出缺的四个文件和各自该放的目录。三个是模型文件，第四个 anima-turbo-lora-v0.2.safetensors 是子图里 Turbo 开关用的 LoRA，模板缺了它就不运行，第 10 步一起下。每行点文件名是它的模型页面，旁边有「复制链接」、「下载」和「在画布上定位节点」，底部还有「全部下载」。这一课不用「下载」按钮，第 10、11 步自己下、自己放进目录，顺便弄清文件该放在哪。
 
-不对的话：提示不见了，直接点右侧面板顶部的「问题」标签。
+不对的话：提示不见了。点子图底部橙色的「问题」角标，右侧面板会打开并停在这一页。
 
 ![setup-missing](figure:setup-missing)
 
 右侧面板跟着选中的东西变：选中节点时是它的参数、信息、设置三页，信息就是官方说明；没选中时是整张工作流的总览。「问题」页两处都有，列出缺的模型、缺的节点包和报错；缺的模型旁有「下载」按钮，是 ComfyUI 自带的下载入口。这一课不用它，自己下一遍才知道文件放在哪。
 
-#### 第 10 步 从官方模型卡下载三个文件
+#### 第 10 步 下载三个模型文件和 Turbo LoRA
 
-打开[官方模型卡](https://huggingface.co/circlestone-labs/Anima)，点「Files and versions」，进 `split_files` 文件夹。三个文件各在一个子文件夹里，点每行右边的下载图标：`diffusion_models` 里的 `anima-base-v1.0.safetensors`（4.18 GB）、`text_encoders` 里的 `qwen_3_06b_base.safetensors`（1.19 GB）、`vae` 里的 `qwen_image_vae.safetensors`（254 MB）。
+打开[官方模型卡](https://huggingface.co/circlestone-labs/Anima)，点「Files and versions」，进 `split_files` 文件夹。三个文件各在一个子文件夹里，点每行右边的下载图标：`diffusion_models` 里的 `anima-base-v1.0.safetensors`（4.18 GB）、`text_encoders` 里的 `qwen_3_06b_base.safetensors`（1.19 GB）、`vae` 里的 `qwen_image_vae.safetensors`（254 MB）。第四个在另一个官方仓库 [Anima-Official-LoRAs](https://huggingface.co/circlestone-labs/Anima-Official-LoRAs)，打开就是文件列表。点 `anima-turbo-lora-v0.2.safetensors`（142 MB）那一行右边的下载图标，别选成旁边的 v0.1。
 
-你会看到：浏览器把三个文件存进下载文件夹，一共约 5.6 GB，最大的那个要等一会儿。
+你会看到：浏览器把四个文件存进下载文件夹，一共约 5.8 GB，最大的那个要等一会儿。
 
 ![setup-download-files](figure:setup-download-files)
 
 三个文件各管一件事。anima-base-v1.0 是主模型，负责画画；换一个主模型，画风就变。qwen_3_06b_base 是文本编码器，负责读提示词，把你写的英文变成模型能懂的数字，Anima 真懂句子靠的就是它。qwen_image_vae 是 VAE，负责在压缩小图和能看的图之间来回转换，模型是在压缩小图上画的。分词器不用下，ComfyUI 自带。
 
-#### 第 11 步 把三个文件放进模型目录
+#### 第 11 步 把四个文件放进模型目录
 
-把三个文件从下载文件夹挪到模型目录，按下表放：
+把四个文件从下载文件夹挪到模型目录，按下表放：
 
 | 文件 | 放进 |
 |---|---|
 | `anima-base-v1.0.safetensors` | `models\diffusion_models\` |
 | `qwen_3_06b_base.safetensors` | `models\text_encoders\` |
 | `qwen_image_vae.safetensors` | `models\vae\` |
+| `anima-turbo-lora-v0.2.safetensors` | `models\loras\` |
 
 模型目录桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\models\`；装的时候改过位置，就在你选的那个目录里的 `ComfyUI-Shared\models\`。
 
-你会看到：三个文件夹里各多了一个文件，像下面这张图。
+你会看到：四个文件夹里各多了一个文件，像下面这张图。
 
 不对的话：找不到 ComfyUI-Shared。回上面「模型目录」那张表，对照你的安装方式。
 
 ![setup-model-dirs](figure:setup-model-dirs)
 
-**三个文件不放 `checkpoints/`。** SD 那种三合一的 checkpoint 由 [Checkpoint加载器（简易）](/nodes/CheckpointLoaderSimple/) 一个节点交出 MODEL、CLIP、VAE；Anima 是拆分模型，三个文件各有各的文件夹和加载器。还有一类小文件叫 LoRA，挂在主模型上改画风或加速，放 `loras/`；子图里有一栏 turbo_lora 要用它，这一课不开那个开关，不用下。
+**三个文件不放 `checkpoints/`。** SD 那种三合一的 checkpoint 由 [Checkpoint加载器（简易）](/nodes/CheckpointLoaderSimple/) 一个节点交出 MODEL、CLIP、VAE；Anima 是拆分模型，三个文件各有各的文件夹和加载器。还有一类小文件叫 LoRA，挂在主模型上改画风或加速，放 `loras/`。子图里有一栏 turbo_lora，用的就是刚下的 anima-turbo-lora-v0.2。这一课不开那个开关，但模板检查到缺它就不运行，所以要先放好。
 
 #### 第 12 步 回到 ComfyUI，按 `R`
 
@@ -282,7 +284,7 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 你会看到：子图节点的橙色退掉，「问题」角标消失，右上角的缺失提示也没了。
 
-不对的话：还是橙色。对照第 11 步的目录树，看文件是不是放错了文件夹。
+不对的话：还是橙色。「问题」页会列出还缺的那一个，对照第 11 步的目录树，看它放错了文件夹没有。
 
 ![setup-models-found](figure:setup-models-found)
 
@@ -295,6 +297,8 @@ Anime monochrome cyberpunk front portrait, male figure, sleek skin with delicate
 ```
 
 你会看到：文本框里是这段英文，开头是 Anime monochrome cyberpunk。下面一格 negative_prompt 也已经填好，不动它。
+
+不对的话：子图里的字太小看不清。把鼠标放到子图上，滚轮向上滚几格，放大到 100% 左右，右下角显示百分比。
 
 ![setup-prompt-example](figure:setup-prompt-example)
 
@@ -402,7 +406,7 @@ Anima 参数量 20 亿，不是 SDXL 系，底层是 NVIDIA Cosmos-Predict2-2B�
 
 官方 ComfyUI 模板的做法是以 Base v1.0 为主模型，用一个开关决定是否挂载 `anima-turbo-lora-v0.2`。挂上后切换为 8 步、CFG 1。所以加速有两条路：直接用 Turbo 整模型，或在 Base 上挂 Turbo LoRA。
 
-**Turbo 既是独立的整模型，也有 LoRA 形式，别把两者混在一起。** 整模型放 `diffusion_models/`，LoRA 放 `loras/`，两个文件都在官方仓库里。
+**Turbo 既是独立的整模型，也有 LoRA 形式，别把两者混在一起。** 整模型放 `diffusion_models/`，LoRA 放 `loras/`，两个文件都在官方的 Hugging Face 仓库里，LoRA 在 Anima-Official-LoRAs。
 
 ## 实验纪律
 
@@ -442,7 +446,7 @@ PNG 里嵌的工作流能还原当时怎么连的，但还原不了你在对比�
 
 ## 总结
 
-你装好了 ComfyUI，用官方模板出了第一张图，中间下了三个模型文件、放对了目录、把种子固定住。做完回头看了这张图是怎么来的：三个加载器读文件，文本编码把提示词变成条件，空Latent图像 给起点，K采样器 去噪，VAE解码 还原，保存图像 写盘。
+你装好了 ComfyUI，用官方模板出了第一张图。中间下了三个模型文件和一个 LoRA，放对了目录，把种子固定住。做完回头看了这张图是怎么来的：三个加载器读文件，文本编码把提示词变成条件，空Latent图像 给起点，K采样器 去噪，VAE解码 还原，保存图像 写盘。
 
 这一课只认这几个名字，做完再回来对一遍。
 
@@ -469,7 +473,7 @@ PNG 里嵌的工作流能还原当时怎么连的，但还原不了你在对比�
 | 主模型 | 负责画画的模型文件，换一个画风就变；Anima 的是 `anima-base-v1.0.safetensors` | `models\diffusion_models\` |
 | 文本编码器 | 读提示词的模型文件，把英文变成模型能懂的数字；Anima 的是 `qwen_3_06b_base.safetensors` | `models\text_encoders\` |
 | VAE | 在压缩小图和能看的图之间转换的文件；Anima 的是 `qwen_image_vae.safetensors` | `models\vae\` |
-| LoRA | 挂在主模型上的小文件，改画风或加速；子图的 turbo_lora 一栏用它，这一课不用 | `models\loras\` |
+| LoRA | 挂在主模型上的小文件，改画风或加速；子图的 turbo_lora 一栏用它，这一课不开开关，但文件要在 | `models\loras\` |
 
 ## 页尾速查
 
@@ -511,9 +515,10 @@ PNG 里嵌的工作流能还原当时怎么连的，但还原不了你在对比�
 | 找不到“Anima”模板 | ComfyUI 或模板依赖太旧。更新 ComfyUI 及依赖；桌面版切到 GitHub 最新版 | 第 7 步 |
 | 模板列表里混着 Wan Animate | 搜索是模糊匹配。选名字带 Anima Base v1 的那张 | 第 8 步 |
 | 加载后子图变橙色、带“问题”角标，右上角提示“发现 4 个问题” | 文件没下，或放错目录。对照第 11 步的目录树，放好后按 `R` | 第 9 步 |
-| 「问题」页多出 anima-turbo-lora-v0.2.safetensors 这一条 | 那是子图里 Turbo 开关用的 LoRA，这一课不开它，不下也能出图；想下就放进 `loras/` | 第 9 步 |
+| 「问题」页多出 anima-turbo-lora-v0.2.safetensors 这一条 | 那是子图里 Turbo 开关用的 LoRA。模板少了它不运行，所以也要下，放进 `loras/`，再按 `R` | 第 10 步 |
 | 放好文件按了 `R` 还是橙色 | 目录不对，或者文件放进了子文件夹。挪到目录树里那一层；子文件夹里的文件检测不到时，点子图底部的「进入子图」，在加载节点的下拉里手动选 | 第 12 步 |
 | 点「运行」后右侧面板「问题」页有报错 | 看报错指向哪个模型或节点，回到对应的那一步 | 第 18 步 |
+| 点「运行」没有进度条，右上角闪一下“xx 缺失”“作业排队中” | 模型文件不全，服务端没有接收。看「问题」页缺哪一个，回到第 10、11 步 | 第 17 步 |
 | 保存图像 里出了图，找不到文件 | 输出目录默认在 `ComfyUI-Shared\output\`，文件是 `Anima_00001_.png`，直接在输出目录下，不在子文件夹里；装的时候改过位置就在你选的目录里 | 第 19 步 |
 | 加载工作流时提示节点缺失 | 用了含第三方节点的工作流。看右侧面板「问题」页缺哪个节点，用 Manager 装 | 界面与快捷键 |
 | 启动日志有 `import failed` | 自定义节点依赖缺失，或与新版本不兼容。用 `--disable-all-custom-nodes` 排查，逐个定位，见[启动参数](/resources/startup-args/) | 安装 |
