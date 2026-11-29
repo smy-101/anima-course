@@ -94,7 +94,7 @@ verified: 2026-11-24
 | `--output-directory` / `--input-directory` | 只改输出 / 输入目录 |
 | `--extra-model-paths-config <yaml> [yaml…]` | 额外模型路径，可给多个文件；多个目录共用同一批权重时用 |
 
-目录放错是最常见的“模型缺失”。先对照准备课的[模型文件与目录](/lessons/00-01-setup/)。
+目录放错是最常见的“模型缺失”。先对照准备课的[模型目录](/lessons/00-01-setup/#模型目录)。
 
 ## 网络
 
