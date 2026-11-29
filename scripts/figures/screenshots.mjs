@@ -41,9 +41,9 @@
  *
  * 00-01 的步骤图（setup-*，2026-11-29）同样每张 fresh()，另外三条规矩：
  *   - 设置页只截不点开关：Nodes 2.0 的开关是服务端设置（作者机器上开着），「关着的样子」用页面里加的一条样式画
- *     （setNodes2Switch），不点它、不写 comfy.settings.json；
- *   - 「第一次加载缺模型」的两张（setup-template、setup-missing）把模板 JSON 里四个加载器的文件名改成不存在的再载入，
- *     前端就标出缺模型；不碰模型文件、不写设置。顶部「发现 N 个问题」的提示条只活四五秒，这两张走快路；
+ *     （styleNodes2SwitchOff），不点它、不写 comfy.settings.json；
+ *   - 「第一次加载缺模型」的两张（setup-template、setup-missing）靠 before 钩子拦下 /object_info（Page.interceptJson），把四个模型文件从
+ *     加载器的下拉列表里拿掉，前端就标出缺模型，文件名还是真的；不碰模型文件、不写设置。顶部「发现 N 个问题」的提示条只活四五秒，这两张走快路；
  *   - setup-running 走模板浏览对话框加载（和学习者一样）、种子按钮选「固定值」、点「运行」真出图（约 30 秒），产物是
  *     output/Anima_0000N_.png（模板前缀 Anima 没有斜杠，直接落在输出目录下），拍完删掉；拖回画布的那张把产物复制到
  *     %TEMP% 改名成学习者第一次出图的 Anima_00001_.png 再用 Input.dispatchDragEvent 拖（新标签页叫 Anima_00001_，不带 .png）。
@@ -60,6 +60,7 @@
 import { spawn, spawnSync, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -222,6 +223,28 @@ class Page {
       if (String(text).startsWith('__shot')) console.log('  [page]', String(text).replace('__shot ', ''));
     });
   }
+  /** 拦截 URL 匹配 urlPattern 的 JSON 响应（Fetch 域，Response 阶段），用 mutate(json) 改完再放行；改不成就原样放行。返回撤销函数。
+   *  00-01 的「第一次加载缺模型」靠它拿掉 /object_info 里四个模型文件的下拉项，不碰模型文件、不写服务端设置 */
+  async interceptJson(urlPattern, mutate) {
+    const onRequest = (method, params) => {
+      if (method !== 'Fetch.requestPaused' || !params.responseStatusCode) return;
+      const { requestId } = params;
+      (async () => {
+        try {
+          const { body, base64Encoded } = await this.send('Fetch.getResponseBody', { requestId });
+          const json = JSON.parse(base64Encoded ? Buffer.from(body, 'base64').toString('utf8') : body);
+          mutate(json);
+          await this.send('Fetch.fulfillRequest', { requestId, responseCode: params.responseStatusCode, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(json)).toString('base64') });
+        } catch (e) {
+          console.log(`  （拦截 ${urlPattern} 失败，原样放行：${e.message}）`);
+          await this.send('Fetch.continueRequest', { requestId }).catch(() => { /* 已经放行过了 */ });
+        }
+      })();
+    };
+    this.listeners.add(onRequest);
+    await this.send('Fetch.enable', { patterns: [{ urlPattern, requestStage: 'Response' }] });
+    return async () => { this.listeners.delete(onRequest); await this.send('Fetch.disable').catch(() => { /* 页面已经不在了 */ }); };
+  }
   // ---- CDP 原生输入：走浏览器的输入管线，页面收到的是 isTrusted 的事件，和点鼠标 / 敲键盘一样 ----
   mouse(type, x, y, extra = {}) {
     return this.send('Input.dispatchMouseEvent', { type, x: Math.round(x), y: Math.round(y), button: 'none', pointerType: 'mouse', ...extra });
@@ -313,16 +336,17 @@ const P = {
       tick();
     });
   },
-  async load(json, name) {
+  /** quick：提示条只活四五秒的那两张用，缩短三段等待（载入 800→300、改名 300→150、关旧标签页 400→200 毫秒） */
+  async load(json, name, quick = false) {
     await app.loadGraphData(json, true, true, null, { showMissingNodesDialog: false, showMissingModelsDialog: false });
-    await P.wait(800);
+    await P.wait(quick ? 300 : 800);
     const ws = app.extensionManager.workflow;
     // 先改名再关别的标签页：关标签页会切换活动标签页，改在前面才稳。改完读回来核对，没改上就再试
     if (name) {
       for (let i = 0; i < 3; i++) {
         const act = ws.activeWorkflow;
         try { ws.renameWorkflow(act, name); } catch { /* 改不了标签名不影响截图 */ }
-        await P.wait(300);
+        await P.wait(quick ? 150 : 300);
         if ((ws.activeWorkflow?.path || ws.activeWorkflow?.name || '').includes(name)) break;
       }
     }
@@ -330,7 +354,7 @@ const P = {
     for (const w of [...ws.workflows]) {
       if (w !== act && String(w.path || w.name || '').startsWith('workflows/')) await ws.closeWorkflow(w, true);
     }
-    await P.wait(400);
+    await P.wait(quick ? 200 : 400);
     return { nodes: app.graph._nodes.length, name: act?.path || act?.name };
   },
   wait: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -370,6 +394,7 @@ const P = {
   resetUi() {
     for (const el of window.__shotHidden || []) el.style.removeProperty('display');
     window.__shotHidden = [];
+    document.getElementById('__shot_nodes2_off')?.remove();
     P.clearAnnotate();
     document.getElementById('__shot_clip')?.remove();
     document.getElementById('__shot_info')?.remove();
@@ -398,7 +423,13 @@ const P = {
   },
   deselect() { app.canvas.deselectAllNodes(); app.canvas.selected_group = null; app.canvas.setDirty(true, true); },
   byType(t) { return P.activeGraph()._nodes.filter((n) => n.type === t); },
-  node(id) { return P.activeGraph()._nodes.find((n) => n.id === id); },
+  node(id) { return P.activeGraph()._nodes.find((n) => n.id == id); },
+  /** 节点上某个控件的值；子图节点里面那个节点的控件要传 innerId（子图里 promoted 的种子控件没有「自动更新该值」模式，它在内层 K采样器 上） */
+  widget(id, name, innerId) {
+    // 节点 id 在这版前端里有的是字符串（官方模板的 90、91），用 == 比
+    const host = innerId != null ? P.node(id)?.subgraph?._nodes.find((x) => x.id == innerId) : P.node(id);
+    return host?.widgets.find((x) => x.name === name)?.value;
+  },
   /** 当前画布显示的图：进了子图就是子图本身 */
   activeGraph() { const ws = app.extensionManager.workflow; return ws.isSubgraphActive ? ws.activeSubgraph : app.graph; },
   /** 图坐标包围盒（不含标题栏那 30）；negative id 是子图的输入 / 输出虚拟节点，不算 */
@@ -830,8 +861,33 @@ async function snapshotServer() {
 async function closeWorkflowTabs(page) {
   return page.evaluate(`(() => { if (typeof app === 'undefined') return 0; const ws = app.extensionManager.workflow; let n = 0; for (const w of [...ws.workflows]) if (!String(w.path || w.name || '').startsWith('subgraphs/')) { ws.closeWorkflow(w, { warnIfUnsaved: false }); n++; } return n; })()`, { retries: 1, timeoutMs: 8000 }).catch(() => null);
 }
+/** 页面卡住时换一个标签页：关掉旧 target（浏览器级 Target.closeTarget，带未保存改动的也关得掉），开一个新的，把 page 的连接换过去。
+ *  两种卡法都用它：beforeunload 挡住导航（comfyui skill §6 第 21 条），或网络卡死让 load 事件一直不来 */
+async function reattachPage(page, url, [vw, vh]) {
+  const port = new URL(page.wsUrl).port;
+  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const old = list.find((t) => t.webSocketDebuggerUrl === page.wsUrl);
+  const fresh = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+  try { page.ws.close(); } catch { /* 已经断了 */ }
+  page.wsUrl = fresh.webSocketDebuggerUrl;
+  await page.connect();
+  await page.send('Page.enable');
+  await page.send('Runtime.enable');
+  if (old) {
+    const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+    const ws = new WebSocket(v.webSocketDebuggerUrl);
+    await new Promise((res) => { ws.addEventListener('open', res, { once: true }); ws.addEventListener('error', res, { once: true }); });
+    ws.send(JSON.stringify({ id: 1, method: 'Target.closeTarget', params: { targetId: old.id } }));
+    await sleep(800);
+    ws.close();
+  }
+  await page.viewport(vw, vh);
+  const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+  await page.navigate(url);
+  if (!(await loaded)) throw new Error('换了一个标签页还是载入不了页面');
+}
 /** 01-01 的步骤图每张开头都来一遍：重新打开页面、注入辅助函数。先等 load 事件再求值：导航刚开始时求值会落在旧页面上，
- *  或者在执行上下文切换时没有返回（探测里那次卡死多半是这个）。 */
+ *  或者在执行上下文切换时没有返回（探测里那次卡死多半是这个）。load 事件 30 秒不来就换一个标签页重来 */
 async function fresh(page, [vw, vh]) {
   await page.viewport(vw, vh);
   // 上一张留下的工作流标签页先关掉（不问未保存）：带未保存改动的标签页会让 Page.navigate 被 beforeunload 挡住，之后的求值永远不返回。
@@ -839,7 +895,10 @@ async function fresh(page, [vw, vh]) {
   await closeWorkflowTabs(page);
   const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
   await page.navigate(`${COMFY}/`);
-  await loaded;
+  if (!(await loaded)) {
+    console.log('\n  （页面 30 秒没有载入，换一个标签页重来）');
+    await reattachPage(page, `${COMFY}/`, [vw, vh]);
+  }
   await page.evaluate(`(${fnSource(P.waitApp)})()`, { retries: 3, timeoutMs: 20000 });
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await page.evaluate(`(() => { const P = ${pageSource()}; window.__shot = P; window.__shotDebug = ${DEBUG_LEVEL}; return true; })()`);
@@ -1118,50 +1177,6 @@ const FIGURES = {
     ]);
     await page.call('nextFrame');
     return page.capture(null, 'setup-ui');
-  } },
-
-  /** 00-01 官方模板加载后的画布 */
-  'setup-template': { viewport: [1600, 1000], async run(page) {
-    await page.call('load', await fetchTemplate(), 'Anima Base v1');
-    await page.call('cleanUi');
-    await page.call('rightPanel', false);
-    // 模板里保存图像节点有 690 宽（出图后放预览），截图时收窄，整张图能放大些
-    await page.call('setSize', 'SaveImage', 330, 430);
-    const [vw, vh] = [1600, 1000];
-    const r = await page.call('fit', { x: 30, y: 50, w: vw - 60, h: vh - 50 - 70 }, 40, 1, true);
-    await page.call('nextFrame');
-    return page.capture(padRect(r, 20, vw, vh), 'setup-template');
-  } },
-
-  /** 00-01 问题页（要 Desktop） */
-  'setup-missing': { needsDesktop: true, viewport: [1600, 1000], async run(page) {
-    const missing = {
-      last_node_id: 4, last_link_id: 3, nodes: [
-        { id: 1, type: 'UNETLoader', pos: [80, 80], size: [340, 130], inputs: [], outputs: [{ name: 'MODEL', type: 'MODEL', links: [1] }], widgets_values: ['anima-turbo-v1.1.safetensors', 'default'] },
-        { id: 2, type: 'CLIPLoader', pos: [80, 250], size: [340, 170], inputs: [], outputs: [{ name: 'CLIP', type: 'CLIP', links: [2] }], widgets_values: ['qwen_3_06b_base.safetensors', 'stable_diffusion'] },
-        { id: 3, type: 'CLIPTextEncode', pos: [500, 120], size: [400, 200], inputs: [{ name: 'clip', type: 'CLIP', link: 2 }], outputs: [{ name: 'CONDITIONING', type: 'CONDITIONING', links: null }], title: 'Positive', widgets_values: ['masterpiece, best quality, newest, highres, safe, 1girl, long hair, cherry blossoms'] },
-        { id: 4, type: 'KSampler', pos: [1000, 80], size: [320, 270], inputs: [{ name: 'model', type: 'MODEL', link: 1 }, { name: 'positive', type: 'CONDITIONING', link: null }, { name: 'negative', type: 'CONDITIONING', link: null }, { name: 'latent_image', type: 'LATENT', link: null }], outputs: [{ name: 'LATENT', type: 'LATENT', links: null }], widgets_values: [42, 'fixed', 30, 4, 'euler', 'simple', 1] },
-      ], links: [{ id: 1, type: 'MODEL', origin_id: 1, origin_slot: 0, target_id: 4, target_slot: 0 }, { id: 2, type: 'CLIP', origin_id: 2, origin_slot: 0, target_id: 3, target_slot: 0 }], groups: [], config: {}, extra: {}, version: 0.4,
-    };
-    const wsBefore = await page.evaluate(`(() => { window.__shotHidden = []; return app.extensionManager.workflow.workflows.map((w) => w.path || w.name); })()`);
-    await page.evaluate(`app.loadGraphData(${JSON.stringify(missing)}, true, true, null, { showMissingNodesDialog: false, showMissingModelsDialog: true }).then(() => true)`);
-    await sleep(2500);
-    await page.call('cleanUi');
-    await page.evaluate(`(() => { const t = Array.from(document.querySelectorAll('[role=tab]')).find((e) => e.innerText.trim() === '问题'); t?.click(); return !!t; })()`);
-    await sleep(1200);
-    const a = await page.evaluate(`(() => {
-      // DOMRect 经 JSON 会变成空对象，先转成普通对象
-      const rect = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
-      const up = (el, minH) => { let p = el; while (p && p.getBoundingClientRect().height < minH) p = p.parentElement; return p; };
-      const tab = [...document.querySelectorAll('[role=tab]')].find((e) => e.innerText.trim() === '问题');
-      const right = rect(up(tab, 300));
-      return { right, vw: innerWidth, vh: innerHeight, hasDownload: /Download|下载/.test(document.body.innerText) };
-    })()`);
-    console.log(`\n  问题页矩形 ${JSON.stringify(a.right)}，页面上有 Download/下载 字样：${a.hasDownload} `);
-    const png = await page.capture(null, 'setup-missing');
-    // 只关自己新开的那个标签页，用户原来开着的不动
-    await page.evaluate(`(() => { const ws = app.extensionManager.workflow; const before = ${JSON.stringify(wsBefore)}; for (const w of [...ws.workflows]) if (!before.includes(w.path || w.name)) ws.closeWorkflow(w, true); return ws.workflows.length; })()`);
-    return png;
   } },
 
   /** 01-01 L0 连线，标注端口颜色与数据类型 */
@@ -1758,12 +1773,9 @@ const FIGURES = {
     console.log(`\n  提交方式：${run.via === 'button' ? '点「运行」按钮' : 'graphToPrompt + /prompt'}`);
     lastPage = page;
     // 等进度条走到一半左右再截：刚开头时那条蓝条只有几个像素宽
-    const t0 = Date.now();
-    while (Date.now() - t0 < 180000 && (await page.evaluate(`window.__shotProgress`)) < 0.45) await sleep(150);
-    const progress = await page.evaluate(`window.__shotProgress`);
+    await waitProgress(page, 0.45);
+    await assertOneActiveTask(page);
     const st = await rects(page, `{ run: P.domRect('button[data-testid=queue-button]'), cancel: P.rect(document.querySelector('button[aria-label="取消当前任务"]')), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), ks: P.nodeRect(31) }`);
-    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText || ''`);
-    if (!/1 个活动任务/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText.replace(/\s+/g, ' ')}」（进度 ${progress}）`);
     const running = await shot(page, cropAround(union(st.run, st.cancel, st.counter, st.ks), { pad: 90, minW: 900, minH: 600 }, VP_WIDE), 'l0-running');
     const entry = await waitHistory(run.before, 8 * 60 * 1000);
     const files = outputFiles(entry);
@@ -1804,22 +1816,22 @@ const FIGURES = {
   /** 第 2 步：点侧栏「设置」后弹出的设置页（占满窗口的对话框）。只打开 → 截 → Escape */
   'setup-settings-open': { fresh: true, viewport: VP, async run(page) {
     await tidy(page);
-    const s = await openSettings(page);
+    const s = await openSidebarDialog(page, SIDE_SETTINGS, '^\\[role=dialog\\].*设置');
     const png = await shot(page, s.dlg, 'setup-settings-open', [inputPin(s.input)]);
     await closeSettings(page);
     return png;
   } },
 
   /** 第 3 步：搜索框里输 Nodes 2.0 之后，只剩「现代节点设计（Nodes 2.0）」一项，开关还是关着的。
-   *  作者机器上这个开关已经开着（它是服务端设置 Comfy.VueNodes.Enabled），所以关着的样子只在页面里改开关组件的 data-state，不点它、不写设置 */
+   *  作者机器上这个开关已经开着（它是服务端设置 Comfy.VueNodes.Enabled），所以关着的样子只在页面里用样式画，不点它、不写设置 */
   'setup-settings-search': { fresh: true, viewport: VP, async run(page) {
     await tidy(page);
-    const s = await openSettings(page);
-    await setNodes2Switch(page, false);
-    await searchSettings(page, 'Nodes 2.0');
+    const s = await openSidebarDialog(page, SIDE_SETTINGS, '^\\[role=dialog\\].*设置');
+    await styleNodes2SwitchOff(page);
+    await typeInDialogSearch(page, 'Nodes 2.0');
     await page.parkMouse(s.dlg.x + 80, s.dlg.y + s.dlg.height - 80);
-    const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')), row: P.rect(document.querySelector('[data-setting-id="Comfy.VueNodes.Enabled"]')), sw: P.domRect(${JSON.stringify(NODES2_SWITCH)}), swState: document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.getAttribute('data-state'), styled: !!document.getElementById('__shot_nodes2_off'), thumb: getComputedStyle(document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.querySelector('span > span')).transform, text: document.querySelector('[role=dialog]').innerText.replace(/\\s+/g, ' ').slice(0, 200) })`);
-    if (r.swState !== 'checked' || !r.styled || r.thumb !== 'none' || !/现代节点设计（Nodes 2\.0）/.test(r.text)) throw new Error('设置页搜索后的状态不对（开关在服务端仍是开着的，只是画成关着）：' + JSON.stringify(r));
+    const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')), row: P.rect(document.querySelector('[data-setting-id="Comfy.VueNodes.Enabled"]')), sw: P.domRect(${JSON.stringify(NODES2_SWITCH)}), styled: !!document.getElementById('__shot_nodes2_off'), thumb: getComputedStyle(document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.querySelector('span > span')).transform, text: document.querySelector('[role=dialog]').innerText.replace(/\\s+/g, ' ').slice(0, 200) })`);
+    if (!r.styled || r.thumb !== 'none' || !/现代节点设计（Nodes 2\.0）/.test(r.text)) throw new Error('设置页搜索后的状态不对（开关在服务端仍是开着的，只是画成关着）：' + JSON.stringify(r));
     // 输了字之后搜索框变宽、顶到对话框左上角（标题那一行让位），编号放它的右边；开关紧挨着对话框右缘，编号放左边
     const clip = { x: s.dlg.x, y: s.dlg.y, width: s.dlg.width, height: Math.max(440, r.row.bottom - s.dlg.y + 90) };
     const png = await shot(page, clip, 'setup-settings-search', [pin(r.input.right + 24, r.input.y + r.input.h / 2, '①'), pinBeside(r.sw, '②', C.amber, 'left')]);
@@ -1830,8 +1842,8 @@ const FIGURES = {
   /** 第 4 步：开关已打开（作者机器上的真实状态） */
   'setup-settings-nodes2': { fresh: true, viewport: VP, async run(page) {
     await tidy(page);
-    const s = await openSettings(page);
-    await searchSettings(page, 'Nodes 2.0');
+    const s = await openSidebarDialog(page, SIDE_SETTINGS, '^\\[role=dialog\\].*设置');
+    await typeInDialogSearch(page, 'Nodes 2.0');
     await page.parkMouse(s.dlg.x + 80, s.dlg.y + s.dlg.height - 80);
     const r = await rects(page, `({ styled: !!document.getElementById('__shot_nodes2_off'), row: P.rect(document.querySelector('[data-setting-id="Comfy.VueNodes.Enabled"]')), sw: P.domRect(${JSON.stringify(NODES2_SWITCH)}), state: document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.getAttribute('data-state') })`);
     if (r.state !== 'checked' || r.styled) throw new Error('开关不是开着的（作者机器上应该开着）：' + JSON.stringify(r));
@@ -1851,7 +1863,7 @@ const FIGURES = {
   /** 第 6 步：点侧栏「模板」后整屏的模板浏览对话框 */
   'setup-template-browser': { fresh: true, viewport: VP, async run(page) {
     await tidy(page);
-    const t = await openTemplates(page);
+    const t = await openSidebarDialog(page, SIDE_TEMPLATES, '^\\[role=dialog\\].*所有模板');
     const png = await shot(page, t.dlg, 'setup-template-browser', [inputPin(t.input)]);
     await closeTemplates(page);
     return png;
@@ -1860,7 +1872,7 @@ const FIGURES = {
   /** 第 7 步：搜索框里输 Anima 之后的结果，「Anima Base v1：文生图」被标出，混在里面的 Wan Animate 入镜 */
   'setup-template-search': { fresh: true, viewport: VP, async run(page) {
     await tidy(page);
-    const t = await openTemplates(page);
+    await openSidebarDialog(page, SIDE_TEMPLATES, '^\\[role=dialog\\].*所有模板');
     const r = await searchTemplates(page, 'Anima');
     await page.parkMouse(r.input.x + r.input.w - 40, r.input.y + r.input.h / 2);
     const clip = cropAround(union(r.input, r.wan, r.card), { pad: 50, minW: 900, minH: 600 }, VP);
@@ -1873,37 +1885,37 @@ const FIGURES = {
     return png;
   } },
 
-  /** 第 8 步：第一次加载模板的样子（四个文件都还没下）：子图带「问题」角标，顶部提示「发现 N 个问题 · 查看详情」。
-   *  本机模型齐全，复现的办法是把模板 JSON 里四个加载器的文件名改成不存在的再载入：不碰模型文件、不写任何设置，和学习者看到的一样 */
-  'setup-template': { fresh: true, viewport: VP, async run(page) {
-    await stageTemplate(page, { missing: true, keepToast: true });
+  /** 第 8 步：第一次加载模板的样子（四个文件都还没下）：子图橙色、带「问题」角标，顶部提示「发现 N 个问题 · 查看详情」。
+   *  本机模型齐全：before 钩子拦下 /object_info，把四个文件从加载器的下拉列表里拿掉，前端就按「没下」处理，文件名还是真的。不碰模型文件、不写设置 */
+  'setup-template': { fresh: true, viewport: VP, before: hideModels, after: restoreModels, async run(page) {
+    await stageTemplate(page, { keepToasts: true });
     const r = await templateRects(page);
     if (!r.toast || !/个问题/.test(r.toastText)) throw new Error('顶部没有「发现 N 个问题」的提示：' + JSON.stringify(r));
-    if (!r.badge) throw new Error('子图节点上没有「问题」角标：' + JSON.stringify(r));
+    if (!r.badge || r.missing.length !== 4) throw new Error('子图节点上没有「问题」角标，或子图里缺的文件不是四个：' + JSON.stringify(r));
     await page.parkMouse(700, 960);
-    return shot(page, canvasClipOf(...VP), 'setup-template', [
+    return shot(page, wholeCanvasClip(...VP), 'setup-template', [
       pinBeside(r.toast, '①', C.amber, 'left'),
       pinBeside(r.badge, '②', C.amber, 'right'),
     ]);
   } },
 
-  /** 第 9 步：点提示里的「查看详情」之后，右侧面板的「问题」页列出缺的四个文件和各自该放的目录（同样是改名复现的第一次加载） */
-  'setup-missing': { fresh: true, viewport: VP, async run(page) {
-    await stageTemplate(page, { missing: true, keepToast: true, panel: true });
+  /** 第 9 步：点提示里的「查看详情」之后，右侧面板的「问题」页列出缺的四个文件和各自该放的目录（同样是拦下模型列表复现的第一次加载） */
+  'setup-missing': { fresh: true, viewport: VP, before: hideModels, after: restoreModels, async run(page) {
+    await stageTemplate(page, { keepToasts: true, panel: true });
     const t0 = await templateRects(page);
     const b = await rects(page, `({ btn: P.center(P.byText(/^查看详情$/, document, 'button')) })`);
     if (!b.btn) throw new Error('顶部提示里没有「查看详情」按钮');
     await page.click(b.btn.x, b.btn.y);
     await sleep(900);
     const r = await rects(page, templateIssuePage);
-    const names = [...t0.missing];
-    if (r.tabState !== 'active' || !names.every((f) => r.text.includes(f))) throw new Error(`点「查看详情」后「问题」页不对（标签 ${r.tabState}）：${r.text}`);
-    if (r.downloadButton) throw new Error('「问题」页上出现了下载按钮：' + JSON.stringify(r.downloadButton));
+    if (r.tabState !== 'active' || !t0.missing.every((f) => r.text.includes(f))) throw new Error(`点「查看详情」后「问题」页不对（标签 ${r.tabState}）：缺的 ${JSON.stringify(t0.missing)}；${r.text}`);
+    // 0.46.4 起这一页每行有「下载」按钮（11-28 在 Desktop 里看到的没有，见 comfyui skill §6 第 19、22 条）；这一课不用它，只记不拦
+    console.log(`\n  「问题」页：下载按钮 ${r.downloadButtons} 个，定位按钮 ${r.locateButtons} 个`);
     await page.parkMouse(700, 960);
-    // 点了「查看详情」提示条多半就收起了：还在就标 ①，不在就只标「问题」标签（课文「不对的话」说的就是这条路）
+    // 点了「查看详情」提示条就收起：还在就标 ①，不在就只标「问题」标签（课文「不对的话」说的就是这条路）
     const t1 = await templateRects(page);
     console.log(`\n  点「查看详情」后提示条${t1.toast ? '还在' : '已收起'}`);
-    return shot(page, canvasClipOf(...VP), 'setup-missing', [...(t1.toast ? [pinBeside(t1.toast, '①', C.blue, 'left')] : []), pinBeside(r.tab, '②', C.blue, 'left')]);
+    return shot(page, wholeCanvasClip(...VP), 'setup-missing', [...(t1.toast ? [pinBeside(t1.toast, '①', C.blue, 'left')] : []), pinBeside(r.tab, '②', C.blue, 'left')]);
   } },
 
   /** 第 10 步：官方模型卡的文件列表（三个文件各在一个子文件夹里）。拼页：三张列表截图，要下的那一行框出 */
@@ -1924,7 +1936,7 @@ const FIGURES = {
     const r = await templateRects(page);
     if (r.toast || r.badge) throw new Error('模型齐全时还有提示 / 角标：' + JSON.stringify(r));
     await page.parkMouse(700, 960);
-    return shot(page, canvasClipOf(...VP), 'setup-models-found', [{ kind: 'box', x: r.sub.x - 4, y: r.sub.y - 4, w: r.sub.w + 8, h: r.sub.h + 8, color: C.green }]);
+    return shot(page, wholeCanvasClip(...VP), 'setup-models-found', [{ kind: 'box', x: r.sub.x - 4, y: r.sub.y - 4, w: r.sub.w + 8, h: r.sub.h + 8, color: C.green }]);
   } },
 
   /** 第 13 步：子图上半部的 positive_prompt（模板自带的示例全文）与 negative_prompt */
@@ -1932,7 +1944,7 @@ const FIGURES = {
     await stageTemplate(page, { fit: false });
     await page.call('place', 1, ...SUB_ANCHOR);
     await page.call('nextFrame');
-    const r = await rects(page, `({ pos: ${W(SUB, 'text')}, neg: ${W(SUB, 'text_1')}, value: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'text').value })`);
+    const r = await rects(page, `({ pos: ${W(SUB, 'text')}, neg: ${W(SUB, 'text_1')}, value: P.widget(${SUB}, 'text') })`);
     if (!r.pos?.row || !r.neg?.row) throw new Error('子图上没找到 positive_prompt / negative_prompt 的文本框');
     if (r.value !== TPL_PROMPT) throw new Error('模板里的示例提示词和课文第 13 步的代码块不一致');
     await page.parkMouse(r.pos.row.x - 80, r.pos.row.y - 80);
@@ -1947,7 +1959,7 @@ const FIGURES = {
     await page.call('nextFrame');
     const m = await openSeedMenu(page, SUB);
     const fixed = await rects(page, seedRow('/^固定值/'));
-    const seed = await rects(page, `({ row: ${W(SUB, 'seed')}, value: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'seed').value })`);
+    const seed = await rects(page, `({ row: ${W(SUB, 'seed')}, value: P.widget(${SUB}, 'seed') })`);
     if (!fixed.row || seed.value !== TPL_SEED) throw new Error('面板里没有「固定值」或种子不是模板自带的：' + JSON.stringify({ fixed, seed }));
     const clip = cropAround(union(seed.row.row, m.popper), { pad: 110, minW: 900, minH: 600 }, VP);
     const png = await shot(page, clip, 'setup-seed-menu', [
@@ -1963,18 +1975,13 @@ const FIGURES = {
   } },
 
   /** 第 15 步：选了「固定值」之后面板收起，种子仍是模板自带的数，按钮变成铅笔图标。
-   *  模板里这个按钮原本就是「随机值」，所以不用像 l0-seed-fixed-done 那样先切再切回 */
+   *  模板里这个按钮原本是「随机值」，所以不用像 l0-seed-fixed-done 那样先切再切回 */
   'setup-seed-fixed': { fresh: true, viewport: VP, async run(page) {
     await stageTemplate(page, { fit: false });
     await page.call('place', 1, ...SUB_ANCHOR);
     await page.call('nextFrame');
-    const m = await openSeedMenu(page, SUB);
-    const row = await rects(page, seedRow('/^固定值/'));
-    if (!row.row) throw new Error('面板里没有「固定值」');
-    await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
-    await sleep(700);
-    await closeSeedMenu(page);
-    const after = await rects(page, `({ btn: ${valCtrl(SUB)}, sub: ${N(SUB)}, seed: ${W(SUB, 'seed')}, mode: ${seedMode(SUB, KS_IN_SUB)}, value: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'seed').value, popups: P.overlays().length })`);
+    await selectSeedMode(page, SUB, '固定值');
+    const after = await rects(page, `({ btn: ${valCtrl(SUB)}, sub: ${N(SUB)}, seed: ${W(SUB, 'seed')}, mode: ${seedMode(SUB, KS_IN_SUB)}, value: P.widget(${SUB}, 'seed'), popups: P.overlays().length })`);
     if (after.mode !== 'fixed' || after.value !== TPL_SEED || after.popups) throw new Error('选「固定值」后的状态不对：' + JSON.stringify(after));
     const left = await settle(page, after.sub.x - 260, after.sub.y + 420);
     if (left.length) throw new Error('鼠标挪开后还有弹层：' + JSON.stringify(left));
@@ -1982,12 +1989,12 @@ const FIGURES = {
     return shot(page, clip, 'setup-seed-fixed', [{ kind: 'box', x: after.btn.x - 3, y: after.btn.y - 3, w: after.btn.w + 6, h: after.btn.h + 6, color: C.green }]);
   } },
 
-  /** 第 16 步：分辨率选择器 的「宽高比」是 1:1 (Square)，最下面一行 1024 × 1024 1.00 MP */
+  /** 第 16 步：分辨率选择器 的「宽高比」是 1:1 (Square)，百万像素 1.00，最下面一行 1024 × 1024 1.00 MP */
   'setup-resolution': { fresh: true, viewport: VP, async run(page) {
     await stageTemplate(page, { fit: false });
     await page.call('place', 1, ...SUB_ANCHOR);
     await page.call('nextFrame');
-    const r = await rects(page, `({ node: ${N(RES)}, ar: ${W(RES, 'aspect_ratio')}, mp: ${W(RES, 'megapixels')}, pv: ${W(RES, 'preview')}, value: app.graph._nodes.find((n) => n.id == ${RES}).widgets.find((w) => w.name === 'aspect_ratio').value, text: (P.nodeEl(${RES})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    const r = await rects(page, `({ node: ${N(RES)}, ar: ${W(RES, 'aspect_ratio')}, pv: ${W(RES, 'preview')}, value: P.widget(${RES}, 'aspect_ratio'), text: (P.nodeEl(${RES})?.innerText || '').replace(/\\s+/g, ' ') })`);
     if (!r.node || !r.ar?.row || !r.pv?.row) throw new Error('分辨率选择器 上没找到「宽高比」行：' + JSON.stringify(r));
     if (r.value !== '1:1 (Square)' || !/1:1 \(Square\)/.test(r.text)) throw new Error('宽高比不是 1:1 (Square)：' + JSON.stringify({ value: r.value, text: r.text }));
     await page.parkMouse(r.node.x - 80, r.node.y - 80);
@@ -1996,7 +2003,7 @@ const FIGURES = {
   } },
 
   /** 第 17–20 步：走模板浏览加载（和学习者一样），种子按钮选成「固定值」，点「运行」，进度条出来时截一张；跑完后把产物拖回画布截一张，
-   *  再按产物生成输出目录的文件列表。产物是 output/Anima_0000N_.png（前缀 Anima 没有斜杠，直接落在输出目录下），拍完删掉 */
+   *  再按产物生成输出目录的文件列表。产物是 output/Anima_0000N_.png（前缀 Anima 没有斜杠，直接落在输出目录下），和课文那张逐字节比过之后删掉 */
   'setup-running': { fresh: true, viewport: VP, async run(page) {
     await assertQueueEmpty();
     await loadTemplateViaBrowser(page);
@@ -2004,27 +2011,19 @@ const FIGURES = {
     await page.call('rightPanel', false);
     await page.call('place', 0.7, [0, 130], [420, 150]);
     await page.call('nextFrame');
-    // 第 15 步：小面板里点「固定值」
-    const m = await openSeedMenu(page, SUB);
-    const row = await rects(page, seedRow('/^固定值/'));
-    if (!row.row) throw new Error('面板里没有「固定值」');
-    await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
-    await sleep(700);
-    await closeSeedMenu(page);
+    await selectSeedMode(page, SUB, '固定值');
     // 面板收起后鼠标还停在附近会带出悬停提示，先在空白处点一下、挪开，再读状态
     const pre = await rects(page, `({ sub: ${N(SUB)} })`);
     await settle(page, pre.sub.x - 220, pre.sub.y + 560);
-    const st = await rects(page, `({ mode: ${seedMode(SUB, KS_IN_SUB)}, seed: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'seed').value, prompt: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'text').value, ratio: app.graph._nodes.find((n) => n.id == ${RES}).widgets.find((w) => w.name === 'aspect_ratio').value, sub: ${N(SUB)}, run: P.domRect('button[data-testid=queue-button]'), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), popups: P.overlays().length })`);
+    const st = await rects(page, `({ mode: ${seedMode(SUB, KS_IN_SUB)}, seed: P.widget(${SUB}, 'seed'), prompt: P.widget(${SUB}, 'text'), ratio: P.widget(${RES}, 'aspect_ratio'), sub: ${N(SUB)}, run: P.domRect('button[data-testid=queue-button]'), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), popups: P.overlays().length })`);
     if (st.mode !== 'fixed' || st.seed !== TPL_SEED || st.prompt !== TPL_PROMPT || st.ratio !== '1:1 (Square)' || st.popups) throw new Error('出图前的状态不对：' + JSON.stringify({ ...st, prompt: st.prompt?.slice(0, 40) }));
     await settle(page, st.sub.x - 200, st.sub.y + 500);
     await page.evaluate(`(() => { window.__shotProgress = 0; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); }); return true; })()`);
     const run = await clickRun(page);
     console.log(`\n  提交方式：${run.via === 'button' ? '点「运行」按钮' : 'graphToPrompt + /prompt'}`);
     lastPage = page;
-    const t0 = Date.now();
-    while (Date.now() - t0 < 180000 && (await page.evaluate(`window.__shotProgress`)) < 0.45) await sleep(150);
-    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText || ''`);
-    if (!/1 个活动任务/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText.replace(/\s+/g, ' ')}」`);
+    await waitProgress(page, 0.45);
+    await assertOneActiveTask(page);
     const running = await shot(page, cropAround(union(st.run, st.counter, st.sub), { pad: 80, minW: 900, minH: 600 }, VP), 'setup-running');
     const entry = await waitHistory(run.before, 8 * 60 * 1000);
     const files = outputFiles(entry);
@@ -2032,6 +2031,10 @@ const FIGURES = {
     console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
     const local = join(OUTPUT_DIR, ...(file.subfolder ? [file.subfolder.replace(/\\/g, '/')] : []), file.filename);
     const info = statSync(local);
+    // 和课文里那张（figures-out/setup-first/，figures.py 用 9 节点 API 图出的）逐字节比像素
+    const ref = readdirSync(join(ROOT, 'figures-out', 'setup-first')).filter((n) => /^setup-first_.*\.png$/.test(n)).sort()[0];
+    const same = ref ? samePixels(join(ROOT, 'figures-out', 'setup-first', ref), local) : null;
+    console.log(`\n  与课文那张（${ref || '没有 setup-first 源文件，没比'}）逐字节${same ? '相同' : '不同'}`);
     const extra = {};
     // 拖回画布用的副本：学习者第一次出的图叫 Anima_00001_.png，这台机器上序号早已往后排，所以复制到临时目录改成那个名字再拖
     const copy = dragCopy(local);
@@ -2046,7 +2049,7 @@ const FIGURES = {
     }), 1560);
     rmSync(local);
     console.log(`\n  产物 ${file.filename}（${(info.size / 1048576).toFixed(2)} MB）已删`);
-    return { png: running, extra };
+    return { png: running, extra, same };
   } },
 };
 
@@ -2106,9 +2109,7 @@ async function openSeedMenu(page, nodeId = 31) {
 }
 const seedRow = (source) => `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const el = [...(w?.querySelectorAll('label') || [])].find((e) => ${source}.test(e.innerText.trim())); return { row: P.rect(el), text: el?.innerText.trim().replace(/\\s+/g, ' ') }; })()`;
 /** 种子按钮的模式（fixed / increment / decrement / randomize）。子图节点上没有这个控件，要读它里面 K采样器 的：传 innerId */
-const seedMode = (nodeId = 31, innerId = null) => (innerId
-  ? `app.graph._nodes.find((n) => n.id == ${nodeId}).subgraph._nodes.find((n) => n.id == ${innerId}).widgets.find((w) => w.name === 'control_after_generate').value`
-  : `app.graph._nodes.find((n) => n.id == ${nodeId}).widgets.find((w) => w.name === 'control_after_generate').value`);
+const seedMode = (nodeId = 31, innerId = null) => `P.widget(${nodeId}, 'control_after_generate'${innerId != null ? `, ${innerId}` : ''})`;
 /** 面板开着时收起它：这个气泡不一定认 Escape，点一下面板外也行。返回还剩的弹层 */
 async function closeSeedMenu(page) {
   const open = () => page.evaluate(`!!document.querySelector('[data-reka-popper-content-wrapper]')`);
@@ -2164,8 +2165,7 @@ async function restorePng(page, file) {
   return shot(page, canvasClip(union(r.a, r.b)), 'l0-png-restored');
 }
 /** 文件列表拼页的公共部分：标题、一段说明、面包屑、一张表（名称 / 修改日期 / 类型 / 大小）。不是文件管理器的截图，按给定内容生成 */
-function listingHtml({ title, intro, crumbs, files, codeStyle = 'font-family:Consolas,monospace;color:#ffd479;' }) {
-  const code = codeStyle;
+function listingHtml({ title, intro, crumbs, files }) {
   const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`);
   const p = (n) => String(n).padStart(2, '0');
   const stamp = (ms) => { const d = new Date(ms); return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -2341,8 +2341,8 @@ async function captureLab(page, id) {
 const KS_SEED = (seed) => [seed, 'fixed', 30, 4, 'euler', 'simple', 1];
 
 // ---------- 00-01 步骤图（setup-*）的辅助函数 ----------
-/** 官方模板 image_anima_base_v1 里的节点 id：子图、分辨率选择器、保存图像 */
-const SUB = 90, RES = 91, SAVE = 46;
+/** 官方模板 image_anima_base_v1 里的节点 id：子图、分辨率选择器 */
+const SUB = 90, RES = 91;
 /** 子图里的 K采样器（种子和「自动更新该值」模式真正所在的地方） */
 const KS_IN_SUB = 76;
 /** 从模板浏览里加载之后，标签页叫模板的文件名 */
@@ -2356,53 +2356,47 @@ const NODES2_SWITCH = 'button[id="Comfy.VueNodes.Enabled"]';
 const TPL_SEED = 755918130909406;
 /** 课文第 13 步代码块里的全文：和模板里 positive_prompt 的一字不差，写成一行 */
 const TPL_PROMPT = 'Anime monochrome cyberpunk front portrait, male figure, sleek skin with delicate mechanical lines, piercing glowing eyes, partial exposed metallic mecha components and light cables, sharp domineering cool style, textured anime brushwork, faint circuit background, high contrast chiaroscuro lighting, immersive cinematic shadows, ultra fine details, 8K high-def render, futuristic dystopian mood';
-/** 把模板里四个加载器的文件名加上这个后缀，前端就当它们没下（复现学习者第一次加载的样子；不碰模型文件、不写设置） */
-const MISSING = '-missing.safetensors';
-/** 视口里画布的区域：左侧栏 56 宽、标签栏 44 高之外 */
-const canvasClipOf = (vw, vh) => ({ x: 56, y: 44, width: vw - 56, height: vh - 44 });
+/** 学习者第一次加载模板时还没下的四个文件：三个模型 + 子图里 Turbo 开关用的 LoRA。各在哪个加载器的下拉列表里，见 hideModelsFromFrontend */
+const MISSING_FILES = [['UNETLoader', 'unet_name', 'anima-base-v1.0.safetensors'], ['CLIPLoader', 'clip_name', 'qwen_3_06b_base.safetensors'], ['VAELoader', 'vae_name', 'qwen_image_vae.safetensors'], ['LoraLoaderModelOnly', 'lora_name', 'anima-turbo-lora-v0.2.safetensors']];
+/** 视口里画布的区域：左侧栏 56 宽、标签栏 44 高之外，连同 Run 栏和右上角 */
+const wholeCanvasClip = (vw, vh) => ({ x: 56, y: 44, width: vw - 56, height: vh - 44 });
 /** 子图近景的摆位：scale 1，子图左上角落在 (560, 150)；分辨率选择器 在它左下、保存图像 在右 */
 const SUB_ANCHOR = [[0, 130], [560, 150]];
 /** 官方模型卡：三个文件各在 split_files 下的一个子文件夹里 */
 const HF_BASE = 'https://huggingface.co/circlestone-labs/Anima';
 const HF_FILES = [['diffusion_models', 'anima-base-v1.0.safetensors'], ['text_encoders', 'qwen_3_06b_base.safetensors'], ['vae', 'qwen_image_vae.safetensors']];
 
-/** 官方模板 JSON；missing 为真时把子图里四个加载器的文件名改成不存在的（学习者第一次加载就是四个都缺） */
-async function setupTemplate({ missing = false } = {}) {
-  const json = await fetchTemplate();
-  if (missing) {
-    for (const n of json.definitions.subgraphs[0].nodes) {
-      if (['UNETLoader', 'CLIPLoader', 'VAELoader', 'LoraLoaderModelOnly'].includes(n.type)) n.widgets_values[0] = String(n.widgets_values[0]).replace(/\.safetensors$/, MISSING);
-    }
+// ---- 第一次加载（缺模型）的复现：拦下 /object_info，把四个文件从加载器的下拉列表里拿掉 ----
+/** 改 /object_info 的响应：四个加载器的下拉列表里去掉那四个文件名。前端按「下拉里没有这个值」判定缺模型，文件名还是真的 */
+const hideModelsFromFrontend = (info) => {
+  for (const [node, key, file] of MISSING_FILES) {
+    const combo = info[node]?.input?.required?.[key];
+    if (!Array.isArray(combo?.[0])) throw new Error(`/object_info 里没有 ${node}.${key} 的下拉列表`);
+    combo[0] = combo[0].filter((name) => name !== file);
   }
-  return json;
+};
+/** FIGURES 的 before 钩子：fresh() 重新打开页面之前开始拦截 */
+async function hideModels(page) {
+  page.__stopIntercept = await page.interceptJson('*/object_info*', hideModelsFromFrontend);
+}
+/** FIGURES 的 after 钩子：撤掉拦截 */
+async function restoreModels(page) {
+  await page.__stopIntercept?.();
+  page.__stopIntercept = null;
 }
 /** 摆一张模板加载后的画面（标签页叫 image_anima_base_v1，画布上四样东西放进画布区域）。
- *  keepToast：留着顶部「发现 N 个问题」的提示条（第一次加载那两张要看它，cleanUi 默认会把它当提示条清掉） */
-async function stageTemplate(page, { missing = false, keepToast = false, panel = false, fit = true, vw = VP[0], vh = VP[1] } = {}) {
-  let loaded;
-  if (keepToast) {
-    // 「发现 N 个问题」的提示条只活四五秒：走快路，载入后不等任务队列浮层挂载（这会儿多半还没挂），直接收拾
-    const json = await setupTemplate({ missing });
-    loaded = await page.evaluate(`(async () => {
-      await app.loadGraphData(${JSON.stringify(json)}, true, true, null, { showMissingNodesDialog: false, showMissingModelsDialog: false });
-      const ws = app.extensionManager.workflow;
-      try { ws.renameWorkflow(ws.activeWorkflow, ${JSON.stringify(TPL_TAB)}); } catch { /* 改不了标签名不影响截图 */ }
-      for (const w of [...ws.workflows]) if (w !== ws.activeWorkflow && !String(w.path || w.name || '').startsWith('subgraphs/')) await ws.closeWorkflow(w, { warnIfUnsaved: false });
-      await window.__shot.wait(400);
-      return { nodes: app.graph._nodes.length, name: ws.activeWorkflow?.path || ws.activeWorkflow?.name };
-    })()`);
-    await page.call('cleanUi', true);
-  } else {
-    loaded = await page.call('load', await setupTemplate({ missing }), TPL_TAB);
-    await hideOverlays(page, 3500);
-  }
+ *  keepToasts：留着顶部「发现 N 个问题」的提示条，并走快路（它只活四五秒，P.load 的几段等待加上等任务队列浮层挂载会把它耗掉） */
+async function stageTemplate(page, { keepToasts = false, panel = false, fit = true } = {}) {
+  const loaded = await page.call('load', await fetchTemplate(), TPL_TAB, keepToasts);
+  if (keepToasts) await page.call('cleanUi', true);
+  else await hideOverlays(page);
   await page.call('rightPanel', panel);
-  if (fit) await page.call('fit', { x: 76, y: 100, w: vw - 76 - 24, h: vh - 130 }, 40, 1, true);
+  if (fit) await page.call('fit', { x: 76, y: 100, w: VP[0] - 76 - 24, h: VP[1] - 130 }, 40, 1, true);
   await page.call('deselect');
   await page.call('nextFrame');
   return loaded;
 }
-/** 模板加载后页面上的几样东西：子图节点、它上面的「问题」角标、顶部的提示条、缺的文件名 */
+/** 模板加载后页面上的几样东西：子图节点、它上面的「问题」角标、顶部的提示条、子图里四个加载器填的文件名 */
 const templateRects = (page) => rects(page, `(() => {
   const n = P.nodeEl(${SUB});
   const badge = n ? [...n.querySelectorAll('span, div')].find((e) => e.children.length === 0 && (e.innerText || '').trim() === '问题') : null;
@@ -2410,35 +2404,35 @@ const templateRects = (page) => rects(page, `(() => {
   const detail = [...document.querySelectorAll('button')].find((e) => (e.innerText || '').trim() === '查看详情');
   let toast = detail; while (toast && !/发现\\s*\\d+\\s*个问题/.test((toast.innerText || '').replace(/\\s+/g, ' ')) && toast !== document.body) toast = toast.parentElement;
   if (toast === document.body || !detail) toast = null;
-  const w = (name) => app.graph._nodes.find((x) => x.id == ${SUB})?.widgets.find((x) => x.name === name)?.value;
-  return { sub: P.nodeRect(${SUB}), badge: P.rect(badge), toast: P.rect(toast), toastText: (toast?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 80), missing: ['unet_name', 'clip_name', 'vae_name', 'lora_name'].map(w).filter((v) => String(v).endsWith(${JSON.stringify(MISSING)})), tabs: P.tabs() };
+  return { sub: P.nodeRect(${SUB}), badge: P.rect(badge), toast: P.rect(toast), toastText: (toast?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 80), missing: ['unet_name', 'clip_name', 'vae_name', 'lora_name'].map((name) => P.widget(${SUB}, name)), tabs: P.tabs() };
 })()`);
-/** 右侧面板的「问题」页：标签是否选中、面板文字、面板里有没有下载类的按钮 */
+/** 右侧面板的「问题」页：标签是否选中、面板文字、「下载」和「在画布上定位节点」按钮各几个 */
 const templateIssuePage = `(() => {
   const tab = [...document.querySelectorAll('[role=tab]')].find((e) => e.innerText.trim() === '问题');
   let panel = tab; while (panel && panel.getBoundingClientRect().height < 400) panel = panel.parentElement;
-  return { tab: P.rect(tab), tabState: tab?.getAttribute('data-state'), panel: P.rect(panel), text: (panel?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 900), downloadButton: panel ? [...panel.querySelectorAll('button, a')].map((e) => ({ text: (e.innerText || '').trim(), aria: e.getAttribute('aria-label') || '', title: e.title || '' })).find((b) => /下载|download/i.test(b.text + b.aria + b.title)) : null };
+  const labeled = (re) => [...(panel?.querySelectorAll('button[aria-label]') || [])].filter((e) => re.test(e.getAttribute('aria-label'))).length;
+  return { tab: P.rect(tab), tabState: tab?.getAttribute('data-state'), panel: P.rect(panel), text: (panel?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 900), downloadButtons: labeled(/^下载 /), locateButtons: labeled(/^在画布上定位节点$/) };
 })()`;
 /** 把辅助函数注入当前页面（导航到模型卡这类站外页面之后 window.__shot 就没了） */
 async function inject(page) {
   await page.evaluate(`(() => { const P = ${pageSource()}; window.__shot = P; return true; })()`);
 }
 
-// ---- 设置页 ----
-/** 点侧栏最下面的「设置」（CDP 点击），等设置页弹出（搜索框自动获得焦点）。返回对话框和搜索框的矩形 */
-async function openSettings(page) {
-  const b = await rects(page, `{ btn: P.center(${JSON.stringify(SIDE_SETTINGS)}) }`);
-  if (!b.btn) throw new Error('侧栏没找到「设置」按钮');
+// ---- 侧栏按钮弹出的整屏对话框（设置页、模板浏览）----
+/** 点侧栏的一个按钮（CDP 点击），等它弹出的对话框出现。返回对话框和搜索框的矩形 */
+async function openSidebarDialog(page, buttonSel, dialogRe) {
+  const b = await rects(page, `{ btn: P.center(${JSON.stringify(buttonSel)}) }`);
+  if (!b.btn) throw new Error(`侧栏没找到按钮 ${buttonSel}`);
   await page.click(b.btn.x, b.btn.y);
-  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*设置', 5000);
-  if (!dlg) throw new Error('点「设置」后没有弹出设置页：' + JSON.stringify(await page.call('overlays')));
+  const dlg = await page.call('waitOverlay', dialogRe, 6000);
+  if (!dlg) throw new Error(`点 ${buttonSel} 后没有弹出对话框：` + JSON.stringify(await page.call('overlays')));
   await page.parkMouse(b.btn.x + 300, b.btn.y - 200);
   const r = await rects(page, `({ dlg: P.rect([...document.querySelectorAll('[role=dialog]')].find((d) => d.getBoundingClientRect().width > 1000)), input: P.rect(document.querySelector('[role=dialog] input')) })`);
-  if (!r.dlg || !r.input) throw new Error('设置页里没找到搜索框');
+  if (!r.dlg || !r.input) throw new Error('对话框里没找到搜索框');
   return { dlg: { x: r.dlg.x, y: r.dlg.y, width: r.dlg.w, height: r.dlg.h }, input: r.input };
 }
-/** 在设置页的搜索框里输 text（CDP：点一下输入框再插字），等输入框里的值就是它 */
-async function searchSettings(page, text) {
+/** 在对话框的搜索框里输 text（CDP：点一下输入框再插字），等输入框里的值就是它 */
+async function typeInDialogSearch(page, text) {
   const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')) })`);
   await page.click(r.input.x + r.input.w / 2, r.input.y + r.input.h / 2);
   await page.insertText(text);
@@ -2448,24 +2442,23 @@ async function searchSettings(page, text) {
     if (value === text) return value;
     await sleep(200);
   }
-  throw new Error(`设置页搜索框里不是「${text}」`);
+  throw new Error(`对话框搜索框里不是「${text}」`);
 }
+
+// ---- 设置页 ----
 /** 只在页面里把「现代节点设计（Nodes 2.0）」的开关画成关着的样子（作者机器上它是开着的，而这是服务端设置，不能点）：
- *  加一条样式把轨道换成页面上另一个关着的开关的轨道色、滑块挪回左边。改 data-state 会被前端重新渲染时改回来，样式不会。
- *  要在搜索之前调：搜过之后页面上就没有别的关着的开关可参照了。on 为真时撤掉这条样式 */
-async function setNodes2Switch(page, on) {
-  const ok = await page.evaluate(`(() => {
-    const id = '__shot_nodes2_off';
-    document.getElementById(id)?.remove();
-    if (${!!on}) return true;
+ *  加一条样式把轨道换成页面上另一个关着的开关的轨道色、滑块挪回左边。改 data-state 会被前端重新渲染时改回来，样式不会；resetUi 会撤掉它。
+ *  要在搜索之前调：搜过之后页面上就没有别的关着的开关可参照了 */
+async function styleNodes2SwitchOff(page) {
+  const found = await page.evaluate(`(() => {
     const off = document.querySelector('button[role=switch][data-state=unchecked] > span');
     const track = off ? getComputedStyle(off).backgroundColor : 'rgb(63, 63, 70)';
-    const st = document.createElement('style'); st.id = id;
+    const st = document.createElement('style'); st.id = '__shot_nodes2_off';
     st.textContent = 'button[id="Comfy.VueNodes.Enabled"] > span { background: ' + track + ' !important; } button[id="Comfy.VueNodes.Enabled"] > span > span { transform: none !important; }';
     document.head.appendChild(st);
     return !!off;
   })()`);
-  if (!ok) console.log('\n  （设置页上没找到别的关着的开关，轨道色用了默认值）');
+  if (!found) console.log('\n  （设置页上没找到别的关着的开关，轨道色用了默认值）');
   await sleep(400);
   await page.call('nextFrame');
 }
@@ -2481,23 +2474,9 @@ async function closeSettings(page) {
 }
 
 // ---- 模板浏览 ----
-/** 点侧栏的「模板」（CDP 点击；已验证不写设置），等整屏的模板浏览对话框出现。返回对话框和搜索框的矩形 */
-async function openTemplates(page) {
-  const b = await rects(page, `{ btn: P.center(${JSON.stringify(SIDE_TEMPLATES)}) }`);
-  if (!b.btn) throw new Error('侧栏没找到「模板」按钮');
-  await page.click(b.btn.x, b.btn.y);
-  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*所有模板', 6000);
-  if (!dlg) throw new Error('点「模板」后没有弹出模板浏览对话框：' + JSON.stringify(await page.call('overlays')));
-  await page.parkMouse(b.btn.x + 300, b.btn.y - 200);
-  const r = await rects(page, `({ dlg: P.rect([...document.querySelectorAll('[role=dialog]')].find((d) => d.getBoundingClientRect().width > 1000)), input: P.rect(document.querySelector('[role=dialog] input')) })`);
-  if (!r.dlg || !r.input) throw new Error('模板浏览对话框里没找到搜索框');
-  return { dlg: { x: r.dlg.x, y: r.dlg.y, width: r.dlg.w, height: r.dlg.h }, input: r.input };
-}
 /** 在模板浏览的搜索框里输 text（CDP），等 Anima Base v1 那张卡出现。返回搜索框、那张卡、Wan Animate 那张卡的矩形 */
 async function searchTemplates(page, text) {
-  const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')) })`);
-  await page.click(r.input.x + r.input.w / 2, r.input.y + r.input.h / 2);
-  await page.insertText(text);
+  await typeInDialogSearch(page, text);
   // 等那张卡出现（弹层文字摘要只有前 160 字，等不到它）
   const t0 = Date.now();
   while (!(await page.evaluate(`!!document.querySelector(${JSON.stringify(TPL_CARD)})`, { timeoutMs: 10000 }).catch(() => false))) {
@@ -2517,17 +2496,12 @@ async function closeTemplates(page) {
   await page.parkMouse(800, 700);
   await sleep(300);
   // 「模板」按钮的悬停提示会残留几百毫秒，不算弹层
-  let left = (await page.call('overlays')).filter((o) => o.text !== '模板');
-  if (left.length) {
-    const b = await rects(page, `{ btn: P.center(P.byText(/^关闭对话框$/, document, 'button')) }`);
-    if (b.btn) { await page.click(b.btn.x, b.btn.y); await sleep(700); }
-    left = (await page.call('overlays')).filter((o) => o.text !== '模板');
-  }
+  const left = (await page.call('overlays')).filter((o) => o.text !== '模板');
   if (left.length) throw new Error('模板浏览对话框没关干净：' + JSON.stringify(left));
 }
 /** 和学习者一样从模板浏览里加载 Anima Base v1：点「模板」→ 搜 Anima → 点那张卡。页面自带的 Unsaved Workflow 标签页留着（学习者那里也在） */
 async function loadTemplateViaBrowser(page) {
-  await openTemplates(page);
+  await openSidebarDialog(page, SIDE_TEMPLATES, '^\\[role=dialog\\].*所有模板');
   await searchTemplates(page, 'Anima');
   const c = await rects(page, `{ card: P.center(${JSON.stringify(TPL_CARD)}) }`);
   await page.click(c.card.x, c.card.y);
@@ -2543,20 +2517,34 @@ async function loadTemplateViaBrowser(page) {
   if (left.length) throw new Error('加载后还有弹层：' + JSON.stringify(left));
   return tabs;
 }
+/** 在种子按钮的「自动更新该值」面板里点一项（固定值 / 递增值 / 递减值 / 随机值），再把面板收起 */
+async function selectSeedMode(page, nodeId, name) {
+  await openSeedMenu(page, nodeId);
+  const row = await rects(page, seedRow(`/^${name}/`));
+  if (!row.row) throw new Error(`面板里没有「${name}」`);
+  await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+  await sleep(700);
+  await closeSeedMenu(page);
+}
 
 // ---- 模型卡页面与目录树（拼页） ----
-/** 模型卡 split_files/<folder> 的文件列表截图：从面包屑那一行起到列表底部，要下的那一行框出、下载图标旁标「点这里下载」 */
+/** 模型卡 split_files/<folder> 的文件列表截图：从面包屑那一行起到列表底部，要下的那一行框出、下载图标旁一个小箭头。
+ *  页面 20 秒没载入就再导一次（模型卡在境外，偶尔卡） */
 async function shotHfFolder(page, folder, file) {
-  const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
-  await page.navigate(`${HF_BASE}/tree/main/split_files/${folder}`);
-  await loaded;
-  const t0 = Date.now();
-  for (; ;) {
-    const ok = await page.evaluate(`document.readyState === 'complete' && [...document.querySelectorAll('li')].some((li) => (li.innerText || '').trim().startsWith(${JSON.stringify(file)}) && li.getBoundingClientRect().height < 80)`, { timeoutMs: 10000 }).catch(() => false);
-    if (ok) break;
-    if (Date.now() - t0 > 40000) throw new Error(`模型卡页面 40 秒没载入 split_files/${folder}`);
-    await sleep(400);
+  const hasRow = () => page.evaluate(`document.readyState === 'complete' && [...document.querySelectorAll('li')].some((li) => (li.innerText || '').trim().startsWith(${JSON.stringify(file)}) && li.getBoundingClientRect().height < 80)`, { timeoutMs: 10000 }).catch(() => false);
+  const url = `${HF_BASE}/tree/main/split_files/${folder}`;
+  // 上一张（setup-missing）点过「查看详情」的标签页算已修改，不关掉的话导航到站外会被 beforeunload 挡住
+  await closeWorkflowTabs(page);
+  let ok = false;
+  for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+    const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+    await page.navigate(url);
+    await Promise.race([loaded, sleep(20000)]);
+    const t0 = Date.now();
+    while (!(ok = await hasRow()) && Date.now() - t0 < 20000) await sleep(400);
+    if (!ok) console.log(`\n  （模型卡 ${folder} 20 秒没载入${attempt ? '' : '，再导一次'}）`);
   }
+  if (!ok) throw new Error(`模型卡页面没载入 split_files/${folder}（${url}）`);
   await inject(page);
   await sleep(1500);
   const r = await rects(page, `(() => {
@@ -2582,7 +2570,7 @@ function hfFilesHtml(panels) {
   const names = Object.fromEntries(HF_FILES);
   return `<!doctype html><html><body style="margin:0;background:#fff;color:#111;font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif;"><div id="root" style="padding:32px 36px;width:1320px;box-sizing:border-box;">
     <div style="font-size:30px;font-weight:700;margin:0 0 8px;">官方模型卡的「Files and versions」页：三个文件各在一个子文件夹里</div>
-    <div style="font-size:20px;color:#444;margin:0 0 12px;line-height:1.6;">模型卡的地址是 huggingface.co/circlestone-labs/Anima。点「Files and versions」，进 <code>split_files</code>，再进下面三个文件夹；每一行右边的下载图标就是下载。框出的是要下的那一个；diffusion_models 里别的版本（aesthetic、preview、turbo）这一课不用。</div>
+    <div style="font-size:20px;color:#444;margin:0 0 12px;line-height:1.6;">模型卡的地址是 huggingface.co/circlestone-labs/Anima。点「Files and versions」，进 <code>split_files</code>，再进下面三个文件夹；每一行右边的下载图标（箭头标出）就是下载。框出的是要下的那一个；diffusion_models 里别的版本（aesthetic、preview、turbo）这一课不用。</div>
     ${panels.map(({ folder, png }) => `${cap(`split_files › ${folder}：下载 ${names[folder]}`)}${img(png, 1248)}`).join('\n')}
   </div></body></html>`;
 }
@@ -2610,7 +2598,55 @@ function modelDirsHtml() {
   </div></body></html>`;
 }
 
-// ---- 真出图：把产物拖回画布 ----
+// ---- 真出图：等进度、比像素、把产物拖回画布 ----
+/** 等这次运行的采样进度走到 min（0–1）以上再返回：刚开跑时节点顶部那条蓝条只有几个像素宽 */
+async function waitProgress(page, min) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 180000 && (await page.evaluate(`window.__shotProgress`)) < min) await sleep(150);
+  return page.evaluate(`window.__shotProgress`);
+}
+/** Run 栏此刻显示「1 个活动任务」 */
+async function assertOneActiveTask(page) {
+  const text = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText || ''`);
+  if (!/1 个活动任务/.test(text)) throw new Error(`Run 栏没显示「1 个活动任务」：「${text.replace(/\s+/g, ' ')}」`);
+}
+/** 解一张 8 位 RGB / RGBA、非隔行的 PNG，返回像素缓冲（只给 samePixels 比对用，别的格式直接报错） */
+function decodePng(buf) {
+  let p = 8, w, h, depth, color, interlace;
+  const idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), type = buf.toString('latin1', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);
+    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); depth = data[8]; color = data[9]; interlace = data[12]; }
+    if (type === 'IDAT') idat.push(data);
+    p += 12 + len;
+  }
+  const bpp = color === 6 ? 4 : color === 2 ? 3 : 0;
+  if (!bpp || depth !== 8 || interlace !== 0) throw new Error('只支持 8 位 RGB / RGBA、非隔行的 PNG');
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = w * bpp, out = Buffer.alloc(h * stride), zero = Buffer.alloc(stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const prev = y ? out.subarray((y - 1) * stride, y * stride) : zero, cur = out.subarray(y * stride, (y + 1) * stride);
+    for (let i = 0; i < stride; i++) {
+      const a = i >= bpp ? cur[i - bpp] : 0, b = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
+      let v = line[i];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      cur[i] = v & 255;
+    }
+  }
+  return { w, h, bpp, data: out };
+}
+/** 两张 PNG 的像素是否逐字节相同（尺寸、通道数不同直接算不同；办法同票 04，那里用的是 sharp） */
+function samePixels(fileA, fileB) {
+  try {
+    const a = decodePng(readFileSync(fileA)), b = decodePng(readFileSync(fileB));
+    return a.w === b.w && a.h === b.h && a.bpp === b.bpp && a.data.equals(b.data);
+  } catch (e) {
+    console.log(`\n  （像素比对没做成：${e.message}）`);
+    return null;
+  }
+}
 /** 把产物复制到 Windows 临时目录、改成学习者第一次出图的文件名 Anima_00001_.png（拖放事件带的是浏览器所在机器上的路径，标签页名跟着文件名走） */
 function dragCopy(file) {
   const winTemp = execSync('cmd.exe /c echo %TEMP%', { encoding: 'utf8', cwd: '/mnt/c' }).trim();
@@ -2631,7 +2667,7 @@ async function dragPngBack(page, { winPath, name }) {
   for (let i = 0; i < 24; i++) { tabs = await page.call('tabs'); if (tabs.includes(tabName)) break; await sleep(500); }
   if (!tabs.includes(tabName)) throw new Error(`拖 PNG 后没有出现 ${tabName} 标签页：${JSON.stringify(tabs)}`);
   await sleep(1500);
-  const st = await rects(page, `({ nodes: app.graph._nodes.length, seed: app.graph._nodes.find((x) => x.id == ${SUB})?.widgets.find((w) => w.name === 'seed')?.value, prompt: String(app.graph._nodes.find((x) => x.id == ${SUB})?.widgets.find((w) => w.name === 'text')?.value || '').slice(0, 30), active: app.extensionManager.workflow.activeWorkflow?.path || app.extensionManager.workflow.activeWorkflow?.name })`);
+  const st = await rects(page, `({ nodes: app.graph._nodes.length, seed: P.widget(${SUB}, 'seed'), prompt: String(P.widget(${SUB}, 'text') || '').slice(0, 30) })`);
   if (st.nodes !== 4 || st.seed !== TPL_SEED || !st.prompt.startsWith('Anime monochrome')) throw new Error('拖回画布后的工作流不对：' + JSON.stringify(st));
   await page.call('cleanUi'); await page.call('rightPanel', false); await page.call('deselect');
   await page.call('fit', { x: 76, y: 100, w: VP[0] - 76 - 24, h: VP[1] - 130 }, 40, 1, true);
@@ -2641,8 +2677,6 @@ async function dragPngBack(page, { winPath, name }) {
   console.log(`\n  PNG 拖回画布：${st.nodes} 个节点，标签页 ${JSON.stringify(tabs)}`);
   return shot(page, null, 'setup-png-restored', [{ kind: 'box', x: r.tab.x - 4, y: -1, w: r.tab.w + 8, h: 40, color: C.green }]);
 }
-
-
 
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
@@ -2685,17 +2719,21 @@ async function shoot(id, page) {
   process.stdout.write(`${id.padEnd(22)} … `);
   const t0 = Date.now();
   try {
+    // before：fresh() 重新打开页面之前要做的事（如开始拦截 /object_info）；after：收尾（撤掉拦截）
+    if (FIGURES[id].before) await FIGURES[id].before(page);
     if (FIGURES[id].fresh) await fresh(page, FIGURES[id].viewport);
     else { await page.viewport(...FIGURES[id].viewport, FIGURES[id].dpr); await page.call('resetUi'); }
     const out = await FIGURES[id].run(page);
     const files = Buffer.isBuffer(out) ? { [id]: out } : { [id]: out.png, ...out.extra };
     for (const [name, png] of Object.entries(files)) writeFileSync(join(OUT, `${name}.png`), png);
-    manifest.figures[id] = { viewport: FIGURES[id].viewport, bytes: files[id].length, seconds: +((Date.now() - t0) / 1000).toFixed(1), ...(Buffer.isBuffer(out) ? {} : { extra: Object.keys(out.extra || {}) }) };
+    manifest.figures[id] = { viewport: FIGURES[id].viewport, bytes: files[id].length, seconds: +((Date.now() - t0) / 1000).toFixed(1), ...(Buffer.isBuffer(out) ? {} : { extra: Object.keys(out.extra || {}) }), ...(out?.same == null ? {} : { matchesSetupFirst: out.same }) };
     console.log(`✅ ${(files[id].length / 1024).toFixed(0)} KB，${((Date.now() - t0) / 1000).toFixed(1)} s${Buffer.isBuffer(out) ? '' : `，另存 ${Object.keys(out.extra || {}).join(', ') || '无'}`}`);
   } catch (e) {
     console.log(`❌ ${e.message}`);
     manifest.figures[id] = { error: e.message };
     process.exitCode = 1;
+  } finally {
+    if (FIGURES[id].after) await FIGURES[id].after(page).catch((e) => console.log(`  （after 钩子出错：${e.message}）`));
   }
 }
 
@@ -2716,7 +2754,11 @@ if (browserIds.length) {
     console.log(`前端 ${frontend}，Chrome 调试端口 ${port}`);
     manifest.frontend = frontend;
     for (const id of browserIds) {
-      try { await ensureApp(page); } catch (e) { console.log(`${id.padEnd(22)} … ❌ ${e.message}`); manifest.figures[id] = { error: e.message }; process.exitCode = 1; continue; }
+      try { await ensureApp(page); } catch (e) {
+        // 页面没响应多半是被 beforeunload 挡住了（上一张留下了带未保存改动的标签页）：换一个标签页重来
+        console.log(`${id.padEnd(22)} … 页面没响应（${e.message}），换一个标签页重来`);
+        try { await reattachPage(page, `${COMFY}/`, FIGURES[id].viewport); await ensureApp(page); } catch (e2) { console.log(`${id.padEnd(22)} … ❌ ${e2.message}`); manifest.figures[id] = { error: e2.message }; process.exitCode = 1; continue; }
+      }
       await shoot(id, page);
     }
   } finally {
