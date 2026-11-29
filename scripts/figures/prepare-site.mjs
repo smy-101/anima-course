@@ -46,6 +46,14 @@ const MAP = {
     'l0-seed-11', 'l0-seed-88', 'l0-seed-23', 'l0-prompt-b', 'l0-lab-log', 'l0-lab-log-rows', 'l0-canvas-final', 'l0-new-tab-l0',
   ].map((id) => [id, { lesson: '01-01-l0-minimal', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
+  // 00-01 的步骤图（screenshots.mjs 里的 setup-*：设置页、模板浏览、模板加载前后的画布、子图近景、运行中、拖 PNG 回画布；
+  // 模型卡文件列表、模型目录树、输出目录列表三张是截图拼页 / 画的示意图）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'setup-settings-open', 'setup-settings-search', 'setup-settings-nodes2', 'setup-refreshed', 'setup-template-browser', 'setup-template-search',
+    'setup-download-files', 'setup-model-dirs', 'setup-models-found', 'setup-prompt-example', 'setup-seed-menu', 'setup-seed-fixed',
+    'setup-resolution', 'setup-running', 'setup-output-folder', 'setup-png-restored',
+  ].map((id) => [id, { lesson: '00-01-setup', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
   'l0-seed-a': { lesson: '01-01-l0-minimal', dir: 'l0-seed-a', pattern: /^l0-seed-a_.*\.png$/ },
   'l0-seed-b': { lesson: '01-01-l0-minimal', dir: 'l0-seed-b', pattern: /^l0-seed-b_.*\.png$/ },
   'l0-seed-c': { lesson: '01-01-l0-minimal', dir: 'l0-seed-c', pattern: /^l0-seed-c_.*\.png$/ },

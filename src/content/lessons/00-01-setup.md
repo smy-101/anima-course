@@ -30,46 +30,62 @@ figures:
     src: ../../assets/figures/setup-ui.webp
     caption: "ComfyUI 的整屏：① 左侧栏（主菜单、节点、模型、工作流、模板），② 顶栏（工作流标签页和旁边的「+」），③ Run 栏（批量次数、「运行」、队列模式），④ 右侧面板（选中节点的参数 / 信息 / 设置）。图里画布上是一张搭好的工作流，只为标出四个区域；你刚打开时画布是空的"
   - id: setup-settings-open
-    caption: "设置页近景：点左下角「设置」后弹出的页面，左上角的搜索框（编号 1），下面是一列分类"
+    src: ../../assets/figures/setup-settings-open.webp
+    caption: "点左下角「设置」后弹出的设置页，占满整个窗口：左上的搜索框（编号 1），下面一列分类，右边是设置项。图里 Comfy 分类下各个开关是作者机器上的状态，你第一次打开时不一定一样"
   - id: setup-settings-search
-    caption: "设置页近景：搜索框（编号 1）里输 Nodes 2.0 之后，分类收起，只剩「Modern Node Design (Nodes 2.0)」一项，它右边的开关（编号 2）还是关着的"
+    src: ../../assets/figures/setup-settings-search.webp
+    caption: "设置页近景：搜索框（编号 1）里输 Nodes 2.0 之后，设置项只剩「现代节点设计（Nodes 2.0）」一项，它右边的开关（编号 2）还是关着的"
   - id: setup-settings-nodes2
-    caption: "设置页近景：「Modern Node Design (Nodes 2.0)」右边的开关（编号 1）已打开"
+    src: ../../assets/figures/setup-settings-nodes2.webp
+    caption: "设置页近景：「现代节点设计（Nodes 2.0）」右边的开关（编号 1）已打开"
   - id: setup-refreshed
+    src: ../../assets/figures/setup-refreshed.webp
     caption: "刷新后的整屏：一张空白的画布，和刚打开时一样"
   - id: setup-template-browser
-    caption: "模板浏览对话框整屏：顶部的搜索框（编号 1），下面一格一格的模板缩略图"
+    src: ../../assets/figures/setup-template-browser.webp
+    caption: "点侧栏「模板」后弹出的浏览对话框，占满整个窗口：右上的搜索框（编号 1），左边一列分类，下面一格一格的模板缩略图，每张写着名字"
   - id: setup-template-search
-    caption: "模板浏览对话框近景：搜索框（编号 1）里输 Anima 之后，列表里剩下几张带 Anima 的模板，「Anima Base v1: Text to Image」那张被标出（编号 2），混在里面的 Wan Animate 没标"
+    src: ../../assets/figures/setup-template-search.webp
+    caption: "模板浏览对话框近景：搜索框（编号 1）里输 Anima 之后，列表里剩几张带 Anima 的模板，「Anima Base v1：文生图」那张被标出（编号 2），混在里面的「Wan Animate 2：动作迁移」没标"
   - id: setup-template
     src: ../../assets/figures/setup-template.webp
-    caption: "模板加载后的画布：左边一张 Markdown Note 便签，中间是子图「Text to Image (Anima Base v1.0)」，左边连着 分辨率选择器，右边连着 保存图像；子图里 positive_prompt 已填着示例，种子是 755918130909406。这张是模型已放好的样子，第一次加载时子图是橙色的"
+    caption: "第一次加载模板后的画布（四个文件都还没下时的样子）：左边一张 Markdown Note 便签，中间是橙色的子图「Text to Image (Anima Base v1.0)」，左边连着 分辨率选择器，右边连着 保存图像。子图底部的「问题」角标（编号 2）说明缺模型，缺的四个文件名在子图里标红；右上角的提示“发现 4 个问题”（编号 1），下一步点它的「查看详情」。模型放好之后子图不是橙色，见第 12 步的图"
   - id: setup-missing
     src: ../../assets/figures/setup-missing.webp
-    caption: "右侧面板的「问题」页：列出缺的模型名和它该放的目录（这里是 diffusion_models），模型名旁的两个图标是打开模型页面和定位节点，这一页没有下载按钮。左上角缺模型的节点变橙色、带「问题」角标，顶部提示“xx 缺失 / 查看详情”。图里是另一张工作流只缺一个模型时的样子；你第一次加载模板，这里列的是三个"
+    caption: "点提示里的「查看详情」之后：提示条收起，右侧面板切到「问题」页（编号 2），列出缺的四个文件和各自该放的目录，三个模型文件加子图里 Turbo 开关用的 anima-turbo-lora-v0.2.safetensors。文件名旁的两个图标是打开模型页面和定位到缺它的节点；这一页没有下载按钮，只有一句“请下载模型，或打开节点进行替换”。左上角的子图还是橙色。图是在浏览器里按第一次加载的样子拍的，Desktop 里几乎一样"
   - id: setup-download-files
-    caption: "官方模型卡页面近景：Files 一栏里三个文件被标出来，anima-base-v1.0.safetensors、qwen_3_06b_base.safetensors、qwen_image_vae.safetensors"
+    src: ../../assets/figures/setup-download-files.webp
+    caption: "官方模型卡的「Files and versions」页，三个文件夹各截一张拼起来：三个文件各在 split_files 下的一个子文件夹里，要下的那一行框出，每行右边的下载图标（箭头）就是下载。diffusion_models 里还有 aesthetic、preview、turbo 的版本，别选错"
   - id: setup-model-dirs
+    src: ../../assets/figures/setup-model-dirs.webp
     caption: "模型目录的目录树（画出来的示意图，不是截图）：models/ 下的 diffusion_models/、text_encoders/、vae/、loras/ 四个文件夹，各放进哪个文件"
   - id: setup-models-found
-    caption: "按 R 之后的画布：子图节点不再是橙色，「问题」角标消失，右上角的缺失提示也没了"
+    src: ../../assets/figures/setup-models-found.webp
+    caption: "按 R 之后的画布：子图节点（框出）不再是橙色，「问题」角标消失，右上角的提示也没了，和第 8 步那张对照着看"
   - id: setup-prompt-example
+    src: ../../assets/figures/setup-prompt-example.webp
     caption: "子图节点上半部近景：positive_prompt 文本框（编号 1）里是模板自带的示例提示词，下面一格是 negative_prompt（编号 2）"
   - id: setup-seed-menu
-    caption: "子图节点下半部近景：种子框里的 755918130909406（编号 1），框右边的按钮（编号 2）点开后弹出的「自动更新该值」小面板，四项是 固定值 / 递增值 / 递减值 / 随机值"
+    src: ../../assets/figures/setup-seed-menu.webp
+    caption: "子图节点下半部近景：种子框里的 755918130909406（编号 1），框右边的按钮（编号 2）点开后弹出的「自动更新该值」小面板，四项是 固定值 / 递增值 / 递减值 / 随机值。模板默认选的是「随机值」（右边的 ⓘ），下一步要点的「固定值」框出（编号 3）"
   - id: setup-seed-fixed
-    caption: "子图节点下半部近景：小面板已收起，种子仍是 755918130909406，种子框右边的按钮（框出）图标是固定值的样子"
+    src: ../../assets/figures/setup-seed-fixed.webp
+    caption: "子图节点下半部近景：小面板已收起，种子仍是 755918130909406，种子框右边的按钮（框出）图标变成铅笔，是固定值的样子"
   - id: setup-resolution
-    caption: "分辨率选择器 近景：「宽高比」下拉框（编号 1）是 1:1 (Square)，下面的 1024 × 1024 , 1.00 MP（编号 2）"
+    src: ../../assets/figures/setup-resolution.webp
+    caption: "分辨率选择器 近景：「宽高比」下拉框（编号 1）是 1:1 (Square)，百万像素是 1.00，最下面一行 1024 × 1024 1.00 MP（编号 2）"
   - id: setup-running
+    src: ../../assets/figures/setup-running.webp
     caption: "运行中的画布：Run 栏显示 1 个活动任务，子图节点上有一条进度条"
   - id: setup-expected
     src: ../../assets/figures/setup-first.webp
     caption: "照课文做出来的图：模板自带的示例提示词、种子 755918130909406、宽高比 1:1。蓝黑白的赛博朋克男性半身像，发光的青色眼睛，背景是电路"
   - id: setup-output-folder
-    caption: "输出目录下 Anima 文件夹里的文件列表：一张 Anima_00001_.png"
+    src: ../../assets/figures/setup-output-folder.webp
+    caption: "输出目录的文件列表（按实际出的那张生成，不是文件管理器截图）：一张 Anima_00001_.png。模板的前缀 Anima 没有斜杠，图直接存在输出目录下，不另建文件夹"
   - id: setup-png-restored
-    caption: "把 Anima_00001_.png 拖到画布上之后：多了一个叫 Anima_00001_.png 的标签页，画布上是模板那几样东西，子图里的种子和提示词都在"
+    src: ../../assets/figures/setup-png-restored.webp
+    caption: "把 Anima_00001_.png 拖到画布上之后：多出一个叫 Anima_00001_ 的标签页（框出，文件名去掉了 .png），画布上是模板那几样东西，子图里的种子和提示词都在"
   - id: setup-first
     src: ../../assets/figures/setup-first.webp
     caption: "用模板示例提示词出的第一张图"
@@ -150,7 +166,7 @@ Anima 是 CircleStone Labs 与 Comfy Org 联合出品的文生图模型，专注
 
 点侧栏最下面的「设置」，就是那个齿轮图标。
 
-你会看到：弹出设置页，顶上一个搜索框，下面是一列分类。
+你会看到：弹出设置页，占满整个窗口，左上一个搜索框，下面一列分类，右边是设置项。
 
 ![setup-settings-open](figure:setup-settings-open)
 
@@ -158,13 +174,13 @@ Anima 是 CircleStone Labs 与 Comfy Org 联合出品的文生图模型，专注
 
 在设置页的搜索框里输 `Nodes 2.0`。
 
-你会看到：分类不见了，只剩一项「Modern Node Design (Nodes 2.0)」，右边是一个关着的开关。
+你会看到：设置项只剩「现代节点设计（Nodes 2.0）」一项，右边是一个关着的开关。
 
 ![setup-settings-search](figure:setup-settings-search)
 
-#### 第 4 步 打开 Modern Node Design 开关
+#### 第 4 步 打开现代节点设计的开关
 
-点「Modern Node Design (Nodes 2.0)」右边的开关。
+点「现代节点设计（Nodes 2.0）」右边的开关。
 
 你会看到：开关变成打开的样子。
 
@@ -188,7 +204,7 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 点侧栏的「模板」。
 
-你会看到：整屏的模板浏览对话框，顶上一个搜索框，下面一格一格的模板。
+你会看到：弹出占满窗口的模板浏览对话框，右上一个搜索框，下面一格一格的模板，每张写着名字。
 
 ![setup-template-browser](figure:setup-template-browser)
 
@@ -208,11 +224,11 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 #### 第 8 步 选 Anima Base v1 模板
 
-点「Anima Base v1: Text to Image」那一张。
+点「Anima Base v1：文生图」那一张。
 
-你会看到：对话框关闭，画布上出现四样东西：一张便签、一个子图、子图左边的 分辨率选择器、右边的 保存图像。子图是橙色的，带「问题」角标，右上角提示“xx 缺失”。橙色是缺模型，下一步看缺什么。
+你会看到：对话框关闭，画布上出现四样东西：一张便签、一个子图、子图左边的 分辨率选择器、右边的 保存图像。子图是橙色的，底部带「问题」角标，右上角弹出提示“发现 4 个问题”。橙色是缺模型，下一步看缺什么。
 
-不对的话：列表里的名字是中文的，是「Anima Base v1: 文生图」那一张。
+不对的话：界面语言是英文的，那一张叫「Anima Base v1: Text to Image」。
 
 ![setup-template](figure:setup-template)
 
@@ -222,7 +238,7 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 点右上角“xx 缺失”提示里的「查看详情」。
 
-你会看到：右侧面板切到「问题」页，列出缺的三个模型和各自该放的目录。这一页没有下载按钮；模型名旁的两个图标，一个是打开模型页面，一个是定位到缺它的节点。
+你会看到：提示条收起，右侧面板切到「问题」页，列出缺的四个文件和各自该放的目录。三个是模型文件，第四个 anima-turbo-lora-v0.2.safetensors 是子图里 Turbo 开关用的，这一课不用管。这一页没有下载按钮，只有一句“请下载模型，或打开节点进行替换”。文件名旁的两个图标，一个是打开模型页面，一个是定位到缺它的节点。
 
 不对的话：提示不见了，直接点右侧面板顶部的「问题」标签。
 
@@ -232,9 +248,9 @@ Nodes 2.0 是 ComfyUI 新的节点画法，现在还是实验性开关，默认�
 
 #### 第 10 步 从官方模型卡下载三个文件
 
-打开[官方模型卡](https://huggingface.co/circlestone-labs/Anima)，在 Files 一栏下载这三个文件：`anima-base-v1.0.safetensors`（3.89 GB）、`qwen_3_06b_base.safetensors`（1.11 GB）、`qwen_image_vae.safetensors`（242 MB）。
+打开[官方模型卡](https://huggingface.co/circlestone-labs/Anima)，点「Files and versions」，进 `split_files` 文件夹。三个文件各在一个子文件夹里，点每行右边的下载图标：`diffusion_models` 里的 `anima-base-v1.0.safetensors`（4.18 GB）、`text_encoders` 里的 `qwen_3_06b_base.safetensors`（1.19 GB）、`vae` 里的 `qwen_image_vae.safetensors`（254 MB）。
 
-你会看到：浏览器把三个文件存进下载文件夹，一共约 5.2 GB，最大的那个要等一会儿。
+你会看到：浏览器把三个文件存进下载文件夹，一共约 5.6 GB，最大的那个要等一会儿。
 
 ![setup-download-files](figure:setup-download-files)
 
@@ -288,7 +304,7 @@ positive_prompt 是正向提示词，写你想要什么；negative_prompt 是负
 
 点种子框右边的按钮。
 
-你会看到：弹出「自动更新该值」小面板，四项是 固定值 / 递增值 / 递减值 / 随机值。
+你会看到：弹出「自动更新该值」小面板，四项是 固定值 / 递增值 / 递减值 / 随机值。模板默认选的是「随机值」，每次运行都会换种子。
 
 ![setup-seed-menu](figure:setup-seed-menu)
 
@@ -308,7 +324,7 @@ positive_prompt 是正向提示词，写你想要什么；negative_prompt 是负
 
 点子图左边 分辨率选择器 的「宽高比」下拉框，确认选的是 `1:1 (Square)`；不是就选它。
 
-你会看到：「宽高比」显示 1:1 (Square)，下面一行显示 1024 × 1024 , 1.00 MP。
+你会看到：「宽高比」显示 1:1 (Square)，百万像素是 1.00，最下面一行显示 1024 × 1024 1.00 MP。
 
 ![setup-resolution](figure:setup-resolution)
 
@@ -338,19 +354,19 @@ positive_prompt 是正向提示词，写你想要什么；negative_prompt 是负
 
 #### 第 19 步 打开输出文件夹
 
-在文件管理器里打开输出目录下的 `Anima` 文件夹。输出目录桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`；装 Desktop 时改过位置，就在你选的那个目录里的 `ComfyUI-Shared\output\`。
+在文件管理器里打开输出目录。桌面版默认在 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\output\`，旧版在 `%USERPROFILE%\ComfyUI-Shared\output\`；装 Desktop 时改过位置，就在你选的那个目录里的 `ComfyUI-Shared\output\`。
 
-你会看到：一张 `Anima_00001_.png`，序号从 1 往后排；以前出过 Anima 的图，就从下一个数接着排。
+你会看到：一张 `Anima_00001_.png`，直接放在输出目录下；序号从 1 往后排，以前出过 Anima 的图，就从下一个数接着排。
 
 ![setup-output-folder](figure:setup-output-folder)
 
-文件名开头的 Anima 来自 保存图像 节点的「文件名前缀」，模板已经设好。PNG 里嵌着这张工作流的全部参数，所以它能拖回画布还原。
+文件名开头的 Anima 来自 保存图像 节点的「文件名前缀」，模板已经设好。前缀里没有斜杠，所以图直接存在输出目录下，不另建文件夹。PNG 里嵌着这张工作流的全部参数，所以它能拖回画布还原。
 
 #### 第 20 步 把 PNG 拖回画布上
 
 把 `Anima_00001_.png` 从文件管理器拖到画布上。
 
-你会看到：多出一个叫 Anima_00001_.png 的标签页，画布上是模板那几样东西，子图里的种子和提示词都在。
+你会看到：多出一个叫 Anima_00001_ 的标签页（文件名去掉了 .png），画布上是模板那几样东西，子图里的种子和提示词都在。
 
 ![setup-png-restored](figure:setup-png-restored)
 
@@ -463,7 +479,7 @@ PNG 里嵌的工作流能还原当时怎么连的，但还原不了你在对比�
 |---|---|
 | 侧栏 | 最上面的 ComfyUI 图标是主菜单。下面依次是 资产（已生成的图）、节点、模型、工作流、应用、模板；最下面是 说明、控制台、快捷键、设置 |
 | 顶栏 | 工作流标签页，旁边的「+」新建空白工作流 |
-| Run 栏 | 画布上方浮着的一条：批量次数、「运行」、队列模式、取消 |
+| Run 栏 | 画布上方浮着的一条：批量次数、「运行」和它右边的运行选项、取消 |
 | 右侧面板 | 选中节点的参数、信息、设置三个标签页。信息就是该节点的内置文档。另有“问题”标签页，列出缺失模型、缺失节点包和报错 |
 | 右键画布，或双击空白处 | 添加节点菜单，或搜索并添加节点。输英文类名如 `KSampler` 也能搜到 |
 | 从输出圆点拖线到空白处松手 | 弹出节点搜索，选中即自动连好线 |
@@ -481,8 +497,8 @@ PNG 里嵌的工作流能还原当时怎么连的，但还原不了你在对比�
 | `R` | 重新扫描模型文件夹。放好模型后按一下 |
 | `.` | 让整张工作流适应屏幕 |
 | `Ctrl+Shift+K` | 打开底部的快捷键面板。所有快捷键都可以在设置的快捷键页里改，并存成预设。macOS 把 `Ctrl` 换成 `Cmd`，`Alt` 换成 `Option` |
-| Run 栏的批量次数与队列模式 | 批量次数是点一次「运行」排几次。队列模式下拉有三项：默认的一项点了才跑，On Change 一有改动就自动跑，Instant 上一次一结束立刻再跑。按住 `Shift` 点「运行」可以插队到最前 |
-| 工作流标签页菜单里的导出 | 导出“工作流图像”：一张画布截图 PNG，同样内嵌工作流，适合发给别人 |
+| Run 栏的批量次数与队列模式 | 批量次数是点一次「运行」排几次。队列模式在「运行」右边的下拉（运行选项）里，三项：「运行」点了才跑，「运行 (更改时)」一有改动就自动跑，「运行 (实时)」上一次一结束立刻再跑。按住 `Shift` 点「运行」可以插队到最前 |
+| 工作流标签页右键菜单里的「导出」 | 导出“工作流图像”：一张画布截图 PNG，同样内嵌工作流，适合发给别人 |
 | 种子框右侧 | 固定值 / 递增值 / 递减值 / 随机值 四个选项。想复现就选「固定值」 |
 | 输出位置 | `ComfyUI/output/`，桌面版在 `ComfyUI-Shared\output\`。文件名 `ComfyUI_00001_.png` 递增，保存图像 节点可以改前缀 |
 
@@ -494,11 +510,11 @@ PNG 里嵌的工作流能还原当时怎么连的，但还原不了你在对比�
 |---|---|---|
 | 找不到“Anima”模板 | ComfyUI 或模板依赖太旧。更新 ComfyUI 及依赖；桌面版切到 GitHub 最新版 | 第 7 步 |
 | 模板列表里混着 Wan Animate | 搜索是模糊匹配。选名字带 Anima Base v1 的那张 | 第 8 步 |
-| 加载后子图变橙色、带“问题”角标，顶部提示“xx 缺失” | 文件没下，或放错目录。对照第 11 步的目录树，放好后按 `R` | 第 9 步 |
-| 「问题」页列了四条，多出 anima-turbo-lora-v0.2.safetensors | 那是子图里 Turbo 开关用的 LoRA，这一课不开它，不下也能出图；想下就放进 `loras/` | 第 9 步 |
+| 加载后子图变橙色、带“问题”角标，右上角提示“发现 4 个问题” | 文件没下，或放错目录。对照第 11 步的目录树，放好后按 `R` | 第 9 步 |
+| 「问题」页多出 anima-turbo-lora-v0.2.safetensors 这一条 | 那是子图里 Turbo 开关用的 LoRA，这一课不开它，不下也能出图；想下就放进 `loras/` | 第 9 步 |
 | 放好文件按了 `R` 还是橙色 | 目录不对，或者文件放进了子文件夹。挪到目录树里那一层；子文件夹里的文件检测不到时，点子图底部的「进入子图」，在加载节点的下拉里手动选 | 第 12 步 |
 | 点「运行」后右侧面板「问题」页有报错 | 看报错指向哪个模型或节点，回到对应的那一步 | 第 18 步 |
-| 保存图像 里出了图，找不到文件 | 输出目录默认在 `ComfyUI-Shared\output\Anima\`，装的时候改过位置就在你选的目录里 | 第 19 步 |
+| 保存图像 里出了图，找不到文件 | 输出目录默认在 `ComfyUI-Shared\output\`，文件是 `Anima_00001_.png`，直接在输出目录下，不在子文件夹里；装的时候改过位置就在你选的目录里 | 第 19 步 |
 | 加载工作流时提示节点缺失 | 用了含第三方节点的工作流。看右侧面板「问题」页缺哪个节点，用 Manager 装 | 界面与快捷键 |
 | 启动日志有 `import failed` | 自定义节点依赖缺失，或与新版本不兼容。用 `--disable-all-custom-nodes` 排查，逐个定位，见[启动参数](/resources/startup-args/) | 安装 |
 | 显存不足（OOM） | 分辨率或模型太大。降到 768×1024，用 Turbo 8 步，关掉其他占显存的程序 | 第 16 步 |

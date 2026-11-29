@@ -18,8 +18,8 @@
  *   CHROME_EXE    Windows 上 Chrome 的路径（默认 C:\Program Files\Google\Chrome）
  *   COMFYUI_URL   默认 http://127.0.0.1:8188
  *   DESKTOP_CDP   设了就不另起 Chrome，改连 Comfy Desktop 的调试端口（Electron 带
- *                 --remote-debugging-port=<端口> 启动）。只有 setup-missing 用它：那张要的是 Desktop 自己的窗口。
- *                 实测 Desktop 和浏览器的界面几乎一样（见 comfyui skill §6 第 19 条）。
+ *                 --remote-debugging-port=<端口> 启动）。目前没有图用它：setup-missing 2026-11-29 起改在无头 Chrome 里拍
+ *                 （Desktop 和浏览器的界面几乎一样，见 comfyui skill §6 第 19 条）。
  *   COMFYUI_OUTPUT_DIR  ComfyUI 输出目录在 WSL 里的路径（默认 D:\Comfy-Desktop\ComfyUI-Shared\output）。l0-output-folder 按它列文件
  *   COMFYUI_USER_DIR    ComfyUI 的 user/default 在 WSL 里的路径（默认 D:\Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI\user\default）。l0-tab-renamed 拍完删 workflows/L0.json
  *   SITE_URL_LOCAL      站点 dev / preview 的地址（默认 http://127.0.0.1:4322）。l0-lab-log* 截的是站点自己的页面，要先把它跑起来
@@ -39,6 +39,17 @@
  * 标注都不串。弹层（搜索框、下拉、种子菜单、保存对话框）用 CDP 原生输入触发（Page.click / key /
  * insertText，和学习者的动作一样），静态画面（节点、数值、连线）照旧用 app.loadGraphData 摆。
  *
+ * 00-01 的步骤图（setup-*，2026-11-29）同样每张 fresh()，另外三条规矩：
+ *   - 设置页只截不点开关：Nodes 2.0 的开关是服务端设置（作者机器上开着），「关着的样子」用页面里加的一条样式画
+ *     （setNodes2Switch），不点它、不写 comfy.settings.json；
+ *   - 「第一次加载缺模型」的两张（setup-template、setup-missing）把模板 JSON 里四个加载器的文件名改成不存在的再载入，
+ *     前端就标出缺模型；不碰模型文件、不写设置。顶部「发现 N 个问题」的提示条只活四五秒，这两张走快路；
+ *   - setup-running 走模板浏览对话框加载（和学习者一样）、种子按钮选「固定值」、点「运行」真出图（约 30 秒），产物是
+ *     output/Anima_0000N_.png（模板前缀 Anima 没有斜杠，直接落在输出目录下），拍完删掉；拖回画布的那张把产物复制到
+ *     %TEMP% 改名成学习者第一次出图的 Anima_00001_.png 再用 Input.dispatchDragEvent 拖（新标签页叫 Anima_00001_，不带 .png）。
+ *     模型卡文件列表（setup-download-files）是无头 Chrome 开 huggingface.co 截的三张拼页；目录树和输出目录列表是画出来的。
+ *   - 导航前先 closeWorkflowTabs()：点过「查看详情」、拖过 PNG、挪过视图的标签页算已修改，beforeunload 会挡住 Page.navigate。
+ *
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
  *   SHOT_DEBUG=1 node scripts/figures/screenshots.mjs --only <id>   # 额外存一份整屏 <id>.full.png 并画出裁剪框
@@ -47,7 +58,7 @@
  * comfy.settings.json、workflows/、subgraphs/ 与开跑前是否一致）。之后由 prepare-site.mjs 转 WebP 并把 src 写进 frontmatter。
  */
 import { spawn, spawnSync, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -256,6 +267,16 @@ class Page {
   insertText(text) { return this.send('Input.insertText', { text }); }
   /** 把鼠标挪开，免得悬停提示入镜（新标签页会弹在鼠标下面） */
   async parkMouse(x, y) { await this.mouse('mouseMoved', x, y); await sleep(350); }
+  /** 把浏览器所在机器上的文件拖放到页面的 (x, y)：Input.dispatchDragEvent，页面收到的是 isTrusted 的 drop，和从资源管理器拖放同一条路径（files 给 Windows 路径） */
+  async dropFiles(files, x, y) {
+    const data = { items: [], files, dragOperationsMask: 1 };
+    await this.mouse('mouseMoved', x - 60, y);
+    await this.send('Input.dispatchDragEvent', { type: 'dragEnter', x: x - 60, y, data });
+    await this.send('Input.dispatchDragEvent', { type: 'dragOver', x, y, data });
+    await sleep(300);
+    await this.send('Input.dispatchDragEvent', { type: 'drop', x, y, data });
+    await sleep(600);
+  }
   close() { this.ws.close(); }
 }
 
@@ -313,9 +334,9 @@ const P = {
     return { nodes: app.graph._nodes.length, name: act?.path || act?.name };
   },
   wait: (ms) => new Promise((r) => setTimeout(r, ms)),
-  /** 关掉挡画布的东西：任务队列浮层、小地图、提示条。返回浮层是否还在。
+  /** 关掉挡画布的东西：任务队列浮层、小地图、提示条（keepToasts 为真时留着提示条，00-01 的「发现 N 个问题」要看它）。返回浮层是否还在。
    *  只改页面里的样式，不点界面上的开关：那些开关会把设置写到服务端（comfy.settings.json），连带改掉 Desktop 里的界面。 */
-  async cleanUi() {
+  async cleanUi(keepToasts) {
     const label = (b) => (b.getAttribute('aria-label') || '') + ' ' + b.title;
     const buttons = () => [...document.querySelectorAll('button')];
     const clear = buttons().find((b) => /清除已执行|clear executed|清理队列|clear queue/i.test(label(b)));
@@ -334,7 +355,7 @@ const P = {
       queueOpen = !!buttons().find((b) => /清除已执行|clear executed|清理队列|clear queue/i.test(label(b)) && b.getBoundingClientRect().width > 0);
     }
     P.hide(document.querySelector('.litegraph-minimap'));
-    document.querySelectorAll('.p-toast').forEach((e) => e.remove());
+    if (!keepToasts) document.querySelectorAll('.p-toast').forEach((e) => e.remove());
     await P.wait(400);
     return { queueOpen, found: !!clear };
   },
@@ -804,10 +825,18 @@ async function snapshotServer() {
   const [settings, workflows, subgraphs] = await Promise.all([get('/api/userdata/comfy.settings.json'), get('/api/userdata?dir=workflows&recurse=true&split=false'), get('/api/userdata?dir=subgraphs&recurse=true&split=false')]);
   return { settings, workflows, subgraphs };
 }
+/** 关掉页面上所有工作流标签页（不问未保存），导航前做：带未保存改动的标签页会让 Page.navigate 被 beforeunload 挡住，之后的求值永远不返回。
+ *  点过「查看详情」、拖过 PNG、挪过视图的标签页都算已修改（视图变化也计入 changeTracker）。workflows 里混着子图定义，那些不能关 */
+async function closeWorkflowTabs(page) {
+  return page.evaluate(`(() => { if (typeof app === 'undefined') return 0; const ws = app.extensionManager.workflow; let n = 0; for (const w of [...ws.workflows]) if (!String(w.path || w.name || '').startsWith('subgraphs/')) { ws.closeWorkflow(w, { warnIfUnsaved: false }); n++; } return n; })()`, { retries: 1, timeoutMs: 8000 }).catch(() => null);
+}
 /** 01-01 的步骤图每张开头都来一遍：重新打开页面、注入辅助函数。先等 load 事件再求值：导航刚开始时求值会落在旧页面上，
  *  或者在执行上下文切换时没有返回（探测里那次卡死多半是这个）。 */
 async function fresh(page, [vw, vh]) {
   await page.viewport(vw, vh);
+  // 上一张留下的工作流标签页先关掉（不问未保存）：带未保存改动的标签页会让 Page.navigate 被 beforeunload 挡住，之后的求值永远不返回。
+  //  点过「查看详情」、拖过节点的标签页都算已修改（视图变化也计入 changeTracker）；workflows 里混着子图定义，那些不能关
+  await closeWorkflowTabs(page);
   const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
   await page.navigate(`${COMFY}/`);
   await loaded;
@@ -820,11 +849,11 @@ async function fresh(page, [vw, vh]) {
 }
 /** 藏浮层，直到任务队列浮层真的不见了。它是延迟挂载的（开跑后一两秒才出现），开头那一次不一定扑得到，
  *  而它正好盖在画布中间偏右，不清掉的话双击、拖线松手都落在它上面 */
-async function hideOverlays(page, waitMs = 3500) {
+async function hideOverlays(page, waitMs = 3500, keepToasts = false) {
   const t0 = Date.now();
   let found = false;
   while (Date.now() - t0 < waitMs) {
-    const r = await page.call('cleanUi');
+    const r = await page.call('cleanUi', keepToasts);
     if (r.found) { found = true; if (!r.queueOpen) break; }
     await sleep(250);
   }
@@ -892,6 +921,8 @@ async function settle(page, x = 700, y = 820) {
 const rowPin = ({ row, ctrl }, text, color = C.blue) => [{ kind: 'box', x: ctrl.x - 2, y: ctrl.y - 2, w: ctrl.w + 4, h: ctrl.h + 4, color }, pinBeside(row, text, color, 'left')];
 const dotPin = (r, text, color = C.blue, side = 'right') => pinBeside(r, text, color, side);
 const abovePin = (r, text, color = C.blue) => pin(r.x + r.w / 2, r.y - 20, text, color);
+/** 搜索框这类输入框的编号：贴在输入框左边外侧，不盖住框里的放大镜和占位文字 */
+const inputPin = (r, text = '①') => pin(r.x - 24, r.y + r.h / 2, text);
 
 // ---------- 01-01 步骤图：页面里读矩形的表达式 ----------
 const valCtrl = (id) => `P.domRect('[data-node-id="${id}"] [data-widget-name="seed"] button[data-testid=value-control]')`;
@@ -918,6 +949,7 @@ const ANCHOR_DEC = [[1260, 10], [160, 120]]; // VAE解码 的左上角在 (160, 
 const ANCHOR_SAVE = [[1540, 10], [300, 120]]; // 保存图像 的左上角在 (300, 120)
 /** 把一段 HTML 排成一页再整页截掉（拼对照图、目录树这类） */
 async function compose(page, html, width) {
+  await closeWorkflowTabs(page);
   await page.send('Page.navigate', { url: 'about:blank' });
   await sleep(300);
   await page.evaluate(`(() => { document.open(); document.write(${JSON.stringify(html)}); document.close(); return true; })()`);
@@ -937,6 +969,7 @@ const C = { blue: '#6ea8fe', green: '#7ee2a8', amber: '#ffc46b', pink: '#ff9cf9'
 async function ensureApp(page) {
   const ok = await page.evaluate(`location.href.startsWith(${JSON.stringify(COMFY + '/')}) && typeof app !== 'undefined' && typeof window.__shot !== 'undefined'`);
   if (ok) return;
+  await closeWorkflowTabs(page);
   await page.send('Page.navigate', { url: `${COMFY}/` });
   await page.evaluate(`(${fnSource(P.waitApp)})()`);
   await page.evaluate(`(() => { const P = ${pageSource()}; window.__shot = P; return true; })()`);
@@ -1765,6 +1798,256 @@ const FIGURES = {
     await labFillRows(page);
     return captureLab(page, 'l0-lab-log-rows');
   } },
+
+  // ---- 00-01 的步骤图（setup-*）：设置页、模板浏览、模板加载后的画布、真出图。辅助函数见下面「00-01 步骤图的辅助函数」----
+
+  /** 第 2 步：点侧栏「设置」后弹出的设置页（占满窗口的对话框）。只打开 → 截 → Escape */
+  'setup-settings-open': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const s = await openSettings(page);
+    const png = await shot(page, s.dlg, 'setup-settings-open', [inputPin(s.input)]);
+    await closeSettings(page);
+    return png;
+  } },
+
+  /** 第 3 步：搜索框里输 Nodes 2.0 之后，只剩「现代节点设计（Nodes 2.0）」一项，开关还是关着的。
+   *  作者机器上这个开关已经开着（它是服务端设置 Comfy.VueNodes.Enabled），所以关着的样子只在页面里改开关组件的 data-state，不点它、不写设置 */
+  'setup-settings-search': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const s = await openSettings(page);
+    await setNodes2Switch(page, false);
+    await searchSettings(page, 'Nodes 2.0');
+    await page.parkMouse(s.dlg.x + 80, s.dlg.y + s.dlg.height - 80);
+    const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')), row: P.rect(document.querySelector('[data-setting-id="Comfy.VueNodes.Enabled"]')), sw: P.domRect(${JSON.stringify(NODES2_SWITCH)}), swState: document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.getAttribute('data-state'), styled: !!document.getElementById('__shot_nodes2_off'), thumb: getComputedStyle(document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.querySelector('span > span')).transform, text: document.querySelector('[role=dialog]').innerText.replace(/\\s+/g, ' ').slice(0, 200) })`);
+    if (r.swState !== 'checked' || !r.styled || r.thumb !== 'none' || !/现代节点设计（Nodes 2\.0）/.test(r.text)) throw new Error('设置页搜索后的状态不对（开关在服务端仍是开着的，只是画成关着）：' + JSON.stringify(r));
+    // 输了字之后搜索框变宽、顶到对话框左上角（标题那一行让位），编号放它的右边；开关紧挨着对话框右缘，编号放左边
+    const clip = { x: s.dlg.x, y: s.dlg.y, width: s.dlg.width, height: Math.max(440, r.row.bottom - s.dlg.y + 90) };
+    const png = await shot(page, clip, 'setup-settings-search', [pin(r.input.right + 24, r.input.y + r.input.h / 2, '①'), pinBeside(r.sw, '②', C.amber, 'left')]);
+    await closeSettings(page);
+    return png;
+  } },
+
+  /** 第 4 步：开关已打开（作者机器上的真实状态） */
+  'setup-settings-nodes2': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const s = await openSettings(page);
+    await searchSettings(page, 'Nodes 2.0');
+    await page.parkMouse(s.dlg.x + 80, s.dlg.y + s.dlg.height - 80);
+    const r = await rects(page, `({ styled: !!document.getElementById('__shot_nodes2_off'), row: P.rect(document.querySelector('[data-setting-id="Comfy.VueNodes.Enabled"]')), sw: P.domRect(${JSON.stringify(NODES2_SWITCH)}), state: document.querySelector(${JSON.stringify(NODES2_SWITCH)})?.getAttribute('data-state') })`);
+    if (r.state !== 'checked' || r.styled) throw new Error('开关不是开着的（作者机器上应该开着）：' + JSON.stringify(r));
+    const clip = { x: s.dlg.x, y: s.dlg.y, width: s.dlg.width, height: Math.max(440, r.row.bottom - s.dlg.y + 90) };
+    const png = await shot(page, clip, 'setup-settings-nodes2', [pinBeside(r.sw, '①', C.green, 'left')]);
+    await closeSettings(page);
+    return png;
+  } },
+
+  /** 第 5 步：刷新之后的整屏，一张空白的画布（fresh() 本身就是重新打开页面） */
+  'setup-refreshed': { fresh: true, viewport: VP, async run(page) {
+    await page.parkMouse(800, 900);
+    await page.call('nextFrame');
+    return page.capture(null, 'setup-refreshed');
+  } },
+
+  /** 第 6 步：点侧栏「模板」后整屏的模板浏览对话框 */
+  'setup-template-browser': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const t = await openTemplates(page);
+    const png = await shot(page, t.dlg, 'setup-template-browser', [inputPin(t.input)]);
+    await closeTemplates(page);
+    return png;
+  } },
+
+  /** 第 7 步：搜索框里输 Anima 之后的结果，「Anima Base v1：文生图」被标出，混在里面的 Wan Animate 入镜 */
+  'setup-template-search': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const t = await openTemplates(page);
+    const r = await searchTemplates(page, 'Anima');
+    await page.parkMouse(r.input.x + r.input.w - 40, r.input.y + r.input.h / 2);
+    const clip = cropAround(union(r.input, r.wan, r.card), { pad: 50, minW: 900, minH: 600 }, VP);
+    const png = await shot(page, clip, 'setup-template-search', [
+      inputPin(r.input),
+      { kind: 'box', x: r.card.x - 4, y: r.card.y - 4, w: r.card.w + 8, h: r.card.h + 8, color: C.amber },
+      pinBeside(r.card, '②', C.amber, 'right'),
+    ]);
+    await closeTemplates(page);
+    return png;
+  } },
+
+  /** 第 8 步：第一次加载模板的样子（四个文件都还没下）：子图带「问题」角标，顶部提示「发现 N 个问题 · 查看详情」。
+   *  本机模型齐全，复现的办法是把模板 JSON 里四个加载器的文件名改成不存在的再载入：不碰模型文件、不写任何设置，和学习者看到的一样 */
+  'setup-template': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page, { missing: true, keepToast: true });
+    const r = await templateRects(page);
+    if (!r.toast || !/个问题/.test(r.toastText)) throw new Error('顶部没有「发现 N 个问题」的提示：' + JSON.stringify(r));
+    if (!r.badge) throw new Error('子图节点上没有「问题」角标：' + JSON.stringify(r));
+    await page.parkMouse(700, 960);
+    return shot(page, canvasClipOf(...VP), 'setup-template', [
+      pinBeside(r.toast, '①', C.amber, 'left'),
+      pinBeside(r.badge, '②', C.amber, 'right'),
+    ]);
+  } },
+
+  /** 第 9 步：点提示里的「查看详情」之后，右侧面板的「问题」页列出缺的四个文件和各自该放的目录（同样是改名复现的第一次加载） */
+  'setup-missing': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page, { missing: true, keepToast: true, panel: true });
+    const t0 = await templateRects(page);
+    const b = await rects(page, `({ btn: P.center(P.byText(/^查看详情$/, document, 'button')) })`);
+    if (!b.btn) throw new Error('顶部提示里没有「查看详情」按钮');
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(900);
+    const r = await rects(page, templateIssuePage);
+    const names = [...t0.missing];
+    if (r.tabState !== 'active' || !names.every((f) => r.text.includes(f))) throw new Error(`点「查看详情」后「问题」页不对（标签 ${r.tabState}）：${r.text}`);
+    if (r.downloadButton) throw new Error('「问题」页上出现了下载按钮：' + JSON.stringify(r.downloadButton));
+    await page.parkMouse(700, 960);
+    // 点了「查看详情」提示条多半就收起了：还在就标 ①，不在就只标「问题」标签（课文「不对的话」说的就是这条路）
+    const t1 = await templateRects(page);
+    console.log(`\n  点「查看详情」后提示条${t1.toast ? '还在' : '已收起'}`);
+    return shot(page, canvasClipOf(...VP), 'setup-missing', [...(t1.toast ? [pinBeside(t1.toast, '①', C.blue, 'left')] : []), pinBeside(r.tab, '②', C.blue, 'left')]);
+  } },
+
+  /** 第 10 步：官方模型卡的文件列表（三个文件各在一个子文件夹里）。拼页：三张列表截图，要下的那一行框出 */
+  'setup-download-files': { viewport: [1400, 900], async run(page) {
+    const panels = [];
+    for (const [folder, file] of HF_FILES) panels.push({ folder, png: await shotHfFolder(page, folder, file) });
+    return compose(page, hfFilesHtml(panels), 1320);
+  } },
+
+  /** 第 11 步：模型目录的目录树（画出来的示意图，不是截图） */
+  'setup-model-dirs': { viewport: [1400, 900], async run(page) {
+    return compose(page, modelDirsHtml(), 1320);
+  } },
+
+  /** 第 12 步：模型齐全时载入模板（等于按 R 重新扫描之后）：子图不是橙色、没有角标、没有提示 */
+  'setup-models-found': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page);
+    const r = await templateRects(page);
+    if (r.toast || r.badge) throw new Error('模型齐全时还有提示 / 角标：' + JSON.stringify(r));
+    await page.parkMouse(700, 960);
+    return shot(page, canvasClipOf(...VP), 'setup-models-found', [{ kind: 'box', x: r.sub.x - 4, y: r.sub.y - 4, w: r.sub.w + 8, h: r.sub.h + 8, color: C.green }]);
+  } },
+
+  /** 第 13 步：子图上半部的 positive_prompt（模板自带的示例全文）与 negative_prompt */
+  'setup-prompt-example': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page, { fit: false });
+    await page.call('place', 1, ...SUB_ANCHOR);
+    await page.call('nextFrame');
+    const r = await rects(page, `({ pos: ${W(SUB, 'text')}, neg: ${W(SUB, 'text_1')}, value: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'text').value })`);
+    if (!r.pos?.row || !r.neg?.row) throw new Error('子图上没找到 positive_prompt / negative_prompt 的文本框');
+    if (r.value !== TPL_PROMPT) throw new Error('模板里的示例提示词和课文第 13 步的代码块不一致');
+    await page.parkMouse(r.pos.row.x - 80, r.pos.row.y - 80);
+    const clip = cropAround(union(r.pos.row, r.neg.row), { pad: 110, minW: 900, minH: 600 }, VP);
+    return shot(page, clip, 'setup-prompt-example', [pinBeside(r.pos.row, '①', C.blue, 'left'), pinBeside(r.neg.row, '②', C.blue, 'left')]);
+  } },
+
+  /** 第 14 步：点种子框右边的按钮，「自动更新该值」小面板弹出，「固定值」框出（下一步点它） */
+  'setup-seed-menu': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page, { fit: false });
+    await page.call('place', 1, ...SUB_ANCHOR);
+    await page.call('nextFrame');
+    const m = await openSeedMenu(page, SUB);
+    const fixed = await rects(page, seedRow('/^固定值/'));
+    const seed = await rects(page, `({ row: ${W(SUB, 'seed')}, value: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'seed').value })`);
+    if (!fixed.row || seed.value !== TPL_SEED) throw new Error('面板里没有「固定值」或种子不是模板自带的：' + JSON.stringify({ fixed, seed }));
+    const clip = cropAround(union(seed.row.row, m.popper), { pad: 110, minW: 900, minH: 600 }, VP);
+    const png = await shot(page, clip, 'setup-seed-menu', [
+      pinBeside(seed.row.row, '①', C.blue, 'left'),
+      pinBeside(m.btn, '②', C.blue, 'right'),
+      { kind: 'box', x: fixed.row.x - 2, y: fixed.row.y - 2, w: fixed.row.w + 4, h: fixed.row.h + 4, color: C.amber },
+      pin(m.popper.x + m.popper.w + 26, fixed.row.y + fixed.row.h / 2, '③', C.amber),
+    ]);
+    await closeSeedMenu(page);
+    const left = await page.call('overlays');
+    if (left.length) throw new Error('面板没关干净：' + JSON.stringify(left));
+    return png;
+  } },
+
+  /** 第 15 步：选了「固定值」之后面板收起，种子仍是模板自带的数，按钮变成铅笔图标。
+   *  模板里这个按钮原本就是「随机值」，所以不用像 l0-seed-fixed-done 那样先切再切回 */
+  'setup-seed-fixed': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page, { fit: false });
+    await page.call('place', 1, ...SUB_ANCHOR);
+    await page.call('nextFrame');
+    const m = await openSeedMenu(page, SUB);
+    const row = await rects(page, seedRow('/^固定值/'));
+    if (!row.row) throw new Error('面板里没有「固定值」');
+    await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+    await sleep(700);
+    await closeSeedMenu(page);
+    const after = await rects(page, `({ btn: ${valCtrl(SUB)}, sub: ${N(SUB)}, seed: ${W(SUB, 'seed')}, mode: ${seedMode(SUB, KS_IN_SUB)}, value: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'seed').value, popups: P.overlays().length })`);
+    if (after.mode !== 'fixed' || after.value !== TPL_SEED || after.popups) throw new Error('选「固定值」后的状态不对：' + JSON.stringify(after));
+    const left = await settle(page, after.sub.x - 260, after.sub.y + 420);
+    if (left.length) throw new Error('鼠标挪开后还有弹层：' + JSON.stringify(left));
+    const clip = cropAround(union(after.seed.row, after.btn), { pad: 170, minW: 900, minH: 600 }, VP);
+    return shot(page, clip, 'setup-seed-fixed', [{ kind: 'box', x: after.btn.x - 3, y: after.btn.y - 3, w: after.btn.w + 6, h: after.btn.h + 6, color: C.green }]);
+  } },
+
+  /** 第 16 步：分辨率选择器 的「宽高比」是 1:1 (Square)，最下面一行 1024 × 1024 1.00 MP */
+  'setup-resolution': { fresh: true, viewport: VP, async run(page) {
+    await stageTemplate(page, { fit: false });
+    await page.call('place', 1, ...SUB_ANCHOR);
+    await page.call('nextFrame');
+    const r = await rects(page, `({ node: ${N(RES)}, ar: ${W(RES, 'aspect_ratio')}, mp: ${W(RES, 'megapixels')}, pv: ${W(RES, 'preview')}, value: app.graph._nodes.find((n) => n.id == ${RES}).widgets.find((w) => w.name === 'aspect_ratio').value, text: (P.nodeEl(${RES})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    if (!r.node || !r.ar?.row || !r.pv?.row) throw new Error('分辨率选择器 上没找到「宽高比」行：' + JSON.stringify(r));
+    if (r.value !== '1:1 (Square)' || !/1:1 \(Square\)/.test(r.text)) throw new Error('宽高比不是 1:1 (Square)：' + JSON.stringify({ value: r.value, text: r.text }));
+    await page.parkMouse(r.node.x - 80, r.node.y - 80);
+    const clip = cropAround(r.node, { pad: 150, minW: 900, minH: 600 }, VP);
+    return shot(page, clip, 'setup-resolution', [pinBeside(r.ar.row, '①', C.blue, 'left'), pinBeside(r.pv.row, '②', C.blue, 'left')]);
+  } },
+
+  /** 第 17–20 步：走模板浏览加载（和学习者一样），种子按钮选成「固定值」，点「运行」，进度条出来时截一张；跑完后把产物拖回画布截一张，
+   *  再按产物生成输出目录的文件列表。产物是 output/Anima_0000N_.png（前缀 Anima 没有斜杠，直接落在输出目录下），拍完删掉 */
+  'setup-running': { fresh: true, viewport: VP, async run(page) {
+    await assertQueueEmpty();
+    await loadTemplateViaBrowser(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    await page.call('place', 0.7, [0, 130], [420, 150]);
+    await page.call('nextFrame');
+    // 第 15 步：小面板里点「固定值」
+    const m = await openSeedMenu(page, SUB);
+    const row = await rects(page, seedRow('/^固定值/'));
+    if (!row.row) throw new Error('面板里没有「固定值」');
+    await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+    await sleep(700);
+    await closeSeedMenu(page);
+    // 面板收起后鼠标还停在附近会带出悬停提示，先在空白处点一下、挪开，再读状态
+    const pre = await rects(page, `({ sub: ${N(SUB)} })`);
+    await settle(page, pre.sub.x - 220, pre.sub.y + 560);
+    const st = await rects(page, `({ mode: ${seedMode(SUB, KS_IN_SUB)}, seed: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'seed').value, prompt: app.graph._nodes.find((n) => n.id == ${SUB}).widgets.find((w) => w.name === 'text').value, ratio: app.graph._nodes.find((n) => n.id == ${RES}).widgets.find((w) => w.name === 'aspect_ratio').value, sub: ${N(SUB)}, run: P.domRect('button[data-testid=queue-button]'), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), popups: P.overlays().length })`);
+    if (st.mode !== 'fixed' || st.seed !== TPL_SEED || st.prompt !== TPL_PROMPT || st.ratio !== '1:1 (Square)' || st.popups) throw new Error('出图前的状态不对：' + JSON.stringify({ ...st, prompt: st.prompt?.slice(0, 40) }));
+    await settle(page, st.sub.x - 200, st.sub.y + 500);
+    await page.evaluate(`(() => { window.__shotProgress = 0; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); }); return true; })()`);
+    const run = await clickRun(page);
+    console.log(`\n  提交方式：${run.via === 'button' ? '点「运行」按钮' : 'graphToPrompt + /prompt'}`);
+    lastPage = page;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 180000 && (await page.evaluate(`window.__shotProgress`)) < 0.45) await sleep(150);
+    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText || ''`);
+    if (!/1 个活动任务/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText.replace(/\s+/g, ' ')}」`);
+    const running = await shot(page, cropAround(union(st.run, st.counter, st.sub), { pad: 80, minW: 900, minH: 600 }, VP), 'setup-running');
+    const entry = await waitHistory(run.before, 8 * 60 * 1000);
+    const files = outputFiles(entry);
+    const file = files[0];
+    console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
+    const local = join(OUTPUT_DIR, ...(file.subfolder ? [file.subfolder.replace(/\\/g, '/')] : []), file.filename);
+    const info = statSync(local);
+    const extra = {};
+    // 拖回画布用的副本：学习者第一次出的图叫 Anima_00001_.png，这台机器上序号早已往后排，所以复制到临时目录改成那个名字再拖
+    const copy = dragCopy(local);
+    try {
+      extra['setup-png-restored'] = await dragPngBack(page, copy);
+    } finally { rmSync(copy.dirWsl, { recursive: true, force: true }); }
+    extra['setup-output-folder'] = await compose(page, listingHtml({
+      title: '输出目录',
+      intro: `保存图像 的文件名前缀是 <code style="font-family:Consolas,monospace;color:#ffd479;">Anima</code>（模板设好的，没有斜杠），所以图直接存进输出目录，文件名是 <code style="font-family:Consolas,monospace;color:#ffd479;">Anima_00001_.png</code>，再出一张序号加一。桌面版的输出目录默认在 <code style="font-family:Consolas,monospace;color:#ffd479;">%LOCALAPPDATA%\\Comfy-Desktop\\ComfyUI-Shared\\output\\</code>。`,
+      crumbs: ['输出目录'],
+      files: [{ name: 'Anima_00001_.png', size: info.size, mtimeMs: info.mtimeMs }],
+    }), 1560);
+    rmSync(local);
+    console.log(`\n  产物 ${file.filename}（${(info.size / 1048576).toFixed(2)} MB）已删`);
+    return { png: running, extra };
+  } },
 };
 
 // ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
@@ -1812,9 +2095,9 @@ async function saveAsL0(page) {
   const left = (await page.call('overlays')).filter((o) => !/创建空白工作流/.test(o.text));
   if (left.length) throw new Error('回车后对话框没关：' + JSON.stringify(left));
 }
-/** 点种子框右边的按钮，等「自动更新该值」面板出现，返回面板和四项里匹配 re 的那一行 */
-async function openSeedMenu(page) {
-  const b = await rects(page, `{ btn: ${valCtrl(31)}, ks: ${N(31)} }`);
+/** 点种子框右边的按钮，等「自动更新该值」面板出现，返回面板和四项里匹配 re 的那一行（nodeId 默认是 L0 的 K采样器；00-01 传子图节点） */
+async function openSeedMenu(page, nodeId = 31) {
+  const b = await rects(page, `{ btn: ${valCtrl(nodeId)}, ks: ${N(nodeId)} }`);
   await page.click(b.btn.x + b.btn.w / 2, b.btn.y + b.btn.h / 2);
   const pop = await page.call('waitOverlay', '固定值.*递增值|递增值.*固定值', 4000);
   if (!pop) throw new Error('点按钮后没有看到「自动更新该值」面板：' + JSON.stringify(await page.call('overlays')));
@@ -1822,7 +2105,10 @@ async function openSeedMenu(page) {
   return { btn: b.btn, ks: b.ks, popper: pop.rect };
 }
 const seedRow = (source) => `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const el = [...(w?.querySelectorAll('label') || [])].find((e) => ${source}.test(e.innerText.trim())); return { row: P.rect(el), text: el?.innerText.trim().replace(/\\s+/g, ' ') }; })()`;
-const seedMode = () => `app.graph._nodes.find((n) => n.id == 31).widgets.find((w) => w.name === 'control_after_generate').value`;
+/** 种子按钮的模式（fixed / increment / decrement / randomize）。子图节点上没有这个控件，要读它里面 K采样器 的：传 innerId */
+const seedMode = (nodeId = 31, innerId = null) => (innerId
+  ? `app.graph._nodes.find((n) => n.id == ${nodeId}).subgraph._nodes.find((n) => n.id == ${innerId}).widgets.find((w) => w.name === 'control_after_generate').value`
+  : `app.graph._nodes.find((n) => n.id == ${nodeId}).widgets.find((w) => w.name === 'control_after_generate').value`);
 /** 面板开着时收起它：这个气泡不一定认 Escape，点一下面板外也行。返回还剩的弹层 */
 async function closeSeedMenu(page) {
   const open = () => page.evaluate(`!!document.querySelector('[data-reka-popper-content-wrapper]')`);
@@ -1877,8 +2163,9 @@ async function restorePng(page, file) {
   console.log(`\n  PNG 拖回画布：${n} 个节点、${links} 条线`);
   return shot(page, canvasClip(union(r.a, r.b)), 'l0-png-restored');
 }
-/** 输出目录 Anima 文件夹里以 L0 开头的文件，按实际目录内容生成（不是文件管理器的截图） */
-function dirListingHtml(files) {
+/** 文件列表拼页的公共部分：标题、一段说明、面包屑、一张表（名称 / 修改日期 / 类型 / 大小）。不是文件管理器的截图，按给定内容生成 */
+function listingHtml({ title, intro, crumbs, files, codeStyle = 'font-family:Consolas,monospace;color:#ffd479;' }) {
+  const code = codeStyle;
   const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`);
   const p = (n) => String(n).padStart(2, '0');
   const stamp = (ms) => { const d = new Date(ms); return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -1886,18 +2173,27 @@ function dirListingHtml(files) {
   const rows = files.map((f) => `<tr>
     <td style="${td}"><svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-8px;margin-right:12px;"><rect x="3" y="4" width="18" height="16" rx="2" fill="#6ea8fe"/><path fill="#fff" opacity=".9" d="M8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 18l4.5-5 3 3 2.5-2.5L19 18z"/></svg><span style="font-size:23px;">${f.name}</span></td>
     <td style="${td}color:#a9a9b4;font-size:19px;">${stamp(f.mtimeMs)}</td>
-    <td style="${td}color:#a9a9b4;font-size:19px;">PNG 图像</td>
+    <td style="${td}color:#a9a9b4;font-size:19px;">${f.kind || 'PNG 图像'}</td>
     <td style="${td}color:#a9a9b4;font-size:19px;text-align:right;">${fmt(f.size)}</td></tr>`).join('');
-  const code = 'font-family:Consolas,monospace;color:#ffd479;';
   const th = 'padding:10px 18px;border-bottom:1px solid #2a2a2e;text-align:left;font-weight:400;color:#8f8f99;font-size:18px;';
-  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1560px;box-sizing:border-box;">
-    <div style="font-size:30px;font-weight:700;margin:0 0 10px;">输出目录下的 Anima 文件夹</div>
-    <div style="font-size:20px;color:#b5b5c0;margin:0 0 24px;line-height:1.6;">保存图像 的文件名前缀写的是 <code style="${code}">Anima/L0</code>：斜杠前面是子文件夹，后面是文件名开头。所以图存进了输出目录的 Anima 文件夹，文件名是 <code style="${code}">L0_00001_.png</code>，再出一张序号加一。下面只列 L0 开头的文件。</div>
-    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-bottom:none;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">
+  const crumb = (names, last) => `<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-bottom:none;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">
       <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-      <span>输出目录</span><span style="color:#666;">›</span><span style="color:#fff;font-weight:700;">Anima</span>
-    </div>
-    <table style="width:100%;border-collapse:collapse;border:1px solid #333;border-radius:0 0 12px 12px;background:#1b1b1f;"><tr><th style="${th}">名称</th><th style="${th}">修改日期</th><th style="${th}">类型</th><th style="${th}text-align:right;">大小</th></tr>${rows}</table></div></body></html>`;
+      <span>${names[0]}</span>${names.slice(1).map((n, i) => `<span style="color:#666;">›</span><span style="${i === names.length - 2 ? 'color:#fff;font-weight:700;' : ''}">${n}</span>`).join('')}</div>`;
+  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1560px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 10px;">${title}</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 24px;line-height:1.6;">${intro}</div>
+    ${crumbs ? crumb(crumbs, crumbs[crumbs.length - 1]) : ''}
+    <table style="width:100%;border-collapse:collapse;border:1px solid #333;${crumbs ? 'border-radius:0 0 12px 12px;' : 'border-radius:12px;'}background:#1b1b1f;"><tr><th style="${th}">名称</th><th style="${th}">修改日期</th><th style="${th}">类型</th><th style="${th}text-align:right;">大小</th></tr>${rows}</table></div></body></html>`;
+}
+/** 输出目录 Anima 文件夹里以 L0 开头的文件（01-01 第 37 步） */
+function dirListingHtml(files) {
+  const code = 'font-family:Consolas,monospace;color:#ffd479;';
+  return listingHtml({
+    title: '输出目录下的 Anima 文件夹',
+    intro: `保存图像 的文件名前缀写的是 <code style="${code}">Anima/L0</code>：斜杠前面是子文件夹，后面是文件名开头。所以图存进了输出目录的 Anima 文件夹，文件名是 <code style="${code}">L0_00001_.png</code>，再出一张序号加一。下面只列 L0 开头的文件。`,
+    crumbs: ['输出目录', 'Anima'],
+    files,
+  });
 }
 
 // ---- 拼页与站点自己的页面 ----
@@ -2043,6 +2339,309 @@ async function captureLab(page, id) {
   return { png, extra };
 }
 const KS_SEED = (seed) => [seed, 'fixed', 30, 4, 'euler', 'simple', 1];
+
+// ---------- 00-01 步骤图（setup-*）的辅助函数 ----------
+/** 官方模板 image_anima_base_v1 里的节点 id：子图、分辨率选择器、保存图像 */
+const SUB = 90, RES = 91, SAVE = 46;
+/** 子图里的 K采样器（种子和「自动更新该值」模式真正所在的地方） */
+const KS_IN_SUB = 76;
+/** 从模板浏览里加载之后，标签页叫模板的文件名 */
+const TPL_TAB = 'image_anima_base_v1';
+const TPL_CARD = `[data-testid="template-workflow-${TPL_TAB}"]`;
+const WAN_CARD = '[data-testid="template-workflow-video_wan_animate2"]';
+const SIDE_SETTINGS = 'button[aria-label^="设置 (Ctrl"]';
+const SIDE_TEMPLATES = 'button[aria-label="模板"]';
+const NODES2_SWITCH = 'button[id="Comfy.VueNodes.Enabled"]';
+/** 模板自带的种子（官方模板 JSON 里 K采样器 的值） */
+const TPL_SEED = 755918130909406;
+/** 课文第 13 步代码块里的全文：和模板里 positive_prompt 的一字不差，写成一行 */
+const TPL_PROMPT = 'Anime monochrome cyberpunk front portrait, male figure, sleek skin with delicate mechanical lines, piercing glowing eyes, partial exposed metallic mecha components and light cables, sharp domineering cool style, textured anime brushwork, faint circuit background, high contrast chiaroscuro lighting, immersive cinematic shadows, ultra fine details, 8K high-def render, futuristic dystopian mood';
+/** 把模板里四个加载器的文件名加上这个后缀，前端就当它们没下（复现学习者第一次加载的样子；不碰模型文件、不写设置） */
+const MISSING = '-missing.safetensors';
+/** 视口里画布的区域：左侧栏 56 宽、标签栏 44 高之外 */
+const canvasClipOf = (vw, vh) => ({ x: 56, y: 44, width: vw - 56, height: vh - 44 });
+/** 子图近景的摆位：scale 1，子图左上角落在 (560, 150)；分辨率选择器 在它左下、保存图像 在右 */
+const SUB_ANCHOR = [[0, 130], [560, 150]];
+/** 官方模型卡：三个文件各在 split_files 下的一个子文件夹里 */
+const HF_BASE = 'https://huggingface.co/circlestone-labs/Anima';
+const HF_FILES = [['diffusion_models', 'anima-base-v1.0.safetensors'], ['text_encoders', 'qwen_3_06b_base.safetensors'], ['vae', 'qwen_image_vae.safetensors']];
+
+/** 官方模板 JSON；missing 为真时把子图里四个加载器的文件名改成不存在的（学习者第一次加载就是四个都缺） */
+async function setupTemplate({ missing = false } = {}) {
+  const json = await fetchTemplate();
+  if (missing) {
+    for (const n of json.definitions.subgraphs[0].nodes) {
+      if (['UNETLoader', 'CLIPLoader', 'VAELoader', 'LoraLoaderModelOnly'].includes(n.type)) n.widgets_values[0] = String(n.widgets_values[0]).replace(/\.safetensors$/, MISSING);
+    }
+  }
+  return json;
+}
+/** 摆一张模板加载后的画面（标签页叫 image_anima_base_v1，画布上四样东西放进画布区域）。
+ *  keepToast：留着顶部「发现 N 个问题」的提示条（第一次加载那两张要看它，cleanUi 默认会把它当提示条清掉） */
+async function stageTemplate(page, { missing = false, keepToast = false, panel = false, fit = true, vw = VP[0], vh = VP[1] } = {}) {
+  let loaded;
+  if (keepToast) {
+    // 「发现 N 个问题」的提示条只活四五秒：走快路，载入后不等任务队列浮层挂载（这会儿多半还没挂），直接收拾
+    const json = await setupTemplate({ missing });
+    loaded = await page.evaluate(`(async () => {
+      await app.loadGraphData(${JSON.stringify(json)}, true, true, null, { showMissingNodesDialog: false, showMissingModelsDialog: false });
+      const ws = app.extensionManager.workflow;
+      try { ws.renameWorkflow(ws.activeWorkflow, ${JSON.stringify(TPL_TAB)}); } catch { /* 改不了标签名不影响截图 */ }
+      for (const w of [...ws.workflows]) if (w !== ws.activeWorkflow && !String(w.path || w.name || '').startsWith('subgraphs/')) await ws.closeWorkflow(w, { warnIfUnsaved: false });
+      await window.__shot.wait(400);
+      return { nodes: app.graph._nodes.length, name: ws.activeWorkflow?.path || ws.activeWorkflow?.name };
+    })()`);
+    await page.call('cleanUi', true);
+  } else {
+    loaded = await page.call('load', await setupTemplate({ missing }), TPL_TAB);
+    await hideOverlays(page, 3500);
+  }
+  await page.call('rightPanel', panel);
+  if (fit) await page.call('fit', { x: 76, y: 100, w: vw - 76 - 24, h: vh - 130 }, 40, 1, true);
+  await page.call('deselect');
+  await page.call('nextFrame');
+  return loaded;
+}
+/** 模板加载后页面上的几样东西：子图节点、它上面的「问题」角标、顶部的提示条、缺的文件名 */
+const templateRects = (page) => rects(page, `(() => {
+  const n = P.nodeEl(${SUB});
+  const badge = n ? [...n.querySelectorAll('span, div')].find((e) => e.children.length === 0 && (e.innerText || '').trim() === '问题') : null;
+  // 提示条：从「查看详情」按钮往上找到同时写着「发现 N 个问题」的那一层（它的 class 名随版本变，不靠它）
+  const detail = [...document.querySelectorAll('button')].find((e) => (e.innerText || '').trim() === '查看详情');
+  let toast = detail; while (toast && !/发现\\s*\\d+\\s*个问题/.test((toast.innerText || '').replace(/\\s+/g, ' ')) && toast !== document.body) toast = toast.parentElement;
+  if (toast === document.body || !detail) toast = null;
+  const w = (name) => app.graph._nodes.find((x) => x.id == ${SUB})?.widgets.find((x) => x.name === name)?.value;
+  return { sub: P.nodeRect(${SUB}), badge: P.rect(badge), toast: P.rect(toast), toastText: (toast?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 80), missing: ['unet_name', 'clip_name', 'vae_name', 'lora_name'].map(w).filter((v) => String(v).endsWith(${JSON.stringify(MISSING)})), tabs: P.tabs() };
+})()`);
+/** 右侧面板的「问题」页：标签是否选中、面板文字、面板里有没有下载类的按钮 */
+const templateIssuePage = `(() => {
+  const tab = [...document.querySelectorAll('[role=tab]')].find((e) => e.innerText.trim() === '问题');
+  let panel = tab; while (panel && panel.getBoundingClientRect().height < 400) panel = panel.parentElement;
+  return { tab: P.rect(tab), tabState: tab?.getAttribute('data-state'), panel: P.rect(panel), text: (panel?.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 900), downloadButton: panel ? [...panel.querySelectorAll('button, a')].map((e) => ({ text: (e.innerText || '').trim(), aria: e.getAttribute('aria-label') || '', title: e.title || '' })).find((b) => /下载|download/i.test(b.text + b.aria + b.title)) : null };
+})()`;
+/** 把辅助函数注入当前页面（导航到模型卡这类站外页面之后 window.__shot 就没了） */
+async function inject(page) {
+  await page.evaluate(`(() => { const P = ${pageSource()}; window.__shot = P; return true; })()`);
+}
+
+// ---- 设置页 ----
+/** 点侧栏最下面的「设置」（CDP 点击），等设置页弹出（搜索框自动获得焦点）。返回对话框和搜索框的矩形 */
+async function openSettings(page) {
+  const b = await rects(page, `{ btn: P.center(${JSON.stringify(SIDE_SETTINGS)}) }`);
+  if (!b.btn) throw new Error('侧栏没找到「设置」按钮');
+  await page.click(b.btn.x, b.btn.y);
+  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*设置', 5000);
+  if (!dlg) throw new Error('点「设置」后没有弹出设置页：' + JSON.stringify(await page.call('overlays')));
+  await page.parkMouse(b.btn.x + 300, b.btn.y - 200);
+  const r = await rects(page, `({ dlg: P.rect([...document.querySelectorAll('[role=dialog]')].find((d) => d.getBoundingClientRect().width > 1000)), input: P.rect(document.querySelector('[role=dialog] input')) })`);
+  if (!r.dlg || !r.input) throw new Error('设置页里没找到搜索框');
+  return { dlg: { x: r.dlg.x, y: r.dlg.y, width: r.dlg.w, height: r.dlg.h }, input: r.input };
+}
+/** 在设置页的搜索框里输 text（CDP：点一下输入框再插字），等输入框里的值就是它 */
+async function searchSettings(page, text) {
+  const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')) })`);
+  await page.click(r.input.x + r.input.w / 2, r.input.y + r.input.h / 2);
+  await page.insertText(text);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 5000) {
+    const value = await page.evaluate(`document.querySelector('[role=dialog] input')?.value`);
+    if (value === text) return value;
+    await sleep(200);
+  }
+  throw new Error(`设置页搜索框里不是「${text}」`);
+}
+/** 只在页面里把「现代节点设计（Nodes 2.0）」的开关画成关着的样子（作者机器上它是开着的，而这是服务端设置，不能点）：
+ *  加一条样式把轨道换成页面上另一个关着的开关的轨道色、滑块挪回左边。改 data-state 会被前端重新渲染时改回来，样式不会。
+ *  要在搜索之前调：搜过之后页面上就没有别的关着的开关可参照了。on 为真时撤掉这条样式 */
+async function setNodes2Switch(page, on) {
+  const ok = await page.evaluate(`(() => {
+    const id = '__shot_nodes2_off';
+    document.getElementById(id)?.remove();
+    if (${!!on}) return true;
+    const off = document.querySelector('button[role=switch][data-state=unchecked] > span');
+    const track = off ? getComputedStyle(off).backgroundColor : 'rgb(63, 63, 70)';
+    const st = document.createElement('style'); st.id = id;
+    st.textContent = 'button[id="Comfy.VueNodes.Enabled"] > span { background: ' + track + ' !important; } button[id="Comfy.VueNodes.Enabled"] > span > span { transform: none !important; }';
+    document.head.appendChild(st);
+    return !!off;
+  })()`);
+  if (!ok) console.log('\n  （设置页上没找到别的关着的开关，轨道色用了默认值）');
+  await sleep(400);
+  await page.call('nextFrame');
+}
+/** Escape 关掉设置页，确认弹层为空 */
+async function closeSettings(page) {
+  await page.key('Escape');
+  await sleep(600);
+  // 鼠标还停在「设置」上会带出它的悬停提示（“设置 (Ctrl + ,)”），挪开再查
+  await page.parkMouse(800, 700);
+  await sleep(300);
+  const left = (await page.call('overlays')).filter((o) => !/^设置 \(Ctrl/.test(o.text));
+  if (left.length) throw new Error('Escape 后设置页没关：' + JSON.stringify(left));
+}
+
+// ---- 模板浏览 ----
+/** 点侧栏的「模板」（CDP 点击；已验证不写设置），等整屏的模板浏览对话框出现。返回对话框和搜索框的矩形 */
+async function openTemplates(page) {
+  const b = await rects(page, `{ btn: P.center(${JSON.stringify(SIDE_TEMPLATES)}) }`);
+  if (!b.btn) throw new Error('侧栏没找到「模板」按钮');
+  await page.click(b.btn.x, b.btn.y);
+  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*所有模板', 6000);
+  if (!dlg) throw new Error('点「模板」后没有弹出模板浏览对话框：' + JSON.stringify(await page.call('overlays')));
+  await page.parkMouse(b.btn.x + 300, b.btn.y - 200);
+  const r = await rects(page, `({ dlg: P.rect([...document.querySelectorAll('[role=dialog]')].find((d) => d.getBoundingClientRect().width > 1000)), input: P.rect(document.querySelector('[role=dialog] input')) })`);
+  if (!r.dlg || !r.input) throw new Error('模板浏览对话框里没找到搜索框');
+  return { dlg: { x: r.dlg.x, y: r.dlg.y, width: r.dlg.w, height: r.dlg.h }, input: r.input };
+}
+/** 在模板浏览的搜索框里输 text（CDP），等 Anima Base v1 那张卡出现。返回搜索框、那张卡、Wan Animate 那张卡的矩形 */
+async function searchTemplates(page, text) {
+  const r = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')) })`);
+  await page.click(r.input.x + r.input.w / 2, r.input.y + r.input.h / 2);
+  await page.insertText(text);
+  // 等那张卡出现（弹层文字摘要只有前 160 字，等不到它）
+  const t0 = Date.now();
+  while (!(await page.evaluate(`!!document.querySelector(${JSON.stringify(TPL_CARD)})`, { timeoutMs: 10000 }).catch(() => false))) {
+    if (Date.now() - t0 > 8000) throw new Error(`搜索框里输「${text}」后没有看到 Anima Base v1：` + JSON.stringify((await page.call('overlays')).map((o) => o.text.slice(0, 80))));
+    await sleep(300);
+  }
+  await sleep(600);
+  const c = await rects(page, `({ input: P.rect(document.querySelector('[role=dialog] input')), card: P.domRect(${JSON.stringify(TPL_CARD)}), cardText: (document.querySelector(${JSON.stringify(TPL_CARD)})?.innerText || '').trim().replace(/\\s+/g, ' '), wan: P.domRect(${JSON.stringify(WAN_CARD)}), wanText: (document.querySelector(${JSON.stringify(WAN_CARD)})?.innerText || '').trim().replace(/\\s+/g, ' '), cards: [...document.querySelectorAll('[data-testid^="template-workflow-"]')].map((e) => (e.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 30)) })`);
+  if (!c.card || !/Anima Base v1/.test(c.cardText)) throw new Error('结果里没有 Anima Base v1 那张卡：' + JSON.stringify(c.cards));
+  if (!c.wan || !/Wan Animate/.test(c.wanText)) throw new Error('结果里没有混进 Wan Animate：' + JSON.stringify(c.cards));
+  return c;
+}
+/** 关掉模板浏览对话框：Escape；还开着就点「关闭对话框」 */
+async function closeTemplates(page) {
+  await page.key('Escape');
+  await sleep(600);
+  await page.parkMouse(800, 700);
+  await sleep(300);
+  // 「模板」按钮的悬停提示会残留几百毫秒，不算弹层
+  let left = (await page.call('overlays')).filter((o) => o.text !== '模板');
+  if (left.length) {
+    const b = await rects(page, `{ btn: P.center(P.byText(/^关闭对话框$/, document, 'button')) }`);
+    if (b.btn) { await page.click(b.btn.x, b.btn.y); await sleep(700); }
+    left = (await page.call('overlays')).filter((o) => o.text !== '模板');
+  }
+  if (left.length) throw new Error('模板浏览对话框没关干净：' + JSON.stringify(left));
+}
+/** 和学习者一样从模板浏览里加载 Anima Base v1：点「模板」→ 搜 Anima → 点那张卡。页面自带的 Unsaved Workflow 标签页留着（学习者那里也在） */
+async function loadTemplateViaBrowser(page) {
+  await openTemplates(page);
+  await searchTemplates(page, 'Anima');
+  const c = await rects(page, `{ card: P.center(${JSON.stringify(TPL_CARD)}) }`);
+  await page.click(c.card.x, c.card.y);
+  let tabs = [];
+  for (let i = 0; i < 30; i++) {
+    await sleep(500);
+    tabs = await page.call('tabs');
+    if (tabs.includes(TPL_TAB) && (await page.evaluate(`app.graph._nodes.length`)) === 4) break;
+  }
+  if (!tabs.includes(TPL_TAB)) throw new Error('点那张卡之后没有加载模板：' + JSON.stringify(tabs));
+  await sleep(1000);
+  const left = (await page.call('overlays')).filter((o) => !/个问题/.test(o.text));
+  if (left.length) throw new Error('加载后还有弹层：' + JSON.stringify(left));
+  return tabs;
+}
+
+// ---- 模型卡页面与目录树（拼页） ----
+/** 模型卡 split_files/<folder> 的文件列表截图：从面包屑那一行起到列表底部，要下的那一行框出、下载图标旁标「点这里下载」 */
+async function shotHfFolder(page, folder, file) {
+  const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
+  await page.navigate(`${HF_BASE}/tree/main/split_files/${folder}`);
+  await loaded;
+  const t0 = Date.now();
+  for (; ;) {
+    const ok = await page.evaluate(`document.readyState === 'complete' && [...document.querySelectorAll('li')].some((li) => (li.innerText || '').trim().startsWith(${JSON.stringify(file)}) && li.getBoundingClientRect().height < 80)`, { timeoutMs: 10000 }).catch(() => false);
+    if (ok) break;
+    if (Date.now() - t0 > 40000) throw new Error(`模型卡页面 40 秒没载入 split_files/${folder}`);
+    await sleep(400);
+  }
+  await inject(page);
+  await sleep(1500);
+  const r = await rects(page, `(() => {
+    const row = [...document.querySelectorAll('li')].find((li) => (li.innerText || '').trim().startsWith(${JSON.stringify(file)}) && li.getBoundingClientRect().height < 80);
+    const dl = row?.querySelector('a[href*="/resolve/main/"][href$="download=true"], a[download], button[aria-label*=ownload]');
+    const head = [...document.querySelectorAll('header')].find((h) => /split_files/.test(h.innerText || ''));
+    const list = row?.parentElement;
+    return { row: P.rect(row), dl: P.rect(dl), head: P.rect(head), list: P.rect(list), text: (row?.innerText || '').replace(/\\s+/g, ' ').slice(0, 120), vw: innerWidth };
+  })()`);
+  if (!r.row || !r.head || !r.list) throw new Error(`模型卡 ${folder} 列表里没找到 ${file}：` + JSON.stringify(r));
+  console.log(`\n  ${folder}: ${r.text}`);
+  const clip = { x: r.head.x, y: r.head.y - 4, width: r.head.w, height: r.list.bottom - r.head.y + 8 };
+  return shot(page, clip, `setup-download-files-${folder}`, [
+    { kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber },
+    // 下载图标右边紧挨着提交信息那一栏，放大块标签会盖住字；用一个小箭头圆点
+    pinBeside(r.dl, '⬇', C.amber, 'right'),
+  ]);
+}
+/** 三个文件夹的列表拼成一页（浅色，像网页） */
+function hfFilesHtml(panels) {
+  const img = (png, w) => `<img src="data:image/png;base64,${png.toString('base64')}" style="display:block;width:${w}px;height:auto;border:1px solid #d0d0d8;border-radius:10px;">`;
+  const cap = (t) => `<div style="font-size:20px;color:#333;margin:16px 0 8px;font-weight:700;">${t}</div>`;
+  const names = Object.fromEntries(HF_FILES);
+  return `<!doctype html><html><body style="margin:0;background:#fff;color:#111;font-family:'Microsoft YaHei','PingFang SC',system-ui,sans-serif;"><div id="root" style="padding:32px 36px;width:1320px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 8px;">官方模型卡的「Files and versions」页：三个文件各在一个子文件夹里</div>
+    <div style="font-size:20px;color:#444;margin:0 0 12px;line-height:1.6;">模型卡的地址是 huggingface.co/circlestone-labs/Anima。点「Files and versions」，进 <code>split_files</code>，再进下面三个文件夹；每一行右边的下载图标就是下载。框出的是要下的那一个；diffusion_models 里别的版本（aesthetic、preview、turbo）这一课不用。</div>
+    ${panels.map(({ folder, png }) => `${cap(`split_files › ${folder}：下载 ${names[folder]}`)}${img(png, 1248)}`).join('\n')}
+  </div></body></html>`;
+}
+/** 模型目录的目录树（示意图，不是截图）：ComfyUI-Shared\models 下四个文件夹各放哪个文件 */
+function modelDirsHtml() {
+  const mono = `font-family:Consolas,'Cascadia Mono',monospace;`;
+  const code = `${mono}color:#ffd479;`;
+  const folder = (name) => `<span style="color:#ffc46b;">📁</span> <span style="${mono}font-size:26px;color:#f2f2f5;">${name}</span>`;
+  const file = (name, tag, color) => `<span style="color:#cfcfd8;">└─</span> <span style="color:#a9a9b4;">📄</span> <span style="${mono}font-size:26px;color:${color};background:${color}1f;border:2px solid ${color};border-radius:8px;padding:2px 10px;">${name}</span> <span style="font-size:22px;color:#d6d6dd;margin-left:22px;">${tag}</span>`;
+  const line = (html, pad = 0) => `<div style="display:flex;align-items:center;gap:14px;padding:9px 0 9px ${pad}px;">${html}</div>`;
+  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1320px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 10px;">模型目录：ComfyUI-Shared\\models 下各放哪个文件</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 22px;line-height:1.6;">桌面版默认在 <code style="${code}">%LOCALAPPDATA%\\Comfy-Desktop\\ComfyUI-Shared\\models\\</code>；装的时候改过位置，就在你选的那个目录里的 <code style="${code}">ComfyUI-Shared\\models\\</code>。把下载文件夹里的三个文件各挪进下面的文件夹。这是画出来的示意图，不是截图。</div>
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+      <span>ComfyUI-Shared</span><span style="color:#666;">›</span><span style="color:#fff;font-weight:700;">models</span>
+    </div>
+    <div style="border:1px solid #333;border-top:none;border-radius:0 0 12px 12px;background:#1b1b1f;padding:10px 24px 16px;">
+      ${line(folder('diffusion_models'))}${line(file('anima-base-v1.0.safetensors', '主模型，负责画画', C.blue), 44)}
+      ${line(folder('text_encoders'))}${line(file('qwen_3_06b_base.safetensors', '文本编码器，负责读提示词', C.green), 44)}
+      ${line(folder('vae'))}${line(file('qwen_image_vae.safetensors', 'VAE，在压缩小图和能看的图之间转换', C.pink), 44)}
+      ${line(folder('loras'))}${line(`<span style="color:#cfcfd8;">└─</span> <span style="font-size:23px;color:#8f8f99;">这一课不用放东西（子图里 Turbo 开关用的 LoRA 才放这里）</span>`, 44)}
+    </div>
+    <div style="font-size:20px;color:#b5b5c0;margin:22px 0 0;line-height:1.6;">三个文件不放 <code style="${code}">checkpoints</code>：Anima 是拆分模型，三个文件各有各的文件夹和加载器。</div>
+  </div></body></html>`;
+}
+
+// ---- 真出图：把产物拖回画布 ----
+/** 把产物复制到 Windows 临时目录、改成学习者第一次出图的文件名 Anima_00001_.png（拖放事件带的是浏览器所在机器上的路径，标签页名跟着文件名走） */
+function dragCopy(file) {
+  const winTemp = execSync('cmd.exe /c echo %TEMP%', { encoding: 'utf8', cwd: '/mnt/c' }).trim();
+  const dirWin = `${winTemp}\\anima-course-shots-drag`;
+  const dirWsl = winToWsl(dirWin);
+  mkdirSync(dirWsl, { recursive: true });
+  const name = 'Anima_00001_.png';
+  copyFileSync(file, join(dirWsl, name));
+  return { winPath: `${dirWin}\\${name}`, dirWsl, name };
+}
+/** 把 PNG 拖到画布上（Input.dispatchDragEvent，页面收到的是 isTrusted 的 drop，和从资源管理器拖放同一条路径）：多出以文件名命名的标签页
+ *  （名字去掉 .png，Anima_00001_.png 的标签页叫 Anima_00001_），工作流原样还原。截整屏，新标签页框出 */
+async function dragPngBack(page, { winPath, name }) {
+  await page.call('cleanUi');
+  const tabName = name.replace(/\.png$/, '');
+  await page.dropFiles([winPath], 800, 520);
+  let tabs = [];
+  for (let i = 0; i < 24; i++) { tabs = await page.call('tabs'); if (tabs.includes(tabName)) break; await sleep(500); }
+  if (!tabs.includes(tabName)) throw new Error(`拖 PNG 后没有出现 ${tabName} 标签页：${JSON.stringify(tabs)}`);
+  await sleep(1500);
+  const st = await rects(page, `({ nodes: app.graph._nodes.length, seed: app.graph._nodes.find((x) => x.id == ${SUB})?.widgets.find((w) => w.name === 'seed')?.value, prompt: String(app.graph._nodes.find((x) => x.id == ${SUB})?.widgets.find((w) => w.name === 'text')?.value || '').slice(0, 30), active: app.extensionManager.workflow.activeWorkflow?.path || app.extensionManager.workflow.activeWorkflow?.name })`);
+  if (st.nodes !== 4 || st.seed !== TPL_SEED || !st.prompt.startsWith('Anime monochrome')) throw new Error('拖回画布后的工作流不对：' + JSON.stringify(st));
+  await page.call('cleanUi'); await page.call('rightPanel', false); await page.call('deselect');
+  await page.call('fit', { x: 76, y: 100, w: VP[0] - 76 - 24, h: VP[1] - 130 }, 40, 1, true);
+  await page.parkMouse(700, 960);
+  const r = await rects(page, `({ tab: P.rect([...document.querySelectorAll('[data-testid="workflow-tab"]')].find((b) => (b.innerText || '').trim() === ${JSON.stringify(tabName)})) })`);
+  if (!r.tab) throw new Error(`顶栏没找到 ${tabName} 标签页`);
+  console.log(`\n  PNG 拖回画布：${st.nodes} 个节点，标签页 ${JSON.stringify(tabs)}`);
+  return shot(page, null, 'setup-png-restored', [{ kind: 'box', x: r.tab.x - 4, y: -1, w: r.tab.w + 8, h: 40, color: C.green }]);
+}
+
 
 
 // ---------- 主流程 ----------
