@@ -42,7 +42,7 @@ const lessons = defineCollection({
       levels: z.array(z.enum(LEVELS)).default([]),
       /** 对应 14 天路径 */
       days: z.array(z.number().int().min(1).max(14)).default([]),
-      /** 本课是否含"今天的提示词练习" */
+      /** 本课是否含「提示词练习」一节 */
       promptTrack: z.boolean().default(false),
       /** 前置课程 id */
       prerequisites: z.array(z.string()).default([]),
