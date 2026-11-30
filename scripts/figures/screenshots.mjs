@@ -53,6 +53,15 @@
  *     Anima-Official-LoRAs 的根目录：模板子图里的 turbo_lora 在那里，模型卡里没有）；目录树和输出目录列表是画出来的。
  *   - 导航前先 closeWorkflowTabs()：点过「查看详情」、拖过 PNG、挪过视图的标签页算已修改，beforeunload 会挡住 Page.navigate。
  *
+ *
+ * 01-02 的步骤图（l1-*，2026-11-30）：起点是学习者照 01-01 存的 L0（l0All 的终值）。走真实路径的十来张（installL0 / removeL0 这对钩子）先把 L0.json 放进服务端的
+ * workflows/（用户本来就有 L0.json / L1.json 就不拍），再像学习者一样点侧栏「工作流」、在 L0 标签页上点右键「另存为」（CDP 的右键要带 buttons 位）、从模板浏览
+ * 进子图（点节点底部的「进入子图」，双击进不去）、点面包屑的第一段退出来、关模板标签页时点「仍然关闭」。静态画面用 l1Stage 摆：L1 = L0 + 10 个节点（id 40–49），
+ * K采样器 / VAE解码 / 保存图像 往右挪 640 腾出两列（和官方模板一个排法），按步骤取节点子集、连线和「控件已拖成输入口」的状态；拖成输入口的两张用 CDP 真拖
+ * （Page.drag 的 hook 在松手前截图）。五张真出图走 Run 栏「运行」：产物 output/Anima/L1_0000N_.png，Turbo / Full 两张和参照逐字节比（参照由 ensureTurboFullRefs 从
+ * l1-turbo-vs-full 的 .api.json 两路各接一个 保存图像 现出，落在 figures-out/t10-refs/），2:3 那张和 figures.py 的 l1-ratio-2-3 比，拍完删产物。
+ * 实验记录本两张照 01-01 的办法（labScan 的变量选「模型 / LoRA（强度）」）。
+ *
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
  *   SHOT_DEBUG=1 node scripts/figures/screenshots.mjs --only <id>   # 额外存一份整屏 <id>.full.png 并画出裁剪框
@@ -264,8 +273,9 @@ class Page {
     await sleep(gap);
     await this.click(x, y, { clickCount: 2 });
   }
-  /** 从 (from.x, from.y) 按住左键拖到 (to.x, to.y) 松手。按下后要等 ≥ 100 ms 再动：立刻移动只算一次点击 */
-  async drag(from, to, { steps = 14, settle = 140 } = {}) {
+  /** 从 (from.x, from.y) 按住左键拖到 (to.x, to.y) 松手。按下后要等 ≥ 100 ms 再动：立刻移动只算一次点击。
+   *  hook：拖到终点、停住之后（松手之前）调一次，用来截「拖动中」的画面、读拖动中的 DOM；release 为假时不松手（调用方自己发 mouseReleased） */
+  async drag(from, to, { steps = 14, settle = 140, hold = 120, hook = null, release = true } = {}) {
     await this.mouse('mouseMoved', from.x, from.y);
     await this.mouse('mousePressed', from.x, from.y, { button: 'left', clickCount: 1 });
     await sleep(settle);
@@ -273,8 +283,16 @@ class Page {
       await this.mouse('mouseMoved', from.x + ((to.x - from.x) * i) / steps, from.y + ((to.y - from.y) * i) / steps, { button: 'left', buttons: 1 });
       await sleep(25);
     }
-    await sleep(120);
-    await this.mouse('mouseReleased', to.x, to.y, { button: 'left', clickCount: 1 });
+    await sleep(hold);
+    if (hook) await hook();
+    if (release) await this.mouse('mouseReleased', to.x, to.y, { button: 'left', clickCount: 1 });
+  }
+  /** 右键。按下要带 buttons 位（2）：不带的话页面收不到 contextmenu，标签页的右键菜单弹不出来（2026-11-30 实测） */
+  async rightClick(x, y) {
+    await this.mouse('mouseMoved', x, y);
+    await this.mouse('mousePressed', x, y, { button: 'right', buttons: 2, clickCount: 1 });
+    await sleep(40);
+    await this.mouse('mouseReleased', x, y, { button: 'right', buttons: 0, clickCount: 1 });
   }
   /** key：'Escape' / 'Enter' / 's'；ctrl / shift / alt 为真时同时带 modifiers 位和按下的事件 */
   async key(key, { ctrl = false, shift = false, alt = false } = {}) {
@@ -721,6 +739,8 @@ const P = {
   widgetRect(id, name) { return P.rect(P.nodeEl(id)?.querySelector(`[data-widget-name="${name}"]`)); },
   /** 端口圆点：key 形如 "10-out-0"（节点 id、输出口 / 输入口、第几个） */
   slotRect(id, key) { return P.rect(P.nodeEl(id)?.querySelector(`[data-testid="slot-dot"][data-slot-key="${key}"]`) || document.querySelector(`[data-testid="slot-dot"][data-slot-key="${key}"]`)); },
+  /** 端口圆点在画布上的实际颜色（这版前端 app.canvas.link_type_colors 是空的，类型色在圆点自己的 background-color 上） */
+  slotColor(key) { const el = document.querySelector(`[data-testid="slot-dot"][data-slot-key="${key}"]`); return el ? getComputedStyle(el).backgroundColor : null; },
   /** 按文字或 aria-label 找按钮 / 菜单项（正则） */
   byText(re, scope = document, sel = 'button, [role=menuitem], [role=option], label, a, span') {
     return [...scope.querySelectorAll(sel)].find((e) => re.test((e.innerText || '').trim()) || re.test(e.getAttribute('aria-label') || '')) || null;
@@ -770,6 +790,10 @@ const P = {
   /** 页面刚打开时自带的那个 Unsaved Workflow 标签页是开着的；返回顶栏标签页的名字列表 */
   /** 顶栏上看得见的标签页（前端还会在后台预载用户上次打开的工作流，它不算） */
   tabs() { return [...document.querySelectorAll('[data-testid="workflow-tab"]')].map((e) => (e.innerText || '').trim()); },
+  /** 顶栏上名字以 name 开头的标签页（01-02：L0、L1、模板的 image_anima_base_v1） */
+  tabRect(name) { return P.rect([...document.querySelectorAll('[data-testid="workflow-tab"]')].find((b) => (b.innerText || '').trim().startsWith(name))); },
+  /** 侧栏「工作流」面板列表里的那一行（aria-label 是文件名，不带 .json） */
+  workflowRow(name) { return P.rect(document.querySelector(`[data-testid=workflows-sidebar] li[role=treeitem][aria-label="${name}"]`)); },
   /** 收拾成「页面刚打开」的样子：只剩一张空白的 Unsaved Workflow。前端在 vueAppReady 之后才把上次开着的工作流恢复成标签页
    *  （用户上次打开的那张会成为当前标签页，上一张图留下的临时标签页也会回来），所以先等标签页集合稳定；当前标签页上有节点就点「+」
    *  新建一张空白的，再把其余的关掉。返回剩下的标签页数和当前图里的节点数 */
@@ -934,6 +958,8 @@ async function stage(page, wf, name, { panel = false } = {}) {
   await hideOverlays(page);
   await page.call('rightPanel', panel);
   await page.call('deselect');
+  // 焦点从控件上拿开：载入带着「显示高级输入」的节点时，前端会把焦点落在「倍数」的数字框上，带出焦点圈和光标
+  await page.evaluate(`(() => { const a = document.activeElement; if (a && a !== document.body && a !== document.documentElement && typeof a.blur === 'function') a.blur(); return true; })()`);
   await page.call('nextFrame');
   return loaded;
 }
@@ -982,6 +1008,10 @@ async function settle(page, x = 700, y = 820) {
 /** 控件行的标注：框住行里的控件，编号贴在行的左边（不盖住界面上的字） */
 const rowPin = ({ row, ctrl }, text, color = C.blue) => [{ kind: 'box', x: ctrl.x - 2, y: ctrl.y - 2, w: ctrl.w + 4, h: ctrl.h + 4, color }, pinBeside(row, text, color, 'left')];
 const dotPin = (r, text, color = C.blue, side = 'right') => pinBeside(r, text, color, side);
+/** 上下挨得很近的几个端口圆点（宽度 / 高度、为假时 / 为真时）：编号放在同一侧，上下错开 dy，不互相压 */
+const pinNear = (r, dy, text, color, side = 'right') => pin(side === 'right' ? r.x + r.w + 26 : r.x - 26, r.y + r.h / 2 + dy, text, color);
+/** 页面里读几个圆点的实际颜色：`P.slotColor('40-out-0')` 这种表达式的简写 */
+const slotColors = async (page, keys) => { const out = {}; for (const k of keys) out[k] = await page.call('slotColor', k); return out; };
 const abovePin = (r, text, color = C.blue) => pin(r.x + r.w / 2, r.y - 20, text, color);
 /** 搜索框这类输入框的编号：贴在输入框左边外侧，不盖住框里的放大镜和占位文字 */
 const inputPin = (r, text = '①') => pin(r.x - 24, r.y + r.h / 2, text);
@@ -1002,8 +1032,12 @@ async function typeColors(page, types) { const out = {}; for (const t of types) 
 /** 两个端口之间的连线：编号 ① 在输出圆点外、② 在输入圆点外，用画布上这种类型的实际颜色；裁剪框是两个节点的并集 */
 async function linkShot(page, id, outKey, inKey, type, wf, opts = {}) {
   const { r, clip } = await closeUp(page, wf, 'Unsaved Workflow', `{ a: ${N(outKey.split('-')[0])}, b: ${N(inKey.split('-')[0])}, out: ${S(outKey)}, inn: ${S(inKey)} }`, { pad: 90, ...opts });
-  const color = await page.call('typeColor', type);
-  return shot(page, clip, id, [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')]);
+  const color = await page.call('slotColor', outKey) || await page.call('typeColor', type);
+  // 两个圆点左右挨得很近（节点之间只隔几十像素，01-02 的两列是这样）：编号斜着错开，① 在输出圆点右上、② 在输入圆点左下，都落在两个节点之间的缝里
+  const pins = r.inn.x - (r.out.x + r.out.w) < 160
+    ? [pin(r.out.x + r.out.w + 20, r.out.y - 18, '①', color), pin(r.inn.x - 20, r.inn.y + r.inn.h + 18, '②', color)]
+    : [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')];
+  return shot(page, clip, id, pins);
 }
 /** 1600 宽的视口放不下右半边时，把摆位锚点挪到右边的节点上（左边的节点出不了镜没关系，裁剪框只围住要看的） */
 const ANCHOR_KS = [[880, 10], [300, 120]]; // K采样器 的左上角在 (300, 120)
@@ -1045,8 +1079,6 @@ const L0 = (compact) => {
   return wf;
 };
 
-/** 01-01 的 L0 在某一步的样子：按节点取子集，两端节点都在的连线留下；布局和 l0-pipeline 一样（L0_POS）。
- *  values：节点 id → widgets_values；sizes：节点 id → [w, h] */
 /** 课文第 33 / 34 / 43 步里要粘贴的全文（和 01-01 的代码块一字不差，含换行） */
 /** 两段都写成一行：换行会被分词器当成一个词，出图就和页尾的对照图不一样了（2026-11-28 实测） */
 const L0_PROMPT_A = 'masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, standing, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field';
@@ -1059,23 +1091,29 @@ const KS_FINAL = [42, 'fixed', 30, 4, 'euler', 'simple', 1];
 /** UNet加载器 刚加上时下拉框里是列表的第一个（按字母序），第 8 步才选成 anima-base-v1.0 */
 const UNET_FIRST = 'anima-aesthetic-v1.1.safetensors';
 const UNET_BASE = 'anima-base-v1.0.safetensors';
-function l0Stage(nodes, { values = {}, sizes = {}, titles = {}, dropLinks = [] } = {}) {
-  const wf = L0(true);
-  const keep = new Set(nodes);
+/** 一张图在某一步的样子：按节点取子集（keep），两端节点都在的连线留下，dropLinks 里的再去掉；各节点的 inputs / outputs 跟着对齐。
+ *  values：节点 id → widgets_values；sizes：节点 id → [w, h]；titles：节点 id → 标题 */
+function pick(wf, keep, { values = {}, sizes = {}, titles = {}, dropLinks = [] } = {}) {
+  const w = structuredClone(wf);
+  const keepSet = new Set(keep);
   const drop = new Set(dropLinks);
-  wf.nodes = wf.nodes.filter((n) => keep.has(n.id));
-  wf.links = wf.links.filter((l) => keep.has(l[1]) && keep.has(l[3]) && !drop.has(l[0]));
-  const linkIds = new Set(wf.links.map((l) => l[0]));
-  for (const n of wf.nodes) {
+  w.nodes = w.nodes.filter((n) => keepSet.has(n.id));
+  w.links = w.links.filter((l) => keepSet.has(l[1]) && keepSet.has(l[3]) && !drop.has(l[0]));
+  const linkIds = new Set(w.links.map((l) => l[0]));
+  for (const n of w.nodes) {
     for (const o of n.outputs || []) if (o.links) o.links = o.links.filter((id) => linkIds.has(id));
     for (const i of n.inputs || []) if (i.link != null && !linkIds.has(i.link)) i.link = null;
     if (values[n.id]) { n.widgets_values = values[n.id]; delete n.widgets_values_named; }
     if (sizes[n.id]) n.size = sizes[n.id];
     if (titles[n.id]) n.title = titles[n.id];
   }
-  wf.last_node_id = Math.max(...wf.nodes.map((n) => n.id));
-  wf.last_link_id = wf.links.length ? Math.max(...wf.links.map((l) => l[0])) : 0;
-  return wf;
+  w.last_node_id = Math.max(...w.nodes.map((n) => n.id));
+  w.last_link_id = w.links.length ? Math.max(...w.links.map((l) => l[0])) : 0;
+  return w;
+}
+/** 01-01 的 L0 在某一步的样子（L0_POS 布局）：pick 的特例 */
+function l0Stage(nodes, opts = {}) {
+  return pick(L0(true), nodes, opts);
 }
 /** 第 N 步时画布上已有的节点（按加进来的顺序） */
 const L0_UP_TO = { loaders: [10, 11, 12], positive: [10, 11, 12, 20], negative: [10, 11, 12, 20, 21], latent: [10, 11, 12, 20, 21, 30], ks: [10, 11, 12, 20, 21, 30, 31], dec: [10, 11, 12, 20, 21, 30, 31, 32], all: [10, 11, 12, 20, 21, 30, 31, 32, 33] };
@@ -1144,6 +1182,66 @@ async function waitHistory(before, timeoutMs) {
   throw new Error('等出图超时');
 }
 let lastPage = null;
+
+// ---------- 01-02 的 L1：常量（FIGURES 里的 l1-* 条目在求值时就要用，所以放在各张图之前；函数在下面的「01-02 步骤图的辅助函数」） ----------
+const TURBO_LORA = 'anima-turbo-lora-v0.2.safetensors';
+/** 整幅画布（L1 有 2800 宽）：2800×1100 的视口，scale 0.9，图坐标 (-350, -40) 落在 (100, 80) */
+const VP_L1 = [2800, 1100];
+const L1_ANCHOR = [[-350, -40], [100, 80]];
+/** 近景的摆位（scale 1）：图坐标 → 视口点 */
+const A_RS = [[-360, 460], [150, 200]]; // 分辨率选择器 + 空Latent图像
+const A_LORA = [[820, 20], [150, 150]]; // LoRA加载器 / 切换 / K采样器 一带
+const A_NUM = [[820, 150], [150, 150]]; // 整数 / 浮点数 / 两个 切换 / K采样器
+const A_BOOL = [[820, 40], [150, 60]]; // 布尔值 和三个 切换
+const SIDE_WORKFLOWS = 'button[aria-label^="工作流"]';
+/** Turbo / Full 两张单图参照（figures-out/l1-turbo-vs-full 的 .api.json 两路各接一个 保存图像 跑出来的），缺了就现出 */
+const REFS_DIR = join(ROOT, 'figures-out', 't10-refs');
+
+/** 学习者照 01-01 存的 L0：9 节点的终值、L0_POS 布局；视图是存下去时的样子（scale 0.9，图坐标 (0, 0) 在 (420, 150)） */
+const learnerL0 = () => ({ ...l0All({ prompts: PROMPTS.negative, prefix: 'Anima/L0' }), extra: { ds: { scale: 0.9, offset: [420 / 0.9, 150 / 0.9] } } });
+let workflowsBaseline = null;
+const listWorkflows = async () => (await fetch(`${COMFY}/api/userdata?dir=workflows&recurse=true&split=false`)).json();
+/** FIGURES 的 before 钩子：把学习者的 L0.json 放进服务端的 workflows/（走真实路径的几张要从侧栏「工作流」打开它）。用户本来就有 L0.json / L1.json 就不拍 */
+async function installL0() {
+  const before = await listWorkflows();
+  if (before.includes('L0.json') || before.includes('L1.json')) throw new Error(`workflows/ 里已经有 L0.json / L1.json（${before.join(', ')}），不覆盖用户的文件`);
+  workflowsBaseline = before;
+  writeFileSync(join(USER_DIR, 'workflows', 'L0.json'), JSON.stringify(learnerL0()));
+}
+/** FIGURES 的 after 钩子：删掉放进去的 L0.json 和「另存为」写出来的 L1.json（服务端没有删除接口，直接删文件），核对列表回到开跑前 */
+async function removeL0() {
+  for (const f of ['L0.json', 'L1.json']) rmSync(join(USER_DIR, 'workflows', f), { force: true });
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+}
+
+/** 01-02 加的 10 个节点，照加进来的顺序。切换 的 on_false / on_true / output 没连线时类型是 *，连上后前端改成实际类型（syncLinks） */
+const L1_NEW = [
+  { key: 'rs', id: 40, type: 'ResolutionSelector', pos: [-330, 490], size: [270, 150], widgets: ['1:1 (Square)', 1, 16], outputs: [['width', 'INT', '宽度'], ['height', 'INT', '高度']] },
+  { key: 'lora', id: 41, type: 'LoraLoaderModelOnly', pos: [860, 60], size: [270, 82], widgets: [TURBO_LORA, 1], inputs: [['model', 'MODEL', '模型']], outputs: [['MODEL', 'MODEL', '模型']] },
+  { key: 'sw1', id: 42, type: 'ComfySwitchNode', pos: [1190, 60], size: [270, 78], widgets: [false], switch: 'MODEL' },
+  { key: 'i30', id: 43, type: 'PrimitiveInt', pos: [860, 190], size: [270, 82], widgets: [30, 'fixed'], outputs: [['INT', 'INT', '整数']] },
+  { key: 'i8', id: 44, type: 'PrimitiveInt', pos: [860, 300], size: [270, 82], widgets: [8, 'fixed'], outputs: [['INT', 'INT', '整数']] },
+  { key: 'f4', id: 45, type: 'PrimitiveFloat', pos: [860, 430], size: [270, 58], widgets: [4], outputs: [['FLOAT', 'FLOAT', '浮点']] },
+  { key: 'f1', id: 46, type: 'PrimitiveFloat', pos: [860, 520], size: [270, 58], widgets: [1], outputs: [['FLOAT', 'FLOAT', '浮点']] },
+  { key: 'sw2', id: 47, type: 'ComfySwitchNode', pos: [1190, 190], size: [270, 78], widgets: [false], switch: 'INT' },
+  { key: 'sw3', id: 48, type: 'ComfySwitchNode', pos: [1190, 430], size: [270, 78], widgets: [false], switch: 'FLOAT' },
+  { key: 'bool', id: 49, type: 'PrimitiveBoolean', pos: [860, 640], size: [270, 58], widgets: [false], toggle: ['value', 'BOOLEAN', '值'], outputs: [['BOOLEAN', 'BOOLEAN', '布尔']] },
+];
+const L1_ID = Object.fromEntries(L1_NEW.map((s) => [s.key, s.id]));
+/** L1 的 14 条新连线，按课文里连出来的顺序：[id, 源, 源槽, 目标, 目标槽, 类型]。15 连上后 L0 的第 3 条（UNet加载器 直连 K采样器）就没了 */
+const L1_LINKS = [
+  [10, 40, 0, 30, 0, 'INT'], [11, 40, 1, 30, 1, 'INT'],
+  [12, 10, 0, 42, 0, 'MODEL'], [13, 10, 0, 41, 0, 'MODEL'], [14, 41, 0, 42, 1, 'MODEL'], [15, 42, 0, 31, 0, 'MODEL'],
+  [16, 43, 0, 47, 0, 'INT'], [17, 44, 0, 47, 1, 'INT'], [18, 47, 0, 31, 5, 'INT'],
+  [19, 45, 0, 48, 0, 'FLOAT'], [20, 46, 0, 48, 1, 'FLOAT'], [21, 48, 0, 31, 6, 'FLOAT'],
+  [22, 49, 0, 42, 2, 'BOOLEAN'], [23, 49, 0, 47, 2, 'BOOLEAN'], [24, 49, 0, 48, 2, 'BOOLEAN'],
+];
+/** 课文里连到某一步时已有的新连线（id 递增） */
+const l1LinksUpto = (id) => L1_LINKS.map((l) => l[0]).filter((x) => x <= id);
+/** K采样器 / VAE解码 / 保存图像 往右挪的距离：中间放两列（LoRA、整数、浮点数、布尔值 一列，三个 切换 一列），和官方模板一个排法 */
+const L1_SHIFT = { KSampler: 640, VAEDecode: 640, SaveImage: 640 };
 
 // ---------- 各张图 ----------
 const FIGURES = {
@@ -1231,36 +1329,6 @@ const FIGURES = {
         .map(([n, col, t, d]) => `<div style="border:2px solid ${col};border-radius:12px;padding:16px 20px;background:#1b1b1f;"><div style="font-size:24px;font-weight:700;margin-bottom:8px;"><span style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${col};color:#141414;text-align:center;line-height:34px;margin-right:10px;font-weight:800;">${n}</span>${t}</div><div style="font-size:20px;line-height:1.5;color:#d6d6dd;">${d}</div></div>`).join('')}
     </section>`;
     return compose(page, `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="display:flex;flex-direction:column;gap:30px;padding:36px;width:${Math.round(r.w + 120)}px;box-sizing:border-box;">${block('L1 = 官方模板子图展开后的 19 个节点（与 L0 相比改了三处）', img)}${legend}</div></body></html>`, Math.round(r.w + 120));
-  } },
-
-  /** 01-02 官方模板子图内部 17 节点 vs 自搭 L1 */
-  'l1-subgraph-compare': { viewport: [2800, 1100], async run(page) {
-    const tpl = await fetchTemplate();
-    const [vw, vh] = [2800, 1100];
-    // 上半：双击进入官方子图看到的 17 个节点。区域从顶栏下面开始，把顶部的面包屑（工作流名 / 子图名）也截进来；
-    // 左右两侧负 id 的输入 / 输出插槽节点是子图视图的一部分，也算进包围盒
-    const area = { x: 70, y: 44, w: vw - 100, h: vh - 44 - 60 };
-    await page.call('load', tpl, 'Anima Base v1');
-    await page.call('cleanUi');
-    await page.call('rightPanel', false);
-    const subName = await page.call('enterSubgraph', true);
-    await page.call('cleanUi');
-    const r1 = await page.call('fit', { ...area, y: 120, h: vh - 120 - 60 }, 50, 1, true, true);
-    await page.call('nextFrame');
-    // 整条面包屑栏从左侧栏右缘开始截，节点四周留 24
-    const top = await page.capture({ x: 56, y: 40, width: Math.min(r1.x + r1.w + 24, vw) - 56, height: r1.y + r1.h + 24 - 40 }, 'l1-subgraph-compare.top');
-    // 下半：解开成普通节点、补上分辨率选择器与保存图像的自搭 L1
-    await page.call('unpackTemplate', tpl);
-    await page.call('cleanUi');
-    await page.call('deselect');
-    await page.evaluate(`(() => { const ws = app.extensionManager.workflow; try { ws.renameWorkflow(ws.activeWorkflow, 'L1 · 19 节点'); } catch {} return true; })()`);
-    const r2 = await page.call('fit', { ...area, y: 120, h: vh - 120 - 60 }, 50, 1, true);
-    await page.call('nextFrame');
-    const mine = await page.capture(padRect(r2, 50, vw, vh), 'l1-subgraph-compare.bottom');
-    // 两半各按原始缩放（CSS 像素 = 像素 / DPR）排，不拉伸成同宽
-    const wTop = pngSize(top).width / DPR, wBottom = pngSize(mine).width / DPR;
-    const w = Math.round(Math.max(wTop, wBottom) + 72);
-    return compose(page, `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="display:flex;flex-direction:column;align-items:flex-start;gap:34px;padding:36px;width:${w}px;box-sizing:border-box;">${block(`双击官方子图「${subName}」看到的内部：17 个节点（顶栏多了一层面包屑）`, top, wTop)}${block('自搭的 L1：同一批 17 个节点，外面加分辨率选择器与保存图像，共 19 个', mine, wBottom)}</div></body></html>`, w);
   } },
 
   /** 03-03 收成子图后的画布 */
@@ -2080,6 +2148,511 @@ const FIGURES = {
     console.log(`\n  产物 ${file.filename}（${(info.size / 1048576).toFixed(2)} MB）已删`);
     return { png: running, extra, same };
   } },
+
+  // ================= 01-02 步骤图（手把手课文） =================
+  // 起点是学习者照 01-01 存的 L0（l0All 的终值）。开头六张和「另存为」四张走真实路径：先把 L0.json 放进服务端的 workflows/（before 钩子 installL0，
+  // 拍完 after 钩子删掉、核对列表），再像学习者一样点侧栏「工作流」、在标签页上点右键「另存为」、从模板浏览进子图、点面包屑退出来、关标签页时「仍然关闭」。
+  // 静态画面用 l1Stage 摆；拖成输入口的两张用 CDP 真拖（drag 的 hook 在松手前截图）；整幅画布用 2800 宽的视口、scale 0.9（L1 有 2800 宽）。
+  // 五张真出图（Turbo、Full、2:3、强度 0.8 / 0.7）走 Run 栏「运行」，产物 output/Anima/L1_0000N_.png，拍完删；Turbo / Full / 2:3 和参照逐字节比。
+
+  /** 第 1 步：从模板浏览加载后的整幅画布（子图、分辨率选择器、保存图像、便签各框出） */
+  'l1-template-loaded': { fresh: true, viewport: VP, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    const fitRect = await page.call('fit', { x: 76, y: 100, w: VP[0] - 76 - 24, h: VP[1] - 130 }, 40, 1, true);
+    await page.call('deselect');
+    await page.parkMouse(700, 960);
+    await page.call('nextFrame');
+    const r = await rects(page, `({ sub: ${N(SUB)}, res: ${N(RES)}, save: P.nodeRect('46'), note: P.nodeRect('48'), tab: P.tabRect('${TPL_TAB}') })`);
+    if (!r.sub || !r.res || !r.save || !r.note || !r.tab) throw new Error('模板加载后画布上不是四样东西：' + JSON.stringify(r));
+    const box = (b, color) => ({ kind: 'box', x: b.x - 4, y: b.y - 4, w: b.w + 8, h: b.h + 8, color });
+    return shot(page, innerClip(fitRect, VP), 'l1-template-loaded', [
+      box(r.sub, C.blue), pinBeside(r.sub, '①', C.blue, 'right'),
+      box(r.res, C.green), pin(r.res.x - 18, r.res.y - 18, '②', C.green),
+      box(r.save, C.amber), pinBeside(r.save, '③', C.amber, 'right'),
+      box(r.note, C.pink), pin(r.note.x - 18, r.note.y - 18, '④', C.pink),
+      { kind: 'box', x: r.tab.x - 4, y: -1, w: r.tab.w + 8, h: 40, color: C.green },
+    ]);
+  } },
+
+  /** 第 2 步：点子图底部的「进入子图」之后：子图内部 17 个节点、五个组，顶栏多出面包屑（真实点击） */
+  'l1-subgraph-inside': { fresh: true, viewport: VP_L1, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    await enterSubgraphByButton(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    // 按 17 个节点和五个组取景；左右两端负 id 的输入 / 输出节点离得很远（线伸出画面），不算进包围盒
+    const r = await page.call('fit', { x: 76, y: 110, w: VP_L1[0] - 100, h: VP_L1[1] - 110 - 80 }, 40, 1, true, false);
+    await page.call('deselect');
+    await page.parkMouse(700, 1000);
+    await page.call('nextFrame');
+    const c = await rects(page, `({ crumb: P.rect(document.querySelector('[data-testid=subgraph-breadcrumb]')), root: P.domRect('[data-testid=subgraph-breadcrumb-item-root]'), groups: (app.extensionManager.workflow.activeSubgraph?.groups || []).map(g => g.title), nodes: app.extensionManager.workflow.activeSubgraph?._nodes.length })`);
+    if (c.nodes !== 17 || c.groups.length !== 5 || !c.root) throw new Error('子图内部不对：' + JSON.stringify(c));
+    console.log(`\n  子图里的五个组：${c.groups.join(' / ')}`);
+    return shot(page, innerClip(r), 'l1-subgraph-inside', [pin(c.crumb.x - 18, c.crumb.y + c.crumb.h / 2 - 18, '①', C.blue)]);
+  } },
+
+  /** 第 3 步：同一张里，上一课搭的 8 个节点各标编号 */
+  'l1-subgraph-l0-nodes': { fresh: true, viewport: VP_L1, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    await enterSubgraphByButton(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    const fitRect = await page.call('fit', { x: 76, y: 110, w: VP_L1[0] - 100, h: VP_L1[1] - 110 - 80 }, 40, 1, true, false);
+    await page.call('deselect');
+    await page.parkMouse(700, 1000);
+    await page.call('nextFrame');
+    // 子图里的节点 id（官方模板 JSON）：UNet加载器 78、加载CLIP 71、加载VAE 72、CLIP Text Encode (Positive) 77、(Negative) 75、空Latent图像 74、K采样器 76、VAE解码 73
+    const r = await rects(page, `([78, 71, 72, 77, 75, 74, 76, 73].map((id) => P.nodeRect(String(id))))`);
+    if (r.some((b) => !b)) throw new Error('子图里没找齐上一课的 8 个节点：' + JSON.stringify(r));
+    return shot(page, innerClip(fitRect), 'l1-subgraph-l0-nodes', r.map((b, i) => pin(b.x - 16, b.y - 16, '①②③④⑤⑥⑦⑧'[i], C.green)));
+  } },
+
+  /** 第 4 步：点面包屑第一段「image_anima_base_v1」之后回到外层（真实点击） */
+  'l1-back-outer': { fresh: true, viewport: VP, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    await enterSubgraphByButton(page);
+    await clickBreadcrumbRoot(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    const fitRect = await page.call('fit', { x: 76, y: 100, w: VP[0] - 76 - 24, h: VP[1] - 130 }, 40, 1, true);
+    await page.call('deselect');
+    await page.parkMouse(700, 960);
+    await page.call('nextFrame');
+    const st = await rects(page, `({ sub: app.extensionManager.workflow.isSubgraphActive, nodes: app.graph._nodes.length, crumb: !!document.querySelector('[data-testid=subgraph-breadcrumb-item-root]')?.getBoundingClientRect().width })`);
+    if (st.sub || st.nodes !== 4 || st.crumb) throw new Error('点面包屑后没回到外层：' + JSON.stringify(st));
+    return shot(page, innerClip(fitRect, VP), 'l1-back-outer');
+  } },
+
+  /** 第 5 步：点模板标签页的 × 之后弹出的「保存更改？」对话框（载入时自动适配视图就算改过，所以一定会问） */
+  'l1-close-dialog': { fresh: true, viewport: VP, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    const d = await closeTabForDialog(page, TPL_TAB);
+    await page.parkMouse(800, 900);
+    await page.call('nextFrame');
+    return shot(page, cropAround(d.dlg, { pad: 160 }, VP), 'l1-close-dialog', [pinBeside(d.keep, '①', C.blue, 'left')]);
+  } },
+
+  /** 第 6 步：点「仍然关闭」之后，模板标签页没了，L0 的标签页还在 */
+  'l1-tab-closed': { fresh: true, viewport: VP, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    const d = await closeTabForDialog(page, TPL_TAB);
+    await page.click(d.keep.x + d.keep.w / 2, d.keep.y + d.keep.h / 2);
+    await sleep(1200);
+    await page.parkMouse(800, 600);
+    const r = await rects(page, `({ tabs: P.tabs(), l0: P.tabRect('L0'), tpl: P.tabRect('${TPL_TAB}'), ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+    if (r.tpl || !r.l0 || r.ov.length) throw new Error('关掉模板标签页后的状态不对：' + JSON.stringify(r));
+    console.log(`\n  关掉后的标签页：${r.tabs.join(' | ')}`);
+    return shot(page, { x: 0, y: 0, width: 900, height: 260 }, 'l1-tab-closed', [{ kind: 'box', x: r.l0.x - 4, y: -1, w: r.l0.w + 8, h: 40, color: C.green }]);
+  } },
+
+  /** 第 7 步：点侧栏「工作流」，再点列表里的 L0（真实点击）：面板留着，L0 那一行框出，画布是上一课的 9 个节点 */
+  'l1-open-l0': { fresh: true, viewport: VP_WIDE, before: installL0, after: removeL0, async run(page) {
+    // 右侧面板先收起（tidy），再开侧栏「工作流」：面板开着时再收右侧面板会连带把侧栏面板藏掉
+    await tidy(page);
+    await openWorkflowPanel(page);
+    await clickWorkflowRow(page, 'L0');
+    await hideOverlays(page);
+    await page.parkMouse(1500, 900);
+    const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('L0'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length }; })()`);
+    if (!/L0\.json$/.test(r.active || '') || r.nodes !== 9 || !r.row || !r.panel?.w) throw new Error('点列表里的 L0 后画布不是上一课的 9 个节点：' + JSON.stringify(r));
+    console.log(`\n  标签页：${r.tabs.join(' | ')}`);
+    // 从顶栏起到最下面的节点，右边到 保存图像（侧栏面板占满整个高度，只截到画布的下缘）
+    return shot(page, { x: 0, y: 0, width: Math.min(VP_WIDE[0], Math.ceil(r.all.x + r.all.w + 60)), height: Math.ceil(r.all.y + r.all.h + 60) }, 'l1-open-l0', [
+      { kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber },
+      pin(r.row.x + r.row.w + 26, r.row.y + r.row.h / 2 - 18, '①', C.amber),
+    ]);
+  } },
+
+  /** 第 8 步：在 L0 标签页上点右键弹出的菜单，「另存为」框出（Ctrl+S 在存过的工作流上是直接覆盖保存，不弹对话框） */
+  'l1-save-as-menu': { fresh: true, viewport: VP, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    const m = await openTabMenu(page, 'L0');
+    await page.parkMouse(m.tab.x + m.tab.w + 200, 60);
+    await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: 640, height: Math.ceil(m.menu.y + m.menu.h + 30) }, 'l1-save-as-menu', [
+      { kind: 'box', x: m.tab.x - 4, y: -1, w: m.tab.w + 8, h: 40, color: C.blue },
+      { kind: 'box', x: m.item.x + 2, y: m.item.y + 2, w: m.item.w - 4, h: m.item.h - 4, color: C.amber },
+      pinBeside(m.item, '①', C.amber, 'right'),
+    ]);
+  } },
+
+  /** 第 9 步：点「另存为」后弹出的「保存工作流」对话框，输入框预填 L0 且全选（只打开 → 截 → Escape） */
+  'l1-save-dialog-l0': { fresh: true, viewport: VP, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await openTabMenu(page, 'L0');
+    await clickMenuItem(page, '^另存为$');
+    const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000);
+    if (!dlg) throw new Error('点「另存为」后没有看到保存对话框：' + JSON.stringify(await page.call('overlays')));
+    await page.parkMouse(800, 900);
+    await page.call('wait', 500);
+    const r = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { dlg: P.rect(d), input: P.rect(i), ok: P.rect(P.byText(/^确认$/, d)), value: i?.value, selected: i ? (i.selectionEnd - i.selectionStart) : 0 }; })()`);
+    if (!r.input || !r.ok || r.value !== 'L0' || r.selected < 2) throw new Error('另存为的对话框不对：' + JSON.stringify(r));
+    const png = await shot(page, cropAround(r.dlg, { pad: 160 }, VP), 'l1-save-dialog-l0', [pin(r.input.right - 24, r.input.y + r.input.h / 2, '①'), pin(r.ok.right - 24, r.ok.y + r.ok.h / 2, '②')]);
+    await page.key('Escape');
+    await sleep(700);
+    await page.parkMouse(800, 600);
+    const left = (await page.call('overlays')).filter((o) => o.text !== 'L0');
+    if (left.length) throw new Error('Escape 后弹层没关干净：' + JSON.stringify(left));
+    return png;
+  } },
+
+  /** 第 10 步：输入 L1 回车之后多出一个叫 L1 的标签页，L0 的还在；侧栏「工作流」里两个都在（真实的另存为，会写服务端 workflows/L1.json，拍完由 after 钩子删） */
+  'l1-tab-l1': { fresh: true, viewport: VP_WIDE, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await openTabMenu(page, 'L0');
+    await clickMenuItem(page, '^另存为$');
+    if (!(await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000))) throw new Error('没有保存对话框');
+    await page.parkMouse(800, 900);
+    await page.insertText('L1');
+    await sleep(300);
+    const value = await page.evaluate(`document.querySelector('[role=dialog] input')?.value`);
+    if (value !== 'L1') throw new Error(`输入框里是「${value}」，不是 L1`);
+    await page.key('Enter');
+    await sleep(1500);
+    await openWorkflowPanel(page);
+    await hideOverlays(page);
+    await page.parkMouse(1500, 900);
+    const r = await rects(page, `({ tabs: P.tabs(), l0: P.tabRect('L0'), l1: P.tabRect('L1'), rowL0: P.workflowRow('L0'), rowL1: P.workflowRow('L1'), panel: P.domRect('[data-testid=workflows-sidebar]'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+    if (!/L1\.json$/.test(r.active || '') || r.nodes !== 9 || !r.l0 || !r.l1 || !r.rowL0 || !r.rowL1 || !r.panel?.w || r.ov.length) throw new Error('另存为 L1 之后的状态不对：' + JSON.stringify(r));
+    const wf = await listWorkflows();
+    if (!wf.includes('L1.json')) throw new Error('另存为后服务端 workflows/ 里没有 L1.json：' + JSON.stringify(wf));
+    console.log(`\n  标签页：${r.tabs.join(' | ')}；workflows/：${wf.join(', ')}`);
+    return shot(page, { x: 0, y: 0, width: 900, height: Math.ceil(r.rowL1.y + r.rowL1.h + 40) }, 'l1-tab-l1', [
+      { kind: 'box', x: r.l1.x - 4, y: -1, w: r.l1.w + 8, h: 40, color: C.green },
+      { kind: 'box', x: r.rowL0.x + 2, y: r.rowL0.y + 2, w: r.rowL0.w - 4, h: r.rowL0.h - 4, color: C.blue },
+      { kind: 'box', x: r.rowL1.x + 2, y: r.rowL1.y + 2, w: r.rowL1.w - 4, h: r.rowL1.h - 4, color: C.green },
+    ]);
+  } },
+
+  /** 第 11 步：保存图像 的文件名前缀改成 Anima/L1（L0 的布局，还没挪节点） */
+  'l1-filename-prefix': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l0All({ prompts: PROMPTS.negative, prefix: 'Anima/L1' }), 'L1', `{ save: ${N(33)}, prefix: ${W(33, 'filename_prefix')} }`, { anchor: ANCHOR_SAVE });
+    return shot(page, clip, 'l1-filename-prefix', [rowPin(r.prefix, '①', C.green)]);
+  } },
+
+  /** 第 12 步：按住 Ctrl 依次点 K采样器、VAE解码、保存图像 的标题栏，三个一起选中（真实的点击：空白处左键拖动是挪画布，框选不出来） */
+  'l1-select-sampler': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await page.call('load', l0All({ prompts: PROMPTS.negative, prefix: 'Anima/L1' }), 'L1');
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    await page.call('place', 1, ...ANCHOR);
+    await page.call('deselect');
+    await page.call('nextFrame');
+    const t = await rects(page, `({ ks: P.titleRect(31), dec: P.titleRect(32), save: P.titleRect(33) })`);
+    await page.click(t.ks.x + t.ks.w / 2, t.ks.y + t.ks.h / 2);
+    await sleep(300);
+    for (const [id, r0] of [[32, t.dec], [33, t.save]]) {
+      // 选中之后节点会多一圈选中框，位置可能挪一两像素：每次点之前重新读标题的位置
+      const r = await rects(page, `P.titleRect(${id})`) || r0;
+      await page.mouse('mouseMoved', r.x + r.w / 2, r.y + r.h / 2);
+      await page.mouse('mousePressed', r.x + r.w / 2, r.y + r.h / 2, { button: 'left', buttons: 1, clickCount: 1, modifiers: 2 });
+      await sleep(40);
+      await page.mouse('mouseReleased', r.x + r.w / 2, r.y + r.h / 2, { button: 'left', buttons: 0, clickCount: 1, modifiers: 2 });
+      await sleep(300);
+    }
+    await page.parkMouse(1200, 900);
+    await page.call('nextFrame');
+    const sel = await page.evaluate(`JSON.stringify(Object.keys(app.canvas.selected_nodes || {}).map(Number).sort((a, b) => a - b))`);
+    if (JSON.stringify(JSON.parse(sel)) !== JSON.stringify([31, 32, 33])) throw new Error(`Ctrl 点完选中的是 ${sel}，不是 31 / 32 / 33`);
+    const r = await rects(page, `({ ks: ${N(31)}, dec: ${N(32)}, save: ${N(33)} })`);
+    return shot(page, canvasClip(union(r.ks, r.dec, r.save)), 'l1-select-sampler', [
+      pin(r.ks.x - 16, r.ks.y - 16, '①', C.blue), pin(r.dec.x - 16, r.dec.y - 16, '②', C.blue), pin(r.save.x - 16, r.save.y - 16, '③', C.blue),
+    ]);
+  } },
+
+  /** 第 13 步：按住 K采样器 的标题栏往右拖之后，中间空出两个节点宽的地方 */
+  'l1-canvas-room': { fresh: true, viewport: VP_L1, async run(page) {
+    const wf = l1Stage({ upTo: null, moved: true });
+    const r = await l1Canvas(page, wf, 'L1', `{ save: ${N(33)}, latent: ${N(30)} }`);
+    return shot(page, l1Clip(r), 'l1-canvas-room', [label(r.latent.right + 260, r.latent.y + 40, '空出来的两列，后面放 LoRA、整数、浮点数、布尔值 和三个 切换', C.blue)]);
+  } },
+
+  /** 第 14 步：刚加上的 分辨率选择器（三栏，倍数藏着），右边 空Latent图像 */
+  'l1-resolution-added': { fresh: true, viewport: VP, async run(page) {
+    const wf = l1Stage({ upTo: 'rs', links: [], rsAdvanced: false, rsMultiple: 8 });
+    const { r, clip } = await closeUp(page, wf, 'L1', `({ node: ${N(L1_ID.rs)}, ar: ${W(L1_ID.rs, 'aspect_ratio')}, pv: ${W(L1_ID.rs, 'megapixels')}, preview: P.domRect('[data-node-id="${L1_ID.rs}"] [data-widget-name="preview"]'), adv: P.domRect('[data-node-id="${L1_ID.rs}"] [data-testid=advanced-inputs-button]'), wo: ${S(`${L1_ID.rs}-out-0`)}, ho: ${S(`${L1_ID.rs}-out-1`)}, latent: ${N(30)} })`, { anchor: A_RS });
+    const text = await page.evaluate(`document.querySelector('[data-node-id="${L1_ID.rs}"]').innerText.replace(/\\s+/g, ' ')`);
+    if (!/1024 × 1024 1\.00 MP/.test(text) || /倍数/.test(text)) throw new Error('刚加上的分辨率选择器不对：' + text);
+    const col = await slotColors(page, ['40-out-0', '40-out-1']);
+    return shot(page, clip, 'l1-resolution-added', [
+      ...rowPin(r.ar, '①'), ...rowPin(r.pv, '②'),
+      { kind: 'box', x: r.preview.x - 2, y: r.preview.y - 2, w: r.preview.w + 4, h: r.preview.h + 4, color: C.blue }, pinBeside(r.preview, '③', C.blue, 'left'),
+      pinNear(r.wo, -14, '④', col['40-out-0']), pinNear(r.ho, 14, '⑤', col['40-out-1']),
+    ]);
+  } },
+
+  /** 第 15 步：点了「显示高级输入」之后多出一栏「倍数」，改成 16（官方模板的值） */
+  'l1-resolution-multiple': { fresh: true, viewport: VP, async run(page) {
+    const wf = l1Stage({ upTo: 'rs', links: [] });
+    const { r, clip } = await closeUp(page, wf, 'L1', `({ node: ${N(L1_ID.rs)}, mult: ${W(L1_ID.rs, 'multiple')}, preview: P.domRect('[data-node-id="${L1_ID.rs}"] [data-widget-name="preview"]'), adv: P.domRect('[data-node-id="${L1_ID.rs}"] [data-testid=advanced-inputs-button]') })`, { anchor: A_RS });
+    const text = await page.evaluate(`document.querySelector('[data-node-id="${L1_ID.rs}"]').innerText.replace(/\\s+/g, ' ')`);
+    if (!/倍数/.test(text) || !/隐藏高级输入/.test(text) || !/1024 × 1024 1\.00 MP/.test(text)) throw new Error('显示高级输入之后的样子不对：' + text);
+    return shot(page, clip, 'l1-resolution-multiple', [...rowPin(r.mult, '①', C.green), pinBeside(r.adv, '②', C.blue, 'right')]);
+  } },
+
+  /** 第 16 步：从「宽度」圆点拖到 空Latent图像 的「宽度」数字框上，停住时那一行左边亮起黄色圆点（真实拖动的中途截图）；松手后另存 l1-width-input */
+  'l1-width-dragging': { fresh: true, viewport: VP, async run(page) {
+    const wf = l1Stage({ upTo: 'rs', links: [] });
+    const { r, clip } = await closeUp(page, wf, 'L1', `({ rs: ${N(L1_ID.rs)}, latent: ${N(30)}, wo: ${S(`${L1_ID.rs}-out-0`)}, w: ${W(30, 'width')} })`, { anchor: A_RS });
+    let dragging = null;
+    const clipW = { x: Math.min(clip.x, r.rs.x - 40), width: 0, y: clip.y, height: clip.height };
+    clipW.width = Math.max(clip.width, r.latent.right + 40 - clipW.x);
+    const during = await page.drag({ x: r.wo.x + 3, y: r.wo.y + 3 }, { x: r.w.ctrl.x + r.w.ctrl.w / 2, y: r.w.ctrl.y + r.w.ctrl.h / 2 }, {
+      steps: 14, hold: 600,
+      hook: async () => {
+        const dot = await rects(page, `({ dot: P.slotRect('30', '30-in-0'), links: app.graph.links.size })`);
+        if (!dot.dot || dot.dot.w < 4 || dot.links !== 9) throw new Error('拖动中宽度那一行左边没有亮起圆点：' + JSON.stringify(dot));
+        dragging = await shot(page, clipW, 'l1-width-dragging', [dotPin(r.wo, '①', await page.call('slotColor', '40-out-0')), { kind: 'box', x: r.w.row.x - 2, y: r.w.row.y - 2, w: r.w.row.w + 4, h: r.w.row.h + 4, color: C.amber }, pinBeside(r.w.row, '②', C.amber, 'right')]);
+      },
+    });
+    const links = await page.evaluate(`app.graph.links.size`);
+    if (links !== 10) throw new Error(`松手后连线数是 ${links}，不是 10`);
+    const after = await rects(page, `({ row: P.rect(P.nodeEl(30)?.querySelector('[data-widget-name="width"]')), inn: ${S('30-in-0')}, value: P.nodeEl(30)?.querySelector('[data-widget-name="width"] input')?.value ?? null })`);
+    if (after.value !== null) throw new Error('松手后宽度还能填数字：' + JSON.stringify(after));
+    await page.parkMouse(r.latent.x + 200, r.latent.bottom + 80);
+    await page.call('nextFrame');
+    const extra = { 'l1-width-input': await shot(page, clipW, 'l1-width-input', [dotPin(after.inn, '①', await page.call('slotColor', '30-in-0'), 'left')]) };
+    return { png: dragging, extra };
+  } },
+
+  /** 第 17 步：高度也拖成输入口之后，两条线从 分辨率选择器 过来 */
+  'l1-height-input': { fresh: true, viewport: VP, async run(page) {
+    const wf = l1Stage({ upTo: 'rs', links: [10, 11] });
+    const { r, clip } = await closeUp(page, wf, 'L1', `{ latent: ${N(30)}, rs: ${N(L1_ID.rs)} }`, { anchor: A_RS });
+    return shot(page, clip, 'l1-height-input');
+  } },
+
+  /** 画幅选择器段末的整幅画布 */
+  'l1-canvas-resolution': { fresh: true, viewport: VP_L1, async run(page) {
+    const r = await l1Canvas(page, l1Stage({ upTo: 'rs', links: [10, 11] }), 'L1', `{ save: ${N(33)} }`);
+    return shot(page, l1Clip(r), 'l1-canvas-resolution');
+  } },
+
+  /** 第 18 步：刚加上的 LoRA加载器，LoRA名称 已选 Turbo LoRA，模型强度 1.00 */
+  'l1-lora-added': { fresh: true, viewport: VP, async run(page) {
+    const wf = l1Stage({ upTo: 'lora', links: [10, 11] });
+    const { r, clip } = await closeUp(page, wf, 'L1', `({ node: ${N(L1_ID.lora)}, name: ${W(L1_ID.lora, 'lora_name')}, str: ${W(L1_ID.lora, 'strength_model')}, mi: ${S(`${L1_ID.lora}-in-0`)}, mo: ${S(`${L1_ID.lora}-out-0`)} })`, { anchor: A_LORA });
+    return shot(page, clip, 'l1-lora-added', [...rowPin(r.name, '①'), ...rowPin(r.str, '②'), dotPin(r.mi, '③', await page.call('slotColor', '41-in-0'), 'left'), dotPin(r.mo, '④', await page.call('slotColor', '41-out-0'))]);
+  } },
+
+  /** 第 19 步：刚加上的 切换：左边「为假时」「为真时」两个圆点，中间一个关着的「切换」开关，右边「输出」 */
+  'l1-switch-added': { fresh: true, viewport: VP, async run(page) {
+    const wf = l1Stage({ upTo: 'sw1', links: [10, 11] });
+    const { r, clip } = await closeUp(page, wf, 'L1', `({ node: ${N(L1_ID.sw1)}, sw: P.domRect('[data-node-id="${L1_ID.sw1}"] button[role=switch]'), f: ${S(`${L1_ID.sw1}-in-0`)}, t: ${S(`${L1_ID.sw1}-in-1`)}, o: ${S(`${L1_ID.sw1}-out-0`)} })`, { anchor: [[1140, 10], [560, 200]] });
+    if (!r.sw || !r.f || !r.t || !r.o) throw new Error('刚加上的切换不是「两个圆点 + 一个开关」：' + JSON.stringify(r));
+    return shot(page, clip, 'l1-switch-added', [pinNear(r.f, -14, '①', C.blue, 'left'), pinNear(r.t, 14, '②', C.blue, 'left'), { kind: 'box', x: r.sw.x - 3, y: r.sw.y - 3, w: r.sw.w + 6, h: r.sw.h + 6, color: C.amber }, pinBeside(r.sw, '③', C.amber, 'right'), dotPin(r.o, '④', C.blue)]);
+  } },
+
+  /** 第 20–23 步：模型开关的四条线 */
+  'l1-link-model-false': { fresh: true, viewport: VP_WIDE, async run(page) {
+    return linkShot(page, 'l1-link-model-false', '10-out-0', `${L1_ID.sw1}-in-0`, 'MODEL', l1Stage({ upTo: 'sw1', links: [10, 11, 12] }), { anchor: [[-40, -20], [120, 150]], vw: VP_WIDE });
+  } },
+  'l1-link-model-lora': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-model-lora', '10-out-0', `${L1_ID.lora}-in-0`, 'MODEL', l1Stage({ upTo: 'sw1', links: [10, 11, 12, 13] }), { anchor: [[-40, -20], [100, 150]] });
+  } },
+  'l1-link-lora-true': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-lora-true', `${L1_ID.lora}-out-0`, `${L1_ID.sw1}-in-1`, 'MODEL', l1Stage({ upTo: 'sw1', links: [10, 11, 12, 13, 14] }), { anchor: A_LORA });
+  } },
+  /** 第 23 步：切换 的「输出」连到 K采样器 的「模型」，原来 UNet加载器 直连的那条自动被替换 */
+  'l1-link-switch-model': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-switch-model', `${L1_ID.sw1}-out-0`, '31-in-0', 'MODEL', l1Stage({ upTo: 'sw1', links: [10, 11, 12, 13, 14, 15] }), { anchor: [[1140, 20], [200, 200]] });
+  } },
+
+  /** 模型开关段末的整幅画布 */
+  'l1-canvas-model-switch': { fresh: true, viewport: VP_L1, async run(page) {
+    const r = await l1Canvas(page, l1Stage({ upTo: 'sw1', links: [10, 11, 12, 13, 14, 15] }), 'L1', `{ save: ${N(33)} }`);
+    return shot(page, l1Clip(r), 'l1-canvas-model-switch');
+  } },
+
+  /** 第 24–27 步：四个数字节点放下、填好值 */
+  'l1-int-30': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l1Stage({ upTo: 'i30' }), 'L1', `({ node: ${N(L1_ID.i30)}, v: ${W(L1_ID.i30, 'value')}, o: ${S(`${L1_ID.i30}-out-0`)}, ctrl: P.domRect('[data-node-id="${L1_ID.i30}"] button[data-testid=value-control]') })`, { anchor: [[820, 150], [300, 300]] });
+    return shot(page, clip, 'l1-int-30', [...rowPin(r.v, '①'), abovePin(r.ctrl, '③', C.blue), dotPin(r.o, '②', await page.call('slotColor', '43-out-0'))]);
+  } },
+  'l1-int-8': { fresh: true, viewport: VP, async run(page) {
+    return closeUpShot(page, 'l1-int-8', l1Stage({ upTo: 'i8' }), [L1_ID.i30, L1_ID.i8], { anchor: [[820, 150], [300, 300]] });
+  } },
+  'l1-float-4': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l1Stage({ upTo: 'f4' }), 'L1', `({ node: ${N(L1_ID.f4)}, v: ${W(L1_ID.f4, 'value')}, o: ${S(`${L1_ID.f4}-out-0`)}, i8: ${N(L1_ID.i8)} })`, { anchor: [[820, 270], [300, 150]] });
+    return shot(page, clip, 'l1-float-4', [...rowPin(r.v, '①'), dotPin(r.o, '②', await page.call('slotColor', '45-out-0'))]);
+  } },
+  'l1-float-1': { fresh: true, viewport: VP, async run(page) {
+    return closeUpShot(page, 'l1-float-1', l1Stage({ upTo: 'f1' }), [L1_ID.f4, L1_ID.f1], { anchor: [[820, 390], [300, 250]] });
+  } },
+  /** 第 28、29 步：第二个、第三个 切换放下 */
+  'l1-switch-int-added': { fresh: true, viewport: VP, async run(page) {
+    return closeUpShot(page, 'l1-switch-int-added', l1Stage({ upTo: 'sw2' }), [L1_ID.i30, L1_ID.i8, L1_ID.sw2, 31], { anchor: A_NUM, pad: 60 });
+  } },
+  'l1-switch-float-added': { fresh: true, viewport: VP, async run(page) {
+    return closeUpShot(page, 'l1-switch-float-added', l1Stage({ upTo: 'sw3' }), [L1_ID.i30, L1_ID.i8, L1_ID.f4, L1_ID.f1, L1_ID.sw2, L1_ID.sw3], { anchor: A_NUM, pad: 60 });
+  } },
+
+  /** 第 30–35 步：步数与 cfg 的六条线 */
+  'l1-link-30-false': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-30-false', `${L1_ID.i30}-out-0`, `${L1_ID.sw2}-in-0`, 'INT', l1Stage({ upTo: 'sw3', links: l1LinksUpto(16) }), { anchor: A_NUM });
+  } },
+  'l1-link-8-true': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-8-true', `${L1_ID.i8}-out-0`, `${L1_ID.sw2}-in-1`, 'INT', l1Stage({ upTo: 'sw3', links: l1LinksUpto(17) }), { anchor: A_NUM });
+  } },
+  'l1-link-switch-steps': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-switch-steps', `${L1_ID.sw2}-out-0`, '31-in-5', 'INT', l1Stage({ upTo: 'sw3', links: l1LinksUpto(18) }), { anchor: A_NUM });
+  } },
+  'l1-link-4-false': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-4-false', `${L1_ID.f4}-out-0`, `${L1_ID.sw3}-in-0`, 'FLOAT', l1Stage({ upTo: 'sw3', links: l1LinksUpto(19) }), { anchor: A_NUM });
+  } },
+  'l1-link-1-true': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-1-true', `${L1_ID.f1}-out-0`, `${L1_ID.sw3}-in-1`, 'FLOAT', l1Stage({ upTo: 'sw3', links: l1LinksUpto(20) }), { anchor: A_NUM });
+  } },
+  'l1-link-switch-cfg': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-switch-cfg', `${L1_ID.sw3}-out-0`, '31-in-6', 'FLOAT', l1Stage({ upTo: 'sw3', links: l1LinksUpto(21) }), { anchor: A_NUM });
+  } },
+
+  /** 步数与 CFG 段末的整幅画布 */
+  'l1-canvas-steps-cfg': { fresh: true, viewport: VP_L1, async run(page) {
+    const r = await l1Canvas(page, l1Stage({ upTo: 'sw3' }), 'L1', `{ save: ${N(33)} }`);
+    return shot(page, l1Clip(r), 'l1-canvas-steps-cfg');
+  } },
+
+  /** 第 36 步：刚加上的 布尔值：一栏「值」、一个关着的开关、右边输出圆点 */
+  'l1-bool-added': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await closeUp(page, l1Stage({ upTo: 'bool', links: l1LinksUpto(15) }), 'L1', `({ node: ${N(L1_ID.bool)}, sw: P.domRect('[data-node-id="${L1_ID.bool}"] button[role=switch]'), o: ${S(`${L1_ID.bool}-out-0`)}, sw3: ${N(L1_ID.sw3)} })`, { anchor: A_BOOL, pad: 60 });
+    return shot(page, clip, 'l1-bool-added', [{ kind: 'box', x: r.sw.x - 3, y: r.sw.y - 3, w: r.sw.w + 6, h: r.sw.h + 6, color: C.blue }, pinBeside(r.sw, '①', C.blue, 'right'), dotPin(r.o, '②', await page.call('slotColor', '49-out-0'))]);
+  } },
+
+  /** 第 37–39 步：布尔值 的线拖到三个 切换 的「切换」开关上，开关变成输入圆点（和第 16 步同一个办法） */
+  'l1-link-bool-1': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const links = l1LinksUpto(22);
+    return linkShot(page, 'l1-link-bool-1', `${L1_ID.bool}-out-0`, `${L1_ID.sw1}-in-2`, 'BOOLEAN', l1Stage({ upTo: 'bool', links }), { anchor: [[820, 30], [160, 110]], vw: VP_WIDE });
+  } },
+  'l1-link-bool-2': { fresh: true, viewport: VP, async run(page) {
+    const links = l1LinksUpto(23);
+    return linkShot(page, 'l1-link-bool-2', `${L1_ID.bool}-out-0`, `${L1_ID.sw2}-in-2`, 'BOOLEAN', l1Stage({ upTo: 'bool', links }), { anchor: [[820, 160], [160, 110]] });
+  } },
+  'l1-link-bool-3': { fresh: true, viewport: VP, async run(page) {
+    return linkShot(page, 'l1-link-bool-3', `${L1_ID.bool}-out-0`, `${L1_ID.sw3}-in-2`, 'BOOLEAN', l1Stage({ upTo: 'bool' }), { anchor: [[820, 390], [160, 110]] });
+  } },
+
+  /** 总开关段末的整幅画布（L1 搭完的样子） */
+  'l1-canvas-all': { fresh: true, viewport: VP_L1, async run(page) {
+    const r = await l1Canvas(page, l1Stage({ upTo: 'bool' }), 'L1', `{ save: ${N(33)} }`);
+    return shot(page, l1Clip(r), 'l1-canvas-all');
+  } },
+
+  /** 第 40 步：点一下 布尔值 的开关（真实点击），开关变成开着的样子 */
+  'l1-turbo-on': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolShot(page, 'l1-turbo-on', false);
+  } },
+  /** 第 41 步：出图前看一眼：Positive / Negative 的提示词、K采样器 的种子 42 和「固定值」，布尔值 开着 */
+  'l1-prompts-check': { fresh: true, viewport: VP_L1, async run(page) {
+    const r = await l1Canvas(page, l1Stage({ upTo: 'bool', bool: true }), 'L1', `{ save: ${N(33)}, ks: ${N(31)}, bool: ${N(L1_ID.bool)} }`);
+    const st = await rects(page, `JSON.stringify({ seed: P.widget(31, 'seed'), mode: P.widget(31, 'control_after_generate'), bool: P.widget(${L1_ID.bool}, 'value'), pos: String(P.widget(20, 'text')).slice(0, 20), neg: P.widget(21, 'text') })`);
+    const s = JSON.parse(st);
+    if (s.seed !== 42 || s.mode !== 'fixed' || s.bool !== true || !s.pos.startsWith('masterpiece') || s.neg !== L0_NEGATIVE) throw new Error('出图前的状态不对：' + st);
+    return shot(page, l1Clip(r), 'l1-prompts-check', [dotPin(r.bool, '①', await page.call('slotColor', '49-out-0'))]);
+  } },
+  /** 第 42–43 步：点「运行」真出图（Turbo：8 步），进度条出来时截一张；跑完把产物存成 l1-turbo-result，和参照逐字节比 */
+  'l1-running-turbo': { fresh: true, viewport: VP_L1, async run(page) {
+    return l1RunShot(page, 'l1-running-turbo', { bool: true }, { resultId: 'l1-turbo-result', ref: join(REFS_DIR, 'turbo.png') });
+  } },
+  /** 第 45 步：再点一下开关，关上 */
+  'l1-turbo-off': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolShot(page, 'l1-turbo-off', true);
+  } },
+  /** 第 46–47 步：关 Turbo 点「运行」（30 步），产物存成 l1-full-result */
+  'l1-running-full': { fresh: true, viewport: VP_L1, async run(page) {
+    return l1RunShot(page, 'l1-running-full', { bool: false }, { resultId: 'l1-full-result', ref: join(REFS_DIR, 'full.png'), minProgress: 0.45 });
+  } },
+
+  /** 第 49 步：搭完再开模板进子图，还是 17 个节点、五个组 */
+  'l1-subgraph-again': { fresh: true, viewport: VP_L1, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    await enterSubgraphByButton(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    const fitRect = await page.call('fit', { x: 76, y: 110, w: VP_L1[0] - 100, h: VP_L1[1] - 110 - 80 }, 40, 1, true, false);
+    await page.call('deselect');
+    await page.parkMouse(700, 1000);
+    await page.call('nextFrame');
+    const n = await page.evaluate(`app.extensionManager.workflow.activeSubgraph?._nodes.length`);
+    if (n !== 17) throw new Error(`子图里是 ${n} 个节点`);
+    return shot(page, innerClip(fitRect), 'l1-subgraph-again');
+  } },
+  /** 第 50 步：子图里 Settings (Full)、Settings (Turbo LoRA) 两组和三个 切换、布尔值，每个节点的值都标了出来 */
+  'l1-subgraph-settings': { fresh: true, viewport: VP_L1, before: installL0, after: removeL0, async run(page) {
+    await openL0FromSidebar(page);
+    await loadTemplateViaBrowser(page);
+    await enterSubgraphByButton(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    // 官方模板里这一带的图坐标：x 1240–1910、y 50–1010；scale 1 放进 1100 高的视口
+    await page.call('place', 0.98, [1240, 50], [160, 80]);
+    await page.call('deselect');
+    await page.parkMouse(2600, 1050);
+    await page.call('nextFrame');
+    // 子图里这一带的节点 id（官方模板 JSON）：Int (Steps) 79、Float (CFG) 86、Int (Steps) 81、Float (CFG) 88、LoRA 83、切换 84 / 85 / 87、布尔值 89
+    const r = await rects(page, `({ i30: P.nodeRect('79'), f4: P.nodeRect('86'), i8: P.nodeRect('81'), f1: P.nodeRect('88'), lora: P.nodeRect('83'), sw1: P.nodeRect('84'), sw2: P.nodeRect('85'), sw3: P.nodeRect('87'), bool: P.nodeRect('89'), vals: [P.widget('79', 'value'), P.widget('86', 'value'), P.widget('81', 'value'), P.widget('88', 'value'), P.widget('83', 'strength_model'), P.widget('83', 'lora_name'), P.widget('89', 'value')] })`);
+    if (Object.values(r).slice(0, 9).some((v) => v == null) || JSON.stringify(r.vals) !== JSON.stringify([30, 4, 8, 1, 1, TURBO_LORA, false])) throw new Error('子图里 Settings 两组的值不对：' + JSON.stringify(r.vals));
+    const clip = cropAround(union(r.i30, r.f4, r.i8, r.f1, r.lora, r.sw1, r.sw2, r.sw3, r.bool), { pad: 50, minW: 900, minH: 600 }, VP_L1);
+    return shot(page, clip, 'l1-subgraph-settings', [
+      pin(r.i30.x - 16, r.i30.y - 16, '①', C.green), pin(r.f4.x - 16, r.f4.y - 16, '②', C.green), pin(r.i8.x - 16, r.i8.y - 16, '③', C.green), pin(r.f1.x - 16, r.f1.y - 16, '④', C.green),
+      pin(r.lora.x - 16, r.lora.y - 16, '⑤', C.blue), pin(r.sw1.x - 16, r.sw1.y - 16, '⑥', C.amber), pin(r.sw2.x - 16, r.sw2.y - 16, '⑥', C.amber), pin(r.sw3.x - 16, r.sw3.y - 16, '⑥', C.amber),
+      pin(r.bool.x - 16, r.bool.y - 16, '⑦', C.pink),
+    ]);
+  } },
+
+  /** 第 51 步：练习前把 布尔值 的开关重新打开 */
+  'l1-turbo-on-practice': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolShot(page, 'l1-turbo-on-practice', false);
+  } },
+  /** 第 52 步：宽高比选 2:3 (Portrait Photo)、点「运行」：分辨率选择器 显示 832 × 1248，保存图像 里是一张竖图（两张近景左右拼）；
+   *  产物和 figures.py 出的 l1-ratio-2-3 逐字节比 */
+  'l1-ratio-2-3-result': { fresh: true, viewport: VP_L1, async run(page) {
+    return l1RunShot(page, 'l1-ratio-2-3-result', { bool: true, ratio: '2:3 (Portrait Photo)' }, {
+      resultId: null, progressId: null, ref: join(ROOT, 'figures-out', 'l1-ratio-2-3', 'l1-ratio-2-3_00001_.png'),
+      after: async () => {
+        await page.call('place', 0.9, [-400, 40], [160, 90]);
+        await page.call('cleanUi'); await page.call('deselect'); await page.call('nextFrame');
+        await page.parkMouse(1400, 1000);
+        const rs = await rects(page, `({ node: ${N(L1_ID.rs)}, text: document.querySelector('[data-node-id="${L1_ID.rs}"]')?.innerText.replace(/\\s+/g, ' '), preview: P.domRect('[data-node-id="${L1_ID.rs}"] [data-widget-name="preview"]') })`);
+        if (!rs.node || !rs.preview || !/832 × 1248/.test(rs.text)) throw new Error('宽高比 2:3 之后分辨率选择器没显示 832 × 1248：' + JSON.stringify(rs));
+        console.log(`\n  分辨率选择器：${rs.text}`);
+        const left = await shot(page, cropAround(rs.node, { pad: 70, minW: 520, minH: 600 }, VP_L1), 'l1-ratio-2-3-result', [{ kind: 'box', x: rs.preview.x - 2, y: rs.preview.y - 2, w: rs.preview.w + 4, h: rs.preview.h + 4, color: C.green }]);
+        const save = await rects(page, `{ node: ${N(33)} }`);
+        if (!save.node || save.node.h < 300) throw new Error('保存图像 里没有图：' + JSON.stringify(save));
+        const right = await shot(page, cropAround(save.node, { pad: 70, minW: 520, minH: 600 }, VP_L1), 'l1-ratio-2-3-result');
+        return stitchH([left, right], 24);
+      },
+    });
+  } },
+  /** 第 53、54 步：宽高比选回 1:1、模型强度 0.8 / 0.7 各出一张，产物存成 l1-lora-08 / l1-lora-07（和页尾 l1-lora-strength 的格子比个大概） */
+  'l1-lora-08': { fresh: true, viewport: VP_L1, async run(page) {
+    return l1RunShot(page, 'l1-lora-08', { bool: true, strength: 0.8 }, { resultId: 'l1-lora-08', composite: 'l1-lora-strength', cell: 1, progressId: null });
+  } },
+  'l1-lora-07': { fresh: true, viewport: VP_L1, async run(page) {
+    return l1RunShot(page, 'l1-lora-07', { bool: true, strength: 0.7 }, { resultId: 'l1-lora-07', composite: 'l1-lora-strength', cell: 2, progressId: null });
+  } },
+
+  /** 第 55、56 步：站点上的实验记录本：生成扫描（模型 / LoRA（强度）1.0, 0.8, 0.7），再加 2:3 那一行和今日基线 */
+  'l1-lab-log': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await openSite(page);
+    await labScan(page, 'model', '1.0, 0.8, 0.7');
+    return captureLab(page, 'l1-lab-log');
+  } },
+  'l1-lab-log-rows': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await openSite(page);
+    await labScan(page, 'model', '1.0, 0.8, 0.7');
+    await labFillRows(page, LAB_ROWS_L1);
+    return captureLab(page, 'l1-lab-log-rows');
+  } },
 };
 
 // ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
@@ -2243,6 +2816,8 @@ const SITE = process.env.SITE_URL_LOCAL || 'http://127.0.0.1:4322';
 const LAB_URL = `${SITE}/anima-course/tools/lab-log/`;
 /** 打开站点上的实验记录本，注入辅助函数，等 React 挂载好；开发模式的工具条藏掉。记录只存在这个临时配置目录的 localStorage 里 */
 async function openSite(page) {
+  // 上一张真出图的标签页算已修改，不关掉的话导航到站点会被 beforeunload 挡住（和 compose 一样先关）
+  await closeWorkflowTabs(page);
   const loaded = page.waitForEvent('Page.loadEventFired', 30000).catch(() => null);
   await page.navigate(LAB_URL);
   await loaded;
@@ -2259,30 +2834,39 @@ async function openSite(page) {
   await page.evaluate(`(() => { document.querySelector('astro-dev-toolbar')?.remove(); const P = ${pageSource()}; window.__shot = P; return true; })()`);
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 }
-/** 第 44 步：变量选 seed、取值填 11, 88, 23、点「生成扫描」 */
-async function labScan(page) {
-  // 下拉默认在 cfg；选项顺序是 模型 / 提示词 / seed / …，往上按 3 次到 seed
+/** 「生成扫描」：变量用上下方向键选到 variable（下拉默认在 cfg；选项顺序是 模型 / 提示词 / seed / 分辨率 / steps / cfg / …），取值填 values，点「生成扫描」 */
+async function labScan(page, variable = 'seed', values = '11, 88, 23') {
   await page.evaluate(`document.querySelector('.lab-scan select').focus(); true`);
-  for (let i = 0; i < 3; i++) { await page.key('ArrowUp'); await sleep(150); }
-  let variable = await page.evaluate(`document.querySelector('.lab-scan select').value`);
-  if (variable !== 'seed') {
-    await page.evaluate(`(() => { const s = document.querySelector('.lab-scan select'); s.value = 'seed'; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
-    await sleep(200);
-    variable = await page.evaluate(`document.querySelector('.lab-scan select').value`);
+  const value = () => page.evaluate(`document.querySelector('.lab-scan select').value`);
+  const at = (v) => VARIABLE_KEYS.indexOf(v);
+  let variable0 = await value();
+  for (let i = 0; i < 9 && variable0 !== variable; i++) {
+    await page.key(at(variable) < at(variable0) ? 'ArrowUp' : 'ArrowDown');
+    await sleep(150);
+    variable0 = await value();
   }
-  if (variable !== 'seed') throw new Error(`变量没选到 seed：${variable}`);
+  if (variable0 !== variable) {
+    await page.evaluate(`(() => { const s = document.querySelector('.lab-scan select'); s.value = ${JSON.stringify(variable)}; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+    await sleep(200);
+    variable0 = await value();
+  }
+  if (variable0 !== variable) throw new Error(`变量没选到 ${variable}：${variable0}`);
   const ta = await rects(page, `{ ta: P.domRect('.lab-scan textarea') }`);
   await page.click(ta.ta.x + 30, ta.ta.y + 20);
-  await page.insertText('11, 88, 23');
+  await page.insertText(values);
   await sleep(300);
   const btn = await rects(page, `{ btn: P.center(P.byText(/^生成扫描/, document.querySelector('.lab-scan'), 'button')) }`);
   if (!btn.btn) throw new Error('没找到「生成扫描」按钮');
   await page.click(btn.btn.x, btn.btn.y);
   await sleep(900);
   const rows = await page.evaluate(`document.querySelectorAll('.lab-table tbody tr').length`);
-  if (rows !== 3) throw new Error(`生成扫描后表里是 ${rows} 行，不是 3 行`);
+  if (rows !== values.split(',').length) throw new Error(`生成扫描后表里是 ${rows} 行，不是 ${values.split(',').length} 行`);
   await page.parkMouse(1000, 12);
 }
+/** 实验记录本里变量列的 aria-label（lib/lab-log.ts 的 COLUMNS） */
+/** 「生成扫描」变量下拉的选项顺序（lib/lab-log.ts 的 VARIABLE_KEYS：COLUMNS 里 variable 为真的那几列） */
+const VARIABLE_KEYS = ['model', 'prompt', 'seed', 'resolution', 'steps', 'cfg', 'sampler', 'denoise', 'other'];
+const LAB_VARIABLE_LABEL = { model: '模型 / LoRA（强度）', prompt: '提示词（摘要）', seed: 'seed', resolution: '分辨率', steps: 'steps', cfg: 'cfg', sampler: '采样器 / 调度器', denoise: 'denoise', other: '其它变量' };
 /** 把一个输入框的内容替换成 text：聚焦并全选（相当于点进去全选），再用 CDP 输入；写完读回核对，不对就重试 */
 async function typeInto(page, sel, text) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -2297,7 +2881,7 @@ async function typeInto(page, sel, text) {
   }
   throw new Error(`${sel} 写不进「${text}」`);
 }
-/** 第 45 步：「+ 新实验」加一行，四行的 目的 / 结论 / 文件名 手写，第四行 seed 42、提示词“模板 B”，再点「+ 今日基线」。
+/** 「+ 新实验」加一行，四行的 目的 / 结论 / 文件名 手写（rows 里带别的变量列的也填），再点「+ 今日基线」。
  *  结论要写得下输入框的宽度（页面上那一栏不宽） */
 const LAB_ROWS = [
   { purpose: '种子对构图的影响', result: '换了构图：人偏左', file: 'Anima/L0' },
@@ -2305,7 +2889,7 @@ const LAB_ROWS = [
   { purpose: '种子对构图的影响', result: '换了构图：侧面半身', file: 'Anima/L0' },
   { purpose: '模板 A 和模板 B 的差别', result: '更像动画截图，光更暖', file: 'Anima/L0', seed: '42', prompt: '模板 B' },
 ];
-async function labFillRows(page) {
+async function labFillRows(page, rows = LAB_ROWS, { baseline = true } = {}) {
   const clickToolbar = async (re) => {
     const b = await rects(page, `{ btn: P.center(P.byText(${re}, document.querySelector('.lint-toolbar'), 'button')) }`);
     if (!b.btn) throw new Error(`工具条上没找到 ${re}`);
@@ -2313,18 +2897,17 @@ async function labFillRows(page) {
     await sleep(500);
   };
   await clickToolbar('/^\\+ 新实验$/');
-  for (const [i, row] of LAB_ROWS.entries()) {
+  for (const [i, row] of rows.entries()) {
     const tr = `.lab-table tbody tr:nth-child(${i + 1})`;
     await typeInto(page, `${tr} input[aria-label="目的"]`, row.purpose);
     await typeInto(page, `${tr} input[aria-label="结论（好 / 坏 / 为什么）"]`, row.result);
     await typeInto(page, `${tr} input[aria-label="文件名或目录"]`, row.file);
-    if (row.seed) await typeInto(page, `${tr} input[aria-label="seed"]`, row.seed);
-    if (row.prompt) await typeInto(page, `${tr} input[aria-label="提示词（摘要）"]`, row.prompt);
+    for (const [k, v] of Object.entries(row)) if (LAB_VARIABLE_LABEL[k]) await typeInto(page, `${tr} input[aria-label="${LAB_VARIABLE_LABEL[k]}"]`, v);
   }
-  await clickToolbar('/^\\+ 今日基线$/');
+  if (baseline) await clickToolbar('/^\\+ 今日基线$/');
   await sleep(500);
   const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 40)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' ') })`);
-  if (st.rows !== 4 || st.baselines !== 1 || st.findings.length) throw new Error('四行加一条基线后的状态不对：' + JSON.stringify(st));
+  if (st.rows !== rows.length || st.baselines !== (baseline ? 1 : 0) || st.findings.length) throw new Error(`${rows.length} 行加今日基线后的状态不对：` + JSON.stringify(st));
   console.log(`\n  检查结果：${st.text}`);
 }
 /** 截实验记录本组件。记录表比页面容器（78rem）宽，页面里靠 .table-wrap 横向滚动；为了一次看全，截图时把容器放开到表格的实际宽度（caption 里要说明） */
@@ -2389,6 +2972,11 @@ const TPL_PROMPT = 'Anime monochrome cyberpunk front portrait, male figure, slee
 const MISSING_FILES = [['UNETLoader', 'unet_name', 'anima-base-v1.0.safetensors'], ['CLIPLoader', 'clip_name', 'qwen_3_06b_base.safetensors'], ['VAELoader', 'vae_name', 'qwen_image_vae.safetensors'], ['LoraLoaderModelOnly', 'lora_name', 'anima-turbo-lora-v0.2.safetensors']];
 /** 视口里画布的区域：左侧栏 56 宽、标签栏 44 高之外，连同 Run 栏和右上角 */
 const wholeCanvasClip = (vw, vh) => ({ x: 56, y: 44, width: vw - 56, height: vh - 44 });
+/** 整幅画布的裁剪框（收紧版）：从左侧栏右缘 / 标签栏下缘起，到 P.fit 返回的节点包围盒再留 50（模板的四样东西、子图内部的 17 个节点都用它，底下不留一大块空画布） */
+const innerClip = (fit, [vw, vh] = VP_L1) => {
+  const x = Math.max(56, Math.floor(fit.x - 40));
+  return { x, y: 44, width: Math.min(vw - x, Math.ceil(fit.w + 80)), height: clamp(Math.ceil(fit.y + fit.h + 50) - 44, 300, vh - 44) };
+};
 /** 子图近景的摆位：scale 1，子图左上角落在 (560, 150)；分辨率选择器 在它左下、保存图像 在右 */
 const SUB_ANCHOR = [[0, 130], [560, 150]];
 /** 两个官方仓库：模型卡（三个模型文件在 split_files 下的三个子文件夹里）和 LoRA 仓库（Turbo LoRA 在根目录；模型卡里没有 LoRA） */
@@ -2719,6 +3307,278 @@ async function dragPngBack(page, { winPath, name }) {
   return shot(page, null, 'setup-png-restored', [{ kind: 'box', x: r.tab.x - 4, y: -1, w: r.tab.w + 8, h: 40, color: C.green }]);
 }
 
+// ---------- 01-02 步骤图的辅助函数（上面的 l1-* 条目引用） ----------
+const l1Node = (s) => {
+  const input = ([name, type, label, widget]) => ({ localized_name: label, name, type, ...(widget ? { widget: { name: widget } } : {}), link: null });
+  const inputs = [];
+  if (s.switch) inputs.push(input(['on_false', '*', '为假时']), input(['on_true', '*', '为真时']), input(['switch', 'BOOLEAN', '切换', 'switch']));
+  for (const i of s.inputs || []) inputs.push(input(i));
+  if (s.toggle) inputs.push(input([...s.toggle, s.toggle[0]]));
+  return {
+    id: s.id, type: s.type, pos: [...s.pos], size: [...s.size], flags: {}, order: 0, mode: 0, inputs,
+    outputs: (s.switch ? [['output', '*', '输出']] : s.outputs || []).map(([name, type, label]) => ({ localized_name: label, name, type, links: [] })),
+    properties: { 'Node name for S&R': s.type }, widgets_values: [...s.widgets], ...(s.key === 'rs' ? { showAdvanced: true } : {}),
+  };
+};
+/** 让各节点的 inputs[].link / outputs[].links 和 links 数组对齐；切换 的端口类型跟着连线走 */
+function syncLinks(wf) {
+  for (const n of wf.nodes) {
+    for (const i of n.inputs || []) i.link = null;
+    for (const o of n.outputs || []) if (o.links) o.links = [];
+  }
+  const swType = Object.fromEntries(L1_NEW.filter((s) => s.switch).map((s) => [s.id, s.switch]));
+  for (const [id, o, os, t, ts, type] of wf.links) {
+    const a = wf.nodes.find((n) => n.id === o), b = wf.nodes.find((n) => n.id === t);
+    if (!a || !b) continue;
+    (a.outputs[os].links ||= []).push(id);
+    b.inputs[ts].link = id;
+    if (swType[a.id]) a.outputs[os].type = swType[a.id];
+    if (swType[b.id]) b.inputs[ts].type = type;
+  }
+}
+/** 01-02 的 L1 全图：L0 的 9 个 + 10 个新的。moved：K采样器 那三个挪过；rsAdvanced：分辨率选择器 点过「显示高级输入」；
+ *  bool：总开关的开合；strength：LoRA 的 模型强度；ratio：宽高比 */
+function l1All({ moved = true, rsAdvanced = true, rsMultiple = 16, bool = false, strength = 1, ratio = '1:1 (Square)', prefix = 'Anima/L1' } = {}) {
+  const wf = l0All({ prompts: PROMPTS.negative, prefix });
+  if (moved) for (const n of wf.nodes) if (n.type in L1_SHIFT) n.pos[0] += L1_SHIFT[n.type];
+  for (const s of L1_NEW) wf.nodes.push(l1Node(s));
+  const by = (key) => wf.nodes.find((n) => n.id === L1_ID[key]);
+  by('rs').widgets_values = [ratio, 1, rsMultiple];
+  if (!rsAdvanced) delete by('rs').showAdvanced;
+  by('lora').widgets_values = [TURBO_LORA, strength];
+  by('bool').widgets_values = [bool];
+  wf.links = [...wf.links, ...L1_LINKS.map((l) => [...l])];
+  return wf;
+}
+/** L1 在某一步的样子：upTo 是加到第几个新节点（L1_NEW 的 key，null 表示还没加），links 是已连的新连线（默认全连）；第 3 条旧线在 15 连上时自动去掉 */
+function l1Stage({ upTo = 'bool', links = L1_LINKS.map((l) => l[0]), ...opts } = {}) {
+  const at = upTo == null ? -1 : L1_NEW.findIndex((s) => s.key === upTo);
+  if (at < -1) throw new Error(`l1Stage：不认识 ${upTo}`);
+  const keep = [...L0_UP_TO.all, ...L1_NEW.slice(0, at + 1).map((s) => s.id)];
+  const drop = [...L1_LINKS.map((l) => l[0]).filter((id) => !links.includes(id)), ...(links.includes(15) ? [3] : [])];
+  const wf = pick(l1All(opts), keep, { dropLinks: drop });
+  syncLinks(wf);
+  return wf;
+}
+/** 整幅画布：2800 宽的视口，scale 0.9，固定锚点（各张之间节点不跳）。返回 { all: 全部节点在视口里的矩形, ...rectExpr 读到的 } */
+async function l1Canvas(page, wf, name, rectExpr, { scale = 0.9, anchor = L1_ANCHOR } = {}) {
+  await stage(page, wf, name);
+  await page.call('place', scale, ...anchor);
+  await page.call('nextFrame');
+  const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; return P.rectOf(b); })()`);
+  return { all, ...(rectExpr ? await rects(page, rectExpr) : {}) };
+}
+/** 整幅画布的裁剪框：从左侧栏右缘 / 标签栏下缘起，到最下面的节点再留 70（Run 栏完整入镜；高度至少到 700） */
+const l1Clip = (r) => ({ x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: VP_L1[0] - CANVAS_MIN.x, height: Math.min(VP_L1[1] - CANVAS_MIN.y, Math.max(700, r.all.y + r.all.h + 70) - CANVAS_MIN.y) });
+/** 几个节点的近景（没有标注的） */
+async function closeUpShot(page, id, wf, nodeIds, { anchor, pad = 100 } = {}) {
+  const { clip } = await closeUp(page, wf, 'L1', `({ ${nodeIds.map((n, i) => `n${i}: ${N(n)}`).join(', ')} })`, { anchor, pad });
+  return shot(page, clip, id);
+}
+/** 点一下 布尔值 的开关（真实点击）：from 是点之前的状态 */
+async function toggleBoolShot(page, id, from) {
+  const wf = l1Stage({ upTo: 'bool', bool: from });
+  const { r } = await closeUp(page, wf, 'L1', `({ node: ${N(L1_ID.bool)}, sw: P.domRect('[data-node-id="${L1_ID.bool}"] button[role=switch]') })`, { anchor: [[820, 600], [300, 300]] });
+  if (!r.sw) throw new Error('布尔值 节点上没有开关');
+  await page.click(r.sw.x + r.sw.w / 2, r.sw.y + r.sw.h / 2);
+  await sleep(600);
+  const after = await rects(page, `({ value: P.widget(${L1_ID.bool}, 'value'), state: document.querySelector('[data-node-id="${L1_ID.bool}"] button[role=switch]')?.getAttribute('data-state'), sw: P.domRect('[data-node-id="${L1_ID.bool}"] button[role=switch]') })`);
+  if (after.value !== !from || after.state !== (from ? 'unchecked' : 'checked')) throw new Error('点开关后状态不对：' + JSON.stringify(after));
+  const left = await settle(page, r.node.x - 200, r.node.y + 260);
+  if (left.length) throw new Error('鼠标挪开后还有弹层：' + JSON.stringify(left));
+  const clip = cropAround(r.node, { pad: 120, minW: 900, minH: 600 }, VP);
+  return shot(page, clip, id, [{ kind: 'box', x: after.sw.x - 3, y: after.sw.y - 3, w: after.sw.w + 6, h: after.sw.h + 6, color: C.green }, pinBeside(after.sw, '①', C.green, 'right')]);
+}
+/** Turbo / Full 两张参照：figures-out/l1-turbo-vs-full 的 .api.json 去掉标签和拼图，两路各接一个 保存图像 跑一次。产物前缀 Anima_course/t10-ref，拷回来就删 */
+async function ensureTurboFullRefs() {
+  if (existsSync(join(REFS_DIR, 'turbo.png')) && existsSync(join(REFS_DIR, 'full.png'))) return;
+  mkdirSync(REFS_DIR, { recursive: true });
+  await assertQueueEmpty();
+  const api = JSON.parse(readFileSync(join(ROOT, 'figures-out', 'l1-turbo-vs-full', 'l1-turbo-vs-full.api.json'), 'utf8'));
+  const keep = Object.fromEntries(Object.entries(api).filter(([k]) => !['140', '141', '160', '170', '180'].includes(k)));
+  keep['180'] = { class_type: 'SaveImage', inputs: { images: ['101', 0], filename_prefix: 'Anima_course/t10-ref/turbo' } };
+  keep['181'] = { class_type: 'SaveImage', inputs: { images: ['103', 0], filename_prefix: 'Anima_course/t10-ref/full' } };
+  const before = await historyIds();
+  process.stdout.write('\n  出 Turbo / Full 两张参照（约 40 秒）… ');
+  const res = await fetch(`${COMFY}/prompt`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: keep }) });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`参照 POST /prompt → HTTP ${res.status}：${text.slice(0, 300)}`);
+  lastPage = null;
+  const entry = await waitHistory(before, 8 * 60 * 1000);
+  const files = outputFiles(entry);
+  for (const f of files) {
+    const name = /^turbo/.test(f.filename) ? 'turbo.png' : 'full.png';
+    copyFileSync(join(OUTPUT_DIR, ...f.subfolder.replace(/\\/g, '/').split('/'), f.filename), join(REFS_DIR, name));
+  }
+  rmSync(join(OUTPUT_DIR, 'Anima_course', 't10-ref'), { recursive: true, force: true });
+  console.log(`${files.map((f) => f.filename).join(', ')} → ${REFS_DIR}`);
+}
+/** 一张 PNG 缩到 512×512 之后和页尾拼图（l1-turbo-vs-full / l1-lora-strength，格子 512）的某一格比平均差：只做粗核，逐字节比要走 ref */
+async function compositeDiff(png, compositeId, cell) {
+  try {
+    const { default: sharp } = await import('sharp');
+    const cellBuf = await sharp(join(ROOT, 'figures-out', compositeId, readdirSync(join(ROOT, 'figures-out', compositeId)).find((n) => n.endsWith('.png'))))
+      .extract({ left: cell * 516, top: 0, width: 512, height: 512 }).raw().toBuffer({ resolveWithObject: true });
+    const mine = await sharp(png).resize(512, 512, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+    if (mine.info.channels !== cellBuf.info.channels) return 'channels';
+    let sum = 0, n = 0;
+    for (let y = 40; y < 512; y++) for (let x = 0; x < 512; x++) for (let c = 0; c < 3; c++) { const i = (y * 512 + x) * mine.info.channels + c; sum += Math.abs(mine.data[i] - cellBuf.data[i]); n++; }
+    return +(sum / n).toFixed(2);
+  } catch (e) { return `没比成：${e.message}`; }
+}
+/** 这一轮真出图的产物（output/Anima/L1_0000N_.png），每张拍完就删；主流程最后列一遍 */
+const l1Products = [];
+/** 真出图：摆好 L1（values 传给 l1Stage），点 Run 栏「运行」，进度条出来时截一张（progressId 为假时不截），跑完把产物读进来当 resultId（resultId 为假时不存），
+ *  和参照逐字节比（ref；Turbo / Full 的参照缺了现出），或和页尾拼图的格子粗核（composite / cell），再调 after（在画布上补截一张，比如 2:3 那张的界面），
+ *  最后删掉产物。产物是 output/Anima/L1_0000N_.png */
+async function l1RunShot(page, id, values, { resultId = id, ref = null, composite = null, cell = 0, progressId = id, minProgress = 0.4, after = null } = {}) {
+  await assertQueueEmpty();
+  if (ref && ref.startsWith(REFS_DIR)) await ensureTurboFullRefs();
+  await stage(page, l1Stage({ upTo: 'bool', ...values }), 'L1');
+  await page.call('place', 0.9, ...L1_ANCHOR);
+  await page.call('nextFrame');
+  await settle(page, 1400, 1000);
+  await page.evaluate(`(() => { window.__shotProgress = 0; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); }); return true; })()`);
+  const run = await clickRun(page);
+  lastPage = page;
+  let png = null;
+  if (progressId) {
+    await waitProgress(page, minProgress);
+    await assertOneActiveTask(page);
+    // 一开跑任务队列浮层又会挂出来（01-01 的 l0-running 也是等它出来再藏），截之前再藏一次
+    await hideOverlays(page, 1500);
+    await page.call('nextFrame');
+    const st = await rects(page, `{ run: P.domRect('button[data-testid=queue-button]'), cancel: P.rect(document.querySelector('button[aria-label="取消当前任务"]')), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), ks: ${N(31)} }`);
+    png = await shot(page, cropAround(union(st.run, st.cancel, st.counter, st.ks), { pad: 90, minW: 900, minH: 600 }, VP_L1), progressId);
+  }
+  const entry = await waitHistory(run.before, 8 * 60 * 1000);
+  const files = outputFiles(entry);
+  const file = files[0];
+  console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
+  if (!/^L1_\d+_\.png$/.test(file.filename) || file.subfolder.replace(/\\/g, '/') !== 'Anima') throw new Error(`产物不在 output/Anima/L1_0000N_.png：${file.subfolder}/${file.filename}`);
+  const local = join(OUTPUT_DIR, ...file.subfolder.replace(/\\/g, '/').split('/'), file.filename);
+  let compare = null;
+  if (ref) {
+    compare = samePixels(ref, local);
+    if (compare !== true) throw new Error(`${id} 的产物和参照 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${compare}）`);
+    console.log(`\n  与参照 ${ref.replace(ROOT + '/', '')} 逐字节相同`);
+  } else if (composite) {
+    compare = await compositeDiff(local, composite, cell);
+    console.log(`\n  和页尾 ${composite} 第 ${cell + 1} 格缩到 512 后的平均差：${compare}`);
+  }
+  if (after) png = await after({ local, file });
+  const out = after || !resultId ? null : readFileSync(local);
+  rmSync(local);
+  l1Products.push(`${file.subfolder}/${file.filename}`);
+  return { png, extra: resultId && !after && resultId !== progressId ? { [resultId]: out } : {}, compare };
+}
+/** 几张 PNG 左右拼成一张（各自按原尺寸，中间留 gap 像素，底色和画布一样） */
+async function stitchH(bufs, gap = 24) {
+  const { default: sharp } = await import('sharp');
+  const metas = await Promise.all(bufs.map((b) => sharp(b).metadata()));
+  const h = Math.max(...metas.map((m) => m.height)), w = metas.reduce((a, m) => a + m.width, 0) + gap * (bufs.length - 1);
+  let x = 0;
+  const composite = bufs.map((b, i) => { const c = { input: b, left: x, top: Math.round((h - metas[i].height) / 2) }; x += metas[i].width + gap; return c; });
+  return sharp({ create: { width: w, height: h, channels: 3, background: '#141414' } }).composite(composite).png().toBuffer();
+}
+
+// ---- 走真实路径的几张用到的：侧栏「工作流」、标签页右键菜单、进子图、面包屑、关标签页 ----
+/** 打开侧栏「工作流」面板（开着就不点） */
+async function openWorkflowPanel(page) {
+  if (await page.evaluate(`!!document.querySelector('[data-testid=workflows-sidebar] li[role=treeitem]')`)) return;
+  const b = await rects(page, `{ btn: P.center(${JSON.stringify(SIDE_WORKFLOWS)}) }`);
+  if (!b.btn) throw new Error('侧栏没找到「工作流」按钮');
+  await page.click(b.btn.x, b.btn.y);
+  const t0 = Date.now();
+  while (!(await page.evaluate(`!!document.querySelector('[data-testid=workflows-sidebar] li[role=treeitem]')`, { timeoutMs: 8000 }).catch(() => false))) {
+    if (Date.now() - t0 > 8000) throw new Error('侧栏「工作流」面板 8 秒没出现');
+    await sleep(200);
+  }
+  await page.parkMouse(700, 900);
+}
+/** 点面板列表里的一个工作流，等它成为当前标签页 */
+async function clickWorkflowRow(page, name, nodes = 9) {
+  const row = await rects(page, `{ row: P.workflowRow(${JSON.stringify(name)}) }`);
+  if (!row.row) throw new Error(`侧栏「工作流」列表里没有 ${name}`);
+  await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+  const t0 = Date.now();
+  let st;
+  while (Date.now() - t0 < 15000) {
+    st = await page.evaluate(`JSON.stringify({ path: app.extensionManager.workflow.activeWorkflow?.path || '', nodes: app.graph._nodes.length })`).then(JSON.parse);
+    if (st.path.endsWith(`/${name}.json`) && st.nodes === nodes) break;
+    await sleep(300);
+  }
+  if (!st?.path.endsWith(`/${name}.json`)) throw new Error(`点列表里的 ${name} 后没打开它：${JSON.stringify(st)}`);
+  await sleep(800);
+  return st;
+}
+/** 像学习者一样从侧栏「工作流」打开上一课存的 L0，再收起面板 */
+async function openL0FromSidebar(page) {
+  await hideOverlays(page);
+  await page.call('rightPanel', false);
+  await openWorkflowPanel(page);
+  await clickWorkflowRow(page, 'L0');
+  const x = await rects(page, `{ x: P.center('[data-testid=workflows-sidebar] [data-testid=sidebar-close-button]') }`);
+  if (x.x) { await page.click(x.x.x, x.x.y); await sleep(500); }
+  await page.parkMouse(800, 700);
+}
+/** 在标签页上点右键，等菜单出来。返回标签页、菜单、「另存为」那一项的矩形 */
+async function openTabMenu(page, name) {
+  const tab = await rects(page, `{ tab: P.tabRect(${JSON.stringify(name)}) }`);
+  if (!tab.tab) throw new Error(`顶栏没有叫 ${name} 的标签页`);
+  await page.rightClick(tab.tab.x + tab.tab.w / 2, tab.tab.y + tab.tab.h / 2);
+  const menu = await page.call('waitOverlay', '^\\[role=menu\\].*另存为', 5000);
+  if (!menu) throw new Error(`在 ${name} 标签页上点右键后没有菜单：` + JSON.stringify(await page.call('overlays')));
+  const item = await rects(page, `(() => { const m = document.querySelector('[role=menu]'); const els = [...m.querySelectorAll('[role=menuitem], button, div, span')].filter((e) => (e.innerText || '').trim() === '另存为' && e.getBoundingClientRect().height > 12 && e.getBoundingClientRect().height < 40); const el = els.sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0]; return { item: P.rect(el) }; })()`);
+  if (!item.item) throw new Error('菜单里没有「另存为」');
+  return { tab: tab.tab, menu: menu.rect, item: item.item };
+}
+/** 点菜单里文字匹配正则（传源码串）的那一项，等菜单收起 */
+async function clickMenuItem(page, source) {
+  const item = await rects(page, `(() => { const m = document.querySelector('[role=menu]'); const re = new RegExp(${JSON.stringify(source)}); const els = [...m.querySelectorAll('[role=menuitem], button, div, span')].filter((e) => re.test((e.innerText || '').trim()) && e.getBoundingClientRect().height > 12 && e.getBoundingClientRect().height < 40); const el = els.sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0]; return el ? P.rect(el) : null; })()`);
+  if (!item) throw new Error(`菜单里没有 /${source}/`);
+  await page.click(item.x + item.w / 2, item.y + item.h / 2);
+  await sleep(600);
+}
+/** 点标签页右边的 ×，等「保存更改？」对话框出来（载入时自动适配视图就算改过，所以模板那张标签页一定会问）。返回对话框和「仍然关闭」的矩形 */
+async function closeTabForDialog(page, name) {
+  const b = await rects(page, `(() => { const t = [...document.querySelectorAll('[data-testid=workflow-tab]')].find((t) => (t.innerText || '').trim().startsWith(${JSON.stringify(name)})); const b = t?.querySelector('[data-testid=close-workflow-button]')?.getBoundingClientRect(); return b ? { x: b.left, y: b.top, w: b.width, h: b.height } : null; })()`);
+  if (!b) throw new Error(`顶栏没有 ${name} 标签页的 ×`);
+  await page.click(b.x + b.w / 2, b.y + b.h / 2);
+  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存更改', 5000);
+  if (!dlg) throw new Error(`关 ${name} 标签页时没有「保存更改？」对话框：` + JSON.stringify(await page.call('overlays')));
+  const keep = await rects(page, `(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find((b) => /^仍然关闭$/.test((b.innerText || '').trim())); return b ? P.rect(b) : null; })()`);
+  if (!keep) throw new Error('对话框里没有「仍然关闭」');
+  return { dlg: dlg.rect, keep };
+}
+/** 点子图节点最底下一栏的「进入子图」（双击进不去：双击标题是改名，双击里面的文本框是选字） */
+async function enterSubgraphByButton(page) {
+  const b = await rects(page, `(() => { const b = [...document.querySelectorAll('[data-node-id="${SUB}"] button')].find((b) => /进入子图/.test(b.innerText || '')); return b ? P.center(b) : null; })()`);
+  if (!b) throw new Error('子图节点底部没有「进入子图」');
+  await page.click(b.x, b.y);
+  const t0 = Date.now();
+  while (!(await page.evaluate(`app.extensionManager.workflow.isSubgraphActive`))) { if (Date.now() - t0 > 8000) throw new Error('点「进入子图」8 秒后还在外层'); await sleep(200); }
+  await sleep(1000);
+  await page.parkMouse(2600, 1050);
+}
+/** 点面包屑的第一段（标签页名 image_anima_base_v1）回到外层 */
+async function clickBreadcrumbRoot(page) {
+  const b = await rects(page, `{ b: P.center('[data-testid=subgraph-breadcrumb-item-root]') }`);
+  if (!b.b) throw new Error('顶栏没有面包屑');
+  await page.click(b.b.x, b.b.y);
+  const t0 = Date.now();
+  while (await page.evaluate(`app.extensionManager.workflow.isSubgraphActive`)) { if (Date.now() - t0 > 8000) throw new Error('点面包屑 8 秒后还在子图里'); await sleep(200); }
+  await sleep(800);
+  await page.parkMouse(800, 700);
+}
+/** 01-02 的实验记录本：生成扫描的变量选 模型 / LoRA（强度）、取值 1.0, 0.8, 0.7，再加 2:3 那一行和今日基线 */
+const LAB_ROWS_L1 = [
+  { purpose: 'Turbo LoRA 强度', result: '1.0：细节最干净', file: 'Anima/L1' },
+  { purpose: 'Turbo LoRA 强度', result: '0.8：线条略松，颜色微暖', file: 'Anima/L1' },
+  { purpose: 'Turbo LoRA 强度', result: '0.7：画面更花，速度一样', file: 'Anima/L1' },
+  { purpose: '2:3 竖图的构图', result: '改成竖构图，人物占满', file: 'Anima/L1', resolution: '832×1248', model: 'Turbo 1.0' },
+];
+
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
@@ -2767,7 +3627,7 @@ async function shoot(id, page) {
     const out = await FIGURES[id].run(page);
     const files = Buffer.isBuffer(out) ? { [id]: out } : { [id]: out.png, ...out.extra };
     for (const [name, png] of Object.entries(files)) writeFileSync(join(OUT, `${name}.png`), png);
-    manifest.figures[id] = { viewport: FIGURES[id].viewport, bytes: files[id].length, seconds: +((Date.now() - t0) / 1000).toFixed(1), ...(Buffer.isBuffer(out) ? {} : { extra: Object.keys(out.extra || {}) }), ...(out?.same == null ? {} : { matchesSetupFirst: out.same }) };
+    manifest.figures[id] = { viewport: FIGURES[id].viewport, bytes: files[id].length, seconds: +((Date.now() - t0) / 1000).toFixed(1), ...(Buffer.isBuffer(out) ? {} : { extra: Object.keys(out.extra || {}) }), ...(out?.same == null ? {} : { matchesSetupFirst: out.same }), ...(out?.compare == null ? {} : { compare: out.compare }) };
     console.log(`✅ ${(files[id].length / 1024).toFixed(0)} KB，${((Date.now() - t0) / 1000).toFixed(1)} s${Buffer.isBuffer(out) ? '' : `，另存 ${Object.keys(out.extra || {}).join(', ') || '无'}`}`);
   } catch (e) {
     console.log(`❌ ${e.message}`);
@@ -2845,6 +3705,7 @@ const serverAfter = await snapshotServer();
 const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
 if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
 else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
+if (l1Products.length) console.log(`真出图的产物（都已删）：${[...new Set(l1Products)].join(', ')}`);
 const queueNow = await (await fetch(`${COMFY}/queue`)).json();
 if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

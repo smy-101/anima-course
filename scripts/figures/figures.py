@@ -695,6 +695,16 @@ def fig_l1():
         imgs.append(label(gb, dec, txt, 140 + i))
     save(gb, grid(gb, batch_all(gb, imgs, 160), 170, columns=3, cell=512), "Anima_course/l1-lora-strength", 180)
     emit("l1-lora-strength", [("", gb)], note="Turbo LoRA 强度 1.0 / 0.8 / 0.7，8 步 / CFG 1，同 seed")
+    # 01-02 练习的 2:3 对照：走 ResolutionSelector（2:3、1.00 MP、倍数 16，和课文里一样），算出 832 × 1248；Turbo 8 / 1、LoRA 1.0
+    g3 = Graph(); m3, c3, v3 = loaders(g3)
+    l3 = _lora(g3, m3, TURBO_LORA, 1.0, 15)
+    res = g3.add("ResolutionSelector", {"aspect_ratio": "2:3 (Portrait Photo)", "megapixels": 1.0, "multiple": 16}, nid=35)
+    lat = g3.add("EmptyLatentImage", {"width": g3.out(res, 0), "height": g3.out(res, 1), "batch_size": 1}, nid=30)
+    p3, n3 = cond(g3, c3, TPL_A, NEG_TEMPLATE, 60)
+    ks3 = ksampler(g3, l3, p3, n3, lat, 100, seed=SEED, steps=8, cfg=1.0)
+    dec3 = g3.add("VAEDecode", {"samples": g3.out(ks3), "vae": g3.out(v3)}, nid=101)
+    save(g3, dec3, "Anima_course/l1-ratio-2-3", 180)
+    emit("l1-ratio-2-3", [("", g3)], note="宽高比 2:3 (Portrait Photo)、百万像素 1.00、倍数 16 → 832 × 1248；种子 42、模板 A、Turbo LoRA 1.0、8 步 / cfg 1")
 
 
 # --------------------------------------------------------------------- 03-01 / 03-02 两段出图与 LoRA 强度

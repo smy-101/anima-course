@@ -30,7 +30,6 @@ const MAP = {
   'setup-missing': { lesson: '00-01-setup', dir: 'screens', pattern: /^setup-missing\.png$/, edge: 3200 },
   'l0-pipeline': { lesson: '01-01-l0-minimal', dir: 'screens', pattern: /^l0-pipeline\.png$/, edge: 3200 },
   'l1-wiring': { lesson: '01-02-l1-controllable', dir: 'screens', pattern: /^l1-wiring\.png$/, edge: 3200 },
-  'l1-subgraph-compare': { lesson: '01-02-l1-controllable', dir: 'screens', pattern: /^l1-subgraph-compare\.png$/, edge: 3200 },
   'review-subgraph': { lesson: '03-03-review-blueprint', dir: 'screens', pattern: /^review-subgraph\.png$/, edge: 3200 },
   'review-library': { lesson: '03-03-review-blueprint', dir: 'screens', pattern: /^review-library\.png$/, edge: 3200 },
   'l8-filenames': { lesson: '05-03-l8-compare-loop', dir: 'screens', pattern: /^l8-filenames\.png$/, edge: 3200 },
@@ -53,6 +52,27 @@ const MAP = {
     'setup-download-files', 'setup-model-dirs', 'setup-models-found', 'setup-prompt-example', 'setup-seed-menu', 'setup-seed-fixed',
     'setup-resolution', 'setup-running', 'setup-output-folder', 'setup-png-restored',
   ].map((id) => [id, { lesson: '00-01-setup', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
+
+  // 01-02 的步骤图（screenshots.mjs 里的 l1-*：官方模板与子图内部、侧栏「工作流」、标签页右键「另存为」、L1 各步的近景与整幅画布、
+  // Turbo / Full / 2:3 / 强度 0.8 / 0.7 五张真出图、实验记录本两张）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l1-template-loaded', 'l1-subgraph-inside', 'l1-subgraph-l0-nodes', 'l1-back-outer',
+    'l1-close-dialog', 'l1-tab-closed', 'l1-open-l0', 'l1-save-as-menu',
+    'l1-save-dialog-l0', 'l1-tab-l1', 'l1-filename-prefix', 'l1-select-sampler',
+    'l1-canvas-room', 'l1-resolution-added', 'l1-resolution-multiple', 'l1-width-dragging',
+    'l1-width-input', 'l1-height-input', 'l1-canvas-resolution', 'l1-lora-added',
+    'l1-switch-added', 'l1-link-model-false', 'l1-link-model-lora', 'l1-link-lora-true',
+    'l1-link-switch-model', 'l1-canvas-model-switch', 'l1-int-30', 'l1-int-8',
+    'l1-float-4', 'l1-float-1', 'l1-switch-int-added', 'l1-switch-float-added',
+    'l1-link-30-false', 'l1-link-8-true', 'l1-link-switch-steps', 'l1-link-4-false',
+    'l1-link-1-true', 'l1-link-switch-cfg', 'l1-canvas-steps-cfg', 'l1-bool-added',
+    'l1-link-bool-1', 'l1-link-bool-2', 'l1-link-bool-3', 'l1-canvas-all',
+    'l1-turbo-on', 'l1-prompts-check', 'l1-running-turbo', 'l1-turbo-result',
+    'l1-turbo-off', 'l1-running-full', 'l1-full-result', 'l1-subgraph-again',
+    'l1-subgraph-settings', 'l1-turbo-on-practice', 'l1-ratio-2-3-result', 'l1-lora-08',
+    'l1-lora-07', 'l1-lab-log', 'l1-lab-log-rows',
+  ].map((id) => [id, { lesson: '01-02-l1-controllable', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   'l0-seed-a': { lesson: '01-01-l0-minimal', dir: 'l0-seed-a', pattern: /^l0-seed-a_.*\.png$/ },
   'l0-seed-b': { lesson: '01-01-l0-minimal', dir: 'l0-seed-b', pattern: /^l0-seed-b_.*\.png$/ },
@@ -104,6 +124,7 @@ const MAP = {
   // ---- B 类：需要额外模型（figures.py 的 l1 / l3b / l4b / l5 / l6b / l7b / l8b 组）
   'l1-turbo-vs-full': { lesson: '01-02-l1-controllable', dir: 'l1-turbo-vs-full', pattern: /^l1-turbo-vs-full_.*\.png$/ },
   'l1-lora-strength': { lesson: '01-02-l1-controllable', dir: 'l1-lora-strength', pattern: /^l1-lora-strength_.*\.png$/ },
+  'l1-ratio-2-3': { lesson: '01-02-l1-controllable', dir: 'l1-ratio-2-3', pattern: /^l1-ratio-2-3_.*\.png$/ },
   'l3-turbo-draft': { lesson: '03-01-l3-img2img', dir: 'l3b-two-stage', pattern: /^l3b-turbo-draft_.*\.png$/ },
   'l3-aesthetic-final': { lesson: '03-01-l3-img2img', dir: 'l3b-two-stage', pattern: /^l3b-aesthetic-final_.*\.png$/ },
   'l3-latent-refine': { lesson: '03-01-l3-img2img', dir: 'l3b-two-stage', pattern: /^l3b-latent-refine_.*\.png$/ },
