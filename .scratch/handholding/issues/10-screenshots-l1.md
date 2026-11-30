@@ -21,7 +21,7 @@
 
 **Blocked by:** 09
 
-**Status:** needs-triage（2026-11-29 草稿；09 结票后转 ready-for-agent）
+**Status:** ready-for-agent（09 已于 2026-11-30 结票。09 的 Comments 里：「与票面的出入」定了几张现有图的去向，「留给 10 核的界面事实」逐条核，第 7 步 `Ctrl+S` 弹不弹对话框那条最要紧、先核）
 
 - [ ] `npm run check:site` 的待补图清单里没有 `01-02`；近景点开能读清界面上的字
 - [ ] 走真实路径的几张（打开 L0、另存 L1、进子图、退出来、开关）拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致
