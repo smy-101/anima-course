@@ -62,6 +62,17 @@
  * l1-turbo-vs-full 的 .api.json 两路各接一个 保存图像 现出，落在 figures-out/t10-refs/），2:3 那张和 figures.py 的 l1-ratio-2-3 比，拍完删产物。
  * 实验记录本两张照 01-01 的办法（labScan 的变量选「模型 / LoRA（强度）」）。
  *
+ * 02-01 的步骤图（l2-*，2026-12-01）：起点是学习者照 01-02 存的 L1（l2-stage.mjs 的 L1_LEARNER），各步的工作流状态由 l2Stage / l2LabelStage 给；走真实路径的 16 张
+ * （侧栏「工作流」点 L1、右键「另存为」、拔线、接多条线、拖到控件上、Ctrl 点选、粘分支）用 CDP 真拖真按键；七张真出图走 Run 栏「运行」。
+ *
+ * 03-01 的步骤图（l3-*，2026-12-02）：起点同 02-01，各步的工作流状态由 l3-stage.mjs 的 l3Stage(step) 给。开跑前把 output/Anima/L0_00001_.png 复制到服务端 input/（l3-input-folder
+ * 按它列文件、核 sha256，拍完删）。走真实路径的：侧栏「工作流」点 L1、右键「另存为」L3（installL1L3 / removeL3 管学习者的 L1.json）、搜索框加 加载图像 和第二个 K采样器
+ * （addViaSearch：回车后节点贴着鼠标走，读它的 pos 再把鼠标挪过差值放下）、加载图像 的选图面板（点「已导入」、搜文件名、点缩略图）、「显示高级输入」、把 创建列表 拖到 降噪 上、
+ * 拔线（Esc 之后数字框回来）、六处顶掉（replaceLinkShot：拖到接着线的输入圆点上松手，核连线数不变、那条输入的来源换了）、拨 布尔值、UNet名称 下拉选 Aesthetic、
+ * 种子框改 11 / 42、种子菜单选「固定值」、数字框 Ctrl+A 输入回车、文本框 Ctrl+A 粘提示词。五张真出图走 Run 栏「运行」（l3RunShot：产物 output/Anima/L3_0000N_.png，拍完删），
+ * 三张单图和页尾 figures.py 那三张逐字节比，两张网格没有参照（compare-grids.mjs 逐格缩到 512 和页尾五张比）。实验记录本六张逐张累积（labL3）。
+ * 坑：浮点数 只认一位小数（输 0.35 回车变 0.4，课文按界面改）；搜索框弹在视口正中、和松手点无关；上下隔 800 以上的两个节点拖线要用 1250 高的视口（起点出了视口就拖不起来）。
+ *
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
  *   node scripts/figures/screenshots.mjs --run probe.mjs      # Node 侧的探测：模块默认导出 async (ctx) => {}，ctx 里有 page 和常用辅助函数，能用 CDP 原生输入
@@ -74,8 +85,10 @@ import { spawn, spawnSync, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { l2Stage, l2LabelStage, L1_LEARNER, L2_ID, LABEL_ID, SAVE_SHIFT } from './l2-stage.mjs';
+import { l3Stage, L3_ID, L3_NEW, FLOATS_L3, TPL_A, NEG_OFFICIAL, TPL_E, NEG_E } from './l3-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -1250,6 +1263,8 @@ const L1_LINKS = [
 const l1LinksUpto = (id) => L1_LINKS.map((l) => l[0]).filter((x) => x <= id);
 /** K采样器 / VAE解码 / 保存图像 往右挪的距离：中间放两列（LoRA、整数、浮点数、布尔值 一列，三个 切换 一列），和官方模板一个排法 */
 const L1_SHIFT = { KSampler: 640, VAEDecode: 640, SaveImage: 640 };
+/** 03-01 选图面板那两张的视口（FIGURES 里在求值时就要用，所以放在前面）：面板约 640 高、开在下拉框下面，1000 高的视口放不下节点加面板 */
+const VP_TALL = [1600, 1250];
 
 // ---------- 各张图 ----------
 const FIGURES = {
@@ -3202,6 +3217,489 @@ const FIGURES = {
     await labL2(page, 117);
     return captureLab(page, 'l2-baseline');
   } },
+
+  // ================= 03-01 步骤图（手把手课文） =================
+  // 起点是学习者照 01-02 存的 L1（l2-stage.mjs 的 L1_LEARNER，票 11 第 5 轮存下的那份，19 个节点）。各步的工作流状态由 l3Stage(step) 给；
+  // 近景用 focus（scale 1），连线用 linkShotL2，整幅画布 2900 宽的视口、scale 0.68。走真实路径的：侧栏「工作流」点 L1、标签页右键「另存为」L3、
+  // 搜索框加节点（加载图像、第二个 K采样器）、加载图像 的选图面板（已导入 → 搜索 → 点缩略图）、「显示高级输入」、把列表拖到 降噪 上变输入口、拔线（Esc 之后数字框回来）、
+  // 六处顶掉（拖到接着线的输入圆点上松手，核连线数不变、来源换了）、拨 布尔值、UNet名称 下拉选 Aesthetic、种子框改 11 / 42、种子菜单选「固定值」、填参数、文本框 Ctrl+A 粘提示词；
+  // 真出图五次走 Run 栏「运行」，产物 output/Anima/L3_0000N_.png，拍完删，每张在 figures-out/<结果图 id>/ 留一份（PNG 加嵌在里面的 prompt / workflow），
+  // 三张单图和页尾 figures.py 那三张逐字节比。输入图：output/Anima/L0_00001_.png 复制到服务端 input/（开跑前手动做，拍完删）。
+
+  /** 第 1 步：点侧栏「工作流」，再点列表里的 L1（真实点击）：L1 那一行框出，画布是上一课搭完的 19 个节点（视图是存下去时的），面板留着不收 */
+  'l3-open-l1': { fresh: true, viewport: VP_WIDE, before: installL1L3, after: removeL3, async run(page) {
+    const r = await openL1PanelShot(page);
+    console.log(`\n  标签页：${r.tabs.join(' | ')}`);
+    return shot(page, { x: 0, y: 0, width: Math.min(VP_WIDE[0], Math.ceil(r.all.x + r.all.w + 60)), height: Math.min(VP_WIDE[1], Math.ceil(r.all.y + r.all.h + 60)) }, 'l3-open-l1', [
+      { kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber },
+      pin(r.row.x + r.row.w + 26, r.row.y + r.row.h / 2 - 18, '①', C.amber),
+    ]);
+  } },
+
+  /** 第 2 步：面板开着，在 L1 的标签页上点右键「另存为」、输 L3 回车（真实的另存为，会写 workflows/L3.json，after 钩子删）：多出叫 L3 的标签页，L1 的还在；面板里 L1 和 L3 都在 */
+  'l3-tab-l3': { fresh: true, viewport: VP_WIDE, before: installL1L3, after: removeL3, async run(page) {
+    await openL1PanelShot(page);
+    await saveAsTab(page, 'L1', 'L3');
+    await openWorkflowPanel(page);
+    await hideOverlays(page);
+    await page.parkMouse(1500, 900);
+    const r = await rects(page, `({ tabs: P.tabs(), l1: P.tabRect('L1'), l3: P.tabRect('L3'), rowL1: P.workflowRow('L1'), rowL3: P.workflowRow('L3'), panel: P.domRect('[data-testid=workflows-sidebar]'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+    if (!/L3\.json$/.test(r.active || '') || r.nodes !== 19 || !r.l1 || !r.l3 || !r.rowL1 || !r.rowL3 || !r.panel?.w || r.ov.length) throw new Error('另存为 L3 之后的状态不对：' + JSON.stringify(r));
+    const wf = await listWorkflows();
+    if (!wf.includes('L3.json')) throw new Error('另存为后服务端 workflows/ 里没有 L3.json：' + JSON.stringify(wf));
+    console.log(`\n  标签页：${r.tabs.join(' | ')}；workflows/：${wf.join(', ')}`);
+    return shot(page, { x: 0, y: 0, width: 900, height: Math.ceil(r.rowL3.y + r.rowL3.h + 40) }, 'l3-tab-l3', [
+      { kind: 'box', x: r.l3.x - 4, y: -1, w: r.l3.w + 8, h: 40, color: C.green },
+      { kind: 'box', x: r.rowL1.x + 2, y: r.rowL1.y + 2, w: r.rowL1.w - 4, h: r.rowL1.h - 4, color: C.blue },
+      { kind: 'box', x: r.rowL3.x + 2, y: r.rowL3.y + 2, w: r.rowL3.w - 4, h: r.rowL3.h - 4, color: C.green },
+    ]);
+  } },
+
+  /** 第 3 步：布尔值 的开关关着（Full 模式） */
+  'l3-bool-off': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(3), 'L3', [43], `({ node: ${N(43)}, sw: P.domRect('[data-node-id="43"] button[role=switch]') })`, { pad: 120 });
+    const state = await page.evaluate(`document.querySelector('[data-node-id="43"] button[role=switch]')?.getAttribute('data-state')`);
+    if (state !== 'unchecked') throw new Error('布尔值 的开关不是关着的：' + state);
+    return shot(page, clip, 'l3-bool-off', [{ kind: 'box', x: r.sw.x - 3, y: r.sw.y - 3, w: r.sw.w + 6, h: r.sw.h + 6, color: C.blue }, pin(r.sw.x + r.sw.w / 2, r.sw.y + r.sw.h + 26, '①', C.blue)]);
+  } },
+
+  /** 第 4 步：保存图像 的文件名前缀改成 Anima/L3 */
+  'l3-filename-prefix': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(4), 'L3', [33], `{ save: ${N(33)}, prefix: ${W(33, 'filename_prefix')} }`);
+    return shot(page, clip, 'l3-filename-prefix', [...rowPin(r.prefix, '①', C.green)]);
+  } },
+
+  /** 「把图放进输入目录」那一步：输入目录的文件列表（生成的，不是文件管理器截图）。按实际放进 input/ 的 L0_00001_.png 列它的大小和修改时间 */
+  'l3-input-folder': { viewport: [1400, 900], async run(page) {
+    const src = join(OUTPUT_DIR, 'Anima', 'L0_00001_.png');
+    const copy = join(INPUT_DIR, 'L0_00001_.png');
+    if (!existsSync(copy)) throw new Error(`输入目录里没有 L0_00001_.png（${copy}）：先把 ${src} 复制过去再拍`);
+    if (sha256Sync(src) !== sha256Sync(copy)) throw new Error('input/L0_00001_.png 和 output/Anima/L0_00001_.png 不是同一个文件');
+    const info = statSync(copy);
+    console.log(`\n  input/L0_00001_.png：${info.size} 字节，和 output/Anima/ 那张 sha256 一致`);
+    const folders = Object.fromEntries(['input', 'output', 'models'].map((n) => [n, statSync(join(dirname(INPUT_DIR), n)).mtimeMs]));
+    return compose(page, inputFolderHtml({ size: info.size, mtimeMs: info.mtimeMs, folders }), 1560);
+  } },
+
+  /** 第 5 步：在 空Latent图像 下面双击、输 LoadImage 回车、放下（真实的搜索框加节点）：加载图像 在 空Latent图像 正下方，输入目录里只有这一个文件时刚加上就自动选上了它 */
+  'l3-load-image-added': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3Stage(4), 'L3');
+    await centerOn(page, [30], { shift: [0, -230] });
+    const at = await page.call('toScreen', 120, 720);
+    const id = await addViaSearch(page, { x: at.x, y: at.y }, 'LoadImage', [0, 660]);
+    const drop = await page.call('toScreen', 0, 660);
+    await settle(page, drop.x - 220, drop.y + 260);
+    const r = await rects(page, `({ node: ${N(id)}, latent: ${N(30)}, value: P.widget(${id}, 'image'), pos: app.graph._nodes.find((n) => String(n.id) === '${id}').pos.map((v) => +v.toFixed(1)), mainImage: P.domRect('[data-node-id="${id}"] [data-testid=main-image]') })`);
+    const text = await page.evaluate(`document.querySelector('[data-node-id="${id}"]')?.innerText.replace(/\\s+/g, ' ')`);
+    console.log(`\n  加载图像：${text}；pos ${JSON.stringify(r.pos)}`);
+    if (r.value !== 'L0_00001_.png' || !/1024/.test(text) || !r.mainImage) throw new Error('刚加上的 加载图像 没有自动选上输入目录里那张图：' + JSON.stringify({ ...r, text }));
+    return shot(page, cropAround(union(r.node, r.latent), { pad: 90, minW: 900, minH: 600 }, VP), 'l3-load-image-added');
+  } },
+
+  /** 第 6 步：点「图像」下拉框之后的选图面板（真实点击）：页签 全部 / 已导入 / 已生成、「上传」、搜索框、缩略图网格 */
+  'l3-image-picker': { fresh: true, viewport: VP_TALL, async run(page) {
+    await stage(page, l3Stage(5), 'L3');
+    // 节点摆到视口上部：面板开在下拉框下面，约 640 高，要整个落在视口里（视口加高到 1250）
+    await centerOn(page, [44], { vw: VP_TALL, shift: [0, -190] });
+    const p = await openImagePicker(page, 44);
+    if (p.menu.y + p.menu.h > VP_TALL[1]) throw new Error(`选图面板伸出视口了：${JSON.stringify(p.menu)}`);
+    const pressed = await page.evaluate(`[...document.querySelectorAll('[data-testid=form-dropdown-menu] button')].filter((x) => /^(全部|已导入|已生成)$/.test(x.innerText.trim())).map((x) => x.innerText.trim() + ':' + (x.className.includes('bg-muted') ? 'on' : 'off')).join(' ')`);
+    console.log(`\n  选图面板：${p.text.slice(0, 160)}；页签 ${pressed}；缩略图 ${p.imgs.length} 张`);
+    return shot(page, cropAround(union(p.node, p.menu), { pad: 90, minW: 900, minH: 600 }, VP_TALL), 'l3-image-picker');
+  } },
+
+  /** 第 7 步：点「已导入」、搜 L0_00001、点那张图（真实点击）：面板关了，「图像」一栏显示 L0_00001_.png，预览底下写着 1024 × 1024 */
+  'l3-load-image-picked': { fresh: true, viewport: VP_TALL, async run(page) {
+    await stage(page, l3Stage(5), 'L3');
+    await centerOn(page, [44], { vw: VP_TALL, shift: [0, -190] });
+    await openImagePicker(page, 44);
+    const picked = await pickImage(page, 'L0_00001', 'L0_00001_.png');
+    const r = await rects(page, `(() => { const P = window.__shot; const n = document.querySelector('[data-node-id="44"]'); const size = [...n.querySelectorAll('*')].find((e) => e.children.length === 0 && /^1024/.test((e.innerText || '').trim())); return { node: P.nodeRect(44), row: P.domRect('[data-node-id="44"] [data-widget-name="image"]'), btn: P.domRect(${JSON.stringify(loadCombo(44))}), size: P.rect(size), sizeText: size?.innerText, value: P.widget(44, 'image'), ov: P.overlays().length }; })()`);
+    if (r.value !== 'L0_00001_.png' || !r.size || !/1024/.test(r.sizeText) || r.ov) throw new Error('选完图之后 加载图像 不对：' + JSON.stringify(r));
+    console.log(`\n  选图面板：点了「已导入」、搜 L0_00001、点了 ${picked}；预览底下写着 ${r.sizeText}`);
+    await page.parkMouse(r.node.x - 150, r.node.y + 60);
+    await page.call('nextFrame');
+    return shot(page, cropAround(r.node, { pad: 100, minW: 900, minH: 600 }, VP_TALL), 'l3-load-image-picked', [pinBeside(r.row, '①', C.blue, 'left'), pin(r.size.x + r.size.w / 2, r.size.y + r.size.h + 22, '②', C.blue)]);
+  } },
+
+  /** 第 8 步：刚加的 缩放图像（像素）：缩放算法 nearest-exact、像素数量 1.00、「显示高级输入」 */
+  'l3-scale-added': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(8), 'L3', [44, 45], `({ load: ${N(44)}, node: ${N(45)}, inn: ${S('45-in-0')}, out: ${S('45-out-0')} })`, { pad: 90 });
+    const text = await page.evaluate(`document.querySelector('[data-node-id="45"]')?.innerText.replace(/\\s+/g, ' ')`);
+    if (!/nearest-exact/.test(text) || !/像素数量/.test(text) || !/显示高级输入/.test(text) || /分辨率步数/.test(text)) throw new Error('刚加上的 缩放图像（像素）不对：' + text);
+    console.log(`\n  缩放图像（像素）：${text}`);
+    return shot(page, clip, 'l3-scale-added');
+  } },
+
+  /** 第 9 步：点「显示高级输入」（真实点击）之后多出一栏 分辨率步数 1，带一圈蓝色；按钮变成「隐藏高级输入」 */
+  'l3-scale-advanced': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await focus(page, l3Stage(8), 'L3', [45], `({ node: ${N(45)}, adv: P.domRect('[data-node-id="45"] [data-testid=advanced-inputs-button]') })`, { pad: 110 });
+    await page.click(r.adv.x + r.adv.w / 2, r.adv.y + r.adv.h / 2);
+    await sleep(800);
+    const left = await settle(page, r.node.x + r.node.w / 2, r.node.y + r.node.h + 140);
+    await blurWidget(page);
+    if (left.length) throw new Error('点「显示高级输入」之后有弹层没关：' + JSON.stringify(left));
+    const a = await rects(page, `({ node: ${N(45)}, steps: ${W(45, 'resolution_steps')}, mp: ${W(45, 'megapixels')}, adv: P.domRect('[data-node-id="45"] [data-testid=advanced-inputs-button]'), advText: document.querySelector('[data-node-id="45"] [data-testid=advanced-inputs-button]')?.innerText.trim(), ring: !!document.querySelector('[data-node-id="45"] [data-widget-name="resolution_steps"] .ring'), value: document.querySelector('[data-node-id="45"] [data-widget-name="resolution_steps"] input')?.value })`);
+    if (a.advText !== '隐藏高级输入' || !a.ring || a.value !== '1') throw new Error('点「显示高级输入」之后的样子不对：' + JSON.stringify(a));
+    console.log(`\n  显示高级输入之后：分辨率步数 ${a.value}，带蓝圈 ${a.ring}，按钮「${a.advText}」`);
+    return shot(page, cropAround(a.node, { pad: 110, minW: 900, minH: 600 }, VP), 'l3-scale-advanced', [{ kind: 'box', x: a.steps.ctrl.x - 6, y: a.steps.ctrl.y - 6, w: a.steps.ctrl.w + 12, h: a.steps.ctrl.h + 12, color: C.blue }]);
+  } },
+
+  /** 第 10 步：缩放算法 lanczos、像素数量 1.00、分辨率步数 16 */
+  'l3-scale-params': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(10), 'L3', [45], `({ method: ${W(45, 'upscale_method')}, mp: ${W(45, 'megapixels')}, steps: ${W(45, 'resolution_steps')} })`, { pad: 110 });
+    const vals = await rects(page, `({ method: P.widget(45, 'upscale_method'), mp: P.widget(45, 'megapixels'), steps: P.widget(45, 'resolution_steps') })`);
+    if (vals.method !== 'lanczos' || vals.mp !== 1 || vals.steps !== 16) throw new Error('缩放图像（像素） 的值不对：' + JSON.stringify(vals));
+    return shot(page, clip, 'l3-scale-params', [...rowPin(r.method, '①', C.green), ...rowPin(r.mp, '②', C.green), ...rowPin(r.steps, '③', C.green)]);
+  } },
+
+  /** 第 11 步：刚加的 VAE编码，在 缩放图像（像素） 右边 */
+  'l3-vae-encode-added': { fresh: true, viewport: VP, async run(page) {
+    const { clip } = await focus(page, l3Stage(11), 'L3', [44, 45, 46], `({ load: ${N(44)}, scale: ${N(45)}, enc: ${N(46)} })`, { pad: 80 });
+    console.log(`\n  VAE编码：${await page.evaluate(`document.querySelector('[data-node-id="46"]')?.innerText.replace(/\\s+/g, ' ')`)}`);
+    return shot(page, clip, 'l3-vae-encode-added');
+  } },
+
+  /** 第 12–14 步：加载图像 → 缩放图像（像素）、缩放图像（像素） → VAE编码、加载VAE → VAE编码 */
+  'l3-link-image-scale': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-image-scale', l3Stage(12), '44-out-0', '45-in-0', { name: 'L3' });
+  } },
+  'l3-link-scale-encode': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-scale-encode', l3Stage(13), '45-out-0', '46-in-0', { name: 'L3' });
+  } },
+  'l3-link-vae-encode': { fresh: true, viewport: VP_WIDE, async run(page) {
+    return linkShotL2(page, 'l3-link-vae-encode', l3Stage(14), '12-out-0', '46-in-1', { vw: VP_WIDE, extraIds: [32], name: 'L3' });
+  } },
+  /** 第 15 步：VAE编码 的 Latent 拖到 K采样器 的 Latent图像 上松手（真实拖动）：顶掉 空Latent图像 那条 */
+  'l3-link-encode-ksampler': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3-link-encode-ksampler', l3Stage(14), '46-out-0', '31-in-3', { extraIds: [30] });
+    return png;
+  } },
+
+  /** 接上图生图段末的整幅画布 */
+  'l3-canvas-img2img': { fresh: true, viewport: VP_L2, async run(page) {
+    const r = await l3Canvas(page, l3Stage(15), 'L3');
+    return shot(page, l3Clip(r), 'l3-canvas-img2img');
+  } },
+
+  /** 第 16 步：分辨率选择器、K采样器、Positive、Negative 四个节点的近景拼在一起，出图前核一遍 L1 带来的设置 */
+  'l3-settings-check': { fresh: true, viewport: VP, async run(page) {
+    const wf = l3Stage(16);
+    const box = (w, color) => ({ kind: 'box', x: w.ctrl.x - 3, y: w.ctrl.y - 3, w: w.ctrl.w + 6, h: w.ctrl.h + 6, color });
+    const st = await rects(page, `({ ratio: P.widget(34, 'aspect_ratio'), mp: P.widget(34, 'megapixels'), sampler: P.widget(31, 'sampler_name'), scheduler: P.widget(31, 'scheduler'), seed: P.widget(31, 'seed'), mode: P.widget(31, 'control_after_generate'), denoise: P.widget(31, 'denoise'), pos: String(P.widget(20, 'text')).slice(0, 24), neg: String(P.widget(21, 'text')).slice(0, 24) })`);
+    const rs = await focus(page, wf, 'L3', [34], `({ node: ${N(34)}, ar: ${W(34, 'aspect_ratio')}, mp: ${W(34, 'megapixels')} })`, { pad: 80 });
+    console.log(`\n  四个节点的值：${JSON.stringify(st)}`);
+    const a = await shot(page, rs.clip, 'l3-settings-check', [pin(rs.r.node.x - 16, rs.r.node.y - 16, '①', C.blue), box(rs.r.ar, C.blue), box(rs.r.mp, C.blue)]);
+    const ks = await focus(page, wf, 'L3', [31], `({ node: ${N(31)}, ctrl: ${valCtrl(31)}, sampler: ${W(31, 'sampler_name')}, scheduler: ${W(31, 'scheduler')}, denoise: ${W(31, 'denoise')} })`, { pad: 80 });
+    const b = await shot(page, ks.clip, 'l3-settings-check', [abovePin(ks.r.ctrl, '②', C.blue), pinBeside(ks.r.sampler.row, '③', C.blue, 'left'), box(ks.r.sampler, C.blue), box(ks.r.scheduler, C.blue), box(ks.r.denoise, C.blue)]);
+    const pos = await focus(page, wf, 'L3', [20], `({ node: ${N(20)}, text: ${W(20, 'text')} })`, { pad: 80 });
+    const c = await shot(page, pos.clip, 'l3-settings-check', [pin(pos.r.node.x - 16, pos.r.node.y - 16, '④', C.blue), box(pos.r.text, C.blue)]);
+    const neg = await focus(page, wf, 'L3', [21], `({ node: ${N(21)}, text: ${W(21, 'text')} })`, { pad: 80 });
+    const d = await shot(page, neg.clip, 'l3-settings-check', [pin(neg.r.node.x - 16, neg.r.node.y - 16, '⑤', C.blue), box(neg.r.text, C.blue)]);
+    return stitchGrid([a, b, c, d], 2, 24);
+  } },
+
+  /** 第 17 步：布尔值 正下方刚加的 浮点数，值 0.2 */
+  'l3-float-02': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(17), 'L3', [43, 47], `({ bool: ${N(43)}, node: ${N(47)}, v: ${W(47, 'value')}, o: ${S('47-out-0')} })`, { pad: 90 });
+    console.log(`\n  浮点数：${await page.evaluate(`document.querySelector('[data-node-id="47"]')?.innerText.replace(/\\s+/g, ' ')`)}；数字框里是 ${JSON.stringify(await page.evaluate(`document.querySelector('[data-node-id="47"] [data-widget-name="value"] input')?.value`))}`);
+    return shot(page, clip, 'l3-float-02', [...rowPin(r.v, '①'), dotPin(r.o, '②', await page.call('slotColor', '47-out-0'))]);
+  } },
+  /** 第 18–21 步：第二个到第五个 浮点数 上下排着（0.3 / 0.5 / 0.7 / 1.0） */
+  'l3-float-03': { fresh: true, viewport: VP, async run(page) { return columnShotL3(page, 'l3-float-03', 18); } },
+  'l3-float-05': { fresh: true, viewport: VP, async run(page) { return columnShotL3(page, 'l3-float-05', 19); } },
+  'l3-float-07': { fresh: true, viewport: VP, async run(page) { return columnShotL3(page, 'l3-float-07', 20); } },
+  'l3-float-10': { fresh: true, viewport: VP, async run(page) { return columnShotL3(page, 'l3-float-10', 21); } },
+
+  /** 第 22 步：刚加上的 创建列表 */
+  'l3-list-added': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(22), 'L3', [52], `({ node: ${N(52)}, in0: ${S('52-in-0')}, in1: ${S('52-in-1')}, out: ${S('52-out-0')} })`, { pad: 120 });
+    const col = await page.call('slotColor', '52-out-0');
+    return shot(page, clip, 'l3-list-added', [pinNear(r.in0, -14, '①', col, 'left'), pinNear(r.in1, 14, '②', col, 'left'), dotPin(r.out, '③', col)]);
+  } },
+  /** 第 23–27 步：五个 浮点数 接进 创建列表（每接满一个口下面多一个，第 27 步接完 input4 又多出 input5） */
+  'l3-link-02-list': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3(page, 'l3-link-02-list', 23, '47-out-0', 0); } },
+  'l3-link-03-list': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3(page, 'l3-link-03-list', 24, '48-out-0', 1, '52-in-2'); } },
+  'l3-link-05-list': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3(page, 'l3-link-05-list', 25, '49-out-0', 2, '52-in-3'); } },
+  'l3-link-07-list': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3(page, 'l3-link-07-list', 26, '50-out-0', 3, '52-in-4'); } },
+  'l3-link-10-list': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3(page, 'l3-link-10-list', 27, '51-out-0', 4, '52-in-5'); } },
+
+  /** 第 28 步：把 创建列表 的「列表」拖到 K采样器 的 降噪 数字框上（真实拖动）：降噪 变成输入圆点，一条线连过来 */
+  'l3-link-list-denoise': { fresh: true, viewport: VP_L2, async run(page) {
+    // 创建列表 在 y 1130、K采样器 的 降噪 行在 y 330，上下隔 800 多：用 2900×1250 的视口、scale 1 两个都摆进来（1600 高的视口摆不下，起点在视口外就拖不起来）
+    await stage(page, l3Stage(27), 'L3');
+    await centerOn(page, [52, 31], { vw: VP_L2 });
+    const a = await dragToWidget(page, '52-out-0', 31, 'denoise');
+    const r = await rects(page, `({ a: ${N(52)}, b: ${N(31)}, out: ${S('52-out-0')}, inn: ${S(a.key)} })`);
+    await page.parkMouse(r.b.x + 400, r.b.y + r.b.h + 80);
+    await page.call('nextFrame');
+    console.log(`\n  「降噪」变成输入口：${a.key}；数字框 ${a.value}`);
+    if (a.combo || a.value !== null) throw new Error('松手后「降噪」还能填数字：' + JSON.stringify(a));
+    return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 900, minH: 600 }, VP_L2), 'l3-link-list-denoise', [dotPin(r.out, '①', await page.call('slotColor', '52-out-0')), dotPin(r.inn, '②', await page.call('slotColor', a.key), 'left')]);
+  } },
+
+  /** 第 29 步：保存图像 往右拖开之后，加在 VAE解码 和 保存图像 之间的 图像表格 */
+  'l3-grid-added': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(29), 'L3', [32, 53, 33], `({ dec: ${N(32)}, grid: ${N(53)}, save: ${N(33)}, inn: ${S('53-in-0')}, cols: ${W(53, 'columns')}, adv: P.domRect('[data-node-id="53"] [data-testid=advanced-inputs-button]') })`, { vw: VP_WIDE, pad: 80, minW: 1800, minH: 560 });
+    const text = await page.evaluate(`document.querySelector('[data-node-id="53"]')?.innerText.replace(/\\s+/g, ' ')`);
+    if (!/列数/.test(text) || !/显示高级输入/.test(text) || /单元格宽度/.test(text)) throw new Error('刚加上的图像表格不对：' + text);
+    console.log(`\n  图像表格：${text}`);
+    return shot(page, clip, 'l3-grid-added', [pin(r.inn.x - 24, r.inn.y - 24, '①', await page.call('slotColor', '53-in-0')), { kind: 'box', x: r.cols.ctrl.x - 2, y: r.cols.ctrl.y - 2, w: r.cols.ctrl.w + 4, h: r.cols.ctrl.h + 4, color: C.blue }, pin(r.cols.row.x - 24, r.cols.row.y + r.cols.row.h + 20, '②', C.blue), pinBeside(r.adv, '③', C.blue, 'right')]);
+  } },
+  /** 第 30 步：列数 3，单元格宽度 / 单元格高度 512，间距还是 4 */
+  'l3-grid-params': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(30), 'L3', [53], `({ cols: ${W(53, 'columns')}, cw: ${W(53, 'cell_width')}, ch: ${W(53, 'cell_height')}, pad: ${W(53, 'padding')} })`, { minW: 760 });
+    return shot(page, clip, 'l3-grid-params', [...rowPin(r.cols, '①', C.green), ...rowPin(r.cw, '②', C.green), ...rowPin(r.ch, '③', C.green)]);
+  } },
+  /** 第 31 步：VAE解码 → 图像表格 */
+  'l3-link-decode-grid': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-decode-grid', l3Stage(31), '32-out-0', '53-in-0', { extraIds: [33], name: 'L3' });
+  } },
+  /** 第 32 步：图像表格 → 保存图像（真实拖动）：顶掉 VAE解码 直连的那条 */
+  'l3-link-grid-save': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3-link-grid-save', l3Stage(31), '53-out-0', '33-in-0', { extraIds: [32] });
+    return png;
+  } },
+  /** denoise 五档段末的整幅画布 */
+  'l3-canvas-sweep': { fresh: true, viewport: VP_L2, async run(page) {
+    const r = await l3Canvas(page, l3Stage(32), 'L3');
+    return shot(page, l3Clip(r), 'l3-canvas-sweep');
+  } },
+  /** 第 33–34 步：点「运行」真出图（五个 denoise 各一张，拼成三列两行），进度条出来时截一张；产物存成 l3-denoise-grid */
+  'l3-running-sweep': { fresh: true, viewport: VP_L2, async run(page) {
+    return l3RunShot(page, 'l3-running-sweep', 32, { resultId: 'l3-denoise-grid', minProgress: 0.5 });
+  } },
+  /** 第 35 步：实验记录本——生成扫描 denoise 五行 */
+  'l3-lab-log-sweep': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3(page, 35);
+    return captureLab(page, 'l3-lab-log-sweep');
+  } },
+
+  /** 第 36 步：种子改成 11（点种子框、Ctrl+A、输 11、回车，真实输入） */
+  'l3-seed-11': { fresh: true, viewport: VP, async run(page) {
+    return seedShot(page, 'l3-seed-11', 35, 11);
+  } },
+  /** 第 37–40 步：五个 浮点数 改成 0.3 / 0.4 / 0.5 / 0.6 / 0.7（第 38 步改第二个，第 39 步改第四个，第 40 步改第五个；每张只标这一步改的那个） */
+  'l3-fine-30': { fresh: true, viewport: VP, async run(page) {
+    return columnShotL3(page, 'l3-fine-30', 37, FLOATS_L3, { mark: (r) => columnRowPin(r, 0, '①') });
+  } },
+  'l3-fine-40': { fresh: true, viewport: VP, async run(page) {
+    return columnShotL3(page, 'l3-fine-40', 38, FLOATS_L3, { mark: (r) => columnRowPin(r, 1, '①') });
+  } },
+  'l3-fine-60': { fresh: true, viewport: VP, async run(page) {
+    return columnShotL3(page, 'l3-fine-60', 39, FLOATS_L3, { mark: (r) => columnRowPin(r, 3, '①') });
+  } },
+  'l3-fine-70': { fresh: true, viewport: VP, async run(page) {
+    return columnShotL3(page, 'l3-fine-70', 40, FLOATS_L3, { mark: (r) => columnRowPin(r, 4, '①') });
+  } },
+  /** 第 41–42 步：点「运行」（种子 11 的五个值），进度条出来时截一张；产物存成 l3-denoise-fine-grid */
+  'l3-running-fine': { fresh: true, viewport: VP_L2, async run(page) {
+    return l3RunShot(page, 'l3-running-fine', 40, { resultId: 'l3-denoise-fine-grid', minProgress: 0.5 });
+  } },
+  /** 第 43 步：实验记录本——最后一行点「由此扫描」再生成五行 */
+  'l3-lab-log-fine': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3(page, 43);
+    return captureLab(page, 'l3-lab-log-fine');
+  } },
+
+  /** 第 44 步：空Latent图像 的 Latent 拖回 K采样器 的 Latent图像（真实拖动）：顶掉 VAE编码 那条 */
+  'l3-back-t2t-latent': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3-back-t2t-latent', l3Stage(43), '30-out-0', '31-in-3', { extraIds: [46] });
+    return png;
+  } },
+  /** 第 45 步：VAE解码 的 图像 拖回 保存图像（真实拖动）：顶掉 图像表格 那条 */
+  'l3-back-t2t-save': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3-back-t2t-save', l3Stage(44), '32-out-0', '33-in-0', { vw: VP_WIDE, extraIds: [53] });
+    return png;
+  } },
+  /** 第 46 步：种子改回 42 */
+  'l3-seed-42': { fresh: true, viewport: VP, async run(page) {
+    return seedShot(page, 'l3-seed-42', 45, 42);
+  } },
+  /** 第 47 步：拔线（真实拖动）。左：按住 降噪 的输入圆点拖到空白处松手，弹出「搜索节点」搜索框；右：按 Esc 之后搜索框没了，降噪 的数字框回来了，显示 1.00 */
+  'l3-unplug-list': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await stage(page, l3Stage(46), 'L3');
+    // 搜索框（约 896 × 750）弹在视口正中、和松手点无关：把 K采样器 摆到视口左边，搜索框就不盖它
+    await centerOn(page, [31], { vw: VP_WIDE, shift: [-700, -200] });
+    await page.call('nextFrame');
+    const ks = await rects(page, `({ ks: ${N(31)}, dot: ${S('31-in-9')} })`);
+    const blank = { x: ks.ks.right + 300, y: ks.ks.bottom + 100 };
+    const linksBefore = await page.evaluate(`app.graph.links.size`);
+    const u = await unplugDrag(page, 31, 9, blank);
+    const sb = u.search;
+    if (sb.x < ks.ks.x + ks.ks.w + 20) throw new Error(`搜索框盖住了 K采样器：${JSON.stringify({ sb, ks: ks.ks })}`);
+    const clipA = { x: Math.floor(ks.ks.x - 130), y: Math.floor(Math.min(ks.ks.y, sb.y) - 70), width: Math.ceil(Math.max(blank.x, sb.x + sb.w + 40) - ks.ks.x + 130), height: Math.ceil(Math.max(blank.y, sb.y + sb.h + 40) - Math.min(ks.ks.y, sb.y) + 70) };
+    if (clipA.x + clipA.width > VP_WIDE[0] || clipA.y < 0) throw new Error(`搜索框伸出视口了：${JSON.stringify(sb)}`);
+    const left = await shot(page, clipA, 'l3-unplug-list', [dotPin(ks.dot, '①', await page.call('slotColor', '31-in-9'), 'left'), pin(sb.x + sb.w - 24, sb.y + 22, '②', C.amber)]);
+    await escapeSearch(page, { linksBefore, nodeId: 31, inputSlot: 9 });
+    await page.parkMouse(ks.ks.x - 200, ks.ks.y + ks.ks.h + 200);
+    await page.call('nextFrame');
+    const r = await rects(page, `({ ks: ${N(31)}, row: ${W(31, 'denoise')}, value: document.querySelector('[data-node-id="31"] [data-widget-name="denoise"] input')?.value })`);
+    console.log(`\n  拔掉之后 降噪：${JSON.stringify(r.value)}`);
+    if (r.value !== '1.00' && r.value !== '1.0' && r.value !== '1') throw new Error('拔掉之后 降噪 的数字框没回来：' + JSON.stringify(r));
+    const right = await shot(page, cropAround(ks.ks, { pad: 100, minW: 900, minH: 600 }, VP_WIDE), 'l3-unplug-list', [...rowPin(r.row, '③', C.green)]);
+    return stitchPair(left, right);
+  } },
+
+  /** 第 48 步：第二个 UNet加载器，在管模型的 切换 正下方；UNet名称 下拉选 anima-aesthetic-v1.1.safetensors（真实的点选） */
+  'l3-unet-aesthetic': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await focus(page, l3Stage(48), 'L3', [36, 54], `({ sw: ${N(36)}, node: ${N(54)}, name: ${W(54, 'unet_name')}, out: ${S('54-out-0')} })`, { pad: 90 });
+    const v = await selectCombo(page, 54, 'unet_name', 'anima-aesthetic-v1.1.safetensors');
+    await page.parkMouse(r.node.x - 200, r.node.y + 260);
+    await page.call('nextFrame');
+    console.log(`\n  UNet名称 选成 ${v}`);
+    return shot(page, cropAround(union(r.sw, r.node), { pad: 90, minW: 900, minH: 600 }, VP), 'l3-unet-aesthetic', [...rowPin(r.name, '①'), dotPin(r.out, '②', await page.call('slotColor', '54-out-0'))]);
+  } },
+  /** 第 49 步：第二个 UNet加载器 的 模型 拖到 切换 的「为假时」（真实拖动）：顶掉 Base 直连的那条，「为真时」上 LoRA 那条还在 */
+  'l3-link-aesthetic-switch': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3-link-aesthetic-switch', l3Stage(48), '54-out-0', '36-in-0', { vw: VP_WIDE, extraIds: [10, 35] });
+    return png;
+  } },
+  /** 第 50 步：点一下 布尔值 的开关（真实点击），变成开着 */
+  'l3-bool-on': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL3(page, 'l3-bool-on', 49, false);
+  } },
+  /** 第 51–52 步：点「运行」（Turbo 8 步），进度条出来时截一张；产物存成 l3-turbo-result，和页尾 l3-turbo-draft 逐字节比 */
+  'l3-running-turbo': { fresh: true, viewport: VP_L2, async run(page) {
+    return l3RunShot(page, 'l3-running-turbo', 50, { resultId: 'l3-turbo-result', ref: refPng('l3b-two-stage', /^l3b-turbo-draft_.*\.png$/), minProgress: 0.3 });
+  } },
+  /** 第 53 步：实验记录本——「+ 新实验」一行：试稿 */
+  'l3-lab-log-turbo': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3(page, 53);
+    return captureLab(page, 'l3-lab-log-turbo');
+  } },
+  /** 第 54 步：再点一下开关，关上 */
+  'l3-bool-off-aesthetic': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL3(page, 'l3-bool-off-aesthetic', 53, true, { pinText: '①', color: C.blue });
+  } },
+  /** 第 55 步：Positive 的「文本」框 Ctrl+A 后粘成品模板 E（真实输入） */
+  'l3-positive-e': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3-positive-e', 54, 20, TPL_E);
+  } },
+  /** 第 56 步：Negative 粘负向 E */
+  'l3-negative-e': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3-negative-e', 55, 21, NEG_E);
+  } },
+  /** 第 57–58 步：点「运行」（Aesthetic 30 步），进度条出来时截一张；产物存成 l3-aesthetic-result，和页尾 l3-aesthetic-final 逐字节比 */
+  'l3-running-aesthetic': { fresh: true, viewport: VP_L2, async run(page) {
+    return l3RunShot(page, 'l3-running-aesthetic', 56, { resultId: 'l3-aesthetic-result', ref: refPng('l3b-two-stage', /^l3b-aesthetic-final_.*\.png$/) });
+  } },
+  /** 第 59 步：实验记录本——又加「+ 新实验」一行：成品 */
+  'l3-lab-log-aesthetic': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3(page, 59);
+    return captureLab(page, 'l3-lab-log-aesthetic');
+  } },
+  /** 种子迁移段末的整幅画布 */
+  'l3-canvas-seed-migrate': { fresh: true, viewport: VP_L2, async run(page) {
+    const r = await l3Canvas(page, l3Stage(59), 'L3');
+    return shot(page, l3Clip(r), 'l3-canvas-seed-migrate');
+  } },
+
+  /** 第 60 步：点 布尔值 的开关，开着（上面那段用 Turbo 出潜空间） */
+  'l3-bool-on-refine': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL3(page, 'l3-bool-on-refine', 59, false);
+  } },
+  /** 第 61 步：Positive 改回模板 A */
+  'l3-positive-a': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3-positive-a', 60, 20, TPL_A);
+  } },
+  /** 第 62 步：Negative 改回官方负向 */
+  'l3-negative-a': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3-negative-a', 61, 21, NEG_OFFICIAL);
+  } },
+  /** 第 63 步：K采样器 下面双击、输 KSampler 回车、放下（真实的搜索框加节点）：第二个 K采样器 刚加上的默认值，还没有连线 */
+  'l3-ksampler2-added': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3Stage(62), 'L3');
+    await centerOn(page, [31], { shift: [0, -260] });
+    const at = await page.call('toScreen', 1700, 430);
+    const drop = await page.call('toScreen', 1529.57, 390);
+    const id = await addViaSearch(page, { x: at.x, y: at.y }, 'KSampler', [1529.57, 390]);
+    await settle(page, drop.x - 220, drop.y + 420);
+    const r = await rects(page, `({ ks2: ${N(id)}, ks1: ${N(31)}, vals: app.graph._nodes.find((n) => String(n.id) === '${id}').widgets.map((w) => w.name + '=' + JSON.stringify(w.value)).join(' '), links: app.graph._nodes.find((n) => String(n.id) === '${id}').inputs.filter((i) => i.link != null).length, pos: app.graph._nodes.find((n) => String(n.id) === '${id}').pos.map((v) => +v.toFixed(1)), text: document.querySelector('[data-node-id="${id}"]')?.innerText.replace(/\\s+/g, ' ') })`);
+    console.log(`\n  第二个 K采样器：${r.vals}；连线 ${r.links}；pos ${JSON.stringify(r.pos)}`);
+    if (r.links !== 0 || !/seed=0/.test(r.vals) || !/"randomize"/.test(r.vals) || !/steps=20/.test(r.vals) || !/cfg=8/.test(r.vals)) throw new Error('刚加上的 K采样器 不是默认值或已有连线：' + JSON.stringify(r));
+    return shot(page, cropAround(union(r.ks1, r.ks2), { pad: 90, minW: 900, minH: 600 }, VP), 'l3-ksampler2-added');
+  } },
+  /** 第 64–65 步：上面 K采样器 的 Latent → 下面 K采样器 的 Latent图像；第二个 UNet加载器 的 模型 → 下面 K采样器 的 模型 */
+  'l3-link-ks1-ks2': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-ks1-ks2', l3Stage(64), '31-out-0', '55-in-3', { name: 'L3' });
+  } },
+  'l3-link-aesthetic-ks2': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-aesthetic-ks2', l3Stage(65), '54-out-0', '55-in-0', { extraIds: [36], name: 'L3' });
+  } },
+  /** 第 66 步：种子框旁的按钮选「固定值」（真实的种子菜单）、填 42 / 30 / 4 / 0.4（真实的输入），采样器 euler、调度器 simple 核对 */
+  'l3-ksampler2-params': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3Stage(63), 'L3');
+    await centerOn(page, [55], { shift: [0, -40] });
+    await page.call('nextFrame');
+    const pre = await page.evaluate(`window.__shot.widget(55, 'control_after_generate')`);
+    await selectSeedMode(page, 55, '固定值');
+    await typeWidget(page, 55, 'seed', 42);
+    await typeWidget(page, 55, 'steps', 30);
+    await typeWidget(page, 55, 'cfg', 4, { expect: '4' });
+    await typeWidget(page, 55, 'denoise', 0.4);
+    const left = await settle(page, 1400, 900);
+    if (left.length) throw new Error('填完参数后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ ks: ${N(55)}, ctrl: ${valCtrl(55)}, seed: ${W(55, 'seed')}, steps: ${W(55, 'steps')}, cfg: ${W(55, 'cfg')}, sampler: ${W(55, 'sampler_name')}, scheduler: ${W(55, 'scheduler')}, denoise: ${W(55, 'denoise')}, mode: P.widget(55, 'control_after_generate'), vals: [P.widget(55, 'seed'), P.widget(55, 'steps'), P.widget(55, 'cfg'), P.widget(55, 'sampler_name'), P.widget(55, 'scheduler'), P.widget(55, 'denoise')] })`);
+    console.log(`\n  下面 K采样器：模式 ${pre} → ${r.mode}；${JSON.stringify(r.vals)}`);
+    if (r.mode !== 'fixed' || JSON.stringify(r.vals) !== JSON.stringify([42, 30, 4, 'euler', 'simple', 0.4])) throw new Error('下面 K采样器 的参数不对：' + JSON.stringify(r));
+    return shot(page, cropAround(r.ks, { pad: 110, minW: 900, minH: 600 }, VP), 'l3-ksampler2-params', [abovePin(r.ctrl, '①', C.green), ...rowPin(r.steps, '②', C.green), ...rowPin(r.cfg, '③', C.green), ...rowPin(r.scheduler, '④', C.green), ...rowPin(r.denoise, '⑤', C.green)]);
+  } },
+  /** 第 67 步：下面 K采样器 的下方加的 CLIP文本编码，改名 Positive E（编号 ① 在标题上） */
+  'l3-clip-positive-e': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(67), 'L3', [55, 56], `({ ks: ${N(55)}, node: ${N(56)}, title: P.titleRect(56), text: ${W(56, 'text')} })`, { pad: 80 });
+    return shot(page, clip, 'l3-clip-positive-e', [pin(r.title.x - 16, r.title.y - 4, '①', C.blue)]);
+  } },
+  /** 第 68 步：成品模板 E 粘进 Positive E（真实输入） */
+  'l3-positive-e-text': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3-positive-e-text', 67, 56, TPL_E, { selectAll: false });
+  } },
+  /** 第 69 步：Positive E 正下方再加一个，改名 Negative E */
+  'l3-clip-negative-e': { fresh: true, viewport: VP, async run(page) {
+    const { r, clip } = await focus(page, l3Stage(69), 'L3', [56, 57], `({ pos: ${N(56)}, node: ${N(57)}, title: P.titleRect(57), text: ${W(57, 'text')} })`, { pad: 80 });
+    return shot(page, clip, 'l3-clip-negative-e', [pin(r.title.x - 16, r.title.y - 4, '①', C.blue)]);
+  } },
+  /** 第 70 步：负向 E 粘进 Negative E */
+  'l3-negative-e-text': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3-negative-e-text', 69, 57, NEG_E, { selectAll: false });
+  } },
+  /** 第 71–74 步：加载CLIP → Positive E、加载CLIP → Negative E、Positive E → 下面 K采样器 的 正面条件、Negative E → 负面条件 */
+  'l3-link-clip-positive-e': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-clip-positive-e', l3Stage(71), '11-out-0', '56-in-0', { extraIds: [20, 21], name: 'L3' });
+  } },
+  'l3-link-clip-negative-e': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-clip-negative-e', l3Stage(72), '11-out-0', '57-in-0', { extraIds: [20, 21], name: 'L3' });
+  } },
+  'l3-link-positive-e-ks2': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-positive-e-ks2', l3Stage(73), '56-out-0', '55-in-1', { name: 'L3' });
+  } },
+  'l3-link-negative-e-ks2': { fresh: true, viewport: VP, async run(page) {
+    return linkShotL2(page, 'l3-link-negative-e-ks2', l3Stage(74), '57-out-0', '55-in-2', { name: 'L3' });
+  } },
+  /** 第 75 步：下面 K采样器 的 Latent 拖到 VAE解码 的 Latent 上（真实拖动）：顶掉上面 K采样器 那条 */
+  'l3-link-ks2-decode': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3-link-ks2-decode', l3Stage(74), '55-out-0', '32-in-0', { extraIds: [31] });
+    return png;
+  } },
+  /** 潜空间精修段末的整幅画布 */
+  'l3-canvas-refine': { fresh: true, viewport: VP_L2, async run(page) {
+    const r = await l3Canvas(page, l3Stage(75), 'L3');
+    return shot(page, l3Clip(r), 'l3-canvas-refine');
+  } },
+  /** 第 76–77 步：点「运行」（先 8 步再 30 步），下面 K采样器 在跑时截一张；产物存成 l3-latent-refine-result，和页尾 l3-latent-refine 逐字节比 */
+  'l3-running-refine': { fresh: true, viewport: VP_L2, async run(page) {
+    return l3RunShot(page, 'l3-running-refine', 75, { resultId: 'l3-latent-refine-result', ref: refPng('l3b-two-stage', /^l3b-latent-refine_.*\.png$/), progressNode: 55, minProgress: 0.4, extraNodes: [55] });
+  } },
+  /** 第 78 步：实验记录本——「+ 新实验」一行：精修 */
+  'l3-lab-log-refine': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3(page, 78);
+    return captureLab(page, 'l3-lab-log-refine');
+  } },
+  /** 第 79 步：实验记录本——点「+ 今日基线」之后多出的一张表 */
+  'l3-baseline': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3(page, 79);
+    return captureLab(page, 'l3-baseline');
+  } },
 };
 
 // ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
@@ -4264,7 +4762,11 @@ async function dragToWidget(page, outKey, nodeId, widgetName) {
   const r = await rects(page, `(() => { const el = P.nodeEl(${nodeId})?.querySelector('[data-widget-name="${widgetName}"]'); return { out: ${S(outKey)}, row: P.rect(el), ctrl: P.rect(el?.querySelector('input, textarea, button[role=combobox]')) }; })()`);
   if (!r.out || !r.ctrl) throw new Error(`找不到 ${outKey} 或 ${nodeId} 的「${widgetName}」控件`);
   const before = await page.evaluate(`app.graph.links.size`);
-  await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700 });
+  await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700, hook: DEBUG ? async () => {
+    const d = await page.evaluate(`(() => { const x = ${r.ctrl.x + r.ctrl.w / 2}, y = ${r.ctrl.y + r.ctrl.h / 2}; const el = document.elementFromPoint(x, y); const chain = []; for (let e = el; e && chain.length < 6; e = e.parentElement) chain.push(e.tagName + '[' + (e.getAttribute('data-widget-name') || e.getAttribute('data-testid') || '') + ']'); return { chain, dot: !!document.querySelector('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] [data-testid=slot-dot]'), ov: window.__shot.overlays().map((o) => o.text.slice(0, 30)), links: app.graph.links.size }; })()`);
+    console.log(`\n  [dragToWidget 拖动中] ${JSON.stringify(d)}`);
+    writeFileSync('/tmp/l3-drag-full.png', await page.capture(null));
+  } : null });
   await sleep(600);
   const after = await rects(page, `(() => { const el = P.nodeEl(${nodeId})?.querySelector('[data-widget-name="${widgetName}"]'); const dot = el?.querySelector('[data-testid=slot-dot]'); const key = dot?.getAttribute('data-slot-key') || null; return { inn: key ? P.slotRect(key.split('-')[0], key) : null, key, links: app.graph.links.size, combo: !!P.nodeEl(${nodeId})?.querySelector('[data-widget-name="${widgetName}"] button[role=combobox]'), value: P.nodeEl(${nodeId})?.querySelector('[data-widget-name="${widgetName}"] input')?.value ?? null, widgetNames: [...P.nodeEl(${nodeId}).querySelectorAll('[data-widget-name]')].map((e) => e.getAttribute('data-widget-name')) }; })()`);
   if (after.links !== before + 1) throw new Error(`拖到「${widgetName}」上松手后连线数是 ${after.links}，不是 ${before + 1}`);
@@ -4543,6 +5045,405 @@ async function labelPaste(page, times) {
   return { clip: cropAround(union(r.ks1, r.ov1, r.ksN, r.ovN), { pad: 100, minW: 1200, minH: 600 }, VP_L2), pins: [pin(r.ksN.x - 16, r.ksN.y - 16, '①', C.green), label(r.ksN.x + 60, r.ksN.y + r.ksN.h + 40, times === 1 ? '第二支：粘出来的三个连着，六条线从外面接着' : '第三支：同样连着外面', C.green)], st };
 }
 
+// ---------- 03-01 步骤图的辅助函数（上面的 l3-* 条目引用；各步的工作流状态在 l3-stage.mjs） ----------
+/** 整幅画布：2900×1250 的视口，scale 0.68（L3 连拖开的 保存图像 有 4000 宽、1480 高），图坐标 (-400, -70) 落在 (100, 80)；各张之间节点不跳 */
+const L3_SCALE = 0.68;
+const L3_ANCHOR = [[-400, -70], [100, 80]];
+/** 走真实路径的两张（侧栏「工作流」点 L1、标签页右键「另存为」L3）：学习者的 L1.json 放进服务端 workflows/，拍完连 L3.json 一起删 */
+const L3_SERVER_FILES = ['L1.json', 'L3.json'];
+async function installL1L3() {
+  const before = await listWorkflows();
+  const clash = [...L3_SERVER_FILES, 'L2.json', 'L2_label.json'].filter((f) => before.includes(f));
+  if (clash.length) throw new Error(`workflows/ 里已经有 ${clash.join('、')}，不覆盖用户的文件`);
+  workflowsBaseline = before;
+  mkdirSync(join(USER_DIR, 'workflows'), { recursive: true });
+  writeFileSync(join(USER_DIR, 'workflows', 'L1.json'), JSON.stringify(learnerL1()));
+}
+async function removeL3() {
+  for (const f of L3_SERVER_FILES) rmSync(join(USER_DIR, 'workflows', f), { force: true });
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+}
+/** 整幅画布（03-01）：固定锚点。返回 { all: 全部节点在视口里的矩形, ...rectExpr 读到的 } */
+async function l3Canvas(page, wf, name, rectExpr) {
+  await stage(page, wf, name);
+  await page.call('place', L3_SCALE, ...L3_ANCHOR);
+  await page.call('nextFrame');
+  await blurWidget(page);
+  const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; return P.rectOf(b); })()`);
+  return { all, ...(rectExpr ? await rects(page, rectExpr) : {}) };
+}
+/** 整幅画布的裁剪框（03-01）：同 l2Clip，2900 宽的视口，宽到最右的节点再留 60，高到最下面的节点再留 70（至少 760） */
+const l3Clip = (r) => ({ x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(VP_L2[0], Math.ceil(r.all.x + r.all.w + 60)) - CANVAS_MIN.x, height: Math.min(VP_L2[1], Math.max(760, r.all.y + r.all.h + 70)) - CANVAS_MIN.y });
+/** 第 5 / 48 / 63 步：像学习者一样双击空白处、输类名、回车，节点贴着鼠标走，挪到 dropPos（图坐标，节点左上角落在这里）点一下放下。返回新节点的 id（字符串）。
+ *  回车后节点落在搜索框打开时的位置、带着它和鼠标的偏移跟着鼠标走，所以先读它的 pos，再把鼠标挪过差值 */
+async function addViaSearch(page, at, typeName, dropPos) {
+  await hideOverlays(page);
+  const before = await page.evaluate(`app.graph._nodes.length`);
+  await openSearch(page, at);
+  await page.insertText(typeName);
+  await sleep(800);
+  await page.key('Enter');
+  await sleep(900);
+  const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, pos: [...n.pos], scale: app.canvas.ds.scale }; })())`));
+  const count = await page.evaluate(`app.graph._nodes.length`);
+  if (count !== before + 1 || n.type !== typeName) throw new Error(`回车后没加上 ${typeName}：${JSON.stringify({ count, before, n })}`);
+  if ((await page.call('overlays')).length) throw new Error('回车后搜索框没关：' + JSON.stringify(await page.call('overlays')));
+  // 鼠标在 at 处时节点左上角在 n.pos：要落到 dropPos，鼠标得挪 (dropPos - n.pos) × scale
+  const dx = (dropPos[0] - n.pos[0]) * n.scale, dy = (dropPos[1] - n.pos[1]) * n.scale;
+  const target = { x: at.x + dx, y: at.y + dy };
+  if (target.x < 60 || target.y < 50 || target.x > 1590 || target.y > 990) throw new Error(`放节点的鼠标位置出视口了：${JSON.stringify({ at, n, dropPos, target })}`);
+  await page.mouse('mouseMoved', at.x + dx / 2, at.y + dy / 2);
+  await sleep(200);
+  await page.mouse('mouseMoved', target.x, target.y);
+  await sleep(300);
+  await page.mouse('mouseMoved', target.x + 1, target.y + 1);
+  await sleep(300);
+  await page.click(target.x, target.y);
+  await sleep(500);
+  const fin = await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${n.id}').pos.map((v) => +v.toFixed(1)))`);
+  console.log(`\n  ${typeName} 放在 ${fin}（要放 ${JSON.stringify(dropPos)}）`);
+  return n.id;
+}
+/** 加载图像 的「图像」下拉（Nodes 2.0 里是一个没有 role 的 button，文字是文件名；右边是上传的文件夹图标） */
+const loadCombo = (id) => `[data-node-id="${id}"] [data-widget-name="image"] button`;
+/** 第 6 步：点 加载图像 的「图像」下拉框，等选图面板出来（[data-testid=form-dropdown-menu]，412 宽、约 640 高，默认开在下拉框下面）。返回面板、三个页签、搜索框、缩略图的矩形 */
+async function openImagePicker(page, loadId) {
+  const b = await rects(page, `({ btn: P.center(${JSON.stringify(loadCombo(loadId))}), node: ${N(loadId)} })`);
+  if (!b.btn) throw new Error(`加载图像（${loadId}）上没有「图像」下拉框`);
+  await page.click(b.btn.x, b.btn.y);
+  const hit = await page.call('waitOverlay', '已导入.*已生成|已生成.*已导入', 6000);
+  if (!hit) throw new Error('点「图像」下拉框后没有选图面板：' + JSON.stringify(await page.call('overlays')));
+  await sleep(700);
+  const r = await page.evaluate(`(() => { const P = window.__shot; const m = document.querySelector('[data-testid=form-dropdown-menu]'); if (!m) return null; const tab = (t) => P.center([...m.querySelectorAll('button')].find((x) => x.innerText.trim() === t)); const input = m.querySelector('input'); return { menu: P.rect(m), dlg: P.rect(m.closest('[role=dialog]')), tabs: { all: tab('全部'), imported: tab('已导入'), generated: tab('已生成') }, upload: tab('上传'), search: P.rect(input), searchPlaceholder: input?.placeholder, imgs: [...m.querySelectorAll('img')].map((i) => ({ alt: i.alt, rect: P.rect(i) })), text: m.innerText.replace(/\\s+/g, ' ').slice(0, 300) }; })()`);
+  if (!r || !r.tabs.imported || !r.search.w) throw new Error('选图面板里没找到页签 / 搜索框：' + JSON.stringify(r));
+  await page.parkMouse(b.node.x + 30, b.node.y - 24);
+  await page.call('nextFrame');
+  return { ...r, node: b.node, btn: b.btn };
+}
+/** 第 7 步：点「已导入」，在搜索框里输 text，点第一张缩略图。面板关掉，控件的值变成那张图。返回选中的文件名 */
+async function pickImage(page, text, file) {
+  const tabs = await page.evaluate(`(() => { const P = window.__shot; const m = document.querySelector('[data-testid=form-dropdown-menu]'); const tab = (t) => P.center([...m.querySelectorAll('button')].find((x) => x.innerText.trim() === t)); return { imported: tab('已导入'), search: P.center(m.querySelector('input')) }; })()`);
+  await page.click(tabs.imported.x, tabs.imported.y);
+  await sleep(600);
+  await page.click(tabs.search.x, tabs.search.y);
+  await page.insertText(text);
+  await sleep(700);
+  const imgs = await page.evaluate(`(() => { const P = window.__shot; const m = document.querySelector('[data-testid=form-dropdown-menu]'); return [...m.querySelectorAll('img')].map((i) => ({ alt: i.alt, rect: P.rect(i) })); })()`);
+  const hit = imgs.find((i) => i.alt === file);
+  if (!hit) throw new Error(`「已导入」里搜 ${text} 没有那张 ${file}：${JSON.stringify(imgs)}`);
+  await page.click(hit.rect.x + hit.rect.w / 2, hit.rect.y + hit.rect.h / 2);
+  await sleep(900);
+  const left = await page.call('overlays');
+  if (left.length) throw new Error('点缩略图之后面板没关：' + JSON.stringify(left));
+  return hit.alt;
+}
+/** 点节点的「显示高级输入」，确认多出 widgetName 那一栏、按钮变成「隐藏高级输入」 */
+async function clickAdvanced(page, nodeId, widgetName) {
+  const b = await rects(page, `({ btn: P.center('[data-node-id="${nodeId}"] [data-testid=advanced-inputs-button]'), before: [...document.querySelectorAll('[data-node-id="${nodeId}"] [data-widget-name]')].map((e) => e.getAttribute('data-widget-name')) })`);
+  if (!b.btn) throw new Error(`节点 ${nodeId} 上没有「显示高级输入」按钮`);
+  await page.click(b.btn.x, b.btn.y);
+  await sleep(800);
+  const after = JSON.parse(await page.evaluate(`JSON.stringify({ names: [...document.querySelectorAll('[data-node-id="${nodeId}"] [data-widget-name]')].map((e) => e.getAttribute('data-widget-name')), btn: document.querySelector('[data-node-id="${nodeId}"] [data-testid=advanced-inputs-button]')?.innerText.trim() })`));
+  if (!after.names.includes(widgetName) || after.btn !== '隐藏高级输入') throw new Error(`点「显示高级输入」之后 ${nodeId} 上没有多出「${widgetName}」：${JSON.stringify(after)}`);
+  return { before: b.before, after };
+}
+/** 打开一个下拉（button[role=combobox]），点文字等于 text 的那一项（真实的点选）。返回选中后的值 */
+async function selectCombo(page, nodeId, widgetName, text) {
+  const sel = `[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] button[role=combobox]`;
+  const b = await rects(page, `({ btn: P.center(${JSON.stringify(sel)}), value: P.widget(${nodeId}, ${JSON.stringify(widgetName)}) })`);
+  if (!b.btn) throw new Error(`节点 ${nodeId} 上没有「${widgetName}」下拉框`);
+  await page.click(b.btn.x, b.btn.y);
+  const pop = await page.call('waitOverlay', 'anima-', 5000);
+  if (!pop) throw new Error(`点「${widgetName}」下拉框后没有列表：` + JSON.stringify(await page.call('overlays')));
+  await page.parkMouse(b.btn.x - 200, b.btn.y + 220);
+  const opt = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const el = w ? [...w.querySelectorAll('[role=option]')].find((e) => e.innerText.trim() === ${JSON.stringify(text)}) : null; return el ? P.center(el) : null; })()`);
+  if (!opt) throw new Error(`下拉里没有「${text}」`);
+  await page.click(opt.x, opt.y);
+  await sleep(600);
+  const value = await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`);
+  if (value !== text) throw new Error(`选完之后「${widgetName}」是「${value}」，不是「${text}」`);
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  if (left.length) throw new Error('选完之后下拉没关：' + JSON.stringify(left));
+  await blurWidget(page);
+  return value;
+}
+/** 数字框：点一下、Ctrl+A、输入、回车（学习者改一个值的动作），读回控件的值核对 */
+async function typeWidget(page, nodeId, widgetName, text, { expect = null } = {}) {
+  const r = await rects(page, `P.center('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] input')`);
+  if (!r) throw new Error(`节点 ${nodeId} 上没有「${widgetName}」数字框`);
+  await page.click(r.x, r.y);
+  await sleep(150);
+  await page.key('a', { ctrl: true });
+  await sleep(100);
+  await page.insertText(String(text));
+  await sleep(150);
+  await page.key('Enter');
+  await sleep(500);
+  const value = await page.evaluate(`String(window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)}))`);
+  const want = expect == null ? String(text) : String(expect);
+  if (value !== want) throw new Error(`「${widgetName}」填完是「${value}」，不是「${want}」`);
+  await blurWidget(page);
+  return value;
+}
+/** 多行文本框（CLIP文本编码 的「文本」）：点进去、Ctrl+A、粘贴全文，读回核对 */
+async function pasteText(page, nodeId, text, { selectAll = true } = {}) {
+  const r = await rects(page, `P.center('[data-node-id="${nodeId}"] [data-widget-name="text"] textarea, [data-node-id="${nodeId}"] [data-widget-name="text"] input')`);
+  if (!r) throw new Error(`节点 ${nodeId} 上没有「文本」框`);
+  await page.click(r.x, r.y);
+  await sleep(150);
+  if (selectAll) { await page.key('a', { ctrl: true }); await sleep(100); }
+  await page.insertText(text);
+  await sleep(400);
+  const value = await page.evaluate(`String(window.__shot.widget(${nodeId}, 'text'))`);
+  if (value !== text) throw new Error(`节点 ${nodeId} 的「文本」粘完不一样：${JSON.stringify(value.slice(0, 60))}`);
+  await blurWidget(page);
+  return value;
+}
+/** 点一下 布尔值 的开关（真实点击），from 是点之前的状态；step 是摆画面用的工作流（点之前那一步） */
+async function toggleBoolL3(page, id, step, from, { pinText = '①', color = C.green, pad = 120 } = {}) {
+  const { r } = await focus(page, l3Stage(step), 'L3', [43], `({ node: ${N(43)}, sw: P.domRect('[data-node-id="43"] button[role=switch]') })`, { pad });
+  if (!r.sw) throw new Error('布尔值 节点上没有开关');
+  const pre = await page.evaluate(`window.__shot.widget(43, 'value')`);
+  if (pre !== from) throw new Error(`点之前 布尔值 是 ${pre}，不是 ${from}`);
+  await page.click(r.sw.x + r.sw.w / 2, r.sw.y + r.sw.h / 2);
+  await sleep(600);
+  const after = await rects(page, `({ value: P.widget(43, 'value'), state: document.querySelector('[data-node-id="43"] button[role=switch]')?.getAttribute('data-state'), sw: P.domRect('[data-node-id="43"] button[role=switch]'), node: ${N(43)} })`);
+  if (after.value !== !from || after.state !== (from ? 'unchecked' : 'checked')) throw new Error('点开关后状态不对：' + JSON.stringify(after));
+  const left = await settle(page, r.node.x - 200, r.node.y + 260);
+  if (left.length) throw new Error('鼠标挪开后还有弹层：' + JSON.stringify(left));
+  const clip = cropAround(after.node, { pad, minW: 900, minH: 600 }, VP);
+  return shot(page, clip, id, [{ kind: 'box', x: after.sw.x - 3, y: after.sw.y - 3, w: after.sw.w + 6, h: after.sw.h + 6, color }, pinBeside(after.sw, pinText, color, 'right')]);
+}
+/** 顶掉（真实拖动）：从 outKey 的输出圆点拖到已经接着线的 inKey 输入圆点上松手。核对连线数不变、这条输入的线换成从 outKey 的节点来。
+ *  返回 { r: 两个节点的矩形和两个圆点, replaced: 被顶掉那条线的来源节点类型 }，裁剪按 linkShotL2 的办法 */
+async function replaceLinkShot(page, id, wf, outKey, inKey, { vw = VP, pad = 90, extraIds = [], extra = {}, name = 'L3', pins = null } = {}) {
+  await stage(page, wf, name);
+  const [o, t] = [outKey.split('-')[0], inKey.split('-')[0]];
+  const span = await page.evaluate(`(() => { const g = app.graph; const ns = [${[o, t, ...extraIds].map((i) => `g._nodes.find((n) => String(n.id) === '${i}')`).join(', ')}]; const x0 = Math.min(...ns.map((n) => n.pos[0])), x1 = Math.max(...ns.map((n) => n.pos[0] + Math.max(n.size[0], 225))), y0 = Math.min(...ns.map((n) => n.pos[1] - 30)), y1 = Math.max(...ns.map((n) => n.pos[1] + n.size[1] + 10)); return [x1 - x0, y1 - y0]; })()`);
+  const scale = Math.min(1, (vw[0] - 320) / Math.max(700, span[0]), (vw[1] - 160) / Math.max(400, span[1]));
+  await centerOn(page, [o, t, ...extraIds], { scale, vw, shift: [0, 40] });
+  await blurWidget(page);
+  const pre = JSON.parse(await page.evaluate(`JSON.stringify((() => { const g = app.graph; const t = g._nodes.find((n) => String(n.id) === '${t}'); const slot = ${inKey.split('-')[2]}; const l = t.inputs[slot].link; return { links: g.links.size, old: l == null ? null : g._nodes.find((n) => n.id === g.links.get(l).origin_id)?.type, oldId: l }; })())`));
+  if (pre.oldId == null) throw new Error(`${inKey} 上原来没有线，谈不上顶掉`);
+  const d = await rects(page, `({ out: ${S(outKey)}, inn: ${S(inKey)} })`);
+  await page.drag({ x: d.out.x + 4, y: d.out.y + 4 }, { x: d.inn.x + 4, y: d.inn.y + 4 }, { steps: 24, hold: 700 });
+  await sleep(800);
+  const post = JSON.parse(await page.evaluate(`JSON.stringify((() => { const g = app.graph; const t = g._nodes.find((n) => String(n.id) === '${t}'); const slot = ${inKey.split('-')[2]}; const l = t.inputs[slot].link; const lk = l == null ? null : g.links.get(l); return { links: g.links.size, origin: lk ? String(lk.origin_id) : null, stillOld: l === ${pre.oldId} , popups: window.__shot.overlays().length }; })())`));
+  if (post.links !== pre.links || post.origin !== o || post.stillOld || post.popups) throw new Error(`顶掉之后不对（连线数 ${pre.links}→${post.links}，${inKey} 的来源 ${post.origin}，旧线还在 ${post.stillOld}，弹层 ${post.popups}）`);
+  console.log(`\n  顶掉：${inKey} 原来从 ${pre.old} 来，现在从 ${o} 来；连线数不变（${post.links}）`);
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60);
+  await page.call('nextFrame');
+  const r = await rects(page, `{ a: ${N(o)}, b: ${N(t)}, out: ${S(outKey)}, inn: ${S(inKey)}, ${Object.entries(extra).map(([k, v]) => `${k}: ${v}`).join(', ')} }`);
+  const color = await page.call('slotColor', outKey) || await page.call('typeColor', '*');
+  const ps = pins ? pins(r, color) : (r.inn.x - (r.out.x + r.out.w) < 160 ? [pin(r.out.x + r.out.w + 20, r.out.y - 18, '①', color), pin(r.inn.x - 20, r.inn.y + r.inn.h + 18, '②', color)] : [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')]);
+  const all = await page.evaluate(`(() => { const P = window.__shot; const ids = ${JSON.stringify([o, t, ...extraIds])}; const rs = ids.map((i) => P.nodeRect(i)).filter(Boolean); return rs.length ? { x: Math.min(...rs.map((q) => q.x)), y: Math.min(...rs.map((q) => q.y)), w: Math.max(...rs.map((q) => q.x + q.w)) - Math.min(...rs.map((q) => q.x)), h: Math.max(...rs.map((q) => q.y + q.h)) - Math.min(...rs.map((q) => q.y)) } : null; })()`);
+  return { png: await shot(page, cropAround(all, { pad, minW: 900, minH: 600 }, vw), id, ps), r, replaced: pre.old };
+}
+/** 两张以上的近景拼成网格（l3-settings-check：四个节点两行两列），中间留 gap 像素，底色和画布一样 */
+async function stitchGrid(bufs, cols, gap = 24) {
+  const { default: sharp } = await import('sharp');
+  const metas = await Promise.all(bufs.map((b) => sharp(b).metadata()));
+  const rows = Math.ceil(bufs.length / cols);
+  const cw = Math.max(...metas.map((m) => m.width)), ch = Math.max(...metas.map((m) => m.height));
+  const composite = bufs.map((b, i) => ({ input: b, left: (i % cols) * (cw + gap), top: Math.floor(i / cols) * (ch + gap) }));
+  return sharp({ create: { width: cols * cw + (cols - 1) * gap, height: rows * ch + (rows - 1) * gap, channels: 3, background: '#141414' } }).composite(composite).png().toBuffer();
+}
+/** 输入目录的文件列表（照 setup-output-folder 的办法生成，不是文件管理器截图）：ComfyUI-Shared 下并排的 input / output / models 三个文件夹，input 里只有一张 L0_00001_.png */
+function inputFolderHtml({ size, mtimeMs, folders }) {
+  const fmt = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`);
+  const p = (n) => String(n).padStart(2, '0');
+  const stampOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const stamp = stampOf(mtimeMs);
+  const code = 'font-family:Consolas,monospace;color:#ffd479;';
+  const td = 'padding:12px 18px;border-bottom:1px solid #2a2a2e;';
+  const th = 'padding:10px 18px;border-bottom:1px solid #2a2a2e;text-align:left;font-weight:400;color:#8f8f99;font-size:18px;';
+  const folder = (name, note, tag) => `<tr>
+    <td style="${td}"><svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-8px;margin-right:12px;"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span style="font-size:23px;${name === 'input' ? 'color:#fff;font-weight:700;' : ''}">${name}</span><span style="margin-left:22px;font-size:20px;color:#d6d6dd;">${note}</span>${tag ? `<span style="margin-left:14px;font-size:17px;font-weight:700;color:#141414;background:${tag};border-radius:8px;padding:2px 10px;vertical-align:3px;">复制到这里</span>` : ''}</td>
+    <td style="${td}color:#a9a9b4;font-size:19px;">${stampOf(folders[name])}</td><td style="${td}color:#a9a9b4;font-size:19px;">文件夹</td><td style="${td}color:#a9a9b4;font-size:19px;text-align:right;"></td></tr>`;
+  const file = `<tr>
+    <td style="${td}"><svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-8px;margin-right:12px;"><rect x="3" y="4" width="18" height="16" rx="2" fill="#6ea8fe"/><path fill="#fff" opacity=".9" d="M8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 18l4.5-5 3 3 2.5-2.5L19 18z"/></svg><span style="font-size:23px;">L0_00001_.png</span></td>
+    <td style="${td}color:#a9a9b4;font-size:19px;">${stamp}</td><td style="${td}color:#a9a9b4;font-size:19px;">PNG 图像</td><td style="${td}color:#a9a9b4;font-size:19px;text-align:right;">${fmt(size)}</td></tr>`;
+  const crumb = (names, last) => `<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-bottom:none;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+      <span>${names[0]}</span>${names.slice(1).map((n, i) => `<span style="color:#666;">›</span><span style="${i === names.length - 2 ? 'color:#fff;font-weight:700;' : ''}">${n}</span>`).join('')}</div>`;
+  const table = (rows) => `<table style="width:100%;border-collapse:collapse;border:1px solid #333;border-radius:0 0 12px 12px;background:#1b1b1f;"><tr><th style="${th}">名称</th><th style="${th}">修改日期</th><th style="${th}">类型</th><th style="${th}text-align:right;">大小</th></tr>${rows}</table>`;
+  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1560px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 10px;">输入目录：把出好的图复制进 ComfyUI-Shared\\input</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 24px;line-height:1.6;">输入目录和输出目录并排，都在 <code style="${code}">ComfyUI-Shared</code> 下：输出目录存出来的图，输入目录放要喂给工作流的图，模型目录 <code style="${code}">models</code> 也在旁边。在文件管理器里打开输出目录里的 <code style="${code}">Anima</code> 文件夹，把 L0 那一课出的第一张 <code style="${code}">L0_00001_.png</code> 复制一份，粘贴到旁边的 <code style="${code}">input</code> 文件夹里。这是按实际放的文件生成的列表，不是文件管理器的截图。</div>
+    ${crumb(['ComfyUI-Shared'])}${table([folder('input', '放要喂给工作流的图，加载图像 只认它第一层', C.blue), folder('output', '存出来的图，按保存图像 的前缀分子文件夹'), folder('models', '模型文件')])}
+    <div style="height:28px;"></div>
+    ${crumb(['ComfyUI-Shared', 'input'])}${table(file)}</div></body></html>`;
+}
+// ---- 真出图（03-01）：产物 output/Anima/L3_0000N_.png，每张拍完就删 ----
+const l3Products = [];
+/** 摆好某一步的 L3，点 Run 栏「运行」，进度条出来时截一张（progressNode：等到这个节点在跑才截，两个 K采样器 依次跑时用）；跑完把产物读进来当 resultId，
+ *  在 figures-out/<resultId>/ 留 PNG 加 .api.json / .workflow.json；ref 给了就逐字节比。产物拍完删 */
+async function l3RunShot(page, id, step, { resultId = id, progressId = id, minProgress = 0.4, progressNode = null, ref = null, extraNodes = [] } = {}) {
+  await assertQueueEmpty();
+  await stage(page, l3Stage(step), 'L3');
+  await page.call('place', L3_SCALE, ...L3_ANCHOR);
+  await page.call('nextFrame');
+  await settle(page, 1400, 1100);
+  await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); }); return true; })()`);
+  const run = await clickRun(page);
+  lastPage = page;
+  let png = null;
+  if (progressId) {
+    const t0 = Date.now();
+    const want = progressNode == null ? null : String(progressNode);
+    // 等到 minProgress；指定了节点就等那个节点的进度（两个 K采样器 依次跑，每次的进度都从 0 起，只看比例分不出是谁）
+    while (Date.now() - t0 < 240000) {
+      const st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`));
+      if (st.p >= minProgress && (want == null || st.n === want)) break;
+      await sleep(120);
+    }
+    if (want != null && (await page.evaluate(`window.__shotProgressNode`)) !== want) throw new Error(`没等到节点 ${want} 的进度条`);
+    await assertOneActiveTask(page);
+    await hideOverlays(page, 1500);
+    await page.call('nextFrame');
+    const st = await rects(page, `{ run: P.domRect('button[data-testid=queue-button]'), cancel: P.rect(document.querySelector('button[aria-label="取消当前任务"]')), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), ks: ${N(31)}, more: [${extraNodes.map((n) => N(n)).join(', ')}] }`);
+    png = await shot(page, cropAround(union(st.run, st.cancel, st.counter, st.ks, ...st.more.filter(Boolean)), { pad: 90, minW: 900, minH: 600 }, VP_L2), progressId);
+  }
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const files = outputFiles(entry);
+  const file = files[0];
+  console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
+  if (!/^L3_\d+_\.png$/.test(file.filename) || file.subfolder.replace(/\\/g, '/') !== 'Anima') throw new Error(`产物不在 output/Anima/L3_0000N_.png：${file.subfolder}/${file.filename}`);
+  const local = join(OUTPUT_DIR, ...file.subfolder.replace(/\\/g, '/').split('/'), file.filename);
+  let compare = null;
+  if (ref) {
+    compare = samePixels(ref, local);
+    if (compare !== true) throw new Error(`${id} 的产物和参照 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${compare}）`);
+    console.log(`\n  与参照 ${ref.replace(ROOT + '/', '')} 逐字节相同`);
+  }
+  const out = readFileSync(local);
+  if (resultId) {
+    const texts = pngTexts(out);
+    mkdirSync(join(ROOT, 'figures-out', resultId), { recursive: true });
+    writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}_00001_.png`), out);
+    if (texts.prompt) writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}.api.json`), texts.prompt);
+    if (texts.workflow) writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}.workflow.json`), texts.workflow);
+    console.log(`\n  产物已存 figures-out/${resultId}/（PNG ${pngSize(out).width}×${pngSize(out).height}，嵌 ${Object.keys(texts).join(' / ')}）`);
+  }
+  await removeProduct(local);
+  l3Products.push(`${file.subfolder}/${file.filename}`);
+  return { png, extra: resultId && resultId !== progressId ? { [resultId]: out } : {}, compare, file: `${file.subfolder}/${file.filename}` };
+}
+// ---- 实验记录本（03-01 的六张是逐张累积的） ----
+const LAB_ROWS_L3_SWEEP = [
+  { purpose: 'denoise 五档', result: '0.2：几乎没动' }, { purpose: 'denoise 五档', result: '0.3：只补细节' }, { purpose: 'denoise 五档', result: '0.5：细节重画' },
+  { purpose: 'denoise 五档', result: '0.7：细节变得最多' }, { purpose: 'denoise 五档', result: '1.0：就是原图' },
+].map((r) => ({ ...r, denoise: r.result.split('：')[0], file: 'Anima/L3' }));
+const LAB_ROWS_L3_FINE = [
+  { purpose: 'denoise 细扫（种子 11）', result: '0.3：原来的脸' }, { purpose: 'denoise 细扫（种子 11）', result: '0.4：嘴没变，五官没变，选它' }, { purpose: 'denoise 细扫（种子 11）', result: '0.5：嘴闭上了，眼睛窄了' },
+  { purpose: 'denoise 细扫（种子 11）', result: '0.6：脸转了一点' }, { purpose: 'denoise 细扫（种子 11）', result: '0.7：五官变了' },
+].map((r) => ({ ...r, denoise: r.result.split('：')[0], file: 'Anima/L3' }));
+const LAB_ROWS_L3_RUNS = [
+  { purpose: 'Turbo 试稿找构图', result: '8 步出构图，带 Turbo 味', model: 'base-v1.0 + turbo-lora 1.0', prompt: '模板 A', steps: '8', cfg: '1', denoise: '1', file: 'Anima/L3' },
+  { purpose: '同种子换 Aesthetic 出成品', result: '背景有了，AI 味淡了，五官换了', model: 'aesthetic-v1.1', prompt: '模板 E', steps: '30', cfg: '4', denoise: '1', file: 'Anima/L3' },
+  { purpose: 'Turbo 潜空间交给 Aesthetic 精修', result: '构图和试稿一致，五官没变', model: 'aesthetic-v1.1（从 Turbo 潜空间起）', prompt: '模板 E', steps: '30', cfg: '4', denoise: '0.4', file: 'Anima/L3' },
+];
+/** 课文第 35 → 43 → 53 → 59 → 78 → 79 步的实验记录本：五档五行（生成扫描）、细扫五行（最后一行点「由此扫描」）、试稿 / 成品 / 精修三行（+ 新实验）、今日基线 */
+async function labL3(page, upto) {
+  await openSite(page);
+  const rowCount = () => page.evaluate(`document.querySelectorAll('.lab-table tbody tr').length`);
+  const fill = async (from, rows) => {
+    for (const [i, row] of rows.entries()) {
+      const tr = `.lab-table tbody tr:nth-child(${from + i + 1})`;
+      await typeInto(page, `${tr} input[aria-label="目的"]`, row.purpose);
+      await typeInto(page, `${tr} input[aria-label="结论（好 / 坏 / 为什么）"]`, row.result);
+      await typeInto(page, `${tr} input[aria-label="文件名或目录"]`, row.file);
+      for (const [k, v] of Object.entries(row)) if (LAB_VARIABLE_LABEL[k]) await typeInto(page, `${tr} input[aria-label="${LAB_VARIABLE_LABEL[k]}"]`, v);
+    }
+  };
+  const clickToolbar = async (re) => {
+    await scrollToToolbar(page);
+    const b = await rects(page, `{ btn: P.center(P.byText(${re}, document.querySelector('.lint-toolbar'), 'button')) }`);
+    if (!b.btn) throw new Error(`工具条上没找到 ${re}`);
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(600);
+  };
+  // 第 35 步：五档五行
+  await labScan(page, 'denoise', '0.2, 0.3, 0.5, 0.7, 1.0');
+  await fill(0, LAB_ROWS_L3_SWEEP);
+  let rows = 5;
+  if (upto >= 43) {
+    // 第 43 步：五档最后一行点「由此扫描」，再生成细扫五行（ID 取下一个，只改 denoise）
+    const b = await page.evaluate(`(() => { const P = window.__shot; const tr = document.querySelector('.lab-table tbody tr:nth-child(5)'); const btn = [...tr.querySelectorAll('button')].find((x) => x.innerText.trim() === '由此扫描'); return btn ? P.center(btn) : null; })()`);
+    if (!b) throw new Error('第五行上没有「由此扫描」按钮');
+    await page.click(b.x, b.y);
+    await sleep(500);
+    const pressed = await page.evaluate(`document.querySelector('.lab-table tbody tr:nth-child(5) button[aria-pressed]')?.getAttribute('aria-pressed')`);
+    if (pressed !== 'true') throw new Error(`点「由此扫描」之后按钮没按下（aria-pressed=${pressed}）`);
+    const tpl = await page.evaluate(`document.querySelector('.lab-scan .muted')?.innerText.replace(/\\s+/g, ' ')`);
+    console.log(`\n  点「由此扫描」之后：${tpl}`);
+    await labScan(page, 'denoise', '0.3, 0.4, 0.5, 0.6, 0.7');
+    await fill(rows, LAB_ROWS_L3_FINE);
+    rows += 5;
+  }
+  if (upto >= 53) { await clickToolbar('/^\\+ 新实验$/'); if (await rowCount() !== rows + 1) throw new Error('点「+ 新实验」后没多一行'); await fill(rows, [LAB_ROWS_L3_RUNS[0]]); rows += 1; }
+  if (upto >= 59) { await clickToolbar('/^\\+ 新实验$/'); await fill(rows, [LAB_ROWS_L3_RUNS[1]]); rows += 1; }
+  if (upto >= 78) { await clickToolbar('/^\\+ 新实验$/'); await fill(rows, [LAB_ROWS_L3_RUNS[2]]); rows += 1; }
+  if (upto >= 79) {
+    await clickToolbar('/^\\+ 今日基线$/');
+    const tr = '[aria-labelledby="lab-baseline-h"] tbody tr:nth-child(1)';
+    for (const [label, v] of [['模型 / LoRA', 'aesthetic-v1.1'], ['采样器 / 调度器', 'euler / simple'], ['cfg', '4'], ['steps', '30'], ['denoise', '1'], ['复盘', '今天最佳：种子迁移的 Aesthetic 成品，背景干净；试稿 8 / 1、成品 30 / 4']]) await typeInto(page, `${tr} input[aria-label="${label}"]`, v);
+  }
+  const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 60)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' ') })`);
+  console.log(`\n  检查结果：${st.text}${st.findings.length ? '；' + st.findings.join(' | ') : ''}`);
+  return st;
+}
+/** 一列节点上下排着的近景（第 18–21 步的 浮点数、第 37–40 步）：step 那一步的工作流里 ids 中有的节点；mark 拿到 { n0, n1, … } 的矩形 */
+async function columnShotL3(page, id, step, ids = FLOATS_L3, { mark = null } = {}) {
+  const wf = l3Stage(step);
+  const present = ids.filter((i) => wf.nodes.some((n) => n.id === i));
+  const { r, clip } = await focus(page, wf, 'L3', present, `({ ${present.map((n, i) => `n${i}: ${N(n)}, v${i}: ${W(n, 'value')}`).join(', ')} })`, { pad: 90 });
+  return shot(page, clip, id, mark ? mark(r) : []);
+}
+/** 一列里第 k 个节点的「值」行框出来、编号贴左（这一步改的那个） */
+const columnRowPin = (r, k, text) => [...rowPin(r[`v${k}`], text, C.green)];
+/** 静态的「浮点数 → 创建列表 第 slot 个口」，newKey 是这一步新多出来的口（没有就不标 ③） */
+async function listLinkShotL3(page, id, step, outKey, slot, newKey = null) {
+  return linkShotL2(page, id, l3Stage(step), outKey, `52-in-${slot}`, { extra: newKey ? { neu: S(newKey) } : {}, pins: listPins, name: 'L3' });
+}
+/** 第 36 / 46 步：点 K采样器 的种子框、Ctrl+A、输入 seed、回车（真实的输入），种子框右边还是铅笔图标 */
+async function seedShot(page, id, step, seed) {
+  await stage(page, l3Stage(step), 'L3');
+  await centerOn(page, [31], { shift: [0, -40] });
+  await page.call('nextFrame');
+  const before = await page.evaluate(`window.__shot.widget(31, 'seed')`);
+  await typeWidget(page, 31, 'seed', seed);
+  const left = await settle(page, 1400, 900);
+  if (left.length) throw new Error('改完种子后还有弹层：' + JSON.stringify(left));
+  const r = await rects(page, `({ ks: ${N(31)}, ctrl: ${valCtrl(31)}, seed: ${W(31, 'seed')}, mode: P.widget(31, 'control_after_generate'), value: P.widget(31, 'seed'), aria: document.querySelector('[data-node-id="31"] [data-widget-name="seed"] button[data-testid=value-control]')?.getAttribute('aria-label') })`);
+  console.log(`\n  种子 ${before} → ${r.value}，模式 ${r.mode}，按钮 ${r.aria}`);
+  if (r.value !== seed || r.mode !== 'fixed') throw new Error('种子没改对：' + JSON.stringify(r));
+  return shot(page, cropAround(r.ks, { pad: 100, minW: 900, minH: 600 }, VP), id, [...rowPin(r.seed, '①'), pinBeside(r.ctrl, '②', C.blue, 'right')]);
+}
+/** 第 55 / 56 / 61 / 62 / 68 / 70 步：点「文本」框、Ctrl+A、粘全文（真实的输入；selectAll 为假时框本来就是空的） */
+async function pasteShot(page, id, step, nodeId, text, { selectAll = true } = {}) {
+  await stage(page, l3Stage(step), 'L3');
+  await centerOn(page, [nodeId]);
+  await page.call('nextFrame');
+  await pasteText(page, nodeId, text, { selectAll });
+  const left = await settle(page, 1400, 900);
+  if (left.length) throw new Error('粘完之后还有弹层：' + JSON.stringify(left));
+  const r = await rects(page, `({ node: ${N(nodeId)}, text: ${W(nodeId, 'text')}, value: String(P.widget(${nodeId}, 'text')).slice(0, 40) })`);
+  console.log(`\n  节点 ${nodeId} 的文本框：${r.value}…`);
+  return shot(page, cropAround(r.node, { pad: 90, minW: 900, minH: 600 }, VP), id, [{ kind: 'box', x: r.text.ctrl.x - 3, y: r.text.ctrl.y - 3, w: r.text.ctrl.w + 6, h: r.text.ctrl.h + 6, color: C.green }]);
+}
+/** figures-out/<dir>/ 里文件名匹配 pattern 的第一张 PNG（页尾三张单图的参照） */
+function refPng(dir, pattern) {
+  const d = join(ROOT, 'figures-out', dir);
+  const f = existsSync(d) ? readdirSync(d).filter((n) => pattern.test(n)).sort()[0] : null;
+  if (!f) throw new Error(`figures-out/${dir}/ 里没有 ${pattern} 的 PNG`);
+  return join(d, f);
+}
+const INPUT_DIR = process.env.COMFYUI_INPUT_DIR || '/mnt/d/Comfy-Desktop/ComfyUI-Shared/input';
+const sha256Sync = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
@@ -4616,6 +5517,7 @@ async function shoot(id, page) {
     console.log(`✅ ${(files[id].length / 1024).toFixed(0)} KB，${((Date.now() - t0) / 1000).toFixed(1)} s${Buffer.isBuffer(out) ? '' : `，另存 ${Object.keys(out.extra || {}).join(', ') || '无'}`}`);
   } catch (e) {
     console.log(`❌ ${e.message}`);
+    if (process.env.SHOT_STACK) console.log(e.stack);
     manifest.figures[id] = { error: e.message };
     process.exitCode = 1;
   } finally {

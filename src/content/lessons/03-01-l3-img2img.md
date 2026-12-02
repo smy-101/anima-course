@@ -31,9 +31,9 @@ deliverable: "同一张输入图的 denoise 五档对照网格；两张“Turbo 
 acceptance:
   - 在 L1 上另存为 L3，保存前缀是 Anima/L3；L1 没被改动
   - 把 L0 那一课出的 L0_00001_.png 放进了输入目录，用 加载图像、缩放图像（像素） 和 VAE编码 接成图生图，K采样器 的 Latent图像 换成了 VAE编码 那条线
-  - 同一张输入图在 denoise 0.2 / 0.35 / 0.5 / 0.7 / 1.0 五档各出一张，拼成一张对照图，能说出每档“保留了什么、改了什么”
-  - 细扫 0.3 / 0.35 / 0.4 / 0.45 / 0.5，找出了五官还没变的最高一档
-  - 能解释为什么 30 步 + denoise 0.35 仍然跑满 30 步
+  - 同一张输入图在 denoise 0.2 / 0.3 / 0.5 / 0.7 / 1.0 五档各出一张，拼成一张对照图，能说出每档“保留了什么、改了什么”
+  - 细扫 0.3 / 0.4 / 0.5 / 0.6 / 0.7，找出了五官还没变的最高一档
+  - 能解释为什么 30 步 + denoise 0.3 仍然跑满 30 步
   - 用 Turbo 固定 seed 出了试稿，拨一下开关换 Aesthetic，同 seed 出了一张成品
   - 用“潜空间精修”方式出了一张成品，denoise 在 0.35 ~ 0.5 之间，五官没有变
   - 两张成品都按“成品模板”改过提示词（没有 score_*、背景写了具体内容）
@@ -45,7 +45,7 @@ figures:
     group: denoise
   - id: l3-denoise-035
     src: ../../assets/figures/l3-denoise-035.webp
-    caption: "denoise 0.35：Anima“只补细节不改五官”的上限"
+    caption: "denoise 0.35：Anima“只补细节不改五官”的上限（这张是 API 直出的；列表法里 浮点数 只认一位小数，课文五档网格的第二格是 0.3）"
     group: denoise
   - id: l3-denoise-050
     src: ../../assets/figures/l3-denoise-050.webp
@@ -72,172 +72,256 @@ figures:
     caption: "Turbo 潜空间经 Aesthetic 以 denoise 0.4 精修（方式 2 潜空间精修）：构图与试稿一致"
     group: 两段
   - id: l3-open-l1
+    src: ../../assets/figures/l3-open-l1.webp
     caption: "侧栏「工作流」面板近景：列表里的 L1 被框出（编号 1）；点开后画布是 L1 搭完的 19 个节点，面板留着不收"
   - id: l3-tab-l3
+    src: ../../assets/figures/l3-tab-l3.webp
     caption: "顶栏和侧栏「工作流」面板：多出一个叫 L3 的标签页（框出），L1 的标签页还在；面板列表里 L1 和 L3 都在"
   - id: l3-bool-off
+    src: ../../assets/figures/l3-bool-off.webp
     caption: "布尔值 节点近景：开关是关着的（编号 1）。关着就是 Full 模式"
   - id: l3-filename-prefix
+    src: ../../assets/figures/l3-filename-prefix.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L3（编号 1）"
   - id: l3-input-folder
+    src: ../../assets/figures/l3-input-folder.webp
     caption: "输入目录的文件列表（按实际放的文件生成，不是文件管理器截图）：ComfyUI-Shared 下并排的三个文件夹 input、output、models，input 里只有一个 L0_00001_.png"
   - id: l3-load-image-added
+    src: ../../assets/figures/l3-load-image-added.webp
     caption: "加载图像 节点近景，刚加在 空Latent图像 正下方：右边两个输出圆点「图像」「遮罩」，一栏「图像」下拉框，下面是预览图（输入目录里只有这一个文件时，刚加上就自动选上了它）"
   - id: l3-image-picker
+    src: ../../assets/figures/l3-image-picker.webp
     caption: "点开「图像」下拉框之后的选图面板：上面三个页签 全部 / 已导入 / 已生成，右上角「上传」按钮，搜索框，下面一格一格的缩略图、每格下面写着文件名和尺寸"
   - id: l3-load-image-picked
+    src: ../../assets/figures/l3-load-image-picked.webp
     caption: "加载图像 近景：「图像」一栏显示 L0_00001_.png（编号 1），下面的预览是 L0 那张樱花树下的少女，预览底下写着 1024 × 1024（编号 2）"
   - id: l3-scale-added
+    src: ../../assets/figures/l3-scale-added.webp
     caption: "缩放图像（像素） 节点近景，刚加在 加载图像 右边：左边一个「图像」输入圆点，右边一个「图像」输出圆点，中间两栏 缩放算法 nearest-exact、像素数量 1.00，底部一个「显示高级输入」按钮"
   - id: l3-scale-advanced
+    src: ../../assets/figures/l3-scale-advanced.webp
     caption: "缩放图像（像素） 近景：点了「显示高级输入」之后多出一栏 分辨率步数 1（框出，带一圈蓝色），按钮变成「隐藏高级输入」"
   - id: l3-scale-params
+    src: ../../assets/figures/l3-scale-params.webp
     caption: "缩放图像（像素） 近景：缩放算法 lanczos（编号 1）、像素数量 1.00（编号 2）、分辨率步数 16（编号 3）"
   - id: l3-vae-encode-added
+    src: ../../assets/figures/l3-vae-encode-added.webp
     caption: "VAE编码 节点近景，刚加在 缩放图像（像素） 右边：左边两个输入圆点「像素」「vae」，右边一个「Latent」输出圆点"
   - id: l3-link-image-scale
+    src: ../../assets/figures/l3-link-image-scale.webp
     caption: "加载图像 右侧的「图像」圆点（编号 1）连到 缩放图像（像素） 左边的「图像」圆点（编号 2）"
   - id: l3-link-scale-encode
+    src: ../../assets/figures/l3-link-scale-encode.webp
     caption: "缩放图像（像素） 右侧的「图像」圆点（编号 1）连到 VAE编码 左边的「像素」圆点（编号 2）"
   - id: l3-link-vae-encode
+    src: ../../assets/figures/l3-link-vae-encode.webp
     caption: "加载VAE 右侧的「VAE」圆点（编号 1）连到 VAE编码 左边的「vae」圆点（编号 2）；加载VAE 的输出同时接着 VAE解码 和 VAE编码"
   - id: l3-link-encode-ksampler
+    src: ../../assets/figures/l3-link-encode-ksampler.webp
     caption: "VAE编码 右侧的「Latent」圆点（编号 1）连到 K采样器 左边的「Latent图像」输入圆点（编号 2）；原来从 空Latent图像 来的那条线没了，空Latent图像 还留在画布上"
   - id: l3-canvas-img2img
+    src: ../../assets/figures/l3-canvas-img2img.webp
     caption: "整幅画布：空Latent图像 下面多了一串 加载图像 → 缩放图像（像素） → VAE编码，VAE编码 的 Latent 接着 K采样器 的 Latent图像；空Latent图像 和 分辨率选择器 还在，只是不再连到 K采样器；其余和 L1 一样"
   - id: l3-float-02
+    src: ../../assets/figures/l3-float-02.webp
     caption: "浮点数 节点近景：值 一栏的数字框填着 0.2（编号 1），放在 布尔值 正下方；右边一个输出圆点（编号 2）"
-  - id: l3-float-035
-    caption: "两个 浮点数 上下排着：上面 0.2，下面 0.35"
+  - id: l3-float-03
+    src: ../../assets/figures/l3-float-03.webp
+    caption: "两个 浮点数 上下排着：上面 0.2，下面 0.3"
   - id: l3-float-05
-    caption: "三个 浮点数 上下排着：0.2、0.35、0.5"
+    src: ../../assets/figures/l3-float-05.webp
+    caption: "三个 浮点数 上下排着：0.2、0.3、0.5"
   - id: l3-float-07
-    caption: "四个 浮点数 上下排着：0.2、0.35、0.5、0.7"
+    src: ../../assets/figures/l3-float-07.webp
+    caption: "四个 浮点数 上下排着：0.2、0.3、0.5、0.7"
   - id: l3-float-10
-    caption: "五个 浮点数 上下排着：0.2、0.35、0.5、0.7、1.0"
+    src: ../../assets/figures/l3-float-10.webp
+    caption: "五个 浮点数 上下排着：0.2、0.3、0.5、0.7、1.0"
   - id: l3-list-added
+    src: ../../assets/figures/l3-list-added.webp
     caption: "创建列表 节点近景：左边两个空着的输入圆点，旁边写着 input0、input1（编号 1、2）；右边一个「列表」输出圆点（编号 3）"
   - id: l3-link-02-list
+    src: ../../assets/figures/l3-link-02-list.webp
     caption: "数值 0.2 的 浮点数 右侧圆点（编号 1）连到 创建列表 的 input0 圆点（编号 2）；创建列表 还是两个口"
-  - id: l3-link-035-list
-    caption: "数值 0.35 的 浮点数 右侧圆点（编号 1）连到 input1 圆点（编号 2）；下面多出第三个口 input2（编号 3）"
+  - id: l3-link-03-list
+    src: ../../assets/figures/l3-link-03-list.webp
+    caption: "数值 0.3 的 浮点数 右侧圆点（编号 1）连到 input1 圆点（编号 2）；下面多出第三个口 input2（编号 3）"
   - id: l3-link-05-list
+    src: ../../assets/figures/l3-link-05-list.webp
     caption: "数值 0.5 的 浮点数 连到 input2；下面多出 input3"
   - id: l3-link-07-list
+    src: ../../assets/figures/l3-link-07-list.webp
     caption: "数值 0.7 的 浮点数 连到 input3；下面多出 input4"
   - id: l3-link-10-list
+    src: ../../assets/figures/l3-link-10-list.webp
     caption: "数值 1.0 的 浮点数 连到 input4；下面又多出一个空口 input5（编号 3），不用管它"
   - id: l3-link-list-denoise
+    src: ../../assets/figures/l3-link-list-denoise.webp
     caption: "创建列表 右侧的「列表」圆点（编号 1）连到 K采样器 左边 降噪 的输入圆点（编号 2）；降噪 的数字框变成了圆点"
   - id: l3-grid-added
+    src: ../../assets/figures/l3-grid-added.webp
     caption: "保存图像 往右拖开之后，加在 VAE解码 和 保存图像 之间的 图像表格：左边一个「图像」输入圆点（编号 1），一栏「列数」4（编号 2），底部的「显示高级输入」按钮（编号 3），右下角 BETA 角标"
   - id: l3-grid-params
+    src: ../../assets/figures/l3-grid-params.webp
     caption: "图像表格 近景：列数 3（编号 1）、单元格宽度 512（编号 2）、单元格高度 512（编号 3），间距还是 4"
   - id: l3-link-decode-grid
+    src: ../../assets/figures/l3-link-decode-grid.webp
     caption: "VAE解码 右侧的「图像」圆点（编号 1）连到 图像表格 左边的「图像」圆点（编号 2）；VAE解码 的输出同时接着 保存图像 和 图像表格"
   - id: l3-link-grid-save
+    src: ../../assets/figures/l3-link-grid-save.webp
     caption: "图像表格 右侧的「图像」圆点（编号 1）连到 保存图像 左边的「图片」圆点（编号 2）；原来 VAE解码 直连的那条线没了"
   - id: l3-canvas-sweep
+    src: ../../assets/figures/l3-canvas-sweep.webp
     caption: "整幅画布：布尔值 下面一列五个 浮点数 连进 创建列表，创建列表 连着 K采样器 的 降噪；保存图像 已往右拖开，图像表格 插在 VAE解码 和 保存图像 中间；图生图那一串在 空Latent图像 下面；其余和 L1 一样"
   - id: l3-running-sweep
+    src: ../../assets/figures/l3-running-sweep.webp
     caption: "运行中的画布：Run 栏显示 1 个活动任务，K采样器 节点上有进度条"
   - id: l3-denoise-grid
-    caption: "照课文做出来的 denoise 五档网格，保存图像 里的那张拼图：三列两行六格，右下角一格是黑的，没有字。从左上到右下依次是 0.2、0.35、0.5、0.7、1.0；五格乍看一样，差别只在发丝、花瓣这些细节，1.0 那格就是原图"
+    src: ../../assets/figures/l3-denoise-grid.webp
+    caption: "照课文做出来的 denoise 五档网格，保存图像 里的那张拼图：三列两行六格，右下角一格是黑的，没有字。从左上到右下依次是 0.2、0.3、0.5、0.7、1.0；五格乍看一样，差别只在发丝、花瓣这些细节，1.0 那格就是原图"
   - id: l3-lab-log-sweep
-    caption: "实验记录本页面：「生成扫描」里变量选 denoise、取值填 0.2, 0.35, 0.5, 0.7, 1.0，生成了五行，文件名或目录列写着 Anima/L3"
+    src: ../../assets/figures/l3-lab-log-sweep.webp
+    caption: "实验记录本页面：「生成扫描」里变量选 denoise、取值填 0.2, 0.3, 0.5, 0.7, 1.0，生成了五行，文件名或目录列写着 Anima/L3"
   - id: l3-seed-11
+    src: ../../assets/figures/l3-seed-11.webp
     caption: "K采样器 近景：种子 一栏显示 11（编号 1），种子框右边是铅笔图标（编号 2）"
   - id: l3-fine-30
-    caption: "五个 浮点数 近景：第一个的值 改成了 0.3（编号 1），下面四个还是 0.35、0.5、0.7、1.0"
+    src: ../../assets/figures/l3-fine-30.webp
+    caption: "五个 浮点数 近景：第一个从 0.2 改成了 0.3（编号 1）；第二个本来就是 0.3，下面三个还是 0.5、0.7、1.0"
   - id: l3-fine-40
-    caption: "五个 浮点数 近景：上面三个是 0.3、0.35、0.4（编号 1、2、3）；下面两个还是 0.7、1.0"
-  - id: l3-fine-45
-    caption: "五个 浮点数 近景：上面四个是 0.3、0.35、0.4、0.45；最后一个还是 1.0"
-  - id: l3-fine-50
-    caption: "五个 浮点数 近景：从上到下 0.3、0.35、0.4、0.45、0.5，最后一个改成 0.5（编号 1）"
+    src: ../../assets/figures/l3-fine-40.webp
+    caption: "五个 浮点数 近景：第二个从 0.3 改成了 0.4（编号 1）；从上到下 0.3、0.4、0.5、0.7、1.0"
+  - id: l3-fine-60
+    src: ../../assets/figures/l3-fine-60.webp
+    caption: "五个 浮点数 近景：第四个从 0.7 改成了 0.6（编号 1）；从上到下 0.3、0.4、0.5、0.6、1.0"
+  - id: l3-fine-70
+    src: ../../assets/figures/l3-fine-70.webp
+    caption: "五个 浮点数 近景：第五个从 1.0 改成了 0.7（编号 1）；从上到下 0.3、0.4、0.5、0.6、0.7"
   - id: l3-running-fine
+    src: ../../assets/figures/l3-running-fine.webp
     caption: "运行中的画布：K采样器 节点上有进度条，这次要跑五个细扫的值"
   - id: l3-denoise-fine-grid
-    caption: "照课文做出来的 denoise 细扫网格（种子 11），保存图像 里的那张拼图：三列两行六格，右下角一格是黑的，没有字。从左上到右下依次是 0.3、0.35、0.4、0.45、0.5；0.3、0.35 两格是原来的脸，0.4 那格嘴张大了些，0.5 那格脸转了一点"
+    src: ../../assets/figures/l3-denoise-fine-grid.webp
+    caption: "照课文做出来的 denoise 细扫网格（种子 11），保存图像 里的那张拼图：三列两行六格，右下角一格是黑的，没有字。从左上到右下依次是 0.3、0.4、0.5、0.6、0.7；0.3、0.4 两格还是原来的脸，微张着嘴笑；0.5 那格嘴闭上了；0.6、0.7 两格脸转了一点"
   - id: l3-lab-log-fine
-    caption: "实验记录本页面：五档那几行的最后一行上点了「由此扫描」（按钮按下、页面提示以这一行为模板），取值填 0.3, 0.35, 0.4, 0.45, 0.5，又生成了五行，实验 ID 是下一个"
+    src: ../../assets/figures/l3-lab-log-fine.webp
+    caption: "实验记录本页面：五档那几行的最后一行上点了「由此扫描」，页面提示这一批取自模板行（顶部一行字），取值填 0.3, 0.4, 0.5, 0.6, 0.7，又生成了五行，实验 ID 是下一个 E002"
   - id: l3-back-t2t-latent
+    src: ../../assets/figures/l3-back-t2t-latent.webp
     caption: "K采样器 近景：空Latent图像 右侧的「Latent」圆点（编号 1）拖到 K采样器 左边的「Latent图像」圆点（编号 2）上松手之后，那条线换成了从 空Latent图像 来的；VAE编码 那条没了，VAE编码 还留在画布上"
   - id: l3-back-t2t-save
+    src: ../../assets/figures/l3-back-t2t-save.webp
     caption: "保存图像 近景：VAE解码 右侧的「图像」圆点（编号 1）连到 保存图像 左边的「图片」圆点（编号 2）；原来从 图像表格 来的那条线没了，图像表格 还接着 VAE解码 的输出"
   - id: l3-seed-42
+    src: ../../assets/figures/l3-seed-42.webp
     caption: "K采样器 近景：种子 一栏显示 42（编号 1），种子框右边是铅笔图标（编号 2）"
   - id: l3-unplug-list
+    src: ../../assets/figures/l3-unplug-list.webp
     caption: "K采样器 近景两幅：左，按住 降噪 的输入圆点（编号 1）拖到空白处，弹出「搜索节点」搜索框（编号 2）；右，按 Esc 之后搜索框没了，降噪 的数字框回来了，显示 1.00（编号 3）"
   - id: l3-unet-aesthetic
+    src: ../../assets/figures/l3-unet-aesthetic.webp
     caption: "第二个 UNet加载器 节点近景，放在管模型的那个 切换 正下方：UNet名称 一栏显示 anima-aesthetic-v1.1.safetensors（编号 1），右边一个「模型」输出圆点（编号 2）"
   - id: l3-link-aesthetic-switch
+    src: ../../assets/figures/l3-link-aesthetic-switch.webp
     caption: "第二个 UNet加载器 右侧的「模型」圆点（编号 1）连到管模型的 切换 左边「为假时」的圆点（编号 2）；原来 Base 的 UNet加载器 直连「为假时」的那条线没了，「为真时」上接着 LoRA加载器 的那条还在"
   - id: l3-bool-on
+    src: ../../assets/figures/l3-bool-on.webp
     caption: "布尔值 节点近景：开关开着（编号 1），滑块在右边，轨道变蓝"
   - id: l3-settings-check
+    src: ../../assets/figures/l3-settings-check.webp
     caption: "分辨率选择器、K采样器、Positive、Negative 四个节点的近景拼在一起：分辨率选择器 宽高比 1:1 (Square)、百万像素 1.00（编号 1）；K采样器 种子 42、种子框右边的铅笔图标（编号 2）、采样器名称 euler、调度器 simple、降噪 1.00（编号 3）；Positive 里是模板 A（编号 4）；Negative 里是官方负向（编号 5）"
   - id: l3-running-turbo
+    src: ../../assets/figures/l3-running-turbo.webp
     caption: "运行中的画布：Run 栏显示 1 个活动任务，K采样器 节点上有进度条，8 步很快就走完"
   - id: l3-turbo-result
+    src: ../../assets/figures/l3-turbo-result.webp
     caption: "照课文做出来的 Turbo 试稿，保存图像 里的那张：和页尾「两段」组左边那张一样"
   - id: l3-lab-log-turbo
+    src: ../../assets/figures/l3-lab-log-turbo.webp
     caption: "实验记录本页面：「+ 新实验」加了一行，模型 / LoRA 写 base-v1.0 + turbo-lora 1.0、提示词 模板 A、steps 8、cfg 1、denoise 1、文件名或目录 Anima/L3"
   - id: l3-bool-off-aesthetic
+    src: ../../assets/figures/l3-bool-off-aesthetic.webp
     caption: "布尔值 节点近景：开关关着（编号 1）。关着时 K采样器 拿到的是 Aesthetic"
   - id: l3-positive-e
+    src: ../../assets/figures/l3-positive-e.webp
     caption: "Positive 节点近景：「文本」框里是成品模板 E 的全文，开头 masterpiece, best quality, safe，结尾 depth of field, scenery"
   - id: l3-negative-e
+    src: ../../assets/figures/l3-negative-e.webp
     caption: "Negative 节点近景：「文本」框里是 worst quality, low quality, blurry, jpeg artifacts, chromatic aberration"
   - id: l3-running-aesthetic
+    src: ../../assets/figures/l3-running-aesthetic.webp
     caption: "运行中的画布：K采样器 节点上有进度条，这次要走 30 步"
   - id: l3-aesthetic-result
+    src: ../../assets/figures/l3-aesthetic-result.webp
     caption: "照课文做出来的 Aesthetic 成品，保存图像 里的那张：和页尾「两段」组中间那张一样"
   - id: l3-lab-log-aesthetic
+    src: ../../assets/figures/l3-lab-log-aesthetic.webp
     caption: "实验记录本页面：又加了「+ 新实验」一行，模型 / LoRA 写 aesthetic-v1.1、提示词 模板 E、steps 30、cfg 4、denoise 1、文件名或目录 Anima/L3"
   - id: l3-canvas-seed-migrate
+    src: ../../assets/figures/l3-canvas-seed-migrate.webp
     caption: "整幅画布：K采样器 的 Latent图像 又接着 空Latent图像，保存图像 的图片 直接从 VAE解码 来；管模型的 切换 的「为假时」接着第二个 UNet加载器（Aesthetic），「为真时」接着 LoRA加载器；加载图像、缩放图像（像素）、VAE编码、五个 浮点数、创建列表、图像表格 都还在画布上，没有连到 K采样器 和 保存图像"
   - id: l3-bool-on-refine
+    src: ../../assets/figures/l3-bool-on-refine.webp
     caption: "布尔值 节点近景：开关开着（编号 1）"
   - id: l3-positive-a
+    src: ../../assets/figures/l3-positive-a.webp
     caption: "Positive 节点近景：「文本」框里又是模板 A 的全文，开头 masterpiece, best quality, score_7"
   - id: l3-negative-a
+    src: ../../assets/figures/l3-negative-a.webp
     caption: "Negative 节点近景：「文本」框里是官方负向 worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia"
   - id: l3-ksampler2-added
-    caption: "第二个 K采样器 节点近景，刚加在 K采样器 正下方：种子 0、步数 20、cfg 8.0、采样器名称 euler、降噪 1.00，还没有连线"
+    src: ../../assets/figures/l3-ksampler2-added.webp
+    caption: "第二个 K采样器 节点近景，刚加在 K采样器 正下方：种子 0、步数 20、cfg 8.0、采样器名称 euler、调度器 simple、降噪 1.00，还没有连线"
   - id: l3-link-ks1-ks2
+    src: ../../assets/figures/l3-link-ks1-ks2.webp
     caption: "上面 K采样器 右侧的「Latent」圆点（编号 1）连到下面 K采样器 左边的「Latent图像」圆点（编号 2）"
   - id: l3-link-aesthetic-ks2
+    src: ../../assets/figures/l3-link-aesthetic-ks2.webp
     caption: "第二个 UNet加载器 右侧的「模型」圆点（编号 1）连到下面 K采样器 左边的「模型」圆点（编号 2）；它同时接着 切换 的「为假时」"
   - id: l3-ksampler2-params
+    src: ../../assets/figures/l3-ksampler2-params.webp
     caption: "下面 K采样器 近景：种子 42、种子框右边的铅笔图标（编号 1）、步数 30（编号 2）、cfg 4.0（编号 3）、采样器名称 euler、调度器 simple（编号 4）、降噪 0.4（编号 5）"
   - id: l3-clip-positive-e
+    src: ../../assets/figures/l3-clip-positive-e.webp
     caption: "Positive E 节点近景，放在下面 K采样器 的下方：标题已改成 Positive E（编号 1），「文本」框还空着，没有连线"
   - id: l3-positive-e-text
+    src: ../../assets/figures/l3-positive-e-text.webp
     caption: "Positive E 节点近景：「文本」框里是成品模板 E 的全文，开头 masterpiece, best quality, safe，结尾 depth of field, scenery"
   - id: l3-clip-negative-e
+    src: ../../assets/figures/l3-clip-negative-e.webp
     caption: "Negative E 节点近景，放在 Positive E 正下方：标题已改成 Negative E（编号 1），「文本」框还空着，没有连线"
   - id: l3-negative-e-text
+    src: ../../assets/figures/l3-negative-e-text.webp
     caption: "Negative E 节点近景：「文本」框里是 worst quality, low quality, blurry, jpeg artifacts, chromatic aberration"
   - id: l3-link-clip-positive-e
+    src: ../../assets/figures/l3-link-clip-positive-e.webp
     caption: "加载CLIP 右侧的「CLIP」圆点（编号 1）连到 Positive E 左边的 clip 圆点（编号 2）；加载CLIP 的输出现在接着四个 CLIP文本编码"
   - id: l3-link-clip-negative-e
+    src: ../../assets/figures/l3-link-clip-negative-e.webp
     caption: "加载CLIP 右侧的「CLIP」圆点（编号 1）连到 Negative E 左边的 clip 圆点（编号 2）"
   - id: l3-link-positive-e-ks2
+    src: ../../assets/figures/l3-link-positive-e-ks2.webp
     caption: "Positive E 右侧的「条件」圆点（编号 1）连到下面 K采样器 左边的「正面条件」圆点（编号 2）"
   - id: l3-link-negative-e-ks2
+    src: ../../assets/figures/l3-link-negative-e-ks2.webp
     caption: "Negative E 右侧的「条件」圆点（编号 1）连到下面 K采样器 左边的「负面条件」圆点（编号 2）"
   - id: l3-link-ks2-decode
+    src: ../../assets/figures/l3-link-ks2-decode.webp
     caption: "下面 K采样器 右侧的「Latent」圆点（编号 1）连到 VAE解码 左边的「Latent」圆点（编号 2）；原来从上面 K采样器 来的那条线没了"
   - id: l3-canvas-refine
+    src: ../../assets/figures/l3-canvas-refine.webp
     caption: "整幅画布：两个 K采样器 上下排着，上面的 Latent 接下面的 Latent图像，下面的 模型 接第二个 UNet加载器，正面条件、负面条件 接 Positive E、Negative E；VAE解码 的 Latent 接着下面那个；其余和种子迁移完一样"
   - id: l3-running-refine
-    caption: "运行中的画布：两个 K采样器 上依次有进度条，先 8 步再 30 步"
+    src: ../../assets/figures/l3-running-refine.webp
+    caption: "运行中的画布：Run 栏显示 1 个活动任务，下面 K采样器 上有进度条（上面那个的 8 步已经走完）；先 8 步再 30 步"
   - id: l3-latent-refine-result
+    src: ../../assets/figures/l3-latent-refine-result.webp
     caption: "照课文做出来的精修成品，保存图像 里的那张：和页尾「两段」组右边那张一样，构图和试稿一致"
   - id: l3-lab-log-refine
+    src: ../../assets/figures/l3-lab-log-refine.webp
     caption: "实验记录本页面：「+ 新实验」加了一行，模型 / LoRA 写 aesthetic-v1.1（从 Turbo 潜空间起）、提示词 模板 E、steps 30、cfg 4、denoise 0.4、文件名或目录 Anima/L3"
   - id: l3-baseline
+    src: ../../assets/figures/l3-baseline.webp
     caption: "实验记录本页面：点「+ 今日基线」之后，实验表下面多出一张「今日基线」表，一行：模型 / LoRA aesthetic-v1.1、采样器 / 调度器 euler / simple、cfg 4、steps 30、denoise 1，复盘一栏写着试稿 8 / 1、成品 30 / 4"
 transfers: true
 sources:
@@ -427,7 +511,7 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 ## denoise 五档
 
-接上了图生图，K采样器 上只有 降噪 一个旋钮没定。把 0.2、0.35、0.5、0.7、1.0 五个值各做成一个 浮点数，用 创建列表 合成一个列表，接进 降噪。运行一次，五个值各出一张，图像表格 把它们拼成一张。
+接上了图生图，K采样器 上只有 降噪 一个旋钮没定。把 0.2、0.3、0.5、0.7、1.0 五个值各做成一个 浮点数，用 创建列表 合成一个列表，接进 降噪。运行一次，五个值各出一张，图像表格 把它们拼成一张。浮点数 只认一位小数：输 0.35 回车会变成 0.4，所以值都取一位小数。
 
 #### 第 17 步 加一个 浮点数，值填 0.2
 
@@ -439,13 +523,15 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 ![l3-float-02](figure:l3-float-02)
 
-#### 第 18 步 再加一个 浮点数，值填 0.35
+#### 第 18 步 再加一个 浮点数，值填 0.3
 
-双击它下面的空白处，输入 `PrimitiveFloat`，回车，放到正下方点一下。值 填 `0.35`。
+双击它下面的空白处，输入 `PrimitiveFloat`，回车，放到正下方点一下。值 填 `0.3`。
 
-你会看到：第二个 浮点数，值 一栏显示 0.35。
+你会看到：第二个 浮点数，值 一栏显示 0.3。
 
-![l3-float-035](figure:l3-float-035)
+不对的话：填 0.35 回车后变成了 0.4。浮点数 只认一位小数，值取 0.3。
+
+![l3-float-03](figure:l3-float-03)
 
 #### 第 19 步 再加一个，值填 0.5
 
@@ -489,13 +575,13 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 ![l3-link-02-list](figure:l3-link-02-list)
 
-#### 第 24 步 把 0.35 连到 创建列表
+#### 第 24 步 把 0.3 连到 创建列表
 
-从 0.35 右边的圆点拖到 input1 上松手。
+从 0.3 右边的圆点拖到 input1 上松手。
 
 你会看到：线连上了。下面多出第三个口 input2。接满一个多一个，从上往下顺着接，顺序不会乱。
 
-![l3-link-035-list](figure:l3-link-035-list)
+![l3-link-03-list](figure:l3-link-03-list)
 
 #### 第 25 步 把 0.5 连到 创建列表
 
@@ -589,7 +675,7 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 ![l3-denoise-grid](figure:l3-denoise-grid)
 
-六格没有字，靠数：格子的顺序就是列表的顺序。从左上到右下依次是 0.2、0.35、0.5、0.7、1.0。
+六格没有字，靠数：格子的顺序就是列表的顺序。从左上到右下依次是 0.2、0.3、0.5、0.7、1.0。
 
 五格乍看一模一样，脸、构图、背景都没动。这是种子相同的缘故：种子 42、模板 A、1024 × 1024，文生图出的就是原图，图生图每一步都被这张图拉着往回走。细看差别在细节：0.2 那格几乎没动，denoise 越高，发丝、花瓣、线条重画得越多，0.7 那格变得最多。1.0 那格和原图逐像素一样：降噪 1.00 时原来的潜空间一点不剩，等于文生图。
 
@@ -599,12 +685,12 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 |---|---|---|
 | 1.0 | 等于文生图，只借尺寸 | 同种子、同提示词、同尺寸时出的就是原图，这张图上逐像素一样 |
 | 0.7 ~ 0.9 | 换风格、换内容，保留大致构图 | 同种子时脸和构图不变，发丝、花瓣这类细节重画得最多 |
-| 0.4 ~ 0.6 | 细化：结构不变、细节重画 | 精修常用区间。换种子后 0.4 起表情开始动，0.5 脸转了一点，见下一节 |
+| 0.4 ~ 0.6 | 细化：结构不变、细节重画 | 精修常用区间。换种子后 0.4 五官还没变，0.5 起嘴和眼睛开始动，0.6 起脸转一点，见下一节 |
 | 0.2 ~ 0.35 | 微调 | 社区经验：Anima 在这个区间“只补细节不改五官”，换种子也是（nobin） |
 
 #### 第 35 步 用「生成扫描」记下五行 denoise 记录
 
-打开[实验记录本](/tools/lab-log/)。在「生成扫描」里变量选 denoise，取值填 `0.2, 0.35, 0.5, 0.7, 1.0`，点「生成扫描」。五行的 目的 与 结论（好 / 坏 / 为什么）两列手写，文件名或目录列写 `Anima/L3`。
+打开[实验记录本](/tools/lab-log/)。在「生成扫描」里变量选 denoise，取值填 `0.2, 0.3, 0.5, 0.7, 1.0`，点「生成扫描」。五行的 目的 与 结论（好 / 坏 / 为什么）两列手写，文件名或目录列写 `Anima/L3`。
 
 你会看到：表里多了五行，只有 denoise 一列不同，实验 ID 是记录本给的下一个。
 
@@ -614,7 +700,7 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 ## 细扫 denoise
 
-五档那张网格被种子拉着走，看不出五官什么时候变。细扫换一个种子再来：种子改成 11，五个 浮点数 改成 0.3、0.35、0.4、0.45、0.5（第二个本来就是 0.35，改其余四个），再跑一次。
+五档那张网格被种子拉着走，看不出五官什么时候变。细扫换一个种子再来：种子改成 11，五个 浮点数 改成 0.3、0.4、0.5、0.6、0.7（第三个本来就是 0.5，改其余四个），再跑一次。
 
 #### 第 36 步 把种子改成 11
 
@@ -630,33 +716,33 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 点数值 0.2 那个 浮点数 的数字框，`Ctrl+A`，输入 `0.3`，回车。
 
-你会看到：第一个 浮点数 的值 变成 0.3，下面四个还是 0.35、0.5、0.7、1.0。
+你会看到：第一个 浮点数 的值 变成 0.3，下面四个还是 0.3、0.5、0.7、1.0。
 
 ![l3-fine-30](figure:l3-fine-30)
 
-#### 第 38 步 把第三个 浮点数 改成 0.4
+#### 第 38 步 把第二个 浮点数 改成 0.4
 
-点第三个 浮点数（现在是 0.5）的数字框，`Ctrl+A`，输入 `0.4`，回车。
+点第二个 浮点数（现在是 0.3）的数字框，`Ctrl+A`，输入 `0.4`，回车。
 
-你会看到：前三个 浮点数 是 0.3、0.35、0.4，下面两个还是 0.7、1.0。
+你会看到：前两个 浮点数 是 0.3、0.4，下面三个还是 0.5、0.7、1.0。
 
 ![l3-fine-40](figure:l3-fine-40)
 
-#### 第 39 步 把第四个 浮点数 改成 0.45
+#### 第 39 步 把第四个 浮点数 改成 0.6
 
-点第四个 浮点数（现在是 0.7）的数字框，`Ctrl+A`，输入 `0.45`，回车。
+点第四个 浮点数（现在是 0.7）的数字框，`Ctrl+A`，输入 `0.6`，回车。
 
-你会看到：前四个 浮点数 是 0.3、0.35、0.4、0.45，最后一个还是 1.0。
+你会看到：前四个 浮点数 是 0.3、0.4、0.5、0.6，最后一个还是 1.0。
 
-![l3-fine-45](figure:l3-fine-45)
+![l3-fine-60](figure:l3-fine-60)
 
-#### 第 40 步 把第五个 浮点数 改成 0.5
+#### 第 40 步 把第五个 浮点数 改成 0.7
 
-点第五个 浮点数（现在是 1.0）的数字框，`Ctrl+A`，输入 `0.5`，回车。
+点第五个 浮点数（现在是 1.0）的数字框，`Ctrl+A`，输入 `0.7`，回车。
 
-你会看到：五个 浮点数 从上到下是 0.3、0.35、0.4、0.45、0.5。
+你会看到：五个 浮点数 从上到下是 0.3、0.4、0.5、0.6、0.7。
 
-![l3-fine-50](figure:l3-fine-50)
+![l3-fine-70](figure:l3-fine-70)
 
 #### 第 41 步 点「运行」
 
@@ -674,13 +760,13 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 ![l3-denoise-fine-grid](figure:l3-denoise-fine-grid)
 
-从左上到右下依次是 0.3、0.35、0.4、0.45、0.5。换了种子，差别就看得见了。看脸：0.3 和 0.35 两格还是原来的脸，微张着嘴笑。0.4 那格嘴张大了些，眼型和脸型没变。0.45 那格和 0.4 差不多。0.5 那格脸转了一点，眼睛变了。这张图上、种子 11 时，五官还没变的最高一档是 0.4，后面精修那一段就用它；想一点表情都不动，取 0.35。
+从左上到右下依次是 0.3、0.4、0.5、0.6、0.7。换了种子，差别就看得见了。看脸：0.3 和 0.4 两格还是原来的脸，微张着嘴笑。0.5 那格嘴闭上了，眼睛窄了一点。0.6、0.7 两格脸转了一点，发带的位置也挪了。这张图上、种子 11 时，五官还没变的最高一档是 0.4，后面精修那一段就用它。
 
-**denoise 不会减少步数。** K采样器 内部先按 步数 除以 降噪 算出一份更长的时间表，再从尾部取 步数 那么多步。30 步加 denoise 0.35 仍然跑满 30 步，只是全部落在低噪声区。不必为了“补偿”去加 步数。会真正减步数的是拆开采样器那一课的起止步。
+**denoise 不会减少步数。** K采样器 内部先按 步数 除以 降噪 算出一份更长的时间表，再从尾部取 步数 那么多步。30 步加 denoise 0.3 仍然跑满 30 步，只是全部落在低噪声区。不必为了“补偿”去加 步数。会真正减步数的是拆开采样器那一课的起止步。
 
 #### 第 43 步 用「由此扫描」再生成五行
 
-回到实验记录本，点五档那几行最后一行右边的「由此扫描」。变量 还是 denoise，取值填 `0.3, 0.35, 0.4, 0.45, 0.5`，点「生成扫描」。五行的 结论 一列手写，文件名或目录列写 `Anima/L3`。
+回到实验记录本，点五档那几行最后一行右边的「由此扫描」。变量 还是 denoise，取值填 `0.3, 0.4, 0.5, 0.6, 0.7`，点「生成扫描」。五行的 结论 一列手写，文件名或目录列写 `Anima/L3`。
 
 你会看到：又多了五行，实验 ID 是下一个，只有 denoise 一列不同。
 
@@ -1071,7 +1157,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 | 缩放图像（像素） | 按总像素缩图，像素数量 1.00 约 1024 × 1024，分辨率步数 16 让宽高是 16 的倍数 | 加载图像 和 VAE编码 之间 |
 | VAE编码 | 像素转潜空间，和 VAE解码 相反；K采样器 只在潜空间上干活 | 缩放图像（像素） 右边，Latent 接 K采样器 |
 | 图生图 | K采样器 从一张图的潜空间开始画，不从噪声开始；输入图的尺寸就是输出尺寸 | VAE编码 到 K采样器 那条线 |
-| 降噪 denoise | 保留多少原图：1.00 等于文生图，越低越像原图；种子相同时差别只在细节，换了种子 0.35 以下五官不变、0.4 起表情开始动。不会减少步数 | K采样器 第 6 栏 |
+| 降噪 denoise | 保留多少原图：1.00 等于文生图，越低越像原图；种子相同时差别只在细节，换了种子 0.3、0.4 五官不变，0.5 起嘴和眼睛开始变。不会减少步数 | K采样器 第 6 栏 |
 | Aesthetic | Anima 的成品模型，整模型文件，和 Base 同架构、同文本编码器；接在 切换 的「为假时」上，布尔值 关时用它 | 第二个 UNet加载器 |
 | 种子迁移 | 同 seed 换模型重出：Turbo 试稿定种子，Aesthetic 同种子出成品；构图相近但不保证相同 | 布尔值 的开关两边 |
 | 潜空间精修 | 把 Turbo 那张的潜空间当起点，用 Aesthetic 低 降噪 再采一遍，构图留得住 | 下面那个 K采样器 |
@@ -1086,13 +1172,13 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 | [UNet加载器](/nodes/UNETLoader/)（`UNETLoader`），第二个 | UNet名称 `anima-aesthetic-v1.1.safetensors`，数据类型 default |
 | [K采样器](/nodes/KSampler/)（`KSampler`），第二个 | 种子 42 固定值、步数 30、cfg 4、euler / simple、降噪 0.4 |
 | [CLIP文本编码](/nodes/CLIPTextEncode/)（`CLIPTextEncode`），两个 | 改名 Positive E、Negative E：成品模板 E、负向 E |
-| [浮点数](/nodes/PrimitiveFloat/)（`PrimitiveFloat`），五个 | 0.2 / 0.35 / 0.5 / 0.7 / 1.0，细扫时改成 0.3 / 0.35 / 0.4 / 0.45 / 0.5 |
+| [浮点数](/nodes/PrimitiveFloat/)（`PrimitiveFloat`），五个 | 0.2 / 0.3 / 0.5 / 0.7 / 1.0，细扫时改成 0.3 / 0.4 / 0.5 / 0.6 / 0.7；只认一位小数 |
 | [创建列表](/nodes/CreateList/)（`CreateList`） | 五个 浮点数 各接一个口，「列表」接 K采样器 的 降噪 |
 | [图像表格](/nodes/ImageGrid/)（`ImageGrid`） | 列数 3、单元格宽度、单元格高度 512、间距 4 |
 
 读图的几句话：
 
-- 五官变没变要换个种子才看得出：0.35 以下只补细节，0.4 嘴会动一点，0.5 脸转一点。种子相同时图生图被原图拉着走，1.00 出的就是原图。
+- 五官变没变要换个种子才看得出：0.3、0.4 只补细节，0.5 起嘴和眼睛变，0.6 起脸转一点。种子相同时图生图被原图拉着走，1.00 出的就是原图。
 - 精修的成品带 Turbo 味是正常的，降噪 越低越像试稿。想摆脱就提高 降噪 或改用种子迁移。
 - 同 seed 不保证同构图，种子迁移出的成品五官会换。
 - denoise 不减步数，30 步就是 30 步，不用补偿。
@@ -1118,8 +1204,8 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 |---|---|---|
 | 输入图 | `L0_00001_.png`，1024 × 1024 | 放进输入目录第一层，按 `R`；换成别的图，对照图就不同 |
 | 缩放图像（像素） | 像素数量 1.00、分辨率步数 16、lanczos | 1.00 MP 约 1024 × 1024，保持比例；1024² 的图缩放前后一样 |
-| 降噪 扫描 | 0.2 / 0.35 / 0.5 / 0.7 / 1.0，种子 42 | 五个 浮点数 接 创建列表，再接 降噪；图像表格 出网格。和页尾对照图同一组参数 |
-| 降噪 细扫 | 0.3 / 0.35 / 0.4 / 0.45 / 0.5，种子换成 11 | 五官还没变的最高一档是精修用的值，这张图上是 0.4；种子不换看不出五官什么时候变 |
+| 降噪 扫描 | 0.2 / 0.3 / 0.5 / 0.7 / 1.0，种子 42 | 五个 浮点数 接 创建列表，再接 降噪；图像表格 出网格。页尾对照图是同一组参数用 API 直出的，第二张是 0.35 |
+| 降噪 细扫 | 0.3 / 0.4 / 0.5 / 0.6 / 0.7，种子换成 11 | 五官还没变的最高一档是精修用的值，这张图上是 0.4；种子不换看不出五官什么时候变。浮点数 只认一位小数，要 0.05 这种步长就直接改 K采样器 的 降噪 框（它认两位） |
 | 步数 | Turbo 8 / Aesthetic 30 | denoise 不减步数，30 就写 30 |
 | cfg | Turbo 1 / Aesthetic 4 | Aesthetic 负向有效，但去掉 `score_*` 项 |
 | 精修的 降噪 | 0.35 ~ 0.5 | 想摆脱 Turbo 味取高，想保留构图取低 |
@@ -1130,7 +1216,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 
 ### 调参顺序
 
-降噪 是调参阶梯里的 T3，结构参数，做法是先粗后细。先按五档粗扫 0.2 / 0.35 / 0.5 / 0.7 / 1.0，找到想要的档位，再在附近按 0.05 到 0.1 的步长细扫。
+降噪 是调参阶梯里的 T3，结构参数，做法是先粗后细。先按五档粗扫 0.2 / 0.3 / 0.5 / 0.7 / 1.0，找到想要的档位，再在附近按 0.1 的步长细扫（浮点数 只认一位小数；要更细就直接改 K采样器 的 降噪 框，一次跑一个值）。
 
 两段要分别验收。潜空间精修先确认 Turbo 那张的构图可用，再调第二段的 降噪。整体看风格是否还带“Turbo 味”。原则不变，低阶没调好不要碰高阶。cfg 和 steps 没定，就去调 降噪 和后面的 shift，结果没法归因。
 
@@ -1149,6 +1235,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 | 图生图后构图面目全非 | 降噪 过高，或输入图太大没缩到约 1 MP。降 降噪，看 缩放图像（像素） 的 像素数量 是不是 1.00 | 第 10 步 |
 | 五档网格里五格看起来一模一样，1.0 那格就是原图 | 正常。种子和原图一样时图生图被原图拉着走，差别只在发丝、花瓣这些细节。想看 降噪 的差别要换种子，细扫那一段就是这么做的 | 第 34 步 |
 | 想保留原图颜色但总在变 | 降噪 0.35 以下；或等重绘那一课的控制图办法 | 第 34 步 |
+| 浮点数 里填 0.35，回车后变成了 0.4 | 浮点数 的步长是 0.1，只认一位小数。扫描的值取一位小数；要试 0.35 这种值，直接改 K采样器 的 降噪 数字框（它认两位小数），一次跑一个值 | 第 18 步 |
 | 改了数字，出的图和对照图不一样 | 数字接在了原来后面。点数字框后按 `Ctrl+A` 再输 | 第 37 步 |
 | 出的成品是一张宽图，画面缩在左边一格、右边两格是黑的 | 图像表格 还通着 保存图像，它把每张图缩到 512 再排。把 VAE解码 的 图像 直接拖到 保存图像 的 图片 上顶掉它 | 第 45 步 |
 | 拔线时弹出搜索框，关掉后多出了一个节点 | 没按 Esc 就点了搜索框里的项。按 `Ctrl+Z` 撤销，再拔一次，松手后先按 Esc | 第 47 步 |
