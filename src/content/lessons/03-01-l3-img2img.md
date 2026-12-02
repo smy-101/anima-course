@@ -295,7 +295,7 @@ figures:
     caption: "Negative E 节点近景：「文本」框里是 worst quality, low quality, blurry, jpeg artifacts, chromatic aberration"
   - id: l3-link-clip-positive-e
     src: ../../assets/figures/l3-link-clip-positive-e.webp
-    caption: "加载CLIP 右侧的「CLIP」圆点（编号 1）连到 Positive E 左边的 clip 圆点（编号 2）；加载CLIP 的输出现在接着四个 CLIP文本编码"
+    caption: "加载CLIP 右侧的「CLIP」圆点（编号 1）连到 Positive E 左边的 clip 圆点（编号 2）；加载CLIP 的输出现在接着三个 CLIP文本编码"
   - id: l3-link-clip-negative-e
     src: ../../assets/figures/l3-link-clip-negative-e.webp
     caption: "加载CLIP 右侧的「CLIP」圆点（编号 1）连到 Negative E 左边的 clip 圆点（编号 2）"
@@ -758,6 +758,8 @@ VAE编码 把像素图转成潜空间，和 VAE解码 正好相反：解码是�
 
 你会看到：保存图像 里新出一张拼图，还是三列两行六格、右下角一格黑的，和下面这张一样。
 
+不对的话：五格乍看一模一样，看不出哪档五官开始变。第 36 步的种子没改成 11，回第 36 步改了再运行。
+
 ![l3-denoise-fine-grid](figure:l3-denoise-fine-grid)
 
 从左上到右下依次是 0.3、0.4、0.5、0.6、0.7。换了种子，差别就看得见了。看脸：0.3 和 0.4 两格还是原来的脸，微张着嘴笑。0.5 那格嘴闭上了，眼睛窄了一点。0.6、0.7 两格脸转了一点，发带的位置也挪了。这张图上、种子 11 时，五官还没变的最高一档是 0.4，后面精修那一段就用它。
@@ -870,7 +872,7 @@ Aesthetic 是 Anima 的成品模型，一个整模型文件，和 Base 同架构
 
 #### 第 53 步 记下试稿这一行
 
-回到实验记录本，点「+ 新实验」。模型 / LoRA（强度）写 `base-v1.0 + turbo-lora 1.0`，提示词（摘要）写 `模板 A`，steps `8`，cfg `1`，denoise `1`，文件名或目录写 `Anima/L3`，结论 一行写为什么。
+回到实验记录本，点「+ 新实验」。目的 写 `Turbo 试稿找构图`（新行会带着上一行的目的，要改），模型 / LoRA（强度）写 `base-v1.0 + turbo-lora 1.0`，提示词（摘要）写 `模板 A`，steps `8`，cfg `1`，denoise `1`，文件名或目录写 `Anima/L3`，结论 一行写为什么。
 
 你会看到：表里多了一行，实验 ID 是下一个。
 
@@ -928,7 +930,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 
 #### 第 59 步 记下成品这一行
 
-回到实验记录本，再点「+ 新实验」。模型 / LoRA（强度）写 `aesthetic-v1.1`，提示词（摘要）写 `模板 E`，steps `30`，cfg `4`，denoise `1`，文件名或目录写 `Anima/L3`，结论 一行写它比试稿好在哪。
+回到实验记录本，再点「+ 新实验」。目的 写 `同种子换 Aesthetic 出成品`，模型 / LoRA（强度）写 `aesthetic-v1.1`，提示词（摘要）写 `模板 E`，steps `30`，cfg `4`，denoise `1`，文件名或目录写 `Anima/L3`，结论 一行写它比试稿好在哪。
 
 你会看到：表里又多了一行，实验 ID 是下一个。
 
@@ -1062,7 +1064,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 
 从 加载CLIP 右边的「CLIP」圆点拖到 Positive E 左边的 clip 圆点上松手。
 
-你会看到：线连上了。加载CLIP 的输出现在接着四个 CLIP文本编码。
+你会看到：线连上了。加载CLIP 的输出现在接着三个 CLIP文本编码：Positive、Negative、Positive E。
 
 ![l3-link-clip-positive-e](figure:l3-link-clip-positive-e)
 
@@ -1070,7 +1072,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 
 从 加载CLIP 右边的「CLIP」圆点再拖一条，拖到 Negative E 左边的 clip 圆点上松手。
 
-你会看到：线连上了。
+你会看到：线连上了。加载CLIP 的输出现在接着四个 CLIP文本编码。
 
 ![l3-link-clip-negative-e](figure:l3-link-clip-negative-e)
 
@@ -1122,7 +1124,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 
 #### 第 78 步 记下精修这一行
 
-回到实验记录本，再点「+ 新实验」。模型 / LoRA（强度）写 `aesthetic-v1.1（从 Turbo 潜空间起）`，提示词（摘要）写 `模板 E`，steps `30`，cfg `4`，denoise `0.4`，文件名或目录写 `Anima/L3`，结论 一行写五官变了没有。
+回到实验记录本，再点「+ 新实验」。目的 写 `Turbo 潜空间交给 Aesthetic 精修`，模型 / LoRA（强度）写 `aesthetic-v1.1（从 Turbo 潜空间起）`，提示词（摘要）写 `模板 E`，steps `30`，cfg `4`，denoise `0.4`，文件名或目录写 `Anima/L3`，结论 一行写五官变了没有。
 
 你会看到：表里又多了一行，实验 ID 是下一个。
 
@@ -1234,6 +1236,7 @@ worst quality, low quality, blurry, jpeg artifacts, chromatic aberration
 | 网格里右下角一格是黑的 | 正常。五个值只占五格，列数 3 排两行，第六格空着 | 第 34 步 |
 | 图生图后构图面目全非 | 降噪 过高，或输入图太大没缩到约 1 MP。降 降噪，看 缩放图像（像素） 的 像素数量 是不是 1.00 | 第 10 步 |
 | 五档网格里五格看起来一模一样，1.0 那格就是原图 | 正常。种子和原图一样时图生图被原图拉着走，差别只在发丝、花瓣这些细节。想看 降噪 的差别要换种子，细扫那一段就是这么做的 | 第 34 步 |
+| 细扫那张网格五格也看起来一模一样 | 第 36 步的种子没改成 11，还是 42，图生图仍被原图拉着走。回第 36 步把种子改成 11，再运行 | 第 42 步 |
 | 想保留原图颜色但总在变 | 降噪 0.35 以下；或等重绘那一课的控制图办法 | 第 34 步 |
 | 浮点数 里填 0.35，回车后变成了 0.4 | 浮点数 的步长是 0.1，只认一位小数。扫描的值取一位小数；要试 0.35 这种值，直接改 K采样器 的 降噪 数字框（它认两位小数），一次跑一个值 | 第 18 步 |
 | 改了数字，出的图和对照图不一样 | 数字接在了原来后面。点数字框后按 `Ctrl+A` 再输 | 第 37 步 |
