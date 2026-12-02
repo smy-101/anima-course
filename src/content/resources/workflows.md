@@ -31,7 +31,7 @@ L3、L5、L6 三条带加载图像节点，要先在节点里选一张图。课�
 | [L1-turbo-switch.json](/workflows/L1-turbo-switch.json) | [L1 · 给管线加上开关和画幅选择](/lessons/01-02-l1-controllable/) | Turbo（8 步 / CFG 1）与 Full（30 步 / CFG 4）并排 | `anima-turbo-lora-v0.2` | 18 |
 | [L2-sweeps.json](/workflows/L2-sweeps.json) | [L2 · 批量出对照图，把参数扫一遍](/lessons/02-01-l2-sweeps/) | CFG 3、3.5、4、4.5、5、6 的单行扫描，带标签（分支法：六个 K采样器 各接一个标签，是页尾「一维扫描」组里那张；课文正文用的是列表法） | 无 | 31 |
 | [L2-list-sweeps.json](/workflows/L2-list-sweeps.json) | [L2 · 批量出对照图，把参数扫一遍](/lessons/02-01-l2-sweeps/) | 课文正文搭完的那张 L2（列表法）：cfg、标签、采样器 / 调度器、steps 四个 创建列表 各接一处，图像表格 出带字的拼图；从 L1 起照课文一步步搭就是这样 | `anima-turbo-lora-v0.2`（L1 带着的开关那一支） | 48 |
-| [L3-img2img.json](/workflows/L3-img2img.json) | [L3 · 用图生图把草稿修成成品](/lessons/03-01-l3-img2img/) | denoise 0.2、0.35、0.5、0.7、1.0 各一张 | 一张底图 | 22 |
+| [L3-img2img.json](/workflows/L3-img2img.json) | [L3 · 用图生图把草稿修成成品](/lessons/03-01-l3-img2img/) | denoise 0.2、0.35、0.5、0.7、1.0 各一张（分支法：五个 K采样器 各一个 denoise，是页尾「denoise」组那五张；课文正文用的是列表法） | 一张底图 | 22 |
 | [L4-upscale.json](/workflows/L4-upscale.json) | [L4 · 放大三路线](/lessons/03-04-l4-upscale/) | 1024² 起稿，放大到 1536² 后二次采样，denoise 0.3、0.4、0.5 各一张；0.4 那张再放大到 2048² | 无 | 21 |
 | [L5-lllite.json](/workflows/L5-lllite.json) | [L5 · 用 LLLite 控制结构](/lessons/04-01-l5-lllite/) | Canny 控制图、strength 1.0 的成图，以及 strength 0.8、1.0、1.2 的对照 | `anima-lllite-any-test-like-v2`，一张底图 | 32 |
 | [L6-inpaint.json](/workflows/L6-inpaint.json) | [L6 · 重画一块，其余不动](/lessons/04-02-l6-inpaint/) | 路线 B 换表情的后一张 | `anima-lllite-inpainting-v2`，一张底图和它的遮罩 | 14 |
