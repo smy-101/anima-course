@@ -9,6 +9,9 @@ sources:
   - badge: 官方
     url: https://huggingface.co/circlestone-labs/Anima-Official-LoRAs
     note: 官方 LoRA
+  - badge: 社区
+    url: https://huggingface.co/barusun1/anima-base-1-loras
+    note: L3 用的角色 LoRA Maya-A1_v1（characters/，非商用许可同 Anima）
   - badge: 官方
     url: https://huggingface.co/Comfy-Org/Anima-LLLite
     note: LLLite 权重
@@ -27,6 +30,7 @@ verified: 2026-11-24
 | `qwen_image_vae.safetensors` | `models/vae/` | 242 MB | L0 起 |
 | `anima-turbo-lora-v0.2.safetensors` | `models/loras/` | 142 MB | L1 |
 | `anima-highres-aesthetic-boost` / `anima-rl-v0.1` / `anima-greg-rutkowski-style` | `models/loras/` | 各约 140 MB | L3 / L4 |
+| `Maya-A1_v1.safetensors`（社区角色 LoRA，`barusun1/anima-base-1-loras` 的 `characters/`，触发词见同目录的 `.json`） | `models/loras/` | 88 MB | L3（LoRA 课的角色 LoRA，非商用许可同 Anima） |
 | 动漫向放大模型（如 `4x_IllustrationJaNai_V1_ESRGAN_135k.pth`，社区） | `models/upscale_models/` | — | L4 |
 | `anima-lllite-any-test-like-v2.safetensors` | `models/model_patches/` | 15.6 MB | L5 |
 | `anima-lllite-depth-1.safetensors` | `models/model_patches/` | 7.5 MB | L5 |

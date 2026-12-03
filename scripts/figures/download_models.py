@@ -23,6 +23,8 @@ FILES = [  # 小的先下，两个 3.9 GB 的放最后
     ("circlestone-labs/Anima-Official-LoRAs", "anima-turbo-lora-v0.2.safetensors", "loras"),
     ("circlestone-labs/Anima-Official-LoRAs", "anima-highres-aesthetic-boost.safetensors", "loras"),
     ("circlestone-labs/Anima-Official-LoRAs", "anima-greg-rutkowski-style.safetensors", "loras"),
+    # 03-02 的角色 LoRA（作者 2026-12-03 定；非商用许可同 Anima，触发词见各课的 Maya-A1_v1.json）
+    ("barusun1/anima-base-1-loras", "characters/Maya-A1_v1/Maya-A1_v1.safetensors", "loras"),
     ("Comfy-Org/Anima-LLLite", "model_patches/anima-lllite-any-test-like-v2.safetensors", "model_patches"),
     ("Comfy-Org/Anima-LLLite", "model_patches/anima-lllite-depth-1.safetensors", "model_patches"),
     ("Comfy-Org/Anima-LLLite", "model_patches/anima-lllite-inpainting-v2.safetensors", "model_patches"),
