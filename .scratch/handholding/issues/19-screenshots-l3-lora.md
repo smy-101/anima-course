@@ -22,7 +22,7 @@
 
 **Blocked by:** 18
 
-**Status:** needs-triage（2026-12-03 起草；等作者定问题 1（角色 LoRA 的文件）和问题 2（四宫格做不做，决定 `l3-lora-grid` 是正文图还是页尾对照），18 结票后转 ready-for-agent）
+**Status:** needs-triage（2026-12-03 起草；作者同日定了三个问题，都按草稿——角色 LoRA 是 HF 上的 `Maya-A1_v1`、加进 `download_models.py` 用脚本拉，`l3-lora-grid` 是正文图，`l3l-turbo-grid` 要拍；等 18 结票后转 ready-for-agent）
 
 - [ ] `npm run check:site` 的待补图清单里没有 `03-02`（`l3-lora-grid` 有 `src`）；近景点开能读清界面上的字
 - [ ] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致

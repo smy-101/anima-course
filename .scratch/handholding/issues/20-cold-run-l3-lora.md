@@ -17,7 +17,7 @@
 
 **Blocked by:** 19
 
-**Status:** needs-triage（2026-12-03 起草；等 18 的三个问题定了、18 / 19 结票后转 ready-for-agent）
+**Status:** needs-triage（2026-12-03 起草；18 的三个问题作者同日定了、都按草稿——七张都跑、角色 LoRA 由 `prepare20.sh` 用 `download_models.py` 拉；等 18 / 19 结票后转 ready-for-agent）
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
