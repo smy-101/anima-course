@@ -73,6 +73,12 @@
  * 三张单图和页尾 figures.py 那三张逐字节比，两张网格没有参照（compare-grids.mjs 逐格缩到 512 和页尾五张比）。实验记录本六张逐张累积（labL3）。
  * 坑：浮点数 只认一位小数（输 0.35 回车变 0.4，课文按界面改）；搜索框弹在视口正中、和松手点无关；上下隔 800 以上的两个节点拖线要用 1250 高的视口（起点出了视口就拖不起来）。
  *
+ * 03-02 的步骤图（l3l-*，2026-12-03）：起点是学习者照 03-01 存的 L3（l3l-stage.mjs 的 L3_LEARNER），各步的工作流状态由 l3lStage(step) 给。开跑前把 output/Anima/L0_00001_.png 复制到服务端 input/
+ * （L3 里 加载图像 要显示它，拍完删）。走真实路径的：侧栏「工作流」点 L3、右键「另存为」L3_lora（installL3Lora / removeL3Lora）、拨 布尔值、五处顶掉、搜索框加节点（两个 LoRA加载器、每列第一个 浮点数 /
+ * 字符串、绘制文字覆盖）、LoRA名称 下拉真点选、Ctrl+A 输入回车、粘提示词、按住 Ctrl 点两个 + Ctrl+B 真按键（核 mode 4 / 0 和 Bypassed 角标）、拖成输入口、拔线、拖 图像表格 / 保存图像 的标题栏。
+ * 真出图七次走 Run 栏「运行」（l3lRunShot：Ctrl+B 那四张用 mode 4 摆忽略状态后提交，产物 output/Anima/L3_lora_0000N_.png，拍完删），四张单图和 API 直出的参照
+ * （figures-out/coldrun/l3lxx/refs/，refs19.py 出的，不入库）逐字节比，prompt 里 K采样器 的 模型 来源按 expect 核。实验记录本五张逐张累积（labL3L）。
+ *
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
  *   node scripts/figures/screenshots.mjs --run probe.mjs      # Node 侧的探测：模块默认导出 async (ctx) => {}，ctx 里有 page 和常用辅助函数，能用 CDP 原生输入
@@ -89,6 +95,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { l2Stage, l2LabelStage, L1_LEARNER, L2_ID, LABEL_ID, SAVE_SHIFT } from './l2-stage.mjs';
 import { l3Stage, L3_ID, L3_NEW, FLOATS_L3, TPL_A, NEG_OFFICIAL, TPL_E, NEG_E } from './l3-stage.mjs';
+import { l3lStage, L3_LEARNER, L3L_ID, L3L_NEW, L3L_LINKS, FLOATS_SWEEP, FLOATS_G, FLOATS_C, STRINGS_L3L, GRID_SHIFT, STRENGTH_SLOT, PROMPT_BOTH, PROMPT_STYLE, STYLE_LORA, CHAR_LORA, PREFIX_L3L } from './l3l-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -458,6 +465,35 @@ const P = {
     // （调试信息在 Node 侧打印：藏完之后最右边还露着什么）
   },
   deselect() { app.canvas.deselectAllNodes(); app.canvas.selected_group = null; app.canvas.setDirty(true, true); },
+  /** 文字匹配 re 的那个文字节点本身的矩形（比 byText 准：byText 会命中外层的大容器）和它所在元素的矩形 */
+  textRect(re) {
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!re.test(n.nodeValue || '')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const b = range.getBoundingClientRect();
+      if (!b.width || !b.height) continue;
+      return { x: b.left, y: b.top, w: b.width, h: b.height, right: b.right, bottom: b.bottom, text: n.nodeValue.trim(), el: P.rect(n.parentElement) };
+    }
+    return null;
+  },
+  /** 右侧属性面板的矩形（和 rightPanel 同一条找法，只读不改） */
+  rightPanelRect() {
+    const label = (b) => (b.getAttribute('aria-label') || '') + ' ' + b.title;
+    const anchor = [...document.querySelectorAll('button')].find((b) => /开关属性面板|toggle properties/i.test(label(b)))
+      || [...document.querySelectorAll('[role=tab]')].find((e) => /^(参数|节点|Properties)$/.test(e.innerText.trim()));
+    if (!anchor) return null;
+    let panel = anchor;
+    while (panel && panel.getBoundingClientRect().height < 500) panel = panel.parentElement;
+    if (!panel) return null;
+    for (let guard = 0; guard < 4 && panel.parentElement; guard++) {
+      const a = panel.getBoundingClientRect(), b = panel.getBoundingClientRect();
+      if (Math.abs(a.width - b.width) > 2 || Math.abs(a.height - b.height) > 2 || a.width > 700) break;
+      panel = panel.parentElement;
+    }
+    return P.rect(panel);
+  },
   byType(t) { return P.activeGraph()._nodes.filter((n) => n.type === t); },
   node(id) { return P.activeGraph()._nodes.find((n) => n.id == id); },
   /** 节点上某个控件的值；子图节点里面那个节点的控件要传 innerId（子图里 promoted 的种子控件没有「自动更新该值」模式，它在内层 K采样器 上） */
@@ -1265,6 +1301,10 @@ const l1LinksUpto = (id) => L1_LINKS.map((l) => l[0]).filter((x) => x <= id);
 const L1_SHIFT = { KSampler: 640, VAEDecode: 640, SaveImage: 640 };
 /** 03-01 选图面板那两张的视口（FIGURES 里在求值时就要用，所以放在前面）：面板约 640 高、开在下拉框下面，1000 高的视口放不下节点加面板 */
 const VP_TALL = [1600, 1250];
+/** 03-02 的整幅画布（L3_lora 练习段把 图像表格 / 保存图像 拖开后有 4555 宽、1650 高）：3100×1250 的视口，scale 0.65，图坐标 (-400, -70) 落在 (60, 80)；各张之间节点不跳（FIGURES 里求值时就要用，所以放在前面） */
+const VP_L3L = [3100, 1250];
+const L3L_SCALE = 0.65;
+const L3L_ANCHOR = [[-400, -70], [60, 80]];
 
 // ---------- 各张图 ----------
 const FIGURES = {
@@ -3700,6 +3740,479 @@ const FIGURES = {
     await labL3(page, 79);
     return captureLab(page, 'l3-baseline');
   } },
+  // ================= 03-02 步骤图（手把手课文） =================
+  // 起点是学习者照 03-01 存下的 L3（l3l-stage.mjs 的 L3_LEARNER，票 17 第 2 轮存下的那份，33 个节点）。各步的工作流状态由 l3lStage(step) 给；
+  // 近景用 focus（scale 1），连线用 linkShotL2 / dragLinkShotL3L / replaceLinkShot，列表那几条用 listLinkShotL3L，整幅画布 3100 宽的视口、scale 0.65。
+  // 走真实路径的：侧栏「工作流」点 L3、标签页右键「另存为」L3_lora（installL3Lora / removeL3Lora 管学习者的 L3.json）、拨 布尔值、顶掉（上面 K采样器 → VAE解码、
+  // LoRA → K采样器、图像表格 → 保存图像、绘制文字覆盖 → 图像表格、VAE解码 → 保存图像）、搜索框加节点（两个 LoRA加载器、每列第一个 浮点数 / 字符串、绘制文字覆盖）、
+  // LoRA名称 下拉真点选、模型强度 / 浮点数 / 列数 / 前缀 Ctrl+A 输入回车、文本框 Ctrl+A 粘提示词、按住 Ctrl 点两个节点、Ctrl+B（真按键，核 mode 4 / 0）、
+  // 把列表拖到 模型强度 / 文字 上变输入口、拔线（Esc 之后数字框回来）、往 创建列表 接线、拖 图像表格 和 保存图像 的标题栏往右挪。
+  // 真出图七次走 Run 栏「运行」（l3lRunShot：四张 Ctrl+B 单图用 mode 4 摆忽略状态，产物 output/Anima/L3_lora_0000N_.png，拍完删），四张单图和 API 直出的参照
+  // （figures-out/coldrun/l3lxx/refs/，refs19.py 出的，不入库）逐字节比，prompt 里 K采样器 的 模型 来源按 expect 核；三格和页尾 l3-lora-strength 逐格缩 512 比、
+  // 四宫格四格和四张单图比（compare 脚本不入库，结果记在票 19 Comments）。实验记录本五张逐张累积（labL3L）。
+  // 输入图：L3 里 加载图像 的 L0_00001_.png 要在服务端 input/ 里（开跑前手动从 output/Anima/ 复制，拍完删），否则节点上显示「图像加载失败」。
+  // l3l-lora-dropdown 是多拍的（不在课文里）：第二个 LoRA加载器 的 LoRA名称 下拉打开的样子，四个文件都在、Maya 排第一。
+
+  /** 第 1 步：点侧栏「工作流」，再点列表里的 L3（真实点击）：L3 那一行框出，画布是上一课存下时的样子（33 个节点），面板留着不收 */
+  'l3l-open-l3': { fresh: true, viewport: VP_WIDE, before: installL3Lora, after: removeL3Lora, async run(page) {
+    const r = await openL1PanelShot(page, { name: 'L3', nodes: 33 });
+    console.log(`\n  标签页：${r.tabs.join(' | ')}`);
+    return shot(page, { x: 0, y: 0, width: Math.min(VP_WIDE[0], Math.ceil(r.all.x + r.all.w + 60)), height: Math.min(VP_WIDE[1], Math.ceil(r.all.y + r.all.h + 60)) }, 'l3l-open-l3', [
+      { kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber },
+      pin(r.row.x + r.row.w + 26, r.row.y + r.row.h / 2 - 18, '①', C.amber),
+    ]);
+  } },
+
+  /** 第 2 步：面板开着，在 L3 的标签页上点右键「另存为」、输 L3_lora 回车（真实的另存为，会写 workflows/L3_lora.json，after 钩子删）：多出叫 L3_lora 的标签页，L3 的还在；面板里两行都在 */
+  'l3l-tab-l3lora': { fresh: true, viewport: VP_WIDE, before: installL3Lora, after: removeL3Lora, async run(page) {
+    await openL1PanelShot(page, { name: 'L3', nodes: 33 });
+    await saveAsTab(page, 'L3', 'L3_lora');
+    await openWorkflowPanel(page);
+    await hideOverlays(page);
+    await page.parkMouse(1500, 900);
+    const r = await rects(page, `({ tabs: P.tabs(), t3: P.tabRect('L3'), t3l: P.tabRect('L3_lora'), rowL3: P.workflowRow('L3'), rowL3l: P.workflowRow('L3_lora'), panel: P.domRect('[data-testid=workflows-sidebar]'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+    if (!/L3_lora\.json$/.test(r.active || '') || r.nodes !== 33 || !r.t3 || !r.t3l || !r.rowL3 || !r.rowL3l || !r.panel?.w || r.ov.length) throw new Error('另存为 L3_lora 之后的状态不对：' + JSON.stringify(r));
+    const wf = await listWorkflows();
+    if (!wf.includes('L3_lora.json') || !wf.includes('L3.json')) throw new Error('另存为后服务端 workflows/ 里没有 L3.json / L3_lora.json：' + JSON.stringify(wf));
+    console.log(`\n  标签页：${r.tabs.join(' | ')}；workflows/：${wf.join(', ')}`);
+    return shot(page, { x: 0, y: 0, width: 900, height: Math.ceil(r.rowL3l.y + r.rowL3l.h + 40) }, 'l3l-tab-l3lora', [
+      { kind: 'box', x: r.t3l.x - 4, y: -1, w: r.t3l.w + 8, h: 40, color: C.green },
+      { kind: 'box', x: r.rowL3.x + 2, y: r.rowL3.y + 2, w: r.rowL3.w - 4, h: r.rowL3.h - 4, color: C.blue },
+      { kind: 'box', x: r.rowL3l.x + 2, y: r.rowL3l.y + 2, w: r.rowL3l.w - 4, h: r.rowL3l.h - 4, color: C.green },
+    ]);
+  } },
+
+  /** 第 3 步：点一下 布尔值 的开关，开着 → 关着（真实点击） */
+  'l3l-bool-off': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL3(page, 'l3l-bool-off', l3lStage(2), true, { pinText: '①', color: C.blue });
+  } },
+
+  /** 第 4 步：上面 K采样器 的 Latent 拖到 VAE解码 的 Latent 上（真实拖动）：顶掉 下面 K采样器 那条 */
+  'l3l-link-ks1-decode': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3l-link-ks1-decode', l3lStage(3), '31-out-0', '32-in-0', { extraIds: [55], name: 'L3_lora' });
+    return png;
+  } },
+
+  /** 第 5 步：保存图像 的文件名前缀改成 Anima/L3_lora（点进去、Ctrl+A、输入、回车） */
+  'l3l-filename-prefix': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3lStage(4), 'L3_lora');
+    await centerOn(page, [33]);
+    await page.call('nextFrame');
+    await typeWidget(page, 33, 'filename_prefix', PREFIX_L3L);
+    const left = await settle(page, 1400, 900);
+    if (left.length) throw new Error('填完前缀后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ node: ${N(33)}, prefix: ${W(33, 'filename_prefix')}, value: P.widget(33, 'filename_prefix') })`);
+    console.log(`\n  文件名前缀：${r.value}`);
+    return shot(page, cropAround(r.node, { pad: 100, minW: 900, minH: 600 }, VP), 'l3l-filename-prefix', [...rowPin(r.prefix, '①', C.green)]);
+  } },
+
+  /** 第 6 步：Positive 粘带两个触发词的那句（真实输入） */
+  'l3l-positive-both': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3l-positive-both', l3lStage(5), 20, PROMPT_BOTH);
+  } },
+  /** 第 7 步：Negative 粘负向 E */
+  'l3l-negative-e': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3l-negative-e', l3lStage(6), 21, NEG_E);
+  } },
+
+  /** 第 8 步：分辨率选择器、K采样器（种子 42 铅笔、euler / simple / 降噪 1.00）、空Latent图像 → K采样器 的 Latent 三张近景拼在一起 */
+  'l3l-settings-check': { fresh: true, viewport: VP, async run(page) {
+    const wf = l3lStage(8);
+    const box = (w, color) => ({ kind: 'box', x: w.ctrl.x - 3, y: w.ctrl.y - 3, w: w.ctrl.w + 6, h: w.ctrl.h + 6, color });
+    const rs = await focus(page, wf, 'L3_lora', [34], `({ ar: ${W(34, 'aspect_ratio')} })`, { pad: 80 });
+    const st = await rects(page, `({ ratio: P.widget(34, 'aspect_ratio'), mp: P.widget(34, 'megapixels'), sampler: P.widget(31, 'sampler_name'), scheduler: P.widget(31, 'scheduler'), seed: P.widget(31, 'seed'), mode: P.widget(31, 'control_after_generate'), denoise: P.widget(31, 'denoise'), latentFrom: app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '31').inputs[3].link)?.origin_id })`);
+    console.log(`\n  三个节点的值：${JSON.stringify(st)}`);
+    if (st.ratio !== '1:1 (Square)' || st.sampler !== 'euler' || st.scheduler !== 'simple' || st.seed !== 42 || st.mode !== 'fixed' || Number(st.denoise) !== 1 || String(st.latentFrom) !== '30') throw new Error('第 8 步要核的值不对：' + JSON.stringify(st));
+    const a = await shot(page, rs.clip, 'l3l-settings-check', [{ kind: 'box', x: rs.r.ar.ctrl.x - 3, y: rs.r.ar.ctrl.y - 3, w: rs.r.ar.ctrl.w + 6, h: rs.r.ar.ctrl.h + 6, color: C.blue }, pinBeside(rs.r.ar.ctrl, '①', C.blue, 'right')]);
+    const ks = await focus(page, wf, 'L3_lora', [31], `({ ctrl: ${valCtrl(31)}, sampler: ${W(31, 'sampler_name')}, scheduler: ${W(31, 'scheduler')}, denoise: ${W(31, 'denoise')} })`, { pad: 80 });
+    const b = await shot(page, ks.clip, 'l3l-settings-check', [abovePin(ks.r.ctrl, '②', C.blue), box(ks.r.sampler, C.blue), box(ks.r.scheduler, C.blue), box(ks.r.denoise, C.blue), pinBeside(ks.r.denoise.ctrl, '③', C.blue, 'right')]);
+    // 空Latent图像 和 K采样器 隔着 1500：缩到 0.65 两个都进画面
+    const lk = await focus(page, wf, 'L3_lora', [30, 31], `({ a: ${N(30)}, b: ${N(31)}, out: ${S('30-out-0')}, inn: ${S('31-in-3')} })`, { scale: 0.65, pad: 80, minW: 1200 });
+    const c = await shot(page, lk.clip, 'l3l-settings-check', [dotPin(lk.r.out, '④', await page.call('slotColor', '30-out-0')), dotPin(lk.r.inn, '④', await page.call('slotColor', '30-out-0'), 'left')]);
+    return stitchGrid([a, b, c], 2, 24);
+  } },
+
+  /** 「放 LoRA 文件」那一段：models\\loras\\ 的文件列表（生成的，不是文件管理器截图）。按实际放的四个文件列大小和修改时间，新放的两个框出 */
+  'l3l-loras-folder': { viewport: [1400, 900], async run(page) {
+    const dir = join(LORA_DIR);
+    const names = ['Maya-A1_v1.safetensors', 'anima-greg-rutkowski-style.safetensors', 'anima-highres-aesthetic-boost.safetensors', 'anima-turbo-lora-v0.2.safetensors'];
+    for (const n of names) if (!existsSync(join(dir, n))) throw new Error(`models/loras/ 里没有 ${n}`);
+    const files = names.map((n) => { const s = statSync(join(dir, n)); return { name: n, size: s.size, mtimeMs: s.mtimeMs }; });
+    console.log(`\n  loras/：${files.map((f) => `${f.name} ${(f.size / 1048576).toFixed(1)} MB`).join('，')}`);
+    return compose(page, lorasFolderHtml({ files, folders: Object.fromEntries(['loras', 'diffusion_models', 'vae', 'text_encoders'].map((n) => [n, statSync(join(dirname(dir), n)).mtimeMs])) }), 1560);
+  } },
+
+  /** 第 9 步：在 VAE解码 右下方双击、输 LoraLoaderModelOnly 回车、放下（真实的搜索框加节点），LoRA名称 下拉真点选 anima-greg-rutkowski-style.safetensors */
+  'l3l-lora-style-added': { fresh: true, viewport: VP, async run(page) {
+    const id = await addLoraViaSearch(page, 8, [2200, 240], STYLE_LORA, [2450, 450]);
+    const r = await rects(page, `({ node: ${N(id)}, dec: ${N(32)}, name: ${W(id, 'lora_name')}, strength: ${W(id, 'strength_model')}, value: P.widget(${id}, 'strength_model'), in: ${S(`${id}-in-0`)}, out: ${S(`${id}-out-0`)}, text: document.querySelector('[data-node-id="${id}"]')?.innerText.replace(/\\s+/g, ' ') })`);
+    console.log(`\n  LoRA加载器：${r.text}；模型强度 ${r.value}`);
+    if (r.value !== 1 && r.value !== '1.0') throw new Error('刚加上的 LoRA加载器 模型强度 不是 1.00：' + JSON.stringify(r));
+    return shot(page, cropAround(union(r.node, r.dec), { pad: 90, minW: 900, minH: 600 }, VP), 'l3l-lora-style-added', [...rowPin(r.name, '①'), ...rowPin(r.strength, '②')]);
+  } },
+
+  /** 第 10 步：模型强度 的数字框点一下、Ctrl+A、输 0.8、回车（真实输入） */
+  'l3l-lora-style-08': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3lStage(9), 'L3_lora');
+    await centerOn(page, [58], { shift: [0, -60] });
+    await page.call('nextFrame');
+    const before = await page.evaluate(`window.__shot.widget(58, 'strength_model')`);
+    await typeWidget(page, 58, 'strength_model', 0.8);
+    const left = await settle(page, 1400, 900);
+    if (left.length) throw new Error('填完 模型强度 后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ node: ${N(58)}, strength: ${W(58, 'strength_model')}, shown: document.querySelector('[data-node-id="58"] [data-widget-name="strength_model"] input')?.value, value: P.widget(58, 'strength_model') })`);
+    console.log(`\n  模型强度 ${before} → ${r.value}，数字框显示 ${r.shown}`);
+    if (r.shown !== '0.80') throw new Error('模型强度 的数字框没显示 0.80：' + JSON.stringify(r));
+    return shot(page, cropAround(r.node, { pad: 110, minW: 900, minH: 600 }, VP), 'l3l-lora-style-08', [...rowPin(r.strength, '①', C.green)]);
+  } },
+
+  /** 第 11 步：在它下面的空白处双击、再加一个 LoRA加载器（真实的搜索框加节点），LoRA名称 真点选 Maya-A1_v1.safetensors，模型强度 保持 1.00 */
+  'l3l-lora-char-added': { fresh: true, viewport: VP, async run(page) {
+    const id = await addLoraViaSearch(page, 10, [2200, 400], CHAR_LORA, [2450, 620]);
+    const r = await rects(page, `({ top: ${N(58)}, node: ${N(id)}, name: ${W(id, 'lora_name')}, strength: ${W(id, 'strength_model')}, value: P.widget(${id}, 'strength_model'), topStrength: document.querySelector('[data-node-id="58"] [data-widget-name="strength_model"] input')?.value })`);
+    console.log(`\n  第二个 LoRA加载器：LoRA名称 ${await page.evaluate(`window.__shot.widget(${id}, 'lora_name')`)}，模型强度 ${r.value}；上面那个 ${r.topStrength}`);
+    if (r.value !== 1 && r.value !== '1.0') throw new Error('第二个 LoRA加载器 的 模型强度 不是 1.00：' + JSON.stringify(r));
+    return shot(page, cropAround(union(r.top, r.node), { pad: 100, minW: 900, minH: 600 }, VP), 'l3l-lora-char-added', [...rowPin(r.name, '①'), ...rowPin(r.strength, '②')]);
+  } },
+
+  /** 多拍的（不在课文里）：第二个 LoRA加载器 刚加上、LoRA名称 下拉打开的样子（四个文件，Maya 排第一） */
+  'l3l-lora-dropdown': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3lStage(10), 'L3_lora');
+    await placeGraphAt(page, [2200, 400], [600, 380]);
+    const at = await page.call('toScreen', 2450, 620);
+    const id = await addViaSearch(page, { x: at.x, y: at.y }, 'LoraLoaderModelOnly', [2200, 400]);
+    await settle(page, at.x + 200, at.y + 260);
+    const b = await rects(page, `({ btn: P.center('[data-node-id="${id}"] [data-widget-name="lora_name"] button[role=combobox]'), node: ${N(id)} })`);
+    await page.click(b.btn.x, b.btn.y);
+    const pop = await page.call('waitOverlay', 'Maya-A1_v1', 5000);
+    if (!pop) throw new Error('点 LoRA名称 下拉框后没有列表：' + JSON.stringify(await page.call('overlays')));
+    await page.parkMouse(b.btn.x - 260, b.btn.y + 60);
+    await page.call('nextFrame');
+    const r = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); return { wrap: P.rect(w), opts: [...w.querySelectorAll('[role=option]')].map((e) => P.rect(e)), texts: [...w.querySelectorAll('[role=option]')].map((e) => e.innerText.trim()) }; })()`);
+    const png = await shot(page, cropAround(union(r.node, r.wrap), { pad: 90, minW: 900, minH: 600 }, VP), 'l3l-lora-dropdown', r.opts.map((o) => ({ kind: 'box', x: o.x - 2, y: o.y - 2, w: o.w + 4, h: o.h + 4, color: C.blue })));
+    await page.key('Escape');
+    await sleep(500);
+    const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+    if (left.length) throw new Error('Escape 之后下拉没关：' + JSON.stringify(left));
+    console.log(`\n  下拉里的文件：${r.texts.join(' | ')}`);
+    return png;
+  } },
+
+  /** 第 12 步：切换 的输出拖到上面 LoRA加载器 的 模型 上（真实拖动，空输入口）：切换 的输出接着两处 */
+  'l3l-link-switch-lora1': { fresh: true, viewport: VP, async run(page) {
+    return dragLinkShotL3L(page, 'l3l-link-switch-lora1', 11, '36-out-0', '58-in-0', { extraIds: [31], outLinks: 2 });
+  } },
+  /** 第 13 步：上面 LoRA加载器 的 模型 拖到下面那个的 模型 上 */
+  'l3l-link-lora1-lora2': { fresh: true, viewport: VP, async run(page) {
+    return dragLinkShotL3L(page, 'l3l-link-lora1-lora2', 12, '58-out-0', '59-in-0', { extraIds: [] });
+  } },
+  /** 第 14 步：下面 LoRA加载器 的 模型 拖到 K采样器 的 模型 上（真实拖动）：顶掉 切换 直连的那条 */
+  'l3l-link-lora2-ksampler': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3l-link-lora2-ksampler', l3lStage(13), '59-out-0', '31-in-0', { extraIds: [36, 58], name: 'L3_lora' });
+    return png;
+  } },
+  /** 串上两个 LoRA 段末的整幅画布 */
+  'l3l-canvas-chain': { fresh: true, viewport: VP_L3L, async run(page) {
+    const r = await l3lCanvas(page, l3lStage(14));
+    return shot(page, l3lClip(r), 'l3l-canvas-chain');
+  } },
+
+  /** 第 15 步：点一下上面那个的标题栏，按住 Ctrl 再点下面那个（真实的 Ctrl 点选）：两个都白边 + 外围虚线框，右侧面板「选中了 2 个节点」 */
+  'l3l-select-two': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3lStage(14), 'L3_lora', { panel: true });
+    await centerOn(page, [58, 59], { shift: [-330, 0] });
+    await blurWidget(page);
+    await page.call('nextFrame');
+    await selectThree(page, [58, 59]);
+    const r = await rects(page, `({ a: ${N(58)}, b: ${N(59)}, sel: Object.keys(app.canvas.selected_nodes || {}).map(String).sort(), panel: P.rightPanelRect(), note: P.textRect(/选中了 \\d+ 个节点/) })`);
+    const noteText = r.note?.text || '';
+    if (JSON.stringify(r.sel) !== JSON.stringify(['58', '59']) || !r.note || !/选中了 2 个节点/.test(noteText) || !r.panel?.w) throw new Error('Ctrl 点选两个之后的样子不对：' + JSON.stringify(r));
+    await page.parkMouse(r.a.x - 120, r.a.y + 300);
+    await page.call('nextFrame');
+    console.log(`\n  右侧面板：${noteText}`);
+    return shot(page, cropAround(union(r.a, r.b, r.panel), { pad: 40, minW: 1200, minH: 600 }, VP), 'l3l-select-two', [pin(r.a.x + r.a.w + 20, r.a.y - 18, '①'), pin(r.b.x + r.b.w + 20, r.b.y - 18, '②'), { kind: 'box', x: r.note.x - 10, y: r.note.y - 8, w: r.note.w + 20, h: r.note.h + 16, color: C.amber }]);
+  } },
+
+  /** 第 16 步：按 Ctrl+B（真按键）：两个都忽略（mode 4，暗了一半、Bypassed 角标） */
+  'l3l-bypassed-both': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-bypassed-both', 14, { select: [58, 59], expect: { 58: 4, 59: 4 }, badges: [58, 59] }, (r) => [pin(r.a.x - 16, r.a.y - 16, '①'), pin(r.b.x - 16, r.b.y - 16, '②')]);
+  } },
+  /** 第 17–18 步：点「运行」（两个都忽略），进度条出来时截一张；产物存成 l3l-result-none，和 API 直出的参照 none.png 逐字节比，prompt 里 K采样器 的 模型 来自 切换 */
+  'l3l-running-none': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-none', 16, { resultId: 'l3l-result-none', ref: l3lRef('none'), expect: { links: [['31', 'model', '36']], absent: ['58', '59'] } });
+  } },
+  /** 第 19 步：点上面那个的标题栏，按 Ctrl+B（真按键）：上面恢复（mode 0），下面还暗着 */
+  'l3l-bypassed-char': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-bypassed-char', 18, { select: [58], expect: { 58: 0, 59: 4 }, badges: [59] }, (r) => [pin(r.a.x - 16, r.a.y - 16, '①'), pin(r.b.x - 16, r.b.y - 16, '②')]);
+  } },
+  /** 第 20–21 步：点「运行」（只挂风格），产物存成 l3l-result-style，和参照 style08.png 逐字节比，模型来自 风格 LoRA加载器 */
+  'l3l-running-style': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-style', 19, { resultId: 'l3l-result-style', ref: l3lRef('style08'), expect: { links: [['31', 'model', '58']], absent: ['59'] }, extraNodes: [58] });
+  } },
+  /** 第 22 步：点上面那个的标题栏，按 Ctrl+B：上面又暗了，两个都忽略 */
+  'l3l-bypassed-both-2': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-bypassed-both-2', 21, { select: [58], expect: { 58: 4, 59: 4 }, badges: [58, 59] }, (r) => [pin(r.a.x - 16, r.a.y - 16, '①'), pin(r.b.x - 16, r.b.y - 16, '②')]);
+  } },
+  /** 第 23 步：点下面那个的标题栏，按 Ctrl+B：下面恢复，只有上面暗着 */
+  'l3l-bypassed-style': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-bypassed-style', 22, { select: [59], expect: { 58: 4, 59: 0 }, badges: [58] }, (r) => [pin(r.a.x - 16, r.a.y - 16, '①'), pin(r.b.x - 16, r.b.y - 16, '②')]);
+  } },
+  /** 第 24–25 步：点「运行」（只挂角色），产物存成 l3l-result-char，和参照 char10.png 逐字节比，模型来自 角色 LoRA加载器 */
+  'l3l-running-char': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-char', 23, { resultId: 'l3l-result-char', ref: l3lRef('char10'), expect: { links: [['31', 'model', '59']], absent: ['58'] }, extraNodes: [59] });
+  } },
+  /** 第 26 步：点上面那个的标题栏，按 Ctrl+B：都亮回来了 */
+  'l3l-restored-both': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-restored-both', 25, { select: [58], expect: { 58: 0, 59: 0 }, badges: [] }, (r) => [pin(r.a.x - 16, r.a.y - 16, '①'), pin(r.b.x - 16, r.b.y - 16, '②')]);
+  } },
+  /** 第 27–28 步：点「运行」（都挂），产物存成 l3l-result-both，和参照 both.png 逐字节比，模型来自 角色 LoRA加载器（风格 → 角色 → K采样器） */
+  'l3l-running-both': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-both', 26, { resultId: 'l3l-result-both', ref: l3lRef('both'), expect: { links: [['31', 'model', '59'], ['59', 'model', '58']] }, extraNodes: [58, 59] });
+  } },
+  /** 第 29 步：实验记录本——生成扫描 模型 / LoRA（强度）四行（取值一行一个） */
+  'l3l-lab-log-four': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3L(page, 29);
+    return captureLab(page, 'l3l-lab-log-four');
+  } },
+
+  /** 第 30 步：Positive 换回只有风格的那句 */
+  'l3l-positive-style': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3l-positive-style', l3lStage(29), 20, PROMPT_STYLE);
+  } },
+  /** 第 31 步：在两个 LoRA加载器 下面双击、输 PrimitiveFloat 回车、放到下面那个正下方（真实的搜索框加节点），值 输 0.6 */
+  'l3l-float-06': { fresh: true, viewport: VP, async run(page) {
+    return addValueNodeShot(page, 'l3l-float-06', 30, 'PrimitiveFloat', [2200, 600], 0.6, { above: 59, atGraph: [2450, 700] });
+  } },
+  /** 第 32–33 步：第二个、第三个 浮点数 上下排着（0.8 / 1.0） */
+  'l3l-float-08': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-float-08', 32, FLOATS_SWEEP); } },
+  'l3l-float-10': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-float-10', 33, FLOATS_SWEEP); } },
+  /** 第 34 步：刚加的 创建列表，在三个 浮点数 右边 */
+  'l3l-list-strength': { fresh: true, viewport: VP, async run(page) {
+    return listAddedShot(page, 'l3l-list-strength', 34, 63, [60, 61, 62]);
+  } },
+  /** 第 35–36 步：0.6 → input0、0.8 → input1（真实拖动，核对口数）；第 37 步：1.0 → input2 */
+  'l3l-link-06-list': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-link-06-list', 34, '60-out-0', 63, 0, 2, null); } },
+  'l3l-link-08-list': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-link-08-list', 35, '61-out-0', 63, 1, 3, '63-in-2'); } },
+  'l3l-link-10-list': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-link-10-list', 37, '62-out-0', 63, 2, '63-in-3'); } },
+  /** 第 38 步：把 创建列表 的「列表」拖到 风格 LoRA 的 模型强度 数字框上（真实拖动）：数字框变成输入圆点 */
+  'l3l-link-list-strength': { fresh: true, viewport: VP, async run(page) {
+    return dragToWidgetShot(page, 'l3l-link-list-strength', 37, 63, 58, 'strength_model');
+  } },
+  /** 第 39 步：点下面那个的标题栏，按 Ctrl+B（真按键）：角色 LoRA 忽略，上面亮着、模型强度 是接着列表的输入圆点 */
+  'l3l-bypassed-char-2': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-bypassed-char-2', 38, { select: [59], expect: { 58: 0, 59: 4 }, badges: [59] }, (r) => [dotPin(r.strength, '①', r.color, 'left'), pin(r.b.x - 16, r.b.y - 16, '②')], { extra: `strength: ${S('58-in-2')}` });
+  } },
+  /** 第 40 步：图像表格 的 图像 拖到 保存图像 的 图片 上（真实拖动）：顶掉 VAE解码 直连的那条 */
+  'l3l-link-grid-save': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3l-link-grid-save', l3lStage(39), '53-out-0', '33-in-0', { vw: VP_WIDE, extraIds: [32], name: 'L3_lora' });
+    return png;
+  } },
+  /** 扫强度段末的整幅画布 */
+  'l3l-canvas-sweep': { fresh: true, viewport: VP_L3L, async run(page) {
+    const r = await l3lCanvas(page, l3lStage(40));
+    return shot(page, l3lClip(r), 'l3l-canvas-sweep');
+  } },
+  /** 第 41–42 步：点「运行」（三个强度各一张，拼成一行三格），进度条出来时截一张；产物存成 l3l-strength-grid（三格和页尾 l3-lora-strength 比，办法见票 19 Comments） */
+  'l3l-running-sweep': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-sweep', 40, { resultId: 'l3l-strength-grid', progressNode: 31, minProgress: 0.5, expect: { links: [['31', 'model', '58'], ['58', 'strength_model', '63']], absent: ['59'], bool: false }, extraNodes: [58] });
+  } },
+  /** 第 43 步：实验记录本——生成扫描三行 */
+  'l3l-lab-log-strength': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3L(page, 43);
+    return captureLab(page, 'l3l-lab-log-strength');
+  } },
+  /** 第 44 步：点一下 布尔值 的开关，关 → 开 */
+  'l3l-bool-on': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL3(page, 'l3l-bool-on', l3lStage(43), false);
+  } },
+  /** 第 45–46 步：点「运行」（Turbo 8 步，三格），进度条出来时截一张；产物存成 l3l-turbo-grid（没有参照，本票出的就是参照） */
+  'l3l-running-turbo-grid': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-turbo-grid', 44, { resultId: 'l3l-turbo-grid', progressNode: 31, minProgress: 0.2, expect: { links: [['31', 'model', '58'], ['58', 'strength_model', '63']], absent: ['59'], bool: true }, extraNodes: [58] });
+  } },
+  /** 第 47 步：实验记录本——强度三行的最后一行点「由此扫描」，再生成三行（steps 8、cfg 1） */
+  'l3l-lab-log-turbo': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3L(page, 47);
+    return captureLab(page, 'l3l-lab-log-turbo');
+  } },
+  /** 第 48 步：再点一下开关，开 → 关 */
+  'l3l-bool-off-2': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL3(page, 'l3l-bool-off-2', l3lStage(47), true, { pinText: '①', color: C.blue });
+  } },
+  /** 第 49 步：拔线（真实拖动）。左：按住 模型强度 的输入圆点拖到空白处松手，弹出「搜索节点」搜索框；右：按 Esc 之后搜索框没了，模型强度 的数字框回来了，显示 0.80 */
+  'l3l-unplug-strength': { fresh: true, viewport: VP_L2, async run(page) {
+    return unplugShot(page, 'l3l-unplug-strength', 48, 58, { pair: true });
+  } },
+  /** 第 50 步：模型强度 的数字框点一下、Ctrl+A、输 0.8、回车（真实输入） */
+  'l3l-strength-final': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3lStage(49), 'L3_lora');
+    await centerOn(page, [58], { shift: [0, -60] });
+    await page.call('nextFrame');
+    await typeWidget(page, 58, 'strength_model', 0.8);
+    const left = await settle(page, 1400, 900);
+    if (left.length) throw new Error('填完 模型强度 后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ node: ${N(58)}, strength: ${W(58, 'strength_model')}, shown: document.querySelector('[data-node-id="58"] [data-widget-name="strength_model"] input')?.value })`);
+    if (r.shown !== '0.80') throw new Error('模型强度 的数字框没显示 0.80：' + JSON.stringify(r));
+    return shot(page, cropAround(r.node, { pad: 110, minW: 900, minH: 600 }, VP), 'l3l-strength-final', [...rowPin(r.strength, '①', C.green)]);
+  } },
+  /** 第 51 步：点下面那个的标题栏，按 Ctrl+B：下面恢复，两个都亮着 */
+  'l3l-restored-final': { fresh: true, viewport: VP, async run(page) {
+    return loraBypassShot(page, 'l3l-restored-final', 50, { select: [59], expect: { 58: 0, 59: 0 }, badges: [] }, (r) => [pin(r.b.x - 16, r.b.y - 16, '①')]);
+  } },
+
+  /** 第 52 步：扫强度那三个 浮点数 下面再加一个，值 0（真实的搜索框加节点） */
+  'l3l-g-float-1': { fresh: true, viewport: VP, async run(page) {
+    return addValueNodeShot(page, 'l3l-g-float-1', 51, 'PrimitiveFloat', [2200, 930], 0, { above: 62, atGraph: [2450, 1030] });
+  } },
+  /** 第 53–55 步：风格那列第二到第四个 浮点数 */
+  'l3l-g-float-2': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-g-float-2', 53, FLOATS_G); } },
+  'l3l-g-float-3': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-g-float-3', 54, FLOATS_G); } },
+  'l3l-g-float-4': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-g-float-4', 55, FLOATS_G); } },
+  /** 第 56 步：第二个 创建列表，在四个 浮点数 右边、扫强度那个的下面 */
+  'l3l-g-list': { fresh: true, viewport: VP, async run(page) {
+    return listAddedShot(page, 'l3l-g-list', 56, 68, [64, 65, 66, 67, 63]);
+  } },
+  /** 第 57–60 步：四个 浮点数 接进 创建列表（前两条真实拖动） */
+  'l3l-g-link-1': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-g-link-1', 56, '64-out-0', 68, 0, 2, null); } },
+  'l3l-g-link-2': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-g-link-2', 57, '65-out-0', 68, 1, 3, '68-in-2'); } },
+  'l3l-g-link-3': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-g-link-3', 59, '66-out-0', 68, 2, '68-in-3'); } },
+  'l3l-g-link-4': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-g-link-4', 60, '67-out-0', 68, 3, '68-in-4'); } },
+  /** 第 61 步：把 创建列表 的「列表」拖到 风格 LoRA 的 模型强度 数字框上（真实拖动）：数字框又变成输入圆点 */
+  'l3l-g-link-strength': { fresh: true, viewport: VP, async run(page) {
+    return dragToWidgetShot(page, 'l3l-g-link-strength', 60, 68, 58, 'strength_model');
+  } },
+  /** 第 62 步：图像表格 下面再加一列 浮点数，第一个值 0（真实的搜索框加节点） */
+  'l3l-c-float-1': { fresh: true, viewport: VP, async run(page) {
+    return addValueNodeShot(page, 'l3l-c-float-1', 61, 'PrimitiveFloat', [2773, 420], 0, { above: 53, atGraph: [3050, 520] });
+  } },
+  /** 第 63–65 步：角色那列第二到第四个 浮点数 */
+  'l3l-c-float-2': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-c-float-2', 63, FLOATS_C); } },
+  'l3l-c-float-3': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-c-float-3', 64, FLOATS_C); } },
+  'l3l-c-float-4': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-c-float-4', 65, FLOATS_C); } },
+  /** 第 66 步：第三个 创建列表 */
+  'l3l-c-list': { fresh: true, viewport: VP, async run(page) {
+    return listAddedShot(page, 'l3l-c-list', 66, 73, [69, 70, 71, 72]);
+  } },
+  /** 第 67–70 步：四个 浮点数 接进 创建列表 */
+  'l3l-c-link-1': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-c-link-1', 66, '69-out-0', 73, 0, 2, null); } },
+  'l3l-c-link-2': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-c-link-2', 67, '70-out-0', 73, 1, 3, '73-in-2'); } },
+  'l3l-c-link-3': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-c-link-3', 69, '71-out-0', 73, 2, '73-in-3'); } },
+  'l3l-c-link-4': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-c-link-4', 70, '72-out-0', 73, 3, '73-in-4'); } },
+  /** 第 71 步：把 创建列表 的「列表」拖到 角色 LoRA 的 模型强度 数字框上（真实拖动） */
+  'l3l-c-link-strength': { fresh: true, viewport: VP, async run(page) {
+    return dragToWidgetShot(page, 'l3l-c-link-strength', 70, 73, 59, 'strength_model');
+  } },
+  /** 第 72 步：先把 图像表格 和 保存图像 的标题栏往右拖开（真实拖动，各 220），再在 LoRA加载器 和 图像表格 之间双击加 绘制文字覆盖（真实的搜索框加节点） */
+  'l3l-overlay-added': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await stage(page, l3lStage(71), 'L3_lora');
+    await centerOn(page, [53, 33], { vw: VP_WIDE, shift: [0, 120] });
+    await blurWidget(page);
+    const pre = await rects(page, `({ grid: P.titleRect(53), save: P.titleRect(33) })`);
+    for (const t of [pre.grid, pre.save]) {
+      await page.drag({ x: t.x + t.w / 2, y: t.y + t.h / 2 }, { x: t.x + t.w / 2 + GRID_SHIFT, y: t.y + t.h / 2 }, { steps: 16, hold: 200 });
+      await sleep(400);
+    }
+    const moved = JSON.parse(await page.evaluate(`JSON.stringify({ grid: app.graph._nodes.find((n) => String(n.id) === '53').pos[0], save: app.graph._nodes.find((n) => String(n.id) === '33').pos[0] })`));
+    if (Math.round(moved.grid - 2773.53) !== GRID_SHIFT || Math.round(moved.save - 3691.38) !== GRID_SHIFT) throw new Error(`拖完 图像表格 / 保存图像 的位置不对：${JSON.stringify(moved)}`);
+    await settle(page, 1400, 950);
+    await placeGraphAt(page, [2530, 110], [420, 260]);
+    const at = await page.call('toScreen', 2700, 520);
+    const id = await addViaSearch(page, { x: at.x, y: at.y }, 'TextOverlay', [2530, 110]);
+    await settle(page, at.x - 100, at.y + 330);
+    const r = await rects(page, `({ node: ${N(id)}, inn: ${S(`${id}-in-0`)}, out: ${S(`${id}-out-0`)}, text: ${W(id, 'text')}, font: ${W(id, 'font_size')}, pos: ${W(id, 'position')}, align: ${W(id, 'align')}, outline: P.widget(${id}, 'outline'), color: P.widget(${id}, 'color'), full: document.querySelector('[data-node-id="${id}"]')?.innerText.replace(/\\s+/g, ' ') })`);
+    console.log(`\n  绘制文字覆盖：${r.full}`);
+    if (!r.font?.ctrl || !/字体大小/.test(r.full) || !/top/.test(r.full) || !/left/.test(r.full) || r.outline !== true || r.color !== '#ffffff') throw new Error('刚加上的 绘制文字覆盖 不对：' + JSON.stringify(r));
+    return shot(page, cropAround(union(r.node, r.inn, r.out), { pad: 110, minW: 900, minH: 600 }, VP_WIDE), 'l3l-overlay-added');
+  } },
+  /** 第 73 步：VAE解码 的 图像 再拖一条到 绘制文字覆盖 的 图像 上（真实拖动）：VAE解码 的输出接着两处 */
+  'l3l-link-decode-overlay': { fresh: true, viewport: VP_WIDE, async run(page) {
+    return dragLinkShotL3L(page, 'l3l-link-decode-overlay', 72, '32-out-0', '74-in-0', { vw: VP_WIDE, extraIds: [53], outLinks: 2 });
+  } },
+  /** 第 74 步：绘制文字覆盖 的 图像 拖到 图像表格 的 图像 上（真实拖动）：顶掉 VAE解码 直连的那条 */
+  'l3l-link-overlay-grid': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3l-link-overlay-grid', l3lStage(73), '74-out-0', '53-in-0', { vw: VP_WIDE, extraIds: [32], name: 'L3_lora' });
+    return png;
+  } },
+  /** 第 75 步：角色那列 浮点数 下面加一个 字符串，值输 none（真实的搜索框加节点 + 输入） */
+  'l3l-label-1': { fresh: true, viewport: VP, async run(page) {
+    return addValueNodeShot(page, 'l3l-label-1', 74, 'PrimitiveString', [2773, 900], 'none', { above: 72, atGraph: [3060, 1000] });
+  } },
+  /** 第 76–78 步：第二到第四个 字符串 */
+  'l3l-label-2': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-label-2', 76, STRINGS_L3L); } },
+  'l3l-label-3': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-label-3', 77, STRINGS_L3L); } },
+  'l3l-label-4': { fresh: true, viewport: VP, async run(page) { return columnShotL3L(page, 'l3l-label-4', 78, STRINGS_L3L); } },
+  /** 第 79 步：标签的 创建列表 */
+  'l3l-label-list': { fresh: true, viewport: VP, async run(page) {
+    return listAddedShot(page, 'l3l-label-list', 79, 79, [75, 76, 77, 78]);
+  } },
+  /** 第 80–83 步：四个 字符串 接进 创建列表 */
+  'l3l-label-link-1': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-label-link-1', 79, '75-out-0', 79, 0, 2, null); } },
+  'l3l-label-link-2': { fresh: true, viewport: VP, async run(page) { return dragListLinkL3L(page, 'l3l-label-link-2', 80, '76-out-0', 79, 1, 3, '79-in-2'); } },
+  'l3l-label-link-3': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-label-link-3', 82, '77-out-0', 79, 2, '79-in-3'); } },
+  'l3l-label-link-4': { fresh: true, viewport: VP, async run(page) { return listLinkShotL3L(page, 'l3l-label-link-4', 83, '78-out-0', 79, 3, '79-in-4'); } },
+  /** 第 84 步：把 创建列表 的「列表」拖到 绘制文字覆盖 的「文字」框上（真实拖动）：「文字」变成输入圆点 */
+  'l3l-link-list-text': { fresh: true, viewport: VP_L2, async run(page) {
+    return dragToWidgetShot(page, 'l3l-link-list-text', 83, 79, 74, 'text', { vw: VP_L2 });
+  } },
+  /** 第 85 步：图像表格 的 列数 点一下、Ctrl+A、输 2、回车（真实输入） */
+  'l3l-grid-cols-2': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l3lStage(84), 'L3_lora');
+    await centerOn(page, [53]);
+    await page.call('nextFrame');
+    await typeWidget(page, 53, 'columns', 2, { expect: '2' });
+    const left = await settle(page, 1400, 900);
+    if (left.length) throw new Error('填完 列数 后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ node: ${N(53)}, cols: ${W(53, 'columns')}, cw: ${W(53, 'cell_width')}, ch: ${W(53, 'cell_height')}, vals: [P.widget(53, 'columns'), P.widget(53, 'cell_width'), P.widget(53, 'cell_height')] })`);
+    if (JSON.stringify(r.vals) !== JSON.stringify([2, 512, 512])) throw new Error('图像表格 的值不对：' + JSON.stringify(r));
+    return shot(page, cropAround(r.node, { pad: 110, minW: 900, minH: 600 }, VP), 'l3l-grid-cols-2', [...rowPin(r.cols, '①', C.green)]);
+  } },
+  /** 练习段（出图前）的整幅画布 */
+  'l3l-canvas-grid': { fresh: true, viewport: VP_L3L, async run(page) {
+    const r = await l3lCanvas(page, l3lStage(85));
+    return shot(page, l3lClip(r), 'l3l-canvas-grid');
+  } },
+  /** 第 86 步：Positive 换回带两个触发词的那句（真实输入）——不换回去四宫格的角色格出不来 Maya 的脸、都不挂那格也不是第 18 步那张（真出图核出来的） */
+  'l3l-positive-back': { fresh: true, viewport: VP, async run(page) {
+    return pasteShot(page, 'l3l-positive-back', l3lStage(85), 20, PROMPT_BOTH);
+  } },
+  /** 第 87–88 步：点「运行」（两个列表按位置配对，四张拼成两行两列，带英文标签），进度条出来时截一张（K采样器 在跑时，LoRA加载器 不报进度）；产物存成 l3-lora-grid（课文里原有的待补图 id） */
+  'l3l-running-grid': { fresh: true, viewport: VP_L3L, async run(page) {
+    return l3lRunShot(page, 'l3l-running-grid', 86, { resultId: 'l3-lora-grid', progressNode: 31, minProgress: 0.4, expect: { links: [['31', 'model', '59'], ['59', 'model', '58'], ['58', 'strength_model', '68'], ['59', 'strength_model', '73'], ['74', 'text', '79'], ['53', 'images', '74'], ['33', 'images', '53']], bool: false }, extraNodes: [58, 59] });
+  } },
+  /** 第 89 步：实验记录本——生成扫描又是四行，目的 一列写四宫格 */
+  'l3l-lab-log-grid': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3L(page, 89);
+    return captureLab(page, 'l3l-lab-log-grid');
+  } },
+  /** 第 90 步：拔线（真实拖动 + Esc），两幅拼：上面 LoRA加载器 的 模型强度 */
+  'l3l-g-unplug': { fresh: true, viewport: VP_L2, async run(page) {
+    return unplugShot(page, 'l3l-g-unplug', 89, 58, { pair: true });
+  } },
+  /** 第 91 步：拔线（真实拖动 + Esc）：下面 LoRA加载器 的 模型强度 数字框回来，显示 1.00 */
+  'l3l-c-unplug': { fresh: true, viewport: VP_L2, async run(page) {
+    return unplugShot(page, 'l3l-c-unplug', 90, 59, { pair: false, expect: '1.00' });
+  } },
+  /** 第 92 步：VAE解码 的 图像 拖回 保存图像 的 图片 上（真实拖动）：顶掉 图像表格 那条 */
+  'l3l-back-decode-save': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const { png } = await replaceLinkShot(page, 'l3l-back-decode-save', l3lStage(91), '32-out-0', '33-in-0', { vw: VP_WIDE, extraIds: [53, 74], name: 'L3_lora' });
+    return png;
+  } },
+  /** 第 93 步：两个 LoRA加载器 的 模型强度 各一张近景拼在一起（0.80 / 1.00） */
+  'l3l-strength-restored': { fresh: true, viewport: VP, async run(page) {
+    const wf = l3lStage(92);
+    const shown = (id) => page.evaluate(`document.querySelector('[data-node-id="${id}"] [data-widget-name="strength_model"] input')?.value`);
+    const l = await focus(page, wf, 'L3_lora', [58], `({ w: ${W(58, 'strength_model')} })`, { pad: 110, minW: 760, minH: 440 });
+    const a = await shot(page, l.clip, 'l3l-strength-restored', [...rowPin(l.r.w, '①')]);
+    const r = await focus(page, wf, 'L3_lora', [59], `({ w: ${W(59, 'strength_model')} })`, { pad: 110, minW: 760, minH: 440 });
+    const b = await shot(page, r.clip, 'l3l-strength-restored', [...rowPin(r.r.w, '②')]);
+    console.log(`\n  两个 模型强度：${await shown(58)} / ${await shown(59)}`);
+    if ((await shown(58)) !== '0.80' || (await shown(59)) !== '1.00') throw new Error('两个 模型强度 的数字框不对');
+    return stitchPair(a, b);
+  } },
+  /** 第 94 步：实验记录本——点「+ 今日基线」之后多出的一张表 */
+  'l3l-baseline': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL3L(page, 94);
+    return captureLab(page, 'l3l-baseline');
+  } },
 };
 
 // ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
@@ -3907,7 +4420,8 @@ async function labScan(page, variable = 'seed', values = '11, 88, 23') {
   await page.click(btn.btn.x, btn.btn.y);
   await sleep(900);
   const rows = await page.evaluate(`document.querySelectorAll('.lab-table tbody tr').length`);
-  if (rows - before !== values.split(',').length) throw new Error(`生成扫描后表里多了 ${rows - before} 行，不是 ${values.split(',').length} 行`);
+  const want = values.split(/[\n,，;；]+/).filter((v) => v.trim()).length; // 取值按换行 / 逗号 / 分号拆（lib/lab-log.ts 的 parseValues）
+  if (rows - before !== want) throw new Error(`生成扫描后表里多了 ${rows - before} 行，不是 ${want} 行`);
   await page.parkMouse(1000, 12);
 }
 /** 实验记录本里变量列的 aria-label（lib/lab-log.ts 的 COLUMNS） */
@@ -4722,14 +5236,14 @@ async function saveAsTab(page, from, to) {
   await sleep(1500);
 }
 /** 第 1 步 / 第 97 步：点侧栏「工作流」之后再点列表里的 L1，面板留着不收。返回面板、那一行、画布包围盒 */
-async function openL1PanelShot(page, { nodes = 19 } = {}) {
+async function openL1PanelShot(page, { nodes = 19, name = 'L1' } = {}) {
   await tidy(page);
   await openWorkflowPanel(page);
-  await clickWorkflowRow(page, 'L1', nodes);
+  await clickWorkflowRow(page, name, nodes);
   await hideOverlays(page);
   await page.parkMouse(1500, 900);
-  const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('L1'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length }; })()`);
-  if (!/L1\.json$/.test(r.active || '') || r.nodes !== nodes || !r.row || !r.panel?.w) throw new Error('点列表里的 L1 后画布不是上一课的 19 个节点：' + JSON.stringify(r));
+  const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow(${JSON.stringify(name)}), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length }; })()`);
+  if (!new RegExp(`${name}\\.json$`).test(r.active || '') || r.nodes !== nodes || !r.row || !r.panel?.w) throw new Error(`点列表里的 ${name} 后画布不是上一课的 ${nodes} 个节点：` + JSON.stringify(r));
   return r;
 }
 
@@ -5203,7 +5717,7 @@ async function pasteText(page, nodeId, text, { selectAll = true } = {}) {
 }
 /** 点一下 布尔值 的开关（真实点击），from 是点之前的状态；step 是摆画面用的工作流（点之前那一步） */
 async function toggleBoolL3(page, id, step, from, { pinText = '①', color = C.green, pad = 120 } = {}) {
-  const { r } = await focus(page, l3Stage(step), 'L3', [43], `({ node: ${N(43)}, sw: P.domRect('[data-node-id="43"] button[role=switch]') })`, { pad });
+  const { r } = await focus(page, typeof step === 'number' ? l3Stage(step) : step, 'L3', [43], `({ node: ${N(43)}, sw: P.domRect('[data-node-id="43"] button[role=switch]') })`, { pad });
   if (!r.sw) throw new Error('布尔值 节点上没有开关');
   const pre = await page.evaluate(`window.__shot.widget(43, 'value')`);
   if (pre !== from) throw new Error(`点之前 布尔值 是 ${pre}，不是 ${from}`);
@@ -5272,7 +5786,7 @@ function inputFolderHtml({ size, mtimeMs, folders }) {
   return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1560px;box-sizing:border-box;">
     <div style="font-size:30px;font-weight:700;margin:0 0 10px;">输入目录：把出好的图复制进 ComfyUI-Shared\\input</div>
     <div style="font-size:20px;color:#b5b5c0;margin:0 0 24px;line-height:1.6;">输入目录和输出目录并排，都在 <code style="${code}">ComfyUI-Shared</code> 下：输出目录存出来的图，输入目录放要喂给工作流的图，模型目录 <code style="${code}">models</code> 也在旁边。在文件管理器里打开输出目录里的 <code style="${code}">Anima</code> 文件夹，把 L0 那一课出的第一张 <code style="${code}">L0_00001_.png</code> 复制一份，粘贴到旁边的 <code style="${code}">input</code> 文件夹里。这是按实际放的文件生成的列表，不是文件管理器的截图。</div>
-    ${crumb(['ComfyUI-Shared'])}${table([folder('input', '放要喂给工作流的图，加载图像 只认它第一层', C.blue), folder('output', '存出来的图，按保存图像 的前缀分子文件夹'), folder('models', '模型文件')])}
+    ${crumb(['ComfyUI-Shared'])}${table([folder('input', '放要喂给工作流的图，加载图像 只认它第一层', C.blue), folder('output', '存出来的图，按保存图像 的前缀分子文件夹'), folder('models', '模型文件')].join(''))}
     <div style="height:28px;"></div>
     ${crumb(['ComfyUI-Shared', 'input'])}${table(file)}</div></body></html>`;
 }
@@ -5424,7 +5938,7 @@ async function seedShot(page, id, step, seed) {
 }
 /** 第 55 / 56 / 61 / 62 / 68 / 70 步：点「文本」框、Ctrl+A、粘全文（真实的输入；selectAll 为假时框本来就是空的） */
 async function pasteShot(page, id, step, nodeId, text, { selectAll = true } = {}) {
-  await stage(page, l3Stage(step), 'L3');
+  await stage(page, typeof step === 'number' ? l3Stage(step) : step, 'L3');
   await centerOn(page, [nodeId]);
   await page.call('nextFrame');
   await pasteText(page, nodeId, text, { selectAll });
@@ -5443,6 +5957,393 @@ function refPng(dir, pattern) {
 }
 const INPUT_DIR = process.env.COMFYUI_INPUT_DIR || '/mnt/d/Comfy-Desktop/ComfyUI-Shared/input';
 const sha256Sync = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+
+
+// ---------- 03-02 步骤图的辅助函数（上面的 l3l-* 条目引用；各步的工作流状态在 l3l-stage.mjs） ----------
+const LORA_DIR = process.env.COMFYUI_LORA_DIR || '/mnt/d/Comfy-Desktop/ComfyUI-Shared/models/loras';
+/** API 直出的参照（figures-out/coldrun/l3lxx/scripts/refs19.py 出的，不入库）：四张 Ctrl+B 单图 + 三张强度单图 */
+const L3L_REFS = join(ROOT, 'figures-out', 'coldrun', 'l3lxx', 'refs');
+const l3lRef = (name) => { const p = join(L3L_REFS, `${name}.png`); if (!existsSync(p)) throw new Error(`参照 ${p} 不在：先跑 figures-out/coldrun/l3lxx/scripts/refs19.py`); return p; };
+/** 学习者照 03-01 存的 L3（票 17 存下的 L3-built-r2.json），视图是存下去时的样子 */
+const learnerL3 = () => ({ ...structuredClone(L3_LEARNER), extra: { ds: { scale: 0.4618423064076361, offset: [503.88568493333366, 339.3159705555555] } } });
+/** 走真实路径的两张（侧栏「工作流」点 L3、标签页右键「另存为」L3_lora）：学习者的 L3.json 放进服务端 workflows/，拍完连 L3_lora.json 一起删 */
+const L3L_SERVER_FILES = ['L3.json', 'L3_lora.json'];
+async function installL3Lora() {
+  const before = await listWorkflows();
+  const clash = [...L3L_SERVER_FILES, 'L1.json', 'L2.json', 'L2_label.json'].filter((f) => before.includes(f));
+  if (clash.length) throw new Error(`workflows/ 里已经有 ${clash.join('、')}，不覆盖用户的文件`);
+  workflowsBaseline = before;
+  mkdirSync(join(USER_DIR, 'workflows'), { recursive: true });
+  writeFileSync(join(USER_DIR, 'workflows', 'L3.json'), JSON.stringify(learnerL3()));
+}
+async function removeL3Lora() {
+  for (const f of L3L_SERVER_FILES) rmSync(join(USER_DIR, 'workflows', f), { force: true });
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+}
+/** 整幅画布（03-02）：固定锚点。返回 { all: 全部节点在视口里的矩形, ...rectExpr 读到的 } */
+async function l3lCanvas(page, wf, name, rectExpr) {
+  await stage(page, wf, name);
+  await page.call('place', L3L_SCALE, ...L3L_ANCHOR);
+  await page.call('nextFrame');
+  await blurWidget(page);
+  const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; return P.rectOf(b); })()`);
+  return { all, ...(rectExpr ? await rects(page, rectExpr) : {}) };
+}
+/** 整幅画布的裁剪框（03-02）：同 l3Clip，3100 宽的视口 */
+const l3lClip = (r) => ({ x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(VP_L3L[0], Math.ceil(r.all.x + r.all.w + 60)) - CANVAS_MIN.x, height: Math.min(VP_L3L[1], Math.max(760, r.all.y + r.all.h + 70)) - CANVAS_MIN.y });
+/** 把图坐标 g 摆到视口点 s（scale 1） */
+const placeGraphAt = (page, g, s) => page.call('place', 1, g, s).then(() => page.call('nextFrame'));
+/** 几个节点（含标题栏）的图坐标跨度 → 放进 vw 视口的缩放（同 linkShotL2 的算法） */
+async function spanScale(page, ids, vw) {
+  const span = await page.evaluate(`(() => { const g = app.graph; const ns = ${JSON.stringify(ids)}.map((i) => g._nodes.find((n) => String(n.id) === String(i))); const x0 = Math.min(...ns.map((n) => n.pos[0])), x1 = Math.max(...ns.map((n) => n.pos[0] + Math.max(n.size[0], 225))), y0 = Math.min(...ns.map((n) => n.pos[1] - 30)), y1 = Math.max(...ns.map((n) => n.pos[1] + n.size[1] + 10)); return [x1 - x0, y1 - y0]; })()`);
+  return Math.min(1, (vw[0] - 320) / Math.max(700, span[0]), (vw[1] - 160) / Math.max(400, span[1]));
+}
+/** 点一下节点的标题栏（只选中它；按 Ctrl+B 之前要这样做，光标落在画布上而不是哪个文本框里） */
+async function clickTitle(page, id) {
+  const t = await rects(page, `P.titleRect(${id})`);
+  if (!t) throw new Error(`画布上没有节点 ${id}`);
+  await page.click(t.x + t.w / 2, t.y + t.h / 2);
+  await sleep(400);
+}
+/** 按 Ctrl+B（CDP 真按键），核对 ids 的 mode 变成 expect（{ id: 4 | 0 }） */
+async function pressCtrlB(page, expect) {
+  await page.key('b', { ctrl: true });
+  await sleep(700);
+  const modes = JSON.parse(await page.evaluate(`JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(expect))}.map((i) => [i, app.graph._nodes.find((n) => String(n.id) === i).mode])))`));
+  if (JSON.stringify(modes) !== JSON.stringify(expect)) throw new Error(`Ctrl+B 之后 mode 是 ${JSON.stringify(modes)}，不是 ${JSON.stringify(expect)}`);
+  return modes;
+}
+/** 第 15–16 / 19 / 22 / 23 / 26 / 39 / 51 步：摆好上一步，select（点标题栏，或按住 Ctrl 点两个）+ Ctrl+B（真按键），核对 mode 和 Bypassed 角标，点空白处取消选中，
+ *  截两个 LoRA加载器 的近景。badges：按完还该带 Bypassed 角标的节点；extra：rectExpr 里多读的矩形；pins(r, color) 拿到 { a, b, ...extra } */
+async function loraBypassShot(page, id, step, { select, expect, badges }, pins, { extra = '', pad = 110 } = {}) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  await centerOn(page, [58, 59]);
+  await blurWidget(page);
+  await page.call('nextFrame');
+  const pre = JSON.parse(await page.evaluate(`JSON.stringify([58, 59].map((i) => app.graph._nodes.find((n) => String(n.id) === String(i)).mode))`));
+  if (select.length > 1) await selectThree(page, select); else await clickTitle(page, select[0]);
+  await pressCtrlB(page, expect);
+  const left = await settle(page, 300, 860);
+  if (left.length) throw new Error('按完 Ctrl+B 鼠标挪开后还有弹层：' + JSON.stringify(left));
+  const r = await rects(page, `({ a: ${N(58)}, b: ${N(59)}, ${extra ? extra + ',' : ''} modes: [58, 59].map((i) => app.graph._nodes.find((n) => String(n.id) === String(i)).mode), badges: [58, 59].map((i) => /Bypassed/.test(document.querySelector('[data-node-id="' + i + '"]')?.innerText || '')), opacity: [58, 59].map((i) => getComputedStyle(document.querySelector('[data-node-id="' + i + '"]')).opacity), sel: Object.keys(app.canvas.selected_nodes || {}).length })`);
+  const wantBadges = [58, 59].map((i) => badges.includes(i));
+  if (JSON.stringify(r.badges) !== JSON.stringify(wantBadges)) throw new Error(`角标不对：${JSON.stringify(r.badges)}，应为 ${JSON.stringify(wantBadges)}`);
+  console.log(`\n  Ctrl+B：mode ${JSON.stringify(pre)} → ${JSON.stringify(r.modes)}；Bypassed 角标 ${JSON.stringify(r.badges)}；opacity ${JSON.stringify(r.opacity)}；选中 ${r.sel}`);
+  const color = await page.call('slotColor', '58-in-2') || C.blue;
+  return shot(page, cropAround(union(r.a, r.b), { pad, minW: 900, minH: 600 }, VP), id, pins(r, color));
+}
+/** 第 9 / 11 步：在 dropPos 加一个 LoRA加载器（真实的搜索框加节点），LoRA名称 下拉真点选 loraName。返回新节点的 id（字符串） */
+async function addLoraViaSearch(page, step, dropPos, loraName, atGraph) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  await placeGraphAt(page, dropPos, [620, 330]);
+  const at = await page.call('toScreen', ...atGraph);
+  const id = await addViaSearch(page, { x: at.x, y: at.y }, 'LoraLoaderModelOnly', dropPos);
+  await settle(page, at.x + 150, at.y + 250);
+  const v = await selectCombo(page, id, 'lora_name', loraName);
+  await page.parkMouse(at.x + 150, at.y + 250);
+  await page.call('nextFrame');
+  console.log(`\n  LoRA名称 选成 ${v}`);
+  return id;
+}
+/** 第 31 / 52 / 62 / 75 步：在 dropPos 加一个 浮点数 / 字符串（真实的搜索框加节点），「值」点一下、Ctrl+A、输 value、回车（真实输入）。above：放进裁剪框里它上面那个节点 */
+async function addValueNodeShot(page, id, step, typeName, dropPos, value, { above, atGraph }) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  await placeGraphAt(page, dropPos, [600, 420]);
+  const at = await page.call('toScreen', ...atGraph);
+  const nid = await addViaSearch(page, { x: at.x, y: at.y }, typeName, dropPos);
+  await settle(page, at.x + 120, at.y + 300);
+  await typeWidget(page, nid, 'value', value);
+  const left = await settle(page, at.x + 120, at.y + 300);
+  if (left.length) throw new Error('填完值后还有弹层：' + JSON.stringify(left));
+  const r = await rects(page, `({ node: ${N(nid)}, above: ${N(above)}, v: ${W(nid, 'value')}, o: ${S(`${nid}-out-0`)}, value: P.widget(${nid}, 'value'), text: document.querySelector('[data-node-id="${nid}"]')?.innerText.replace(/\\s+/g, ' ') })`);
+  console.log(`\n  ${typeName} ${nid}：值 ${JSON.stringify(r.value)}；${r.text}`);
+  if (String(r.value) !== String(value)) throw new Error(`值填完是 ${JSON.stringify(r.value)}，不是 ${JSON.stringify(value)}`);
+  return shot(page, cropAround(union(r.node, r.above), { pad: 90, minW: 900, minH: 600 }, VP), id, [...rowPin(r.v, '①'), dotPin(r.o, '②', await page.call('slotColor', `${nid}-out-0`))]);
+}
+/** 第 34 / 56 / 66 / 79 步：刚加的 创建列表（两个空口 + 列表 输出），连同它旁边那几个 浮点数 / 字符串 一起入镜 */
+async function listAddedShot(page, id, step, listId, ids) {
+  const { r, clip } = await focus(page, l3lStage(step), 'L3_lora', ids, `({ node: ${N(listId)}, in0: ${S(`${listId}-in-0`)}, in1: ${S(`${listId}-in-1`)}, out: ${S(`${listId}-out-0`)}, ${ids.filter((i) => i !== listId).map((n, i) => `n${i}: ${N(n)}`).join(', ')} })`, { pad: 120 });
+  const slots = await page.evaluate(`app.graph._nodes.find((n) => String(n.id) === '${listId}').inputs.length`);
+  const text = await page.evaluate(`document.querySelector('[data-node-id="${listId}"]')?.innerText.replace(/\\s+/g, ' ')`);
+  if (slots !== 2 || !/input0/.test(text) || !/input1/.test(text) || !/列表/.test(text)) throw new Error(`刚加上的 创建列表 ${listId} 不对：${text}（口数 ${slots}）`);
+  console.log(`\n  创建列表 ${listId}：${text}`);
+  const col = await page.call('slotColor', `${listId}-out-0`);
+  return shot(page, clip, id, [pinNear(r.in0, -14, '①', col, 'left'), pinNear(r.in1, 14, '②', col, 'left'), dotPin(r.out, '③', col)]);
+}
+/** 真实拖动：从 outKey 的输出圆点拖到 创建列表 第 slot 个口上松手，核对口数变成 expectSlots、那条输入的来源换了，再按 listPins 标（newKey：这一步新多出来的口） */
+async function dragListLinkL3L(page, id, step, outKey, listId, slot, expectSlots, newKey = null) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  const [o, t] = [outKey.split('-')[0], String(listId)];
+  await centerOn(page, [o, t], { vw: VP });
+  await blurWidget(page);
+  const d = await rects(page, `({ out: ${S(outKey)}, inn: ${S(`${listId}-in-${slot}`)} })`);
+  if (!d.out || !d.inn) throw new Error(`找不到 ${outKey} 或 ${listId}-in-${slot}`);
+  const before = await page.evaluate(`app.graph.links.size`);
+  await page.drag({ x: d.out.x + 4, y: d.out.y + 4 }, { x: d.inn.x + 4, y: d.inn.y + 4 }, { steps: 24, hold: 700 });
+  await sleep(700);
+  const st = JSON.parse(await page.evaluate(`JSON.stringify({ links: app.graph.links.size, slots: app.graph._nodes.find((n) => String(n.id) === '${t}').inputs.length, origin: String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '${t}').inputs[${slot}].link)?.origin_id), popups: window.__shot.overlays().length })`));
+  if (st.links !== before + 1 || st.slots !== expectSlots || st.origin !== o || st.popups) throw new Error(`拖到 ${listId}-in-${slot} 之后连线 ${st.links}（应为 ${before + 1}）、口数 ${st.slots}（应为 ${expectSlots}）、来源 ${st.origin}（应为 ${o}）、弹层 ${st.popups}`);
+  await page.parkMouse(Math.round(VP[0] / 2), VP[1] - 60);
+  await page.call('nextFrame');
+  const r = await rects(page, `{ a: ${N(o)}, b: ${N(listId)}, out: ${S(outKey)}, inn: ${S(`${listId}-in-${slot}`)}${newKey ? `, neu: ${S(newKey)}` : ''} }`);
+  const color = await page.call('slotColor', outKey) || await page.call('slotColor', `${listId}-out-0`);
+  console.log(`\n  ${outKey} → ${listId}-in-${slot}：连线 ${st.links}，口数 ${st.slots}`);
+  return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 900, minH: 600 }, VP), id, listPins(r, color));
+}
+/** 静态的「来源 → 创建列表 第 slot 个口」，newKey 是这一步新多出来的口（没有就不标 ③） */
+async function listLinkShotL3L(page, id, step, outKey, listId, slot, newKey = null) {
+  return linkShotL2(page, id, l3lStage(step), outKey, `${listId}-in-${slot}`, { extra: newKey ? { neu: S(newKey) } : {}, pins: listPins, name: 'L3_lora' });
+}
+/** 真实拖动：从 outKey 的输出圆点拖到空着的输入口 inKey 上松手（切换 → LoRA、LoRA → LoRA、VAE解码 → 绘制文字覆盖）。核对连线多一条、来源对了，outLinks 给了就核源输出接着几条 */
+async function dragLinkShotL3L(page, id, step, outKey, inKey, { extraIds = [], outLinks = null, vw = VP, pad = 90 } = {}) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  const [o, t] = [outKey.split('-')[0], inKey.split('-')[0]];
+  const scale = await spanScale(page, [o, t, ...extraIds], vw);
+  await centerOn(page, [o, t, ...extraIds], { scale, vw, shift: [0, 40] });
+  await blurWidget(page);
+  const d = await rects(page, `({ out: ${S(outKey)}, inn: ${S(inKey)} })`);
+  if (!d.out || !d.inn) throw new Error(`找不到 ${outKey} 或 ${inKey}`);
+  const probe = `(() => { const g = app.graph; const ti = g._nodes.find((n) => String(n.id) === '${t}').inputs[${inKey.split('-')[2]}]; const l = ti.link; return { links: g.links.size, target: l == null ? null : String(g.links.get(l).origin_id), outLinks: (g._nodes.find((n) => String(n.id) === '${o}').outputs[${outKey.split('-')[2]}].links || []).length, popups: window.__shot.overlays().length }; })()`;
+  const pre = JSON.parse(await page.evaluate(`JSON.stringify(${probe})`));
+  if (pre.target != null) throw new Error(`${inKey} 上已经有线了（来自 ${pre.target}），这一步是接到空口上`);
+  await page.drag({ x: d.out.x + 4, y: d.out.y + 4 }, { x: d.inn.x + 4, y: d.inn.y + 4 }, { steps: 24, hold: 700 });
+  await sleep(700);
+  const post = JSON.parse(await page.evaluate(`JSON.stringify(${probe})`));
+  if (post.links !== pre.links + 1 || post.target !== o || post.popups) throw new Error(`拖到 ${inKey} 上松手后不对：连线 ${pre.links}→${post.links}，来源 ${post.target}（应为 ${o}），弹层 ${post.popups}`);
+  if (outLinks != null && post.outLinks !== outLinks) throw new Error(`${outKey} 现在接着 ${post.outLinks} 条线，不是 ${outLinks}`);
+  console.log(`\n  ${outKey} → ${inKey}：连线 ${post.links}${outLinks != null ? `，${outKey} 接着 ${post.outLinks} 条` : ''}`);
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60);
+  await page.call('nextFrame');
+  const r = await rects(page, `{ a: ${N(o)}, b: ${N(t)}, out: ${S(outKey)}, inn: ${S(inKey)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} }`);
+  const color = await page.call('slotColor', outKey) || await page.call('typeColor', '*');
+  const ps = r.inn.x - (r.out.x + r.out.w) < 160 ? [pin(r.out.x + r.out.w + 20, r.out.y - 18, '①', color), pin(r.inn.x - 20, r.inn.y + r.inn.h + 18, '②', color)] : [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')];
+  return shot(page, cropAround(union(...flatten(r)), { pad, minW: 900, minH: 600 }, vw), id, ps);
+}
+/** 第 38 / 61 / 71 / 84 步：把 outId 的「列表」拖到 nodeId 的控件行上（真实拖动，控件变成输入口） */
+async function dragToWidgetShot(page, id, step, outId, nodeId, widgetName, { vw = VP } = {}) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  const scale = await spanScale(page, [outId, nodeId], vw);
+  await centerOn(page, [outId, nodeId], { scale, vw, shift: [0, 90] }); // 往下挪一点，裁剪框顶上别把 Run 栏截进来
+  await blurWidget(page);
+  const before = await page.evaluate(`String(window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)}))`);
+  const a = await dragToWidget(page, `${outId}-out-0`, nodeId, widgetName);
+  const r = await rects(page, `({ a: ${N(outId)}, b: ${N(nodeId)}, out: ${S(`${outId}-out-0`)}, inn: ${S(a.key)} })`);
+  await page.parkMouse(r.b.x - 220, r.b.y + r.b.h + 160); // 停在目标节点左下方的空白处，别让悬停手柄入镜
+  await page.call('nextFrame');
+  console.log(`\n  「${widgetName}」变成输入口：${a.key}（原来是 ${before}）；数字框 ${a.value}，下拉 ${a.combo}`);
+  if (a.combo || a.value !== null) throw new Error(`松手后「${widgetName}」还能编辑：${JSON.stringify(a)}`);
+  return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 900, minH: 600 }, vw), id, [dotPin(r.out, '①', await page.call('slotColor', `${outId}-out-0`)), dotPin(r.inn, '②', await page.call('slotColor', a.key), 'left')]);
+}
+/** 一列节点上下排着的近景（第 32–33 / 53–55 / 63–65 / 76–78 步）：step 那一步的工作流里 ids 中有的节点 */
+async function columnShotL3L(page, id, step, ids = FLOATS_SWEEP, { mark = null } = {}) {
+  const wf = l3lStage(step);
+  const present = ids.filter((i) => wf.nodes.some((n) => n.id === i));
+  const { r, clip } = await focus(page, wf, 'L3_lora', present, `({ ${present.map((n, i) => `n${i}: ${N(n)}`).join(', ')} })`, { pad: 90 });
+  return shot(page, clip, id, mark ? mark(r) : []);
+}
+/** 第 49 / 89 / 90 步：拔线（真实拖动：按住 模型强度 的输入圆点拖到空白处松手 → 搜索框 → Esc → 数字框回来）。pair 为真拍两幅拼（左搜索框开着、右 Esc 之后），否则只拍 Esc 之后 */
+async function unplugShot(page, id, step, nodeId, { pair, expect = '0.80' } = {}) {
+  await stage(page, l3lStage(step), 'L3_lora');
+  // 搜索框（约 896 × 750）弹在视口正中、和松手点无关：用 2900 宽的视口，把节点摆到视口左边（离左侧栏远一点，裁剪框才不把侧栏截进来），搜索框就不盖它
+  const vw = VP_L2;
+  await centerOn(page, [nodeId], { vw, shift: [-900, -200] });
+  await page.call('nextFrame');
+  const n = await rects(page, `({ n: ${N(nodeId)}, dot: ${S(`${nodeId}-in-${STRENGTH_SLOT}`)} })`);
+  if (!n.dot) throw new Error(`节点 ${nodeId} 上没有 模型强度 的输入圆点（这一步它应该接着列表）`);
+  const linksBefore = await page.evaluate(`app.graph.links.size`);
+  // 松手点选节点右下方远处的空白（按图坐标挑：扫强度列表和风格列表之间的空档、LoRA加载器 上方、角色那列 创建列表 右边），落在节点上不会弹搜索框。
+  // 第 88 步时节点右上方是 绘制文字覆盖、右下方近处是角色那列 浮点数，第 89 步再往下是风格那列的 创建列表
+  let blank = null;
+  for (const g of [[2620, 950], [2300, 150], [3400, 860]]) {
+    const p = await page.call('toScreen', g[0], g[1]);
+    const onNode = await page.evaluate(`!!document.elementFromPoint(${Math.round(p.x)}, ${Math.round(p.y)})?.closest('[data-node-id]')`);
+    if (!onNode && p.x > 60 && p.x < vw[0] - 20 && p.y > 60 && p.y < 1150) { blank = p; break; }
+  }
+  if (!blank) throw new Error(`节点 ${nodeId} 附近找不到能松手的空白处`);
+  const u = await unplugDrag(page, nodeId, STRENGTH_SLOT, blank);
+  const sb = u.search;
+  if (sb.x < n.n.x + n.n.w + 20) throw new Error(`搜索框盖住了节点 ${nodeId}：${JSON.stringify({ sb, n: n.n })}`);
+  let leftPng = null;
+  if (pair) {
+    const clipA = { x: Math.floor(n.n.x - 130), y: Math.floor(Math.min(n.n.y, sb.y) - 70), width: Math.ceil(Math.max(blank.x, sb.x + sb.w + 40) - n.n.x + 130), height: Math.ceil(Math.max(blank.y, sb.y + sb.h + 40) - Math.min(n.n.y, sb.y) + 70) };
+    if (clipA.x + clipA.width > vw[0] || clipA.y < 0) throw new Error(`搜索框伸出视口了：${JSON.stringify(sb)}`);
+    leftPng = await shot(page, clipA, id, [dotPin(n.dot, '①', await page.call('slotColor', `${nodeId}-in-${STRENGTH_SLOT}`), 'left'), pin(sb.x + sb.w - 24, sb.y + 22, '②', C.amber)]);
+  }
+  await escapeSearch(page, { linksBefore, nodeId, inputSlot: STRENGTH_SLOT });
+  await page.parkMouse(n.n.x - 200, n.n.y + n.n.h + 200);
+  await page.call('nextFrame');
+  const r = await rects(page, `({ n: ${N(nodeId)}, row: ${W(nodeId, 'strength_model')}, value: document.querySelector('[data-node-id="${nodeId}"] [data-widget-name="strength_model"] input')?.value })`);
+  console.log(`\n  拔掉之后 模型强度：${JSON.stringify(r.value)}`);
+  if (r.value !== expect) throw new Error(`拔掉之后 模型强度 的数字框显示 ${JSON.stringify(r.value)}，不是 ${expect}`);
+  const right = await shot(page, cropAround(n.n, { pad: 100, minW: 900, minH: 600 }, vw), id, [...rowPin(r.row, pair ? '③' : '①', C.green)]);
+  return pair ? stitchPair(leftPng, right) : right;
+}
+/** models\\loras\\ 的文件列表（照 l3-input-folder 的办法生成，不是文件管理器截图）：ComfyUI-Shared 下 models 里的几个文件夹，loras 里四个文件，这一课放的两个框出 */
+function lorasFolderHtml({ files, folders }) {
+  const fmt = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+  const p = (n) => String(n).padStart(2, '0');
+  const stampOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const code = 'font-family:Consolas,monospace;color:#ffd479;';
+  const td = 'padding:12px 18px;border-bottom:1px solid #2a2a2e;';
+  const th = 'padding:10px 18px;border-bottom:1px solid #2a2a2e;text-align:left;font-weight:400;color:#8f8f99;font-size:18px;';
+  const folderIcon = '<svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-8px;margin-right:12px;"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>';
+  const fileIcon = (color) => `<svg width="30" height="30" viewBox="0 0 24 24" style="vertical-align:-8px;margin-right:12px;"><rect x="3" y="4" width="18" height="16" rx="2" fill="${color}"/><path fill="#fff" opacity=".9" d="M8 8h8v2H8zm0 4h8v2H8zm0 4h5v2H8z"/></svg>`;
+  const NEW = { 'Maya-A1_v1.safetensors': '这一课放的：角色 LoRA', 'anima-greg-rutkowski-style.safetensors': '这一课放的：风格 LoRA' };
+  const folder = (name, note) => `<tr><td style="${td}">${folderIcon}<span style="font-size:23px;${name === 'loras' ? 'color:#fff;font-weight:700;' : ''}">${name}</span><span style="margin-left:22px;font-size:20px;color:#d6d6dd;">${note}</span></td><td style="${td}color:#a9a9b4;font-size:19px;">${stampOf(folders[name])}</td><td style="${td}color:#a9a9b4;font-size:19px;">文件夹</td><td style="${td}"></td></tr>`;
+  const file = (f) => {
+    const isNew = NEW[f.name];
+    return `<tr${isNew ? ' style="outline:4px solid #7ee2a8;outline-offset:-4px;"' : ''}><td style="${td}">${fileIcon(isNew ? '#7ee2a8' : '#6ea8fe')}<span style="font-size:23px;">${f.name}</span>${isNew ? `<span style="margin-left:14px;font-size:17px;font-weight:700;color:#141414;background:#7ee2a8;border-radius:8px;padding:2px 10px;vertical-align:3px;">${isNew}</span>` : f.name.startsWith('anima-turbo') ? '<span style="margin-left:14px;font-size:17px;color:#d6d6dd;">准备课放的：Turbo LoRA</span>' : ''}</td><td style="${td}color:#a9a9b4;font-size:19px;">${stampOf(f.mtimeMs)}</td><td style="${td}color:#a9a9b4;font-size:19px;">Safetensors 模型</td><td style="${td}color:#a9a9b4;font-size:19px;text-align:right;">${fmt(f.size)}</td></tr>`;
+  };
+  const crumb = (names) => `<div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #333;border-bottom:none;border-radius:12px 12px 0 0;background:#1b1b1f;font-size:21px;color:#d6d6dd;">${folderIcon}${names.map((n, i) => `<span>${n}</span>${i < names.length - 1 ? '<span style="color:#666;">›</span>' : ''}`).join('')}</div>`;
+  const table = (rows) => `<table style="width:100%;border-collapse:collapse;border:1px solid #333;border-radius:0 0 12px 12px;background:#1b1b1f;"><tr><th style="${th}">名称</th><th style="${th}">修改日期</th><th style="${th}">类型</th><th style="${th}text-align:right;">大小</th></tr>${rows}</table>`;
+  return `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:36px 40px;width:1560px;box-sizing:border-box;">
+    <div style="font-size:30px;font-weight:700;margin:0 0 10px;">模型目录：把两个 LoRA 文件放进 ComfyUI-Shared\\models\\loras</div>
+    <div style="font-size:20px;color:#b5b5c0;margin:0 0 24px;line-height:1.6;">准备课下 Turbo LoRA 的地方就是这里：<code style="${code}">ComfyUI-Shared</code> 下的 <code style="${code}">models</code> 文件夹里，<code style="${code}">loras</code> 放 LoRA 文件。这一课放进去 <code style="${code}">Maya-A1_v1.safetensors</code>（角色 LoRA）和 <code style="${code}">anima-greg-rutkowski-style.safetensors</code>（风格 LoRA）两个；风格这个和 Turbo LoRA 来自同一个 Hugging Face 仓库 Anima-Official-LoRAs，角色那个来自社区仓库 anima-base-1-loras。放好后回到画布，在空白处点一下、按 <code style="${code}">R</code>。这是按实际放的文件生成的列表，不是文件管理器的截图。</div>
+    ${crumb(['ComfyUI-Shared', 'models'])}${table([folder('loras', 'LoRA 文件放这里'), folder('diffusion_models', '主模型'), folder('text_encoders', '文本编码器'), folder('vae', 'VAE')].join(''))}
+    <div style="height:28px;"></div>
+    ${crumb(['ComfyUI-Shared', 'models', 'loras'])}${table(files.map(file).join(''))}</div></body></html>`;
+}
+// ---- 真出图（03-02）：产物 output/Anima/L3_lora_0000N_.png，每张拍完就删 ----
+const l3lProducts = [];
+/** 摆好某一步的 L3_lora（Ctrl+B 那几张用 l3lStage 里摆好的 mode 4），点 Run 栏「运行」，进度条出来时截一张（progressNode：等到这个节点在跑才截）；跑完把产物读进来当 resultId，
+ *  在 figures-out/<resultId>/ 留 PNG 加 .api.json / .workflow.json；ref 给了就逐字节比；expect 核 prompt 里的连线来源（links：[节点, 输入, 来源节点]）、不存在的节点（absent）、布尔值（bool）。产物拍完删 */
+async function l3lRunShot(page, id, step, { resultId = id, progressId = id, minProgress = 0.4, progressNode = null, ref = null, extraNodes = [], expect = null } = {}) {
+  await assertQueueEmpty();
+  await stage(page, l3lStage(step), 'L3_lora');
+  await page.call('place', L3L_SCALE, ...L3L_ANCHOR);
+  await page.call('nextFrame');
+  await settle(page, 1400, 1100);
+  await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); }); return true; })()`);
+  const run = await clickRun(page);
+  lastPage = page;
+  let png = null;
+  if (progressId) {
+    const t0 = Date.now();
+    const want = progressNode == null ? null : String(progressNode);
+    while (Date.now() - t0 < 240000) {
+      const st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`));
+      if (st.p >= minProgress && (want == null || st.n === want)) break;
+      await sleep(120);
+    }
+    if (want != null && (await page.evaluate(`window.__shotProgressNode`)) !== want) throw new Error(`没等到节点 ${want} 的进度条`);
+    await assertOneActiveTask(page);
+    await hideOverlays(page, 1500);
+    await page.call('nextFrame');
+    const st = await rects(page, `{ run: P.domRect('button[data-testid=queue-button]'), cancel: P.rect(document.querySelector('button[aria-label="取消当前任务"]')), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), ks: ${N(31)}, more: [${extraNodes.map((n) => N(n)).join(', ')}] }`);
+    png = await shot(page, cropAround(union(st.run, st.cancel, st.counter, st.ks, ...st.more.filter(Boolean)), { pad: 90, minW: 900, minH: 600 }, VP_L3L), progressId);
+  }
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const files = outputFiles(entry);
+  const file = files[0];
+  console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}`);
+  if (!/^L3_lora_\d+_\.png$/.test(file.filename) || file.subfolder.replace(/\\/g, '/') !== 'Anima') throw new Error(`产物不在 output/Anima/L3_lora_0000N_.png：${file.subfolder}/${file.filename}`);
+  const local = join(OUTPUT_DIR, ...file.subfolder.replace(/\\/g, '/').split('/'), file.filename);
+  let compare = null;
+  if (ref) {
+    compare = samePixels(ref, local);
+    if (compare !== true) throw new Error(`${id} 的产物和参照 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${compare}）`);
+    console.log(`\n  与参照 ${ref.replace(ROOT + '/', '')} 逐字节相同`);
+  }
+  const out = readFileSync(local);
+  const texts = pngTexts(out);
+  await removeProduct(local); // 先删产物再核对，核对失败也不留在服务端
+  l3lProducts.push(`${file.subfolder}/${file.filename}`);
+  if (expect) {
+    const api = JSON.parse(texts.prompt);
+    const src = (nid, input) => { const v = api[String(nid)]?.inputs?.[input]; return Array.isArray(v) ? String(v[0]) : v == null ? null : String(v); };
+    const bad = [];
+    for (const [nid, input, from] of expect.links || []) { const got = src(nid, input); if (got !== String(from)) bad.push(`${nid}.${input} 来自 ${got}，不是 ${from}`); }
+    for (const nid of expect.absent || []) if (api[String(nid)]) bad.push(`${nid} 不该在 prompt 里（忽略着）`);
+    if (expect.bool != null && api['43']?.inputs?.value !== expect.bool) bad.push(`布尔值 是 ${JSON.stringify(api['43']?.inputs?.value)}，不是 ${expect.bool}`);
+    if (bad.length) throw new Error(`${id} 的 prompt 里连线不对：${bad.join('；')}`);
+    console.log(`\n  prompt 核过：${(expect.links || []).map(([n, i, f]) => `${n}.${i}←${f}`).join(' ')}${expect.absent?.length ? `；不在：${expect.absent.join(',')}` : ''}${expect.bool != null ? `；布尔值 ${expect.bool}` : ''}`);
+  }
+  if (resultId) {
+    mkdirSync(join(ROOT, 'figures-out', resultId), { recursive: true });
+    writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}_00001_.png`), out);
+    if (texts.prompt) writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}.api.json`), texts.prompt);
+    if (texts.workflow) writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}.workflow.json`), texts.workflow);
+    console.log(`\n  产物已存 figures-out/${resultId}/（PNG ${pngSize(out).width}×${pngSize(out).height}，嵌 ${Object.keys(texts).join(' / ')}）`);
+  }
+  return { png, extra: resultId && resultId !== progressId ? { [resultId]: out } : {}, compare, file: `${file.subfolder}/${file.filename}` };
+}
+// ---- 实验记录本（03-02 的五张是逐张累积的） ----
+/** 第 29 / 89 步的四行、第 43 步的三行、第 47 步「由此扫描」的三行 */
+const LAB_FILE_L3L = 'Anima/L3_lora';
+const LAB_VALUES_L3L_FOUR = 'aesthetic-v1.1\naesthetic-v1.1 + greg 0.8\naesthetic-v1.1 + maya 1.0\naesthetic-v1.1 + greg 0.8 + maya 1.0';
+const LAB_VALUES_L3L_SWEEP = 'aesthetic-v1.1 + greg 0.6\naesthetic-v1.1 + greg 0.8\naesthetic-v1.1 + greg 1.0';
+const LAB_VALUES_L3L_TURBO = 'base-v1.0 + turbo-lora 1.0 + greg 0.6\nbase-v1.0 + turbo-lora 1.0 + greg 0.8\nbase-v1.0 + turbo-lora 1.0 + greg 1.0';
+const withBase = (rows) => rows.map((r) => ({ steps: '30', cfg: '4', denoise: '1', file: LAB_FILE_L3L, ...r }));
+const LAB_ROWS_L3L_FOUR = withBase([
+  { purpose: 'Ctrl+B 四张对照', result: '都不挂：脸还是 Aesthetic 的，头发盖住一只眼' }, { purpose: 'Ctrl+B 四张对照', result: '只挂风格：镜头拉远，笔触偏油画，脸没变' },
+  { purpose: 'Ctrl+B 四张对照', result: '只挂角色：脸换成 Maya，画法变平涂粗线' }, { purpose: 'Ctrl+B 四张对照', result: '都挂：脸是 Maya 的，光是风格的，没打架，选它' },
+]);
+const LAB_ROWS_L3L_SWEEP = withBase([
+  { purpose: '风格 LoRA 强度', result: '0.6：还像原来那张，镜头近' }, { purpose: '风格 LoRA 强度', result: '0.8：镜头拉远，背景多了，选它' }, { purpose: '风格 LoRA 强度', result: '1.0：另一幅画，树和天占大半' },
+]);
+const LAB_ROWS_L3L_TURBO = [
+  { purpose: 'Turbo 试稿扫强度', result: '8 步带得住风格，更亮更平，选 0.8' }, { purpose: 'Turbo 试稿扫强度', result: '同上，镜头更远' }, { purpose: 'Turbo 试稿扫强度', result: '同上，背景最多' },
+].map((r) => ({ steps: '8', cfg: '1', denoise: '1', file: LAB_FILE_L3L, ...r }));
+const LAB_ROWS_L3L_GRID = withBase([
+  { purpose: '两个列表按位置配对，一次出四宫格', result: '左上都不挂，和第 18 步那张一样' }, { purpose: '两个列表按位置配对，一次出四宫格', result: '右上只挂风格' },
+  { purpose: '两个列表按位置配对，一次出四宫格', result: '左下只挂角色' }, { purpose: '两个列表按位置配对，一次出四宫格', result: '右下都挂，四格和 Ctrl+B 四张一样' },
+]);
+/** 课文第 29 → 43 → 47 → 89 → 94 步的实验记录本：四行（生成扫描）、三行（生成扫描）、三行（最后一行「由此扫描」，steps 8 / cfg 1）、四行（生成扫描）、今日基线 */
+async function labL3L(page, upto) {
+  await openSite(page);
+  const rowCount = () => page.evaluate(`document.querySelectorAll('.lab-table tbody tr').length`);
+  const fill = async (from, rows) => {
+    for (const [i, row] of rows.entries()) {
+      const tr = `.lab-table tbody tr:nth-child(${from + i + 1})`;
+      await typeInto(page, `${tr} input[aria-label="目的"]`, row.purpose);
+      await typeInto(page, `${tr} input[aria-label="结论（好 / 坏 / 为什么）"]`, row.result);
+      await typeInto(page, `${tr} input[aria-label="文件名或目录"]`, row.file);
+      for (const [k, v] of Object.entries(row)) if (LAB_VARIABLE_LABEL[k]) await typeInto(page, `${tr} input[aria-label="${LAB_VARIABLE_LABEL[k]}"]`, v);
+    }
+  };
+  // 第 29 步：四行
+  await labScan(page, 'model', LAB_VALUES_L3L_FOUR);
+  await fill(0, LAB_ROWS_L3L_FOUR);
+  let rows = 4;
+  if (upto >= 43) {
+    await labScan(page, 'model', LAB_VALUES_L3L_SWEEP);
+    await fill(rows, LAB_ROWS_L3L_SWEEP);
+    rows += 3;
+  }
+  if (upto >= 47) {
+    // 第 47 步：强度三行的最后一行点「由此扫描」，再生成三行（新行带着上一行的 30 和 4，要改成 8 和 1）
+    const b = await page.evaluate(`(() => { const P = window.__shot; const tr = document.querySelector('.lab-table tbody tr:nth-child(${rows})'); const btn = [...tr.querySelectorAll('button')].find((x) => x.innerText.trim() === '由此扫描'); return btn ? P.center(btn) : null; })()`);
+    if (!b) throw new Error(`第 ${rows} 行上没有「由此扫描」按钮`);
+    await page.click(b.x, b.y);
+    await sleep(500);
+    const pressed = await page.evaluate(`document.querySelector('.lab-table tbody tr:nth-child(${rows}) button[aria-pressed]')?.getAttribute('aria-pressed')`);
+    if (pressed !== 'true') throw new Error(`点「由此扫描」之后按钮没按下（aria-pressed=${pressed}）`);
+    console.log(`\n  点「由此扫描」之后：${await page.evaluate(`document.querySelector('.lab-scan .muted')?.innerText.replace(/\\s+/g, ' ')`)}`);
+    await labScan(page, 'model', LAB_VALUES_L3L_TURBO);
+    await fill(rows, LAB_ROWS_L3L_TURBO);
+    rows += 3;
+  }
+  if (upto >= 89) {
+    await labScan(page, 'model', LAB_VALUES_L3L_FOUR);
+    await fill(rows, LAB_ROWS_L3L_GRID);
+    rows += 4;
+  }
+  if (upto >= 94) {
+    await scrollToToolbar(page);
+    const b = await rects(page, `{ btn: P.center(P.byText(/^\\+ 今日基线$/, document.querySelector('.lint-toolbar'), 'button')) }`);
+    if (!b.btn) throw new Error('工具条上没找到「+ 今日基线」');
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(600);
+    const tr = '[aria-labelledby="lab-baseline-h"] tbody tr:nth-child(1)';
+    for (const [label, v] of [['模型 / LoRA', 'aesthetic-v1.1 + greg 0.8 + maya 1.0'], ['采样器 / 调度器', 'euler / simple'], ['cfg', '4'], ['steps', '30'], ['denoise', '1'], ['复盘', 'Ctrl+B 四张里都挂那张最好：脸是 Maya 的，光和背景是风格的；Turbo 试稿 8 / 1 带得住风格']]) await typeInto(page, `${tr} input[aria-label="${label}"]`, v);
+  }
+  await page.evaluate(`document.activeElement?.blur?.(); true`); // 最后填的那个输入框别带着焦点圈入镜
+  const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 60)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' ') })`);
+  console.log(`\n  检查结果：${st.text}${st.findings.length ? '；' + st.findings.join(' | ') : ''}`);
+  return st;
+}
 
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
@@ -5592,7 +6493,7 @@ const serverAfter = await snapshotServer();
 const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
 if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
 else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
-if (l1Products.length || l2Products.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products])].join(', ')}`);
+if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts])].join(', ')}`);
 const queueNow = await (await fetch(`${COMFY}/queue`)).json();
 if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

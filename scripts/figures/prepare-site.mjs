@@ -275,6 +275,38 @@ const MAP = {
     'l3-baseline',
   ].map((id) => [id, { lesson: '03-01-l3-img2img', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
+
+  // 03-02 的步骤图（screenshots.mjs 里的 l3l-*：侧栏「工作流」、标签页右键「另存为」、两个 LoRA加载器 与 Ctrl+B 四张的近景、扫强度与练习各步的近景与整幅画布、
+  // 真实拖动的顶掉 / 拖成输入口 / 拔线 / 接线、按住 Ctrl 点选与 Bypassed 的样子、七张真出图的进度条、loras 文件夹列表（生成的）、实验记录本五张）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l3l-open-l3', 'l3l-tab-l3lora', 'l3l-bool-off', 'l3l-link-ks1-decode', 'l3l-filename-prefix', 'l3l-positive-both',
+    'l3l-negative-e', 'l3l-settings-check', 'l3l-loras-folder', 'l3l-lora-style-added', 'l3l-lora-style-08', 'l3l-lora-char-added',
+    'l3l-link-switch-lora1', 'l3l-link-lora1-lora2', 'l3l-link-lora2-ksampler', 'l3l-canvas-chain', 'l3l-select-two', 'l3l-bypassed-both',
+    'l3l-running-none', 'l3l-result-none', 'l3l-bypassed-char', 'l3l-running-style', 'l3l-result-style', 'l3l-bypassed-both-2',
+    'l3l-bypassed-style', 'l3l-running-char', 'l3l-result-char', 'l3l-restored-both', 'l3l-running-both', 'l3l-result-both',
+    'l3l-lab-log-four', 'l3l-positive-style', 'l3l-float-06', 'l3l-float-08', 'l3l-float-10', 'l3l-list-strength',
+    'l3l-link-06-list', 'l3l-link-08-list', 'l3l-link-10-list', 'l3l-link-list-strength', 'l3l-bypassed-char-2', 'l3l-link-grid-save',
+    'l3l-canvas-sweep', 'l3l-running-sweep', 'l3l-strength-grid', 'l3l-lab-log-strength', 'l3l-bool-on', 'l3l-running-turbo-grid',
+    'l3l-turbo-grid', 'l3l-lab-log-turbo', 'l3l-bool-off-2', 'l3l-unplug-strength', 'l3l-strength-final', 'l3l-restored-final',
+    'l3l-g-float-1', 'l3l-g-float-2', 'l3l-g-float-3', 'l3l-g-float-4', 'l3l-g-list', 'l3l-g-link-1',
+    'l3l-g-link-2', 'l3l-g-link-3', 'l3l-g-link-4', 'l3l-g-link-strength', 'l3l-c-float-1', 'l3l-c-float-2',
+    'l3l-c-float-3', 'l3l-c-float-4', 'l3l-c-list', 'l3l-c-link-1', 'l3l-c-link-2', 'l3l-c-link-3',
+    'l3l-c-link-4', 'l3l-c-link-strength', 'l3l-overlay-added', 'l3l-link-decode-overlay', 'l3l-link-overlay-grid', 'l3l-label-1',
+    'l3l-label-2', 'l3l-label-3', 'l3l-label-4', 'l3l-label-list', 'l3l-label-link-1', 'l3l-label-link-2',
+    'l3l-label-link-3', 'l3l-label-link-4', 'l3l-link-list-text', 'l3l-grid-cols-2', 'l3l-positive-back', 'l3l-canvas-grid',
+    'l3l-running-grid', 'l3l-lab-log-grid', 'l3l-g-unplug', 'l3l-c-unplug', 'l3l-strength-restored', 'l3l-back-decode-save',
+    'l3l-baseline'
+  ].map((id) => [id, { lesson: '03-02-l3-lora', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
+  // 03-02 的七张结果图：从前端走 Run 栏「运行」真出的（Ctrl+B 四张用 mode 4 摆忽略状态；强度网格、Turbo 网格、四宫格），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip
+  'l3l-result-none': { lesson: '03-02-l3-lora', dir: 'l3l-result-none', pattern: /^l3l-result-none_.*\.png$/ },
+  'l3l-result-style': { lesson: '03-02-l3-lora', dir: 'l3l-result-style', pattern: /^l3l-result-style_.*\.png$/ },
+  'l3l-result-char': { lesson: '03-02-l3-lora', dir: 'l3l-result-char', pattern: /^l3l-result-char_.*\.png$/ },
+  'l3l-result-both': { lesson: '03-02-l3-lora', dir: 'l3l-result-both', pattern: /^l3l-result-both_.*\.png$/ },
+  'l3l-strength-grid': { lesson: '03-02-l3-lora', dir: 'l3l-strength-grid', pattern: /^l3l-strength-grid_.*\.png$/ },
+  'l3l-turbo-grid': { lesson: '03-02-l3-lora', dir: 'l3l-turbo-grid', pattern: /^l3l-turbo-grid_.*\.png$/ },
+  'l3-lora-grid': { lesson: '03-02-l3-lora', dir: 'l3-lora-grid', pattern: /^l3-lora-grid_.*\.png$/ },
+
   // 03-01 的五张结果图：从前端走 Run 栏「运行」真出的（列表法五档、细扫、种子迁移两张、潜空间精修），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip
   'l3-denoise-grid': { lesson: '03-01-l3-img2img', dir: 'l3-denoise-grid', pattern: /^l3-denoise-grid_.*\.png$/ },
   'l3-denoise-fine-grid': { lesson: '03-01-l3-img2img', dir: 'l3-denoise-fine-grid', pattern: /^l3-denoise-fine-grid_.*\.png$/ },
