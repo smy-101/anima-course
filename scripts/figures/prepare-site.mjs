@@ -298,6 +298,17 @@ const MAP = {
     'l3l-baseline'
   ].map((id) => [id, { lesson: '03-02-l3-lora', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
+  // 03-03 的步骤图（screenshots.mjs 里的 t2t-*：侧栏「工作流」、右键「另存为」、收面板 / 适应视图 / 拖画布的整幅、Ctrl+A / Shift 点选 / 收成子图 / 改名 / 「编辑子图组件」面板与五次提升、
+  // Markdown Note 五张、发布对话框 / toast、「+」/ Ctrl+S、搜蓝图 / 加副本 / 分辨率选择器 / 保存图像、三条线、前缀、整幅、运行中两张、开关两张）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    't2t-open-l1', 't2t-tab-l1subgraph', 't2t-sidebar-closed', 't2t-fit-view', 't2t-canvas-shifted', 't2t-select-all', 't2t-shift-resolution', 't2t-shift-save',
+    't2t-converted', 't2t-canvas-converted', 't2t-rename-input', 't2t-renamed', 't2t-subgraph-toolbox', 't2t-promote-panel', 't2t-promote-unet', 't2t-promote-clip',
+    't2t-promote-vae', 't2t-panel-scrolled', 't2t-promote-lora', 't2t-promote-value', 't2t-canvas-promoted', 't2t-search-note', 't2t-note-added', 't2t-note-editing',
+    't2t-note-pasted', 't2t-note-rendered', 't2t-note-widened', 't2t-canvas-note', 't2t-note-baseline', 't2t-subgraph-selected', 't2t-publish-dialog', 't2t-publish-toast',
+    't2t-new-tab', 't2t-tab-t2t', 't2t-search-blueprint', 't2t-instance-placed', 't2t-search-resolution', 't2t-resolution-placed', 't2t-resolution-multiple', 't2t-search-save',
+    't2t-save-placed', 't2t-link-width', 't2t-link-height', 't2t-link-image', 't2t-filename-prefix', 't2t-canvas-new', 't2t-running', 't2t-switch-on', 't2t-running-turbo', 't2t-switch-off'
+  ].map((id) => [id, { lesson: '03-03-review-blueprint', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
   // 03-02 的七张结果图：从前端走 Run 栏「运行」真出的（Ctrl+B 四张用 mode 4 摆忽略状态；强度网格、Turbo 网格、四宫格），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip
   'l3l-result-none': { lesson: '03-02-l3-lora', dir: 'l3l-result-none', pattern: /^l3l-result-none_.*\.png$/ },
   'l3l-result-style': { lesson: '03-02-l3-lora', dir: 'l3l-result-style', pattern: /^l3l-result-style_.*\.png$/ },
@@ -306,6 +317,10 @@ const MAP = {
   'l3l-strength-grid': { lesson: '03-02-l3-lora', dir: 'l3l-strength-grid', pattern: /^l3l-strength-grid_.*\.png$/ },
   'l3l-turbo-grid': { lesson: '03-02-l3-lora', dir: 'l3l-turbo-grid', pattern: /^l3l-turbo-grid_.*\.png$/ },
   'l3-lora-grid': { lesson: '03-02-l3-lora', dir: 'l3-lora-grid', pattern: /^l3-lora-grid_.*\.png$/ },
+
+  // 03-03 的两张结果图：从前端走 Run 栏「运行」真出的（成品开关关、Turbo 试稿开关开），PNG 里嵌着学习者那份 T2T；原图进 Releases 的 zip
+  't2t-result': { lesson: '03-03-review-blueprint', dir: 't2t-result', pattern: /^t2t-result_.*\.png$/ },
+  't2t-turbo': { lesson: '03-03-review-blueprint', dir: 't2t-turbo', pattern: /^t2t-turbo_.*\.png$/ },
 
   // 03-01 的五张结果图：从前端走 Run 栏「运行」真出的（列表法五档、细扫、种子迁移两张、潜空间精修），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip
   'l3-denoise-grid': { lesson: '03-01-l3-img2img', dir: 'l3-denoise-grid', pattern: /^l3-denoise-grid_.*\.png$/ },

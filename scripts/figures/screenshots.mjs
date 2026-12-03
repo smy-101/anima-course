@@ -79,6 +79,16 @@
  * 真出图七次走 Run 栏「运行」（l3lRunShot：Ctrl+B 那四张用 mode 4 摆忽略状态后提交，产物 output/Anima/L3_lora_0000N_.png，拍完删），四张单图和 API 直出的参照
  * （figures-out/coldrun/l3lxx/refs/，refs19.py 出的，不入库）逐字节比，prompt 里 K采样器 的 模型 来源按 expect 核。实验记录本五张逐张累积（labL3L）。
  *
+ * 03-03 的步骤图（t2t-*，2026-12-03）：起点同 02-01（学习者照 01-02 存的 L1），各步的工作流状态由 t2t-stage.mjs 的 t2tStage(step)（第 10–31 步，L1_subgraph）/ t2tWorkflow(step)（第 32–50 步，新工作流 T2T）给；
+ * 子图定义抄自票 21 起草时走真实路径存下的 L1_subgraph-p21.json，「刚收成」的样子由它去掉后五个提升得到、再按前端的办法一个个推回去。走真实路径的：侧栏「工作流」点 L1、右键「另存为」L1_subgraph、
+ * 点 × 收面板、「适应视图」、拖画布、Ctrl+A、按住 Shift 点标题栏（Page.click 的 modifiers 8）、点「将选区转换为子图」、双击标题改名、点标题 → 「编辑子图组件」→ 右面板点眼睛提升（滚轮滚面板）、
+ * 搜索框加 Markdown Note / 蓝图副本 / 分辨率选择器 / 保存图像、双击便签正文粘全文、拖便签右下角、「发布子图」→「确认」、「+」、Ctrl+S 输 T2T、显示高级输入、三条线真拖（前两条拖到控件行上变输入圆点）、前缀、拨开关。
+ * 两张真出图走 Run 栏「运行」（t2tRunShot：产物 output/Anima/T2T_0000N_.png，拍完删），成品和 output/Anima/L0_00001_.png 逐字节比、Turbo 试稿和 01-02 的 t10-refs/turbo.png 逐字节比，prompt 里核布尔值 / steps / cfg / Turbo LoRA。
+ * 服务端：installT2T / removeT2T 管学习者的 L1.json 和另存 / Ctrl+S 写出来的 L1_subgraph.json / T2T.json；发布那几张要把作者机器上已有的 subgraphs/Anima T2T.json（review-library 那张 2026-11-28 留下的）
+ * 挪到 figures-out/coldrun/l3bxx/baseline/Anima-T2T-p22.json、拍完放回并核 sha256；发布出来的那份存成 baseline/Anima-T2T-22.json，第 34 步起搜蓝图的几张把它装进节点库（before 装、after 卸）。
+ * 坑（comfyui 技能 §6 第 38 条）：搜索框输完字、回车之前不能动鼠标——挪进对话框就悬停到某一行，回车加的是那一行（第 39 步加成了 SaveImageTextDataSetToFolder）；
+ * 刚放下的节点还选着时它的工具栏会盖住旁边的行，拖线之前先在空白处点一下；右面板的「适应视图」不扣面板，保存图像 在面板后面要点第 5 步往左拖画布。
+ *
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
  *   node scripts/figures/screenshots.mjs --run probe.mjs      # Node 侧的探测：模块默认导出 async (ctx) => {}，ctx 里有 page 和常用辅助函数，能用 CDP 原生输入
@@ -96,6 +106,7 @@ import { fileURLToPath } from 'node:url';
 import { l2Stage, l2LabelStage, L1_LEARNER, L2_ID, LABEL_ID, SAVE_SHIFT } from './l2-stage.mjs';
 import { l3Stage, L3_ID, L3_NEW, FLOATS_L3, TPL_A, NEG_OFFICIAL, TPL_E, NEG_E } from './l3-stage.mjs';
 import { l3lStage, L3_LEARNER, L3L_ID, L3L_NEW, L3L_LINKS, FLOATS_SWEEP, FLOATS_G, FLOATS_C, STRINGS_L3L, GRID_SHIFT, STRENGTH_SLOT, PROMPT_BOTH, PROMPT_STYLE, STYLE_LORA, CHAR_LORA, PREFIX_L3L } from './l3l-stage.mjs';
+import { t2tStage, t2tWorkflow, NOTE_TEXT, NOTE_BASELINE_LINE, NOTE_POS, NOTE_W_WIDE, SUBGRAPH_NAME, PREFIX_T2T, SG_ID, RS_ID, SAVE_ID, NOTE_ID, T2T_SG, T2T_RS, T2T_SAVE } from './t2t-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -465,6 +476,17 @@ const P = {
     // （调试信息在 Node 侧打印：藏完之后最右边还露着什么）
   },
   deselect() { app.canvas.deselectAllNodes(); app.canvas.selected_group = null; app.canvas.setDirty(true, true); },
+  /** 选中的节点 id（字符串）：Nodes 2.0 下选中状态在 canvas.selectedItems（SelectedItemsView），老版本是 selected_nodes */
+  selectedIds() { const c = app.canvas; if (c.selectedItems) return [...c.selectedItems].map((x) => String(x.id)); return Object.keys(c.selected_nodes || {}).map(String); },
+  /** 右侧属性面板的矩形（03-03）：从「开关属性面板」按钮往上找到高度 ≥ 500 的那层；rightPanelRect 会再走到同尺寸的外层容器，量出来是整窗 */
+  t2tPanelRect() {
+    const label = (b) => (b.getAttribute('aria-label') || '') + ' ' + b.title;
+    const anchor = [...document.querySelectorAll('button')].find((b) => /开关属性面板|toggle properties/i.test(label(b)));
+    if (!anchor) return null;
+    let panel = anchor;
+    while (panel && panel.getBoundingClientRect().height < 500) panel = panel.parentElement;
+    return panel ? P.rect(panel) : null;
+  },
   /** 文字匹配 re 的那个文字节点本身的矩形（比 byText 准：byText 会命中外层的大容器）和它所在元素的矩形 */
   textRect(re) {
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -4213,6 +4235,551 @@ const FIGURES = {
     await labL3L(page, 94);
     return captureLab(page, 'l3l-baseline');
   } },
+
+  // ---------- 03-03 的步骤图（t2t-*，2026-12-03）：收子图、发布蓝图、从蓝图起一张新工作流 ----------
+  // 起点是学习者照 01-02 存的 L1（t2t-stage.mjs 用 l2-stage 的 L1_LEARNER），各步的工作流状态由 t2tStage(step) / t2tWorkflow(step) 给。
+  // 走真实路径的：侧栏「工作流」点 L1、右键「另存为」L1_subgraph、收起面板、「适应视图」、拖画布、Ctrl+A、按住 Shift 点标题栏、点「将选区转换为子图」、双击标题改名、
+  // 点标题选子图 → 「编辑子图组件」→ 右面板点眼睛提升（滚轮滚面板）、「+」、Ctrl+S 输 T2T、搜索框加 Markdown Note / 蓝图副本 / 分辨率选择器 / 保存图像、双击便签正文粘全文、
+  // 拖便签右下角、「发布子图」→「确认」、显示高级输入、三条线真拖（前两条拖到控件行上变成输入圆点）、前缀、拨开关。两张真出图走 Run 栏「运行」（t2tRunShot）。
+  // 服务端：installT2T / removeT2T 管学习者的 L1.json、另存和 Ctrl+S 写出来的 L1_subgraph.json / T2T.json；发布那几张要把作者机器上已有的 subgraphs/Anima T2T.json
+  //（review-library 那张 2026-11-28 留下的，sha256 68c229a0…）挪到 baseline/Anima-T2T-p22.json、拍完放回，不然「发布子图」会弹「覆盖现有子工作流？」；
+  // 发布出来的那份存成 baseline/Anima-T2T-22.json，第 34 步起搜蓝图的几张把它装进节点库（before 装、after 卸）。
+  // 整幅画布四张（t2t-canvas-converted / promoted / note / new）用 2100 宽的视口、scale 0.6（L1_subgraph 的三个节点跨 2834 图坐标宽，面板开着也放得下）。
+
+  /** 第 1 步：点侧栏「工作流」，再点列表里的 L1（真实点击）：画布是 01-02 存下时的样子（19 个节点、46%），面板留着不收，右面板也开着（第 4 步要说 保存图像 在它后面） */
+  't2t-open-l1': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    const r = await openL1PanelT2T(page);
+    console.log(`\n  标签页：${r.tabs.join(' | ')}`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.ceil(r.all.y + r.all.h + 80)) }, 't2t-open-l1', [
+      { kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber },
+      pin(r.row.x + r.row.w + 26, r.row.y + r.row.h / 2 - 18, '①', C.amber),
+    ]);
+  } },
+
+  /** 第 2 步：在 L1 的标签页上点右键「另存为」、输 L1_subgraph 回车（真实的另存为，会写 workflows/L1_subgraph.json，after 钩子删）：多出叫 L1_subgraph 的标签页，L1 的还在；面板里两行都在 */
+  't2t-tab-l1subgraph': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    await openL1PanelT2T(page);
+    await saveAsTab(page, 'L1', 'L1_subgraph');
+    await openWorkflowPanel(page);
+    await hideOverlays(page);
+    await page.parkMouse(1500, 900);
+    const r = await rects(page, `({ tabs: P.tabs(), t1: P.tabRect('L1'), t1s: P.tabRect('L1_subgraph'), rowL1: P.workflowRow('L1'), rowL1s: P.workflowRow('L1_subgraph'), panel: P.domRect('[data-testid=workflows-sidebar]'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+    if (!/L1_subgraph\.json$/.test(r.active || '') || r.nodes !== 19 || !r.t1 || !r.t1s || !r.rowL1 || !r.rowL1s || !r.panel?.w || r.ov.length) throw new Error('另存为 L1_subgraph 之后的状态不对：' + JSON.stringify(r));
+    const wf = await listWorkflows();
+    if (!wf.includes('L1_subgraph.json') || !wf.includes('L1.json')) throw new Error('另存为后服务端 workflows/ 里没有 L1.json / L1_subgraph.json：' + JSON.stringify(wf));
+    console.log(`\n  标签页：${r.tabs.join(' | ')}；workflows/：${wf.join(', ')}`);
+    return shot(page, { x: 0, y: 0, width: 900, height: Math.ceil(r.rowL1s.y + r.rowL1s.h + 40) }, 't2t-tab-l1subgraph', [
+      { kind: 'box', x: r.t1s.x - 4, y: -1, w: r.t1s.w + 8, h: 40, color: C.green },
+      { kind: 'box', x: r.rowL1.x + 2, y: r.rowL1.y + 2, w: r.rowL1.w - 4, h: r.rowL1.h - 4, color: C.blue },
+      { kind: 'box', x: r.rowL1s.x + 2, y: r.rowL1s.y + 2, w: r.rowL1s.w - 4, h: r.rowL1s.h - 4, color: C.green },
+    ]);
+  } },
+
+  /** 第 3 步：点「工作流」面板右上角的 ×（真实点击）：面板收起，画布从窗口左缘开始，被面板压着的那一列整个露出来 */
+  't2t-sidebar-closed': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    const r = await l1SavedAndPanelClosed(page);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.ceil(r.all.y + r.all.h + 80)) }, 't2t-sidebar-closed', [
+      label(80, 880, '面板右上角的 ×：把「工作流」面板收起来', C.amber, '画布从窗口左缘开始，刚才被面板压着的 分辨率选择器、UNet加载器 那一列整个露出来'),
+    ]);
+  } },
+
+  /** 第 4 步：点右下角「适应视图」（真实点击）：19 个节点缩到画布的上下范围里（42%），保存图像 还在右侧面板后面只露一半（框出） */
+  't2t-fit-view': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    const r = await l1SavedAndPanelClosed(page);
+    const fit = await rects(page, `({ b: P.center('button[aria-label^="适应视图"]'), zoom: P.textRect(/^\\d+%$/) })`);
+    await page.click(fit.b.x, fit.b.y); await sleep(1000);
+    const s = await rects(page, `({ save: ${N(33)}, panel: P.t2tPanelRect(), zoom: P.textRect(/^\\d+%$/), scale: app.canvas.ds.scale })`);
+    console.log(`\n  适应视图之后：${s.zoom?.text}，保存图像 ${JSON.stringify(s.save)}，面板左缘 ${s.panel?.x}`);
+    if (!(s.scale > 0.38 && s.scale < 0.46) || s.save.x + s.save.w <= s.panel.x) throw new Error('适应视图之后的样子不对（保存图像 该被右侧面板盖住一半）：' + JSON.stringify(s));
+    await page.parkMouse(1500, 950);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 't2t-fit-view', [
+      pin(fit.b.x + 22, fit.b.y - 22, '①', C.amber),
+      { kind: 'box', x: s.save.x - 2, y: s.save.y - 2, w: (s.panel.x - s.save.x) + 2, h: s.save.h + 4, color: C.green },
+    ]);
+  } },
+
+  /** 第 5 步：在空白处按住左键往左拖（真实拖动）：19 个节点整体往左挪，保存图像 从右侧面板后面出来（框出） */
+  't2t-canvas-shifted': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    const r = await l1SavedAndPanelClosed(page);
+    const fit = await rects(page, `P.center('button[aria-label^="适应视图"]')`);
+    await page.click(fit.x, fit.y); await sleep(900);
+    const from = { x: 1000, y: 860 };
+    if (await page.evaluate(`!!document.elementFromPoint(${from.x}, ${from.y})?.closest('[data-node-id], button, [role=dialog]')`)) throw new Error(`(${from.x}, ${from.y}) 不是空白画布`);
+    const before = await page.evaluate(`JSON.stringify([...app.canvas.ds.offset])`);
+    await page.drag(from, { x: from.x - 150, y: from.y }, { steps: 10 }); await sleep(600);
+    const s = await rects(page, `({ save: ${N(33)}, panel: P.t2tPanelRect(), offset: app.canvas.ds.offset, sel: P.selectedIds().length, ds: app.canvas.ds.scale })`);
+    console.log(`\n  拖画布：offset ${before} → ${JSON.stringify(s.offset)}；保存图像 右缘 ${Math.round(s.save.x + s.save.w)}，面板左缘 ${Math.round(s.panel.x)}；选中 ${s.sel}`);
+    if (s.sel !== 0 || s.save.x + s.save.w > s.panel.x) throw new Error('拖画布之后 保存图像 没露出来（或者拖成了框选）：' + JSON.stringify(s));
+    await page.parkMouse(1500, 950);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 't2t-canvas-shifted', [
+      { kind: 'box', x: s.save.x - 3, y: s.save.y - 3, w: s.save.w + 6, h: s.save.h + 6, color: C.green },
+    ]);
+  } },
+
+  /** 第 6 步：空白处点一下、Ctrl+A（真按键）：19 个白边、外面虚线框、右侧面板「选中了 19 个节点」、选区工具栏八个按钮 */
+  't2t-select-all': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    return selectionShot(page, 't2t-select-all', { want: 19, pins: null });
+  } },
+  /** 第 7 步：按住 Shift 点 分辨率选择器 的标题栏（modifiers 8）：它的白边没了，右侧面板「选中了 18 个节点」 */
+  't2t-shift-resolution': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    return selectionShot(page, 't2t-shift-resolution', { want: 18, shift: 34, pins: (r) => [pin(r.target.x + r.target.w / 2 + 20, r.target.y - 22, '①', C.amber)] });
+  } },
+  /** 第 8 步：再按住 Shift 点 保存图像 的标题栏：「选中了 17 个节点」，虚线框里是要收进去的 17 个 */
+  't2t-shift-save': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    return selectionShot(page, 't2t-shift-save', { want: 17, shift: 34, then: 33, pins: (r) => [pin(r.target.x + r.target.w / 2 + 20, r.target.y - 22, '①', C.amber)] });
+  } },
+
+  /** 第 9 步：点选区工具栏的「将选区转换为子图」（真实点击）：17 个节点收成标题 New Subgraph 的方块，width / height 接着 分辨率选择器 的两条线，图像 接着 保存图像 */
+  't2t-converted': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    const s = await selectionShot(page, null, { want: 17, shift: 34, then: 33 });
+    const cb = await rects(page, `(() => { const b = document.querySelector('[data-testid=selection-toolbox] [data-testid=convert-to-subgraph-button]'); if (!b) return null; const c = P.center(b); const el = document.elementFromPoint(c.x, c.y); return { ...c, covered: el !== b && !b.contains(el) }; })()`);
+    if (!cb) throw new Error('选区工具栏上没有「将选区转换为子图」按钮');
+    if (cb.covered) throw new Error('「将选区转换为子图」被右侧面板盖住了（课文第 9 步的「不对的话」）：' + JSON.stringify(cb));
+    await page.click(cb.x, cb.y); await sleep(1500);
+    const st = await page.evaluate(`JSON.stringify((() => { const g = app.graph; const sg = g._nodes.find((n) => n.isSubgraphNode && n.isSubgraphNode()); return { nodes: g._nodes.map((n) => String(n.id) + ':' + (n === sg ? 'SUBGRAPH' : n.type)), links: g.links.size, name: sg?.subgraph?.name, title: sg?.title, inputs: sg?.inputs.map((i) => i.name), inner: sg?.subgraph?._nodes?.length, innerLinks: sg?.subgraph?.links?.size, inLinks: sg?.inputs.map((i) => i.link == null ? null : String(g.links.get(i.link)?.origin_id)), outLinks: (sg?.outputs[0].links || []).map((id) => String(g.links.get(id)?.target_id)), sel: window.__shot.selectedIds() }; })())`);
+    const j = JSON.parse(st);
+    console.log(`\n  收成子图：${st}`);
+    if (j.nodes.length !== 3 || !/SUBGRAPH$/.test(j.nodes[2]) || j.links !== 3 || j.name !== 'New Subgraph' || j.inner !== 17 || j.innerLinks !== 26 || j.inLinks.slice(0, 2).join() !== '34,34' || j.outLinks.join() !== '33') throw new Error('收成子图之后不对：' + st);
+    // 放大到能看清方块上的字：三个节点跨 2834 图坐标，面板开着放不下整幅，取 分辨率选择器 到方块右边（保存图像 那条线出画）
+    await page.call('place', 0.7, [-324, 500], [140, 420]); await page.call('nextFrame');
+    await page.parkMouse(1500, 950); await sleep(300);
+    const r = await rects(page, `({ rs: ${N(34)}, sg: ${N(44)}, save: ${N(33)}, title: P.titleRect(44), w: ${S('44-in-0')}, h: ${S('44-in-1')}, wOut: ${S('34-out-0')}, hOut: ${S('34-out-1')}, out: ${S('44-out-0')}, panel: P.t2tPanelRect() })`);
+    const color = await page.call('slotColor', '34-out-0') || C.blue;
+    return shot(page, cropAround(union(r.rs, r.sg), { pad: 60, minW: 900, minH: 600 }, VP), 't2t-converted', [
+      { kind: 'box', x: r.title.x - 8, y: r.title.y - 6, w: r.title.w + 16, h: r.title.h + 12, color: C.amber },
+      pinNear(r.wOut, -16, '①', color), pinNear(r.hOut, 16, '②', color), dotPin(r.out, '③', await page.call('slotColor', '44-out-0') || C.blue),
+    ]);
+  } },
+
+  /** 第 10 步：在方块上滚轮向上滚放大（真实的滚轮）：画布上只剩 分辨率选择器、New Subgraph 方块 和 保存图像 三个节点 */
+  't2t-canvas-converted': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await stage(page, t2tStage(10), 'L1_subgraph');
+    await page.call('place', 0.42, [0, 0], [190, 300]); await page.call('nextFrame');
+    const n = await rects(page, N(44));
+    await page.mouse('mouseMoved', n.x + n.w / 2, n.y + n.h / 2);
+    for (let i = 0; i < 3; i++) { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(n.x + n.w / 2), y: Math.round(n.y + n.h / 2), deltaX: 0, deltaY: -120 }); await sleep(150); }
+    await sleep(600);
+    let s = await t2tCanvasRects(page);
+    console.log(`\n  滚轮之后缩放 ${s.scale.toFixed(3)}；三个节点 ${JSON.stringify([s.rs, s.sg, s.save].map((q) => [Math.round(q.x), Math.round(q.right)]))}，画布到 ${Math.round(s.panel.x)}`);
+    if (!(s.scale > 0.45)) throw new Error('滚轮之后没放大：' + s.scale);
+    if (s.rs.x < 56 || s.save.x + s.save.w > s.panel.x) { console.log(`\n  （滚轮之后 分辨率选择器 / 保存图像 出了可见区，摆到放得下的视图：scale ${T2T_WHOLE_SCALE}）`); await page.call('place', T2T_WHOLE_SCALE, ...T2T_WHOLE_ANCHOR); await page.call('nextFrame'); s = await t2tCanvasRects(page); }
+    await page.parkMouse(1900, 950);
+    return shot(page, t2tWholeClip(s, VP_WIDE), 't2t-canvas-converted');
+  } },
+
+  /** 第 11 步：双击标题 New Subgraph（真实双击）：标题变成行内输入框，里面的字已全选 */
+  't2t-rename-input': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await focusT2T(page, t2tStage(10), [44], `({ sg: ${N(44)}, title: P.titleRect(44) })`, { scale: 1.2 });
+    await page.doubleClick(r.title.x + r.title.w / 2, r.title.y + r.title.h / 2); await sleep(600);
+    const s = await rects(page, `({ input: P.domRect('input[data-testid=node-title-input]'), sg: ${N(44)}, value: document.querySelector('input[data-testid=node-title-input]')?.value, selected: (() => { const i = document.querySelector('input[data-testid=node-title-input]'); return !!i && i.selectionStart === 0 && i.selectionEnd === i.value.length; })() })`);
+    if (!s.input || s.value !== 'New Subgraph' || !s.selected) throw new Error('双击标题之后没有出现全选着 New Subgraph 的输入框：' + JSON.stringify(s));
+    await page.parkMouse(1500, 950);
+    return shot(page, cropAround(s.sg, { pad: 80, minW: 900, minH: 600 }, VP), 't2t-rename-input', [{ kind: 'box', x: s.input.x - 3, y: s.input.y - 3, w: s.input.w + 6, h: s.input.h + 6, color: C.amber }]);
+  } },
+
+  /** 第 12 步：输入 Anima T2T 回车（真实输入）：标题变成 Anima T2T */
+  't2t-renamed': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await focusT2T(page, t2tStage(10), [44], `({ sg: ${N(44)}, title: P.titleRect(44) })`, { scale: 1.2 });
+    await page.doubleClick(r.title.x + r.title.w / 2, r.title.y + r.title.h / 2); await sleep(500);
+    await page.insertText('Anima T2T'); await sleep(200); await page.key('Enter'); await sleep(700);
+    const s = await rects(page, `({ sg: ${N(44)}, title: P.titleRect(44), value: document.querySelector('input[data-testid=node-title-input]')?.value ?? null, model: app.graph._nodes.find((n) => String(n.id) === '44')?.title, name: app.graph._nodes.find((n) => String(n.id) === '44')?.subgraph?.name, overlays: P.overlays().length })`);
+    if (s.value !== null || s.model !== 'Anima T2T' || s.name !== 'Anima T2T' || s.overlays) throw new Error('改名之后不对：' + JSON.stringify(s));
+    await page.parkMouse(1500, 950);
+    console.log(`\n  标题 ${s.model}，子图名 ${s.name}`);
+    return shot(page, cropAround(s.sg, { pad: 80, minW: 900, minH: 600 }, VP), 't2t-renamed', [{ kind: 'box', x: s.title.x - 6, y: s.title.y - 5, w: s.title.w + 12, h: s.title.h + 10, color: C.green }]);
+  } },
+
+  /** 第 13 步：点一下 Anima T2T 的标题栏（真实点击）：白边 + 工具栏，多了「编辑子图组件」「发布子图」 */
+  't2t-subgraph-toolbox': { fresh: true, viewport: VP, async run(page) {
+    const { r } = await focusT2T(page, t2tStage(12), [44], `({ sg: ${N(44)}, title: P.titleRect(44) })`, { scale: 1.2 });
+    const s = await selectSubgraph(page, r.title);
+    const btns = s.tb.buttons;
+    const edit = btns.find((b) => b.aria === '编辑子图组件'), pub = btns.find((b) => b.aria === '发布子图');
+    if (!edit || !pub || btns.length !== 8) throw new Error('只选中子图时的工具栏不对：' + JSON.stringify(btns.map((b) => b.aria)));
+    await page.parkMouse(1500, 950);
+    return shot(page, cropAround(union(r.sg, s.tb.rect), { pad: 60, minW: 900, minH: 600 }, VP), 't2t-subgraph-toolbox', [
+      { kind: 'box', x: s.tb.rect.x - 4, y: s.tb.rect.y - 4, w: s.tb.rect.w + 8, h: s.tb.rect.h + 8, color: C.amber },
+      pin(edit.r.x + edit.r.w / 2, edit.r.y - 16, '①', C.amber), pin(pub.r.x + pub.r.w / 2, pub.r.y - 16, '②', C.amber),
+    ]);
+  } },
+
+  /** 第 14 步：点「编辑子图组件」（真实点击）：右侧面板两栏「节点上显示」6 行 /「隐藏/嵌套参数」17 行，每行右边一个闭着的眼睛 */
+  't2t-promote-panel': { fresh: true, viewport: VP, async run(page) {
+    const s = await openEditor(page, t2tStage(12));
+    const rows = s.hidden.filter((q) => q.r.y + q.r.h <= 1000);
+    console.log(`\n  面板：显示栏 ${s.shown.length} 行，隐藏栏 ${s.hidden.length} 行（窗口里看得到 ${rows.length} 行，到「${rows.at(-1)?.text}」）`);
+    if (s.shown.length !== 6 || s.hidden.length !== 17 || !s.hidden[0].text.startsWith('UNet加载器 unet_name')) throw new Error('「编辑子图组件」面板的行不对：' + JSON.stringify({ shown: s.shown.map((q) => q.text), hidden: s.hidden.map((q) => q.text) }));
+    await page.parkMouse(1500, 950);
+    return shot(page, panelClip(s.panel), 't2t-promote-panel', [{ kind: 'box', x: s.hidden[0].btn.r.x - 3, y: s.hidden[0].btn.r.y - 3, w: s.hidden[0].btn.r.w + 6, h: s.hidden[0].btn.r.h + 6, color: C.amber }]);
+  } },
+
+  /** 第 15 步：点「UNet加载器 unet_name」右边的眼睛：这一行跳到上面那栏，子图节点 seed 下面多出一栏 unet_name */
+  't2t-promote-unet': { fresh: true, viewport: VP, async run(page) {
+    return promoteShot(page, 't2t-promote-unet', 14, 'UNet加载器 unet_name', 6, 'unet_name', ['anima-base-v1.0.safetensors']);
+  } },
+  /** 第 16 步：点「加载CLIP clip_name」右边的眼睛 */
+  't2t-promote-clip': { fresh: true, viewport: VP, async run(page) {
+    return promoteShot(page, 't2t-promote-clip', 15, '加载CLIP clip_name', 7, 'clip_name', ['qwen_3_06b_base.safetensors']);
+  } },
+  /** 第 17 步：点「加载VAE vae_name」右边的眼睛：seed 下面三栏下拉 */
+  't2t-promote-vae': { fresh: true, viewport: VP, async run(page) {
+    return promoteShot(page, 't2t-promote-vae', 16, '加载VAE vae_name', 8, 'vae_name', ['qwen_image_vae.safetensors']);
+  } },
+  /** 第 18 步：在右侧面板上滚轮向下滚（真实的滚轮）：列表往上走，露出下面的行，一直到最后」 */
+  't2t-panel-scrolled': { fresh: true, viewport: VP, async run(page) {
+    const s = await openEditor(page, t2tStage(17));
+    const sc = await scrollPanel(page, 99999);
+    const after = await editorRows(page);
+    const visible = after.hidden.filter((q) => q.r.y >= 100 && q.r.y + q.r.h <= 1000);
+    const last = after.hidden.at(-1);
+    console.log(`\n  面板滚到 ${sc.scrollTop}（最大 ${sc.max}）；隐藏栏可见 ${visible.length} 行，最后一行「${last.text}」在 y ${Math.round(last.r.y)}–${Math.round(last.r.y + last.r.h)}`);
+    if (sc.scrollTop < sc.max - 2 || last.r.y + last.r.h > 1000) throw new Error('滚到底之后最后一行「布尔值 value」没整个露出来：' + JSON.stringify({ sc, last }));
+    const lora = after.hidden.find((q) => /LoRA加载器（仅模型） lora_name/.test(q.text));
+    await page.parkMouse(1500, 950);
+    return shot(page, panelClip(s.panel), 't2t-panel-scrolled', [
+      { kind: 'box', x: lora.r.x - 2, y: lora.r.y - 2, w: lora.r.w + 4, h: lora.r.h + 4, color: C.amber },
+      { kind: 'box', x: last.r.x - 2, y: last.r.y - 2, w: last.r.w + 4, h: last.r.h + 4, color: C.amber },
+    ]);
+  } },
+  /** 第 19 步：点「LoRA加载器（仅模型） lora_name」右边的眼睛（滚过之后才看得到） */
+  't2t-promote-lora': { fresh: true, viewport: VP, async run(page) {
+    return promoteShot(page, 't2t-promote-lora', 18, 'LoRA加载器（仅模型） lora_name', 9, 'lora_name', ['anima-turbo-lora-v0.2.safetensors'], { scroll: 600 });
+  } },
+  /** 第 20 步：再滚一下，点「布尔值 value」右边的眼睛：子图节点上多出一个开关，10 样都在了 */
+  't2t-promote-value': { fresh: true, viewport: VP, async run(page) {
+    return promoteShot(page, 't2t-promote-value', 19, '布尔值 value', 10, 'value', [false], { scroll: 600, scroll2: 99999 });
+  } },
+
+  /** 第 21 步：在空白处点一下（真实点击）：右侧面板的子图编辑器和工具栏都没了、白边没了；Anima T2T 方块上 10 样控件 */
+  't2t-canvas-promoted': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await stage(page, t2tStage(20), 'L1_subgraph');
+    await selectSubgraph(page, await rects(page, 'P.titleRect(44)'));
+    await clickBlank(page, ...T2T_BLANK);
+    const s = await t2tCanvasRects(page);
+    const still = await page.evaluate(`({ toolbox: !!document.querySelector('[data-testid=selection-toolbox]'), editor: !!document.querySelector('[data-testid=subgraph-editor-shown-section]'), sel: window.__shot.selectedIds().length, panelText: (() => { const t = window.__shot.textRect(/工作流总览|选中了 \\d+ 个节点/); return t?.text ?? null; })() })`);
+    console.log(`\n  点空白之后：${JSON.stringify(still)}`);
+    if (still.toolbox || still.editor || still.sel !== 0) throw new Error('点空白之后工具栏 / 编辑器没收：' + JSON.stringify(still));
+    await page.call('place', T2T_WHOLE_SCALE, ...T2T_WHOLE_ANCHOR); await page.call('nextFrame');
+    await page.parkMouse(1900, 1000);
+    const r = await t2tCanvasRects(page);
+    return shot(page, t2tWholeClip(r, VP_WIDE), 't2t-canvas-promoted');
+  } },
+
+  /** 第 22 步：在 Anima T2T 右边的空白处双击、输 MarkdownNote（真实输入）：第一条叫 Markdown Note */
+  't2t-search-note': { fresh: true, viewport: VP, async run(page) {
+    return searchShot(page, 't2t-search-note', t2tStage(21), 'MarkdownNote', /Markdown Note/, { desc: 'Node that add notes to your project' });
+  } },
+  /** 第 23 步：回车，便签跟着鼠标，挪到 Anima T2T 和 保存图像 之间点一下放下（真实放下）：棕色的小方块，标题 Markdown Note，里面空着 */
+  't2t-note-added': { fresh: true, viewport: VP, async run(page) {
+    const at = await noteView(page, t2tStage(22));
+    const id = await addViaSearch(page, at, 'MarkdownNote', NOTE_POS);
+    if (id !== '45') throw new Error(`便签的 id 是 ${id}，不是 45`);
+    const left = await settle(page, at.x - 200, at.y + 260);
+    if (left.length) throw new Error('放下便签后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ note: ${N(45)}, sg: ${N(44)}, text: document.querySelector('[data-node-id="45"]')?.innerText.replace(/\\s+/g, ' '), value: String(P.widget(45, 'text') ?? ''), size: app.graph._nodes.find((n) => String(n.id) === '45').size, pos: Array.from(app.graph._nodes.find((n) => String(n.id) === '45').pos).map((v) => +v.toFixed(1)) })`);
+    console.log(`\n  便签：${r.text}，值 ${JSON.stringify(r.value)}，size ${JSON.stringify(r.size)}，pos ${JSON.stringify(r.pos)}`);
+    if (r.text.trim() !== 'Markdown Note' || r.value !== '') throw new Error('刚放下的便签不该有内容：' + JSON.stringify(r));
+    return shot(page, cropAround(union(r.note, r.sg), { pad: 70, minW: 900, minH: 600 }, VP), 't2t-note-added', [{ kind: 'box', x: r.note.x - 3, y: r.note.y - 3, w: r.note.w + 6, h: r.note.h + 6, color: C.green }]);
+  } },
+  /** 第 24 步：双击便签的正文（真实双击）：变成一个空白的编辑框，光标在里面 */
+  't2t-note-editing': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(23));
+    const s = await noteEditing(page);
+    await page.parkMouse(1500, 980);
+    return shot(page, cropAround(s.node, { pad: 80, minW: 900, minH: 600 }, VP), 't2t-note-editing', [{ kind: 'box', x: s.rect.x - 3, y: s.rect.y - 3, w: s.rect.w + 6, h: s.rect.h + 6, color: C.amber }]);
+  } },
+  /** 第 25 步：在编辑框里 Ctrl+V 粘全文（Input.insertText）：编辑框里排满原文，便签自己长高了；右侧面板 text 一栏里已经排好了标题和表格（实时预览） */
+  't2t-note-pasted': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(23), { panel: true });
+    const s = await noteEditing(page);
+    await page.insertText(NOTE_TEXT); await sleep(1200);
+    const r = await rects(page, `({ note: ${N(45)}, value: String(P.widget(45, 'text') ?? ''), panel: P.t2tPanelRect(), md: P.domRect('[data-node-id="45"] textarea'), preview: (() => { const el = [...document.querySelectorAll('.widget-markdown, [class*=markdown]')].find((e) => { const b = e.getBoundingClientRect(); return b.left > 1200 && b.width > 100 && e.querySelector('table'); }); return el ? P.rect(el) : null; })(), table: !!document.querySelector('[data-node-id="45"] textarea')?.value.includes('| steps |') })`);
+    console.log(`\n  粘完：${r.value.length} 字（课文 ${NOTE_TEXT.length}），便签 ${Math.round(r.note.w)}×${Math.round(r.note.h)}，右面板预览 ${JSON.stringify(r.preview)}`);
+    if (r.value !== NOTE_TEXT || !r.preview) throw new Error(`粘完之后便签的值和课文不一样（${r.value.length} / ${NOTE_TEXT.length}），或者右面板没有预览：` + JSON.stringify({ preview: r.preview }));
+    await page.parkMouse(1500, 990);
+    // 便签在画布左边、预览在右面板：裁剪从便签左边到面板右缘，高度到预览里的表格底下
+    const clip = { x: Math.max(0, Math.round(r.note.x - 60)), y: Math.round(Math.min(r.note.y, r.preview.y) - 50), width: VP[0] - Math.max(0, Math.round(r.note.x - 60)), height: Math.round(Math.min(VP[1], r.preview.y + 420) - (Math.min(r.note.y, r.preview.y) - 50)) };
+    return shot(page, clip, 't2t-note-pasted', [
+      { kind: 'box', x: r.md.x - 3, y: r.md.y - 3, w: r.md.w + 6, h: r.md.h + 6, color: C.amber },
+      { kind: 'box', x: r.preview.x - 4, y: r.preview.y - 4, w: r.preview.w + 8, h: 360, color: C.green },
+    ]);
+  } },
+  /** 第 26 步：在空白处点一下（真实点击）：便签里排好了标题、表、几节；还很窄，表格的字折着 */
+  't2t-note-rendered': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(25));
+    await clickBlank(page, 1200, 900);
+    const r = await rects(page, `({ note: ${N(45)}, md: (() => { const el = document.querySelector('[data-node-id="45"] [class*=markdown]'); return el ? { r: P.rect(el), table: !!el.querySelector('table'), h1: el.querySelectorAll('h1,h2').length, text: el.innerText.replace(/\\s+/g, ' ').slice(0, 60) } : null; })(), editing: (() => { const t = document.querySelector('[data-node-id="45"] textarea'); return !!t && t.getBoundingClientRect().width > 0; })(), sel: P.selectedIds().length })`);
+    console.log(`\n  点空白之后：${JSON.stringify(r.md)}；还在编辑 ${r.editing}；选中 ${r.sel}`);
+    if (!r.md?.table || !r.md.h1 || r.editing) throw new Error('点空白之后便签没渲染成 Markdown：' + JSON.stringify(r));
+    await page.parkMouse(1500, 990);
+    return shot(page, cropAround(r.note, { pad: 80, minW: 900, minH: 600 }, VP), 't2t-note-rendered');
+  } },
+  /** 第 27 步：按住便签右下角往右拖（真实拖动）：便签变宽，表格三列不再折行；右下角的斜向箭头框出 */
+  't2t-note-widened': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(26));
+    const before = await rects(page, `({ note: ${N(45)}, size: app.graph._nodes.find((n) => String(n.id) === '45').size, scale: app.canvas.ds.scale })`);
+    const from = { x: before.note.x + before.note.w - 6, y: before.note.y + before.note.h - 6 };
+    await page.drag(from, { x: from.x + Math.round((NOTE_W_WIDE - before.size[0]) * before.scale), y: from.y }, { steps: 16, hold: 500 });
+    await sleep(600);
+    const r = await rects(page, `({ note: ${N(45)}, size: app.graph._nodes.find((n) => String(n.id) === '45').size, pos: Array.from(app.graph._nodes.find((n) => String(n.id) === '45').pos), md: (() => { const el = document.querySelector('[data-node-id="45"] [class*=markdown]'); return el ? { r: P.rect(el), rows: el.querySelectorAll('table tr').length, cellTops: [...el.querySelectorAll('table tr:nth-child(3) td, table tr:nth-child(3) th')].map((c) => Math.round(c.getBoundingClientRect().top)) } : null; })() })`);
+    console.log(`\n  拖角：size ${JSON.stringify(before.size)} → ${JSON.stringify(r.size)}，pos ${JSON.stringify(r.pos.map((v) => +v.toFixed(1)))}；表第三行三格的 top ${JSON.stringify(r.md?.cellTops)}`);
+    if (!(r.size[0] >= NOTE_W_WIDE - 40 && r.size[0] <= NOTE_W_WIDE + 80)) throw new Error('拖角之后宽度不对：' + JSON.stringify({ before: before.size, after: r.size }));
+    if (Math.abs(r.note.y - before.note.y) > 3 || Math.abs(r.note.x - before.note.x) > 3) throw new Error('拖角把便签整体挪了位：' + JSON.stringify({ before: before.note, after: r.note }));
+    // 鼠标放回角上，隐形把手（cursor se-resize）显出来再截
+    await page.mouse('mouseMoved', r.note.x + r.note.w - 7, r.note.y + r.note.h - 7); await sleep(500);
+    const handle = await rects(page, `(() => { const P = window.__shot; const el = document.querySelector('[data-node-id="45"]'); const hs = [...el.querySelectorAll('*')].filter((e) => /se-resize/.test(getComputedStyle(e).cursor)); return hs.map((e) => ({ ...P.rect(e), op: getComputedStyle(e).opacity, tag: e.tagName })).sort((a, b) => a.w - b.w)[0] || null; })()`);
+    await page.call('nextFrame');
+    return shot(page, cropAround(r.note, { pad: 80, minW: 1000, minH: 600 }, VP), 't2t-note-widened', handle ? [{ kind: 'box', x: handle.x - 6, y: handle.y - 6, w: handle.w + 12, h: handle.h + 12, color: C.amber }] : []);
+  } },
+  /** 第 27 步末的整幅画布：便签在 Anima T2T 右边，分辨率选择器、Anima T2T、便签、保存图像 都在（L1_subgraph 存下时的样子） */
+  't2t-canvas-note': { fresh: true, viewport: VP_WIDE, async run(page) {
+    await stage(page, t2tStage(27), 'L1_subgraph');
+    await page.call('place', T2T_WHOLE_SCALE, ...T2T_WHOLE_ANCHOR); await page.call('nextFrame');
+    await blurWidget(page); await page.parkMouse(1900, 1050);
+    const s = await t2tCanvasRects(page);
+    if (s.save.x + s.save.w > s.panel.x || s.note.x + s.note.w > s.save.x) throw new Error('整幅画布放不下或者便签压着 保存图像：' + JSON.stringify(s));
+    return shot(page, t2tWholeClip(s, VP_WIDE), 't2t-canvas-note');
+  } },
+  /** 第 28 步：对着实验记录本改「我现在的默认组合」那一行之后：那一行已是实验记录本最后一行今日基线的值（框出）。
+   *  那组值（03-02 第 94 步）和便签的起点值是同一组，所以机器上文字不变；学习者自己定的值不同才看得出变化 */
+  't2t-note-baseline': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(28));
+    const r = await rects(page, `({ note: ${N(45)}, line: P.textRect(/aesthetic-v1\\.1 \\+ greg 0\\.8 \\+ maya 1\\.0/), value: String(P.widget(45, 'text') ?? '') })`);
+    if (!r.line || !r.value.includes(NOTE_BASELINE_LINE)) throw new Error('便签里找不到「我现在的默认组合」那一行：' + JSON.stringify(r));
+    await page.parkMouse(1500, 990);
+    return shot(page, cropAround(r.note, { pad: 60, minW: 1000, minH: 600 }, VP), 't2t-note-baseline', [{ kind: 'box', x: r.line.x - 6, y: r.line.y - 4, w: r.line.w + 12, h: r.line.h + 8, color: C.green }]);
+  } },
+
+  /** 第 29 步：点一下 Anima T2T 的标题栏：白边 + 带「发布子图」的工具栏 */
+  't2t-subgraph-selected': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(28));
+    const s = await selectSubgraph(page, await rects(page, 'P.titleRect(44)'));
+    const pub = s.tb.buttons.find((b) => b.aria === '发布子图');
+    if (!pub || pub.covered) throw new Error('工具栏上没有可点的「发布子图」：' + JSON.stringify(s.tb.buttons.map((b) => b.aria)));
+    await page.parkMouse(1500, 980);
+    return shot(page, cropAround(union(s.node, s.tb.rect, await rects(page, N(45))), { pad: 50, minW: 1000, minH: 600 }, VP), 't2t-subgraph-selected', [
+      { kind: 'box', x: s.tb.rect.x - 4, y: s.tb.rect.y - 4, w: s.tb.rect.w + 8, h: s.tb.rect.h + 8, color: C.amber },
+      pin(pub.r.x + pub.r.w / 2, pub.r.y - 16, '①', C.amber),
+    ]);
+  } },
+  /** 第 30 步：点工具栏的「发布子图」（真实点击）：对话框「保存子工作流到节点库」，「子图名称」预填着 Anima T2T */
+  't2t-publish-dialog': { fresh: true, viewport: VP, async run(page) {
+    await noteView(page, t2tStage(28));
+    const s = await selectSubgraph(page, await rects(page, 'P.titleRect(44)'));
+    const d = await clickPublish(page, s.tb);
+    await page.parkMouse(300, 940);
+    return shot(page, cropAround(d.rect, { pad: 140, minW: 900, minH: 600 }, VP), 't2t-publish-dialog', [
+      { kind: 'box', x: d.input.x - 3, y: d.input.y - 3, w: d.input.w + 6, h: d.input.h + 6, color: C.amber },
+      pinBeside(d.ok, '①', C.blue, 'right'),
+    ]);
+  } },
+  /** 第 31 步：点「确认」（真实点击；作者机器上已有的 Anima T2T.json 先挪开、拍完放回）：对话框关掉，右上角绿色对勾的提示「已保存到节点库」；
+   *  发布出来的蓝图存成 baseline/Anima-T2T-22.json（第 34 步起搜蓝图的几张用） */
+  't2t-publish-toast': { fresh: true, viewport: VP, before: () => installT2T({ moveAuthor: true }), after: removeT2T, async run(page) {
+    await noteView(page, t2tStage(28));
+    const s = await selectSubgraph(page, await rects(page, 'P.titleRect(44)'));
+    const d = await clickPublish(page, s.tb);
+    await page.click(d.ok.x + d.ok.w / 2, d.ok.y + d.ok.h / 2); await sleep(1100);
+    const r = await rects(page, `({ toast: (() => { const P = window.__shot; const t = [...document.querySelectorAll('.z-toast, [class*=toast]')].filter((e) => /已保存到节点库/.test(e.innerText || '') && e.getBoundingClientRect().width > 0).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0]; return t ? { r: P.rect(t), text: t.innerText.replace(/\\s+/g, ' ') } : null; })(), dialogs: [...document.querySelectorAll('[role=dialog]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.innerText.replace(/\\s+/g, ' ').slice(0, 60)), run: P.domRect('button[data-testid=queue-button]') })`);
+    console.log(`\n  toast：${JSON.stringify(r.toast)}；对话框 ${JSON.stringify(r.dialogs)}`);
+    if (!r.toast || !/已保存到节点库/.test(r.toast.text) || r.dialogs.length) throw new Error('点「确认」之后没有「已保存到节点库」的提示，或者对话框没关：' + JSON.stringify(r));
+    await page.parkMouse(1500, 990);
+    const png = await shot(page, { x: 300, y: 44, width: VP[0] - 300, height: 260 }, 't2t-publish-toast', [
+      { kind: 'box', x: r.toast.r.x - 3, y: r.toast.r.y - 3, w: r.toast.r.w + 6, h: r.toast.r.h + 6, color: C.green },
+    ]);
+    // 发布出来的蓝图：核结构、存副本
+    await sleep(500);
+    if (!existsSync(T2T_BP_SERVER)) throw new Error('点「确认」之后服务端 subgraphs/Anima T2T.json 没有出现');
+    const bp = JSON.parse(readFileSync(T2T_BP_SERVER, 'utf8'));
+    const def = bp.definitions?.subgraphs?.[0];
+    if (bp.nodes?.length !== 1 || def?.name !== SUBGRAPH_NAME || def.inputs?.length !== 10 || def.nodes?.length !== 17 || bp.nodes[0].widgets_values?.length !== 10) throw new Error('发布出来的蓝图结构不对：' + JSON.stringify({ nodes: bp.nodes?.length, name: def?.name, inputs: def?.inputs?.length, inner: def?.nodes?.length, wv: bp.nodes?.[0]?.widgets_values?.length }));
+    copyFileSync(T2T_BP_SERVER, T2T_BP_OURS);
+    console.log(`\n  蓝图已存 ${T2T_BP_OURS.replace(ROOT + '/', '')}（${statSync(T2T_BP_SERVER).size} 字节，1 个节点、10 个输入、17 个内层节点）`);
+    return png;
+  } },
+
+  /** 第 32 步：点顶栏的「+」（真实点击）：多出一张空白的标签页（学习者已有 L1、L1_subgraph 两张和一张空白的 Unsaved Workflow，新的是 Unsaved Workflow (2)），画布是空的 */
+  't2t-new-tab': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    // 学习者点「+」之前顶栏的样子：L1、L1_subgraph（第 1–2 步真实打开 / 另存的）和页面自带的一张空白 Unsaved Workflow
+    await learnerTabs(page);
+    const before = await page.call('tabs');
+    const plus = await clickPlusT2T(page);
+    const after = await page.call('tabs');
+    const nodes = await page.evaluate(`app.graph._nodes.length`);
+    console.log(`\n  标签页：${JSON.stringify(before)} → ${JSON.stringify(after)}；当前画布 ${nodes} 个节点`);
+    if (after.length !== before.length + 1 || nodes !== 0) throw new Error(`点「+」之后标签页没多一张或者画布不空：${JSON.stringify({ before, after, nodes })}`);
+    const freshTab = after.find((t) => !before.includes(t));
+    if (!/^Unsaved Workflow( \(\d+\))?$/.test(freshTab)) throw new Error(`新标签页叫「${freshTab}」，不是 Unsaved Workflow 开头`);
+    console.log(`\n  新标签页叫「${freshTab}」（caption 写的是 Unsaved Workflow (2)，不一样就改 caption）`);
+    return shot(page, TABC, 't2t-new-tab', [
+      pin(plus.x + plus.w / 2, plus.y + plus.h / 2, '①', C.blue),
+      label(plus.x - 140, 58, '点这里：新建一张空白工作流', C.blue, `多出来的标签页叫 ${freshTab}，画布是空的`),
+    ]);
+  } },
+  /** 第 33 步：按 Ctrl+S、输 T2T、回车（真实保存，写 workflows/T2T.json，after 钩子删）：标签页的名字变成 T2T */
+  't2t-tab-t2t': { fresh: true, viewport: VP, before: installT2T, after: removeT2T, async run(page) {
+    await learnerTabs(page);
+    await clickPlusT2T(page);
+    await page.key('s', { ctrl: true }); await sleep(900);
+    const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000);
+    if (!dlg) throw new Error('Ctrl+S 后没有保存对话框：' + JSON.stringify(await page.call('overlays')));
+    await page.parkMouse(800, 940);
+    const pre = await page.evaluate(`document.querySelector('[role=dialog] input')?.value`);
+    await page.insertText('T2T'); await sleep(300);
+    const value = await page.evaluate(`document.querySelector('[role=dialog] input')?.value`);
+    if (value !== 'T2T') throw new Error(`输入框里是「${value}」，不是 T2T`);
+    await page.key('Enter'); await sleep(1500);
+    const r = await rects(page, `{ t2t: P.tabRect('T2T'), active: app.extensionManager.workflow.activeWorkflow?.path, title: document.title }`);
+    const wf = await listWorkflows();
+    console.log(`\n  对话框预填「${pre}」→ T2T；标签页 ${JSON.stringify(await page.call('tabs'))}；active ${r.active}；title ${r.title}；workflows/ ${wf.join(', ')}`);
+    if (!/T2T\.json$/.test(r.active || '') || !r.t2t || !wf.includes('T2T.json')) throw new Error('Ctrl+S 存成 T2T 之后不对：' + JSON.stringify({ r, wf }));
+    await page.parkMouse(800, 700);
+    return shot(page, TABC, 't2t-tab-t2t', [{ kind: 'box', x: r.t2t.x - 4, y: -1, w: r.t2t.w + 8, h: 40, color: C.green }]);
+  } },
+  /** 第 34 步：在画布中间双击、输 Anima T2T（真实输入；节点库里装着我们发布的蓝图）：只有一条，带 Blueprint 角标，悬停出预览（列 10 个输入） */
+  't2t-search-blueprint': { fresh: true, viewport: VP, before: () => installT2T({ blueprint: true }), after: removeT2T, async run(page) {
+    await t2tBlankView(page);
+    const at = { x: 200, y: 560 };
+    const sb = await openSearch(page, at);
+    await page.insertText('Anima T2T'); await sleep(1000);
+    const r = await rects(page, `(() => { const P = window.__shot; const d = [...document.querySelectorAll('[role=dialog]')].find((d) => /搜索|search/i.test(d.innerText) && d.getBoundingClientRect().height > 100); const rows = [...d.querySelectorAll('[data-testid=result-item]')].filter((e) => e.getBoundingClientRect().height > 0); return { d: P.rect(d), rows: rows.map((e) => ({ t: e.innerText.replace(/\\s+/g, ' '), r: P.rect(e), badge: !!e.querySelector('[class*=badge], [data-testid*=badge]') || /Blueprint/.test(e.innerText) })) }; })()`);
+    console.log(`\n  搜「Anima T2T」：${r.rows.length} 条 → ${r.rows.map((q) => q.t).join(' | ')}`);
+    if (r.rows.length !== 1 || !/Anima T2T Blueprint Subgraph Blueprints \/ User User generated subgraph blueprint/.test(r.rows[0].t)) throw new Error('搜 Anima T2T 的结果不对：' + JSON.stringify(r.rows.map((q) => q.t)));
+    // 悬停：右边的预览卡列着 10 个输入
+    await page.mouse('mouseMoved', r.rows[0].r.x + r.rows[0].r.w / 2, r.rows[0].r.y + r.rows[0].r.h / 2); await sleep(1200);
+    const pv = await rects(page, `(() => { const P = window.__shot; const c = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.left > 1200 && b.width > 150 && b.height > 80 && /width/.test(e.innerText || '') && /value/.test(e.innerText || '') && e.children.length < 40; }).sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0]; return c ? { r: P.rect(c), text: c.innerText.replace(/\\s+/g, ' '), inputs: ['width', 'height', 'text', 'text_1', 'seed', 'unet_name', 'clip_name', 'vae_name', 'lora_name', 'value'].filter((k) => c.innerText.split(/\\s+/).includes(k)) } : null; })()`);
+    console.log(`\n  悬停预览：${JSON.stringify(pv)}`);
+    if (!pv || pv.inputs.length !== 10) throw new Error('悬停之后右边没有列出 10 个输入的预览：' + JSON.stringify(pv));
+    await page.mouse('mouseMoved', r.rows[0].r.x + r.rows[0].r.w / 2 + 1, r.rows[0].r.y + r.rows[0].r.h / 2 + 1); await sleep(300);
+    const clip = { x: Math.round(r.d.x - 60), y: Math.round(r.d.y - 60), width: Math.round(pv.r.x + pv.r.w + 30 - (r.d.x - 60)), height: Math.round(Math.min(VP[1], r.d.y + 720) - (r.d.y - 60)) };
+    return shot(page, clip, 't2t-search-blueprint', [
+      { kind: 'box', x: r.rows[0].r.x - 3, y: r.rows[0].r.y - 3, w: r.rows[0].r.w + 6, h: r.rows[0].r.h + 6, color: C.amber },
+      { kind: 'box', x: pv.r.x - 4, y: pv.r.y - 4, w: pv.r.w + 8, h: pv.r.h + 8, color: C.green },
+    ]);
+  } },
+  /** 第 35 步：回车，方块跟着鼠标走，放到画布中间点一下（真实放下）：标题 Anima T2T，10 样控件都是发布时的值，width / height 是数字 1024 */
+  't2t-instance-placed': { fresh: true, viewport: VP, before: () => installT2T({ blueprint: true }), after: removeT2T, async run(page) {
+    await t2tBlankView(page);
+    const at = { x: 200, y: 560 };
+    const id = await addViaSearch(page, at, 'Anima T2T', [600, 150]);
+    console.log(`\n  副本的 id ${id}（学习者照课文做是 ${T2T_SG}；节点 id 的计数器跨工作流接着数，机器上前面载过几张就往后走）`);
+    const left = await settle(page, at.x + 60, at.y + 380);
+    if (left.length) throw new Error('放下副本之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ n: ${N(T2T_SG)}, title: P.titleRect(${id}), text: document.querySelector('[data-node-id="${id}"]')?.innerText.replace(/\\s+/g, ' '), wv: app.graph._nodes.find((n) => String(n.id) === '${id}').widgets.map((w) => typeof w.value === 'string' ? w.value.slice(0, 18) : w.value), width: document.querySelector('[data-node-id="${id}"] [data-widget-name="width"] input')?.value, sgName: app.graph._nodes.find((n) => String(n.id) === '${id}').subgraph?.name })`);
+    console.log(`\n  副本：${r.text}；widgets_values ${JSON.stringify(r.wv)}；width 数字框 ${r.width}`);
+    if (r.sgName !== SUBGRAPH_NAME || r.wv.length !== 10 || r.width !== '1024' || !/进入子图/.test(r.text)) throw new Error('放下的副本不对：' + JSON.stringify(r));
+    await page.call('place', 1, [600, 150], [420, 150]); await page.call('nextFrame');
+    await page.parkMouse(1500, 980);
+    const n2 = await rects(page, `({ n: ${N(id)}, title: P.titleRect(${id}), foot: P.textRect(/进入子图/) })`);
+    return shot(page, cropAround(n2.n, { pad: 80, minW: 900, minH: 600 }, VP), 't2t-instance-placed', [
+      { kind: 'box', x: n2.title.x - 6, y: n2.title.y - 5, w: n2.title.w + 12, h: n2.title.h + 10, color: C.green },
+      { kind: 'box', x: n2.foot.x - 8, y: n2.foot.y - 5, w: n2.foot.w + 16, h: n2.foot.h + 10, color: C.blue },
+    ]);
+  } },
+  /** 第 36 步：在方块左边的空白处双击、输 ResolutionSelector：第一条 分辨率选择器 */
+  't2t-search-resolution': { fresh: true, viewport: VP, async run(page) {
+    return searchShot(page, 't2t-search-resolution', t2tWorkflow(35), 'ResolutionSelector', /^分辨率选择器/, { blank: [120, 420], view: 't2t' });
+  } },
+  /** 第 37 步：回车，放到 Anima T2T 左边点一下（真实放下）：宽高比 1:1 (Square)、百万像素 1.00、尺寸 1024 × 1024，右边「宽度」「高度」两个圆点 */
+  't2t-resolution-placed': { fresh: true, viewport: VP, async run(page) {
+    const at = await t2tView(page, t2tWorkflow(35));
+    const id = await addViaSearch(page, at, 'ResolutionSelector', [250, 320]);
+    if (id !== String(T2T_RS)) throw new Error(`分辨率选择器 的 id 是 ${id}，不是 ${T2T_RS}`);
+    const left = await settle(page, 1500, 950);
+    if (left.length) throw new Error('放下 分辨率选择器 之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ rs: ${N(T2T_RS)}, sg: ${N(T2T_SG)}, w: ${S(`${T2T_RS}-out-0`)}, h: ${S(`${T2T_RS}-out-1`)}, wv: app.graph._nodes.find((n) => String(n.id) === '${T2T_RS}').widgets.map((w) => w.value), adv: app.graph._nodes.find((n) => String(n.id) === '${T2T_RS}').showAdvanced ?? false, text: document.querySelector('[data-node-id="${T2T_RS}"]')?.innerText.replace(/\\s+/g, ' ') })`);
+    console.log(`\n  分辨率选择器：${r.text}；widgets_values ${JSON.stringify(r.wv)}；showAdvanced ${r.adv}`);
+    if (r.wv[0] !== '1:1 (Square)' || Number(r.wv[1]) !== 1 || !/1024 × 1024/.test(r.text) || r.adv) throw new Error('刚放下的 分辨率选择器 不对：' + JSON.stringify(r));
+    const color = await page.call('slotColor', `${T2T_RS}-out-0`) || C.blue;
+    return shot(page, cropAround(union(r.rs, r.sg), { pad: 60, minW: 900, minH: 600 }, VP), 't2t-resolution-placed', [dotPin(r.w, '①', color), dotPin(r.h, '②', color)]);
+  } },
+  /** 第 38 步：点「显示高级输入」、把「倍数」改成 16（真实点击 / 输入）：多出一栏「倍数」显示 16，尺寸那行还是 1024 × 1024 */
+  't2t-resolution-multiple': { fresh: true, viewport: VP, async run(page) {
+    await t2tView(page, t2tWorkflow(37));
+    const adv = await clickAdvanced(page, T2T_RS, 'multiple');
+    const before = await page.evaluate(`String(window.__shot.widget(${T2T_RS}, 'multiple'))`);
+    await typeWidget(page, T2T_RS, 'multiple', 16);
+    const left = await settle(page, 1500, 950);
+    if (left.length) throw new Error('填完「倍数」后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ rs: ${N(T2T_RS)}, mult: ${W(T2T_RS, 'multiple')}, text: document.querySelector('[data-node-id="${T2T_RS}"]')?.innerText.replace(/\\s+/g, ' '), wv: app.graph._nodes.find((n) => String(n.id) === '${T2T_RS}').widgets.map((w) => w.value) })`);
+    console.log(`\n  显示高级输入：${JSON.stringify(adv)}；倍数 ${before} → ${r.wv[2]}；${r.text}`);
+    if (Number(r.wv[2]) !== 16 || !/1024 × 1024/.test(r.text)) throw new Error('倍数没改成 16 或尺寸变了：' + JSON.stringify(r));
+    return shot(page, cropAround(r.rs, { pad: 80, minW: 900, minH: 600 }, VP), 't2t-resolution-multiple', [...rowPin(r.mult, '①', C.green)]);
+  } },
+  /** 第 39 步：在 Anima T2T 右边的空白处双击、输 SaveImage：第一条 保存图像 */
+  't2t-search-save': { fresh: true, viewport: VP, async run(page) {
+    return searchShot(page, 't2t-search-save', t2tWorkflow(38), 'SaveImage', /^保存图像 舒适 基础/, { blank: [1270, 600], view: 't2t' });
+  } },
+  /** 第 40 步：回车，放到 Anima T2T 右边点一下（真实放下）：左边「图片」输入圆点空着，文件名前缀 还是默认值 */
+  't2t-save-placed': { fresh: true, viewport: VP, async run(page) {
+    const at = await t2tView(page, t2tWorkflow(38));
+    const id = await addViaSearch(page, at, 'SaveImage', [1000, 150]);
+    if (id !== String(T2T_SAVE)) throw new Error(`保存图像 的 id 是 ${id}，不是 ${T2T_SAVE}`);
+    const left = await settle(page, 1500, 950);
+    if (left.length) throw new Error('放下 保存图像 之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ save: ${N(T2T_SAVE)}, sg: ${N(T2T_SG)}, in: ${S(`${T2T_SAVE}-in-0`)}, prefix: ${W(T2T_SAVE, 'filename_prefix')}, wv: app.graph._nodes.find((n) => String(n.id) === '${T2T_SAVE}').widgets.map((w) => w.value), link: app.graph._nodes.find((n) => String(n.id) === '${T2T_SAVE}').inputs[0].link, size: app.graph._nodes.find((n) => String(n.id) === '${T2T_SAVE}').size })`);
+    console.log(`\n  保存图像：前缀 ${JSON.stringify(r.wv)}，图片 口接着 ${r.link}，size ${JSON.stringify(r.size)}`);
+    if (r.wv[0] !== 'ComfyUI' || r.link != null) throw new Error('刚放下的 保存图像 不对：' + JSON.stringify(r));
+    return shot(page, cropAround(union(r.save, r.sg), { pad: 60, minW: 900, minH: 600 }, VP), 't2t-save-placed', [dotPin(r.in, '①', await page.call('slotColor', `${T2T_SAVE}-in-0`) || C.blue, 'left')]);
+  } },
+  /** 第 41 步：从 分辨率选择器 的「宽度」圆点按住拖到 Anima T2T 的 width 那一栏上松手（真实拖动）：width 那栏的数字框变成输入圆点 */
+  't2t-link-width': { fresh: true, viewport: VP, async run(page) {
+    return dragToWidgetT2T(page, 't2t-link-width', 40, `${T2T_RS}-out-0`, T2T_SG, 'width');
+  } },
+  /** 第 42 步：「高度」也连到 height（真实拖动）：两条线从 分辨率选择器 过来 */
+  't2t-link-height': { fresh: true, viewport: VP, async run(page) {
+    return dragToWidgetT2T(page, 't2t-link-height', 41, `${T2T_RS}-out-1`, T2T_SG, 'height');
+  } },
+  /** 第 43 步：Anima T2T 的「图像」拖到 保存图像 的「图片」圆点上松手（真实拖动）：一条蓝色的线 */
+  't2t-link-image': { fresh: true, viewport: VP, async run(page) {
+    await t2tView(page, t2tWorkflow(42));
+    await blurWidget(page);
+    const d = await rects(page, `({ out: ${S(`${T2T_SG}-out-0`)}, inn: ${S(`${T2T_SAVE}-in-0`)} })`);
+    const before = await page.evaluate(`app.graph.links.size`);
+    await page.drag({ x: d.out.x + 4, y: d.out.y + 4 }, { x: d.inn.x + 4, y: d.inn.y + 4 }, { steps: 24, hold: 700 }); await sleep(800);
+    const st = JSON.parse(await page.evaluate(`JSON.stringify({ links: app.graph.links.size, from: String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '${T2T_SAVE}').inputs[0].link)?.origin_id), popups: window.__shot.overlays().length })`));
+    if (st.links !== before + 1 || st.from !== String(T2T_SG) || st.popups) throw new Error(`图像 → 图片 没连上：${JSON.stringify(st)}`);
+    console.log(`\n  图像 → 图片：连线 ${st.links}`);
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    const r = await rects(page, `({ sg: ${N(T2T_SG)}, save: ${N(T2T_SAVE)}, out: ${S(`${T2T_SG}-out-0`)}, inn: ${S(`${T2T_SAVE}-in-0`)} });`);
+    const color = await page.call('slotColor', `${T2T_SG}-out-0`) || C.blue;
+    return shot(page, cropAround(union(r.sg, r.save), { pad: 70, minW: 900, minH: 600 }, VP), 't2t-link-image', [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')]);
+  } },
+  /** 第 44 步：点 保存图像 的「文件名前缀」、Ctrl+A、输 Anima/T2T、回车（真实输入） */
+  't2t-filename-prefix': { fresh: true, viewport: VP, async run(page) {
+    await t2tView(page, t2tWorkflow(43));
+    await typeWidget(page, T2T_SAVE, 'filename_prefix', PREFIX_T2T);
+    const left = await settle(page, 1500, 950);
+    if (left.length) throw new Error('填完前缀后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ save: ${N(T2T_SAVE)}, prefix: ${W(T2T_SAVE, 'filename_prefix')}, shown: document.querySelector('[data-node-id="${T2T_SAVE}"] [data-widget-name="filename_prefix"] input')?.value })`);
+    console.log(`\n  文件名前缀：${r.shown}`);
+    if (r.shown !== PREFIX_T2T) throw new Error('文件名前缀没显示 ' + PREFIX_T2T + '：' + JSON.stringify(r));
+    return shot(page, cropAround(r.save, { pad: 100, minW: 900, minH: 600 }, VP), 't2t-filename-prefix', [...rowPin(r.prefix, '①', C.green)]);
+  } },
+  /** 第 44 步末的整幅画布：T2T 搭完的样子，三个节点、三条线 */
+  't2t-canvas-new': { fresh: true, viewport: VP, async run(page) {
+    await t2tView(page, t2tWorkflow(44));
+    const s = await rects(page, `({ rs: ${N(T2T_RS)}, sg: ${N(T2T_SG)}, save: ${N(T2T_SAVE)}, links: app.graph.links.size, panel: P.t2tPanelRect(), tabs: P.tabs() })`);
+    if (s.links !== 3 || s.save.x + s.save.w > s.panel.x) throw new Error('T2T 搭完的样子不对：' + JSON.stringify(s));
+    await page.parkMouse(1500, 980);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.ceil(Math.max(s.sg.y + s.sg.h, s.save.y + s.save.h) + 120)) }, 't2t-canvas-new');
+  } },
+  /** 第 45–46 步：点「运行」（真实出图，约 30 秒），顶栏按钮在转、「1 个活动任务」，画布上没有进度条；产物存成 t2t-result，和 01-01 那张（output/Anima/L0_00001_.png）逐字节比 */
+  't2t-running': { fresh: true, viewport: VP, async run(page) {
+    return t2tRunShot(page, 't2t-running', 44, { resultId: 't2t-result', ref: join(OUTPUT_DIR, 'Anima', 'L0_00001_.png'), expect: { bool: false } });
+  } },
+  /** 第 47 步：点 Anima T2T 上的开关（真实点击）：滑块挪到右边，轨道变蓝 */
+  't2t-switch-on': { fresh: true, viewport: VP, async run(page) {
+    return switchShot(page, 't2t-switch-on', 44, false);
+  } },
+  /** 第 48–49 步：再点「运行」（真实出图，8 步），开关开着；产物存成 t2t-turbo，和 01-02 的 Turbo 单图参照（figures-out/t10-refs/turbo.png）逐字节比 */
+  't2t-running-turbo': { fresh: true, viewport: VP, async run(page) {
+    return t2tRunShot(page, 't2t-running-turbo', 47, { resultId: 't2t-turbo', ref: join(REFS_DIR, 'turbo.png'), minProgress: 0.2, expect: { bool: true, steps: 8, cfg: 1, lora: true } });
+  } },
+  /** 第 50 步：再点一下开关，关上（真实点击）：滑块回到左边 */
+  't2t-switch-off': { fresh: true, viewport: VP, async run(page) {
+    return switchShot(page, 't2t-switch-off', 49, true);
+  } },
 };
 
 // ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
@@ -5600,9 +6167,9 @@ async function addViaSearch(page, at, typeName, dropPos) {
   await sleep(800);
   await page.key('Enter');
   await sleep(900);
-  const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, pos: [...n.pos], scale: app.canvas.ds.scale }; })())`));
+  const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, subgraph: n.subgraph?.name ?? null, pos: [...n.pos], scale: app.canvas.ds.scale }; })())`));
   const count = await page.evaluate(`app.graph._nodes.length`);
-  if (count !== before + 1 || n.type !== typeName) throw new Error(`回车后没加上 ${typeName}：${JSON.stringify({ count, before, n })}`);
+  if (count !== before + 1 || (n.type !== typeName && n.subgraph !== typeName)) throw new Error(`回车后没加上 ${typeName}：${JSON.stringify({ count, before, n })}`);
   if ((await page.call('overlays')).length) throw new Error('回车后搜索框没关：' + JSON.stringify(await page.call('overlays')));
   // 鼠标在 at 处时节点左上角在 n.pos：要落到 dropPos，鼠标得挪 (dropPos - n.pos) × scale
   const dx = (dropPos[0] - n.pos[0]) * n.scale, dy = (dropPos[1] - n.pos[1]) * n.scale;
@@ -6345,6 +6912,377 @@ async function labL3L(page, upto) {
   return st;
 }
 
+
+// ---------- 03-03 步骤图的辅助函数（上面的 t2t-* 条目引用；各步的工作流状态在 t2t-stage.mjs） ----------
+/** 走真实路径的几张（侧栏「工作流」点 L1、右键「另存为」、Ctrl+S 存 T2T）：学习者的 L1.json 放进服务端 workflows/，拍完连 L1_subgraph.json / T2T.json 一起删 */
+const T2T_SERVER_FILES = ['L1.json', 'L1_subgraph.json', 'T2T.json'];
+/** 作者机器上已有的蓝图（review-library 那张 2026-11-28 发布留下的）：发布 Anima T2T 之前挪开，拍完放回；我们自己发布的那份存成 T2T_BP_OURS 给第 34 步起的几张装进节点库 */
+const T2T_BP_SERVER = join(process.env.COMFYUI_USER_DIR || '/mnt/d/Comfy-Desktop/ComfyUI-Installs/ComfyUI/ComfyUI/user/default', 'subgraphs', 'Anima T2T.json');
+const T2T_BP_AUTHOR = join(ROOT, 'figures-out', 'coldrun', 'l3bxx', 'baseline', 'Anima-T2T-p22.json');
+const T2T_BP_OURS = join(ROOT, 'figures-out', 'coldrun', 'l3bxx', 'baseline', 'Anima-T2T-22.json');
+const T2T_BP_SHA = '68c229a0a3da8089490d02a61bd35806977a0e46b8bded93b748f4259ce45eca';
+let t2tAuthorMoved = false;
+/** FIGURES 的 before 钩子：放学习者的 L1.json；moveAuthor 为真把作者的 Anima T2T.json 挪开（核 sha256）；blueprint 为真再把我们发布的蓝图装进节点库（先拍 t2t-publish-toast） */
+async function installT2T({ moveAuthor = false, blueprint = false } = {}) {
+  const before = await listWorkflows();
+  const clash = [...T2T_SERVER_FILES, 'L2.json', 'L2_label.json', 'L3.json', 'L3_lora.json'].filter((f) => before.includes(f));
+  if (clash.length) throw new Error(`workflows/ 里已经有 ${clash.join('、')}，不覆盖用户的文件`);
+  workflowsBaseline = before;
+  mkdirSync(join(USER_DIR, 'workflows'), { recursive: true });
+  writeFileSync(join(USER_DIR, 'workflows', 'L1.json'), JSON.stringify(learnerL1()));
+  const subs = await (await fetch(`${COMFY}/api/userdata?dir=subgraphs&recurse=true&split=false`)).json();
+  if (moveAuthor || blueprint) {
+    if (subs.includes('Anima T2T.json')) {
+      const s = sha256Sync(T2T_BP_SERVER);
+      if (s !== T2T_BP_SHA) throw new Error(`subgraphs/Anima T2T.json 的 sha256 是 ${s}，不是作者那份（${T2T_BP_SHA.slice(0, 8)}…），不动它`);
+      copyFileSync(T2T_BP_SERVER, T2T_BP_AUTHOR); rmSync(T2T_BP_SERVER); t2tAuthorMoved = true;
+    } else if (!t2tAuthorMoved && existsSync(T2T_BP_AUTHOR)) throw new Error('subgraphs/ 里没有 Anima T2T.json 但 baseline/Anima-T2T-p22.json 在：上一次没放回？先核 sha256 再手动放回');
+    if (blueprint) {
+      if (!existsSync(T2T_BP_OURS)) throw new Error(`${T2T_BP_OURS.replace(ROOT + '/', '')} 不在：先拍 t2t-publish-toast（它发布一次并存下蓝图）`);
+      copyFileSync(T2T_BP_OURS, T2T_BP_SERVER);
+    }
+  }
+}
+/** FIGURES 的 after 钩子：删放进去的和另存 / Ctrl+S 写出来的工作流；删我们自己发布的蓝图、把作者的放回（核 sha256）；核对 workflows/ 列表回到开跑前 */
+async function removeT2T() {
+  for (const f of T2T_SERVER_FILES) rmSync(join(USER_DIR, 'workflows', f), { force: true });
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+  if (t2tAuthorMoved) {
+    if (existsSync(T2T_BP_SERVER)) {
+      // 还是我们发布的那份（结构一样）才删；作者的本来就不在
+      rmSync(T2T_BP_SERVER);
+    }
+    copyFileSync(T2T_BP_AUTHOR, T2T_BP_SERVER); rmSync(T2T_BP_AUTHOR);
+    const s = sha256Sync(T2T_BP_SERVER);
+    if (s !== T2T_BP_SHA) throw new Error(`作者的 Anima T2T.json 放回后 sha256 是 ${s}，不是 ${T2T_BP_SHA}`);
+    t2tAuthorMoved = false;
+    console.log('\n  作者的 Anima T2T.json 已放回（sha256 ' + s.slice(0, 8) + '…）');
+  }
+}
+/** 第 1 步：像学习者一样点侧栏「工作流」、点列表里的 L1（19 个节点），面板留着不收，右侧面板也留着（第 4 步要说 保存图像 在它后面）。返回面板、那一行、画布包围盒、标签页 */
+async function openL1PanelT2T(page) {
+  await hideOverlays(page);
+  await page.call('rightPanel', true);
+  await openWorkflowPanel(page);
+  await clickWorkflowRow(page, 'L1', 19);
+  await hideOverlays(page);
+  await page.parkMouse(1500, 900);
+  const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('L1'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, toggle: P.domRect(${JSON.stringify(SIDE_WORKFLOWS)}) }; })()`);
+  if (!/L1\.json$/.test(r.active || '') || r.nodes !== 19 || !r.row || !r.panel?.w) throw new Error(`点列表里的 L1 后画布不是上一课的 19 个节点：${JSON.stringify(r)}`);
+  return r;
+}
+/** 收起「工作流」面板（点它右上角的 ×，真实点击），核对列表没了 */
+async function closeSidebarPanel(page) {
+  const x = await rects(page, `P.center('[data-testid=workflows-sidebar] [data-testid=sidebar-close-button]')`);
+  if (!x) throw new Error('「工作流」面板右上角没有 ×');
+  await page.click(x.x, x.y); await sleep(800);
+  if (await page.evaluate(`!!document.querySelector('[data-testid=workflows-sidebar] li[role=treeitem]')`)) throw new Error('点 × 之后「工作流」面板没收起');
+}
+/** 第 3–5 步的开头：第 1–3 步真实做一遍（打开 L1、另存为 L1_subgraph、点 × 收面板），返回画布包围盒和侧栏「工作流」按钮 */
+async function l1SavedAndPanelClosed(page) {
+  await openL1PanelT2T(page);
+  await saveAsTab(page, 'L1', 'L1_subgraph');
+  await openWorkflowPanel(page);
+  await closeSidebarPanel(page);
+  await hideOverlays(page);
+  await page.parkMouse(1500, 950);
+  const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { all: P.rectOf(b), toggle: P.domRect(${JSON.stringify(SIDE_WORKFLOWS)}), active: app.extensionManager.workflow.activeWorkflow?.path, tabs: P.tabs(), panel: P.t2tPanelRect() }; })()`);
+  if (!/L1_subgraph\.json$/.test(r.active || '')) throw new Error('另存为之后当前标签页不是 L1_subgraph：' + JSON.stringify(r));
+  return r;
+}
+/** 第 5 步做完时的视图（2026-12-03 真实路径量的：「适应视图」之后 scale 0.4205、offset [809.7, 734]，往左拖 150 px 后 offset [453.1, 734]） */
+const T2T_L1_VIEW = { scale: 0.4205, screen: [190.5, 308.6] };
+/** 第 6–9 步的开头：摆好第 5 步做完的 L1_subgraph（右面板开着，要显示「选中了 N 个节点」） */
+async function l1AfterStep5(page) {
+  await stage(page, t2tStage(5), 'L1_subgraph', { panel: true });
+  await page.call('place', T2T_L1_VIEW.scale, [0, 0], T2T_L1_VIEW.screen); await page.call('nextFrame');
+  await blurWidget(page);
+}
+/** 第 6–8 步：全选（真按 Ctrl+A）、按住 Shift 点标题栏（modifiers 8），核对右侧面板的「选中了 N 个节点」，截选区（白边 + 虚线框）+ 工具栏 + 右面板标题。
+ *  want：这一步做完该选中几个；shift / then：要按住 Shift 点掉的节点；pins(r)：额外标注（r.target 是点掉的那个节点的标题） */
+async function selectionShot(page, id, { want, shift = null, then = null, pins = null }) {
+  await l1AfterStep5(page);
+  await clickBlank(page, 1000, 860);
+  await page.key('a', { ctrl: true }); await sleep(900);
+  let sel = JSON.parse(await page.evaluate(`JSON.stringify(window.__shot.selectedIds())`));
+  if (sel.length !== 19) throw new Error(`Ctrl+A 之后选中 ${sel.length} 个，不是 19`);
+  let target = null;
+  for (const nid of [shift, then].filter(Boolean)) {
+    target = await rects(page, `({ t: P.titleRect(${nid}), n: ${N(nid)} })`);
+    if (!target.t) throw new Error(`画布上没有节点 ${nid}`);
+    await page.click(target.t.x + target.t.w / 2 + 24, target.t.y + target.t.h / 2, { modifiers: 8 }); await sleep(700);
+    sel = JSON.parse(await page.evaluate(`JSON.stringify(window.__shot.selectedIds())`));
+    const expectN = 19 - [shift, then].filter(Boolean).indexOf(nid) - 1;
+    if (sel.length !== expectN || sel.includes(String(nid))) throw new Error(`Shift 点 ${nid} 之后选中 ${sel.length} 个（应为 ${expectN}），选区里还有它？`);
+  }
+  const r = await rects(page, `({ ids: P.selectedIds(), note: P.textRect(/选中了 \\d+ 个节点/), tb: ${toolbox()}, panel: P.t2tPanelRect() })`);
+  const box = union(...await Promise.all(r.ids.map((i) => rects(page, N(i)))));
+  console.log(`\n  选中 ${r.ids.length} 个；右面板「${r.note?.text}」；工具栏 ${r.tb.buttons.length} 个按钮 ${r.tb.buttons.map((b) => b.aria).join(' / ')}`);
+  if (r.ids.length !== want || r.note?.text !== `选中了 ${want} 个节点`) throw new Error(`选中数 / 右面板文字不对：${JSON.stringify({ n: r.ids.length, note: r.note?.text })}`);
+  await page.parkMouse(1500, 950); await page.call('nextFrame');
+  if (!id) return { ...r, box, target: target?.t };
+  return shot(page, cropAround(union(box, r.tb.rect, r.note), { pad: 36, minW: 1300, minH: 560 }, VP), id, [
+    { kind: 'box', x: r.tb.rect.x - 4, y: r.tb.rect.y - 4, w: r.tb.rect.w + 8, h: r.tb.rect.h + 8, color: C.amber },
+    { kind: 'box', x: r.note.x - 10, y: r.note.y - 8, w: r.note.w + 20, h: r.note.h + 16, color: C.amber },
+    ...(pins ? pins({ ...r, box, target: target?.t }) : []),
+  ]);
+}
+/** 选区工具栏：矩形和每个按钮的 aria-label / 矩形 / 是否被别的东西盖住 */
+const toolbox = () => `(() => { const P = window.__shot; const t = document.querySelector('[data-testid=selection-toolbox]'); if (!t) return null; return { rect: P.rect(t), buttons: [...t.querySelectorAll('button')].map((b) => { const r = P.rect(b); const el = document.elementFromPoint(r.x + r.w / 2, r.y + r.h / 2); return { aria: b.getAttribute('aria-label'), r, covered: el !== b && !b.contains(el) }; }) }; })()`;
+/** 在空白画布上点一下（先核那个点上没有节点 / 按钮 / 弹层） */
+async function clickBlank(page, x, y) {
+  const hit = await page.evaluate(`(() => { const el = document.elementFromPoint(${x}, ${y}); return el ? (el.closest('[data-node-id]') ? 'node' : el.closest('button, [role=dialog], input, textarea, select') ? 'control' : 'canvas') : 'none'; })()`);
+  if (hit !== 'canvas') throw new Error(`(${x}, ${y}) 不是空白画布（是 ${hit}）`);
+  await page.click(x, y); await sleep(500);
+}
+/** 整幅画布（03-03）：L1_subgraph 的三个节点跨 2834 图坐标宽，便签在子图右下；2100×1100 的视口、scale 0.6，图坐标 (-400, -60) 落在 (100, 80)，面板开着也放得下 */
+const T2T_WHOLE_SCALE = 0.6, T2T_WHOLE_ANCHOR = [[-400, -60], [100, 80]];
+const T2T_BLANK = [1200, 900];
+/** 整幅画布里要读的矩形：三个节点、便签、右面板 */
+const t2tCanvasRects = async (page) => rects(page, `({ rs: ${N(RS_ID)}, sg: ${N(SG_ID)}, save: ${N(SAVE_ID)}, note: ${N(NOTE_ID)}, panel: (() => { const r = P.t2tPanelRect(); return r && r.w < 400 ? r : { x: innerWidth }; })(), scale: app.canvas.ds.scale, zoom: P.textRect(/^\\d+%$/) })`);
+const t2tWholeClip = (s, vw) => ({ x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(vw[0], Math.ceil(Math.max(s.save.x + s.save.w, (s.note?.right ?? 0)) + 60)) - CANVAS_MIN.x, height: Math.min(vw[1], Math.ceil(Math.max(s.sg.y + s.sg.h, s.note?.bottom ?? 0, s.rs.y + s.rs.h) + 70)) - CANVAS_MIN.y });
+/** 近景：摆好画面、把 nodeIds 的中心摆到视口中心偏 shift 处（scale 默认 1），读矩形、裁剪 */
+async function focusT2T(page, wf, nodeIds, rectExpr, { scale = 1, pad = 80, shift = [0, 0], panel = false } = {}) {
+  await stage(page, wf, 'L1_subgraph', { panel });
+  await centerOn(page, nodeIds, { scale, shift });
+  await blurWidget(page);
+  const r = await rects(page, rectExpr);
+  return { r, clip: cropAround(union(...flatten(r)), { pad, minW: 900, minH: 600 }, VP) };
+}
+/** 点子图节点的标题栏选中它（真实点击），返回节点矩形、工具栏（含每个按钮） */
+async function selectSubgraph(page, title, id = SG_ID) {
+  await page.click(title.x + title.w / 2, title.y + title.h / 2); await sleep(700);
+  const s = await rects(page, `({ node: ${N(id)}, tb: ${toolbox()}, sel: P.selectedIds() })`);
+  if (s.sel.length !== 1 || String(s.sel[0]) !== String(id) || !s.tb) throw new Error('点标题栏之后子图没被单独选中 / 没有工具栏：' + JSON.stringify(s));
+  return s;
+}
+/** 点「编辑子图组件」（真实点击），等右面板换成两栏。返回面板矩形、两栏每行的文字 / 矩形 / 眼睛按钮 */
+async function openEditor(page, wf) {
+  const { r } = await focusT2T(page, wf, [SG_ID], `({ sg: ${N(SG_ID)}, title: P.titleRect(${SG_ID}) })`, { scale: 1, shift: [-330, 0], panel: true });
+  const s = await selectSubgraph(page, r.title);
+  const edit = s.tb.buttons.find((b) => b.aria === '编辑子图组件');
+  if (!edit || edit.covered) throw new Error('工具栏上没有可点的「编辑子图组件」：' + JSON.stringify(s.tb.buttons.map((b) => b.aria)));
+  await page.click(edit.r.x + edit.r.w / 2, edit.r.y + edit.r.h / 2); await sleep(1200);
+  const rows = await editorRows(page);
+  if (!rows.shown.length || !rows.hidden.length) throw new Error('点「编辑子图组件」之后右面板没有两栏：' + JSON.stringify(rows));
+  return rows;
+}
+/** 「编辑子图组件」面板里的行：每行文字、矩形、右边的按钮（隐藏栏是闭着的眼睛，显示栏前几行禁用） */
+const editorRows = (page) => page.evaluate(`(() => { const P = window.__shot; const rows = (sec) => [...document.querySelectorAll('[data-testid=' + sec + '] [data-testid=subgraph-widget-item]')].map((e) => { const b = e.querySelector('[data-testid=subgraph-widget-toggle]'); return { text: e.innerText.replace(/\\s+/g, ' '), r: P.rect(e), btn: b ? { r: P.rect(b), disabled: b.disabled } : null }; }); const panel = P.t2tPanelRect(); return { shown: rows('subgraph-editor-shown-section'), hidden: rows('subgraph-editor-hidden-section'), panel }; })()`);
+/** 在右面板上滚轮（真实的滚轮）：deltaY 像素（正的往下），99999 表示滚到底。返回 { scrollTop, max } */
+async function scrollPanel(page, deltaY) {
+  const sc = await rects(page, `(() => { const P = window.__shot; const sec = document.querySelector('[data-testid=subgraph-editor-hidden-section]'); let el = sec; while (el && !(el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; if (!el) return null; const r = P.rect(el); return { x: r.x + r.w / 2, y: Math.max(r.y, 100) + Math.min(200, r.h / 2), scrollTop: el.scrollTop, max: el.scrollHeight - el.clientHeight }; })()`);
+  if (!sc) throw new Error('右面板里找不到能滚动的列表');
+  const notches = deltaY >= 99999 ? 20 : Math.ceil(deltaY / 120);
+  for (let i = 0; i < notches; i++) { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(sc.x), y: Math.round(sc.y), deltaX: 0, deltaY: 120 }); await sleep(100); }
+  await sleep(400);
+  const after = await rects(page, `(() => { const sec = document.querySelector('[data-testid=subgraph-editor-hidden-section]'); let el = sec; while (el && !(el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement; return { scrollTop: el.scrollTop, max: el.scrollHeight - el.clientHeight }; })()`);
+  return after;
+}
+/** 右面板的矩形（从「开关属性面板」那个按钮往上找到高度 ≥ 500 的那层；P.rightPanelRect 会再走到同尺寸的外层容器，量出来是整窗） */
+/** 右面板的裁剪：面板本身（约 309 宽）加左边 150 px 的画布做上下文，从标签栏下缘到底 */
+const panelClip = (panel) => ({ x: Math.round(panel.x - 60), y: CANVAS_MIN.y, width: VP[0] - Math.round(panel.x - 60), height: VP[1] - CANVAS_MIN.y });
+/** 第 15–17 / 19–20 步：摆好上一步，选中子图、打开「编辑子图组件」，（先滚 scroll 像素），点 re 那一行的眼睛（真实点击），核对子图节点多了 name 那一栏、值对、共 want 样。
+ *  截子图节点 + 右面板：① 在点过的那行（现在在「节点上显示」栏）的眼睛上，② 在子图节点上多出来的那一栏 */
+async function promoteShot(page, id, step, re, want, name, value, { scroll = 0, scroll2 = 0 } = {}) {
+  const s = await openEditor(page, t2tStage(step));
+  if (scroll) await scrollPanel(page, scroll);
+  if (scroll2) await scrollPanel(page, scroll2);
+  const pre = await page.evaluate(`app.graph._nodes.find((n) => String(n.id) === '${SG_ID}').inputs.map((i) => i.name).join()`);
+  const src = re.split(/\s+/).join('\\s*');
+  const eye = await rects(page, `(() => { const P = window.__shot; const row = [...document.querySelectorAll('[data-testid=subgraph-editor-hidden-section] [data-testid=subgraph-widget-item]')].find((e) => new RegExp(${JSON.stringify(src)}).test(e.innerText)); if (!row) return null; const b = row.querySelector('[data-testid=subgraph-widget-toggle]'); const c = P.center(b); const el = document.elementFromPoint(c.x, c.y); return { ...c, r: P.rect(row), btn: P.rect(b), covered: el !== b && !b.contains(el) }; })()`);
+  if (!eye) throw new Error(`第 ${step} 步：隐藏栏里找不到「${re}」`);
+  if (eye.covered) throw new Error(`第 ${step} 步：「${re}」那行的眼睛被别的东西盖着`);
+  await page.click(eye.x, eye.y); await sleep(900);
+  const r = await rects(page, `({ sg: ${N(SG_ID)}, inputs: app.graph._nodes.find((n) => String(n.id) === '${SG_ID}').inputs.map((i) => i.name), value: String(P.widget(${SG_ID}, ${JSON.stringify(name)})), row: ${W(SG_ID, name)}, panel: P.t2tPanelRect() })`);
+  const rows = await editorRows(page);
+  const moved = rows.shown.find((q) => new RegExp(src).test(q.text));
+  console.log(`\n  点「${re}」：inputs ${pre} → ${r.inputs.join()}；值 ${JSON.stringify(r.value)}；那一行现在 ${moved ? `在「节点上显示」栏 y ${Math.round(moved.r.y)}` : '没找到'}`);
+  if (r.inputs.length !== want || r.inputs.at(-1) !== name || r.value !== String(value[0]) || !moved) throw new Error(`提升 ${name} 之后不对：` + JSON.stringify({ inputs: r.inputs, wv: r.wv, moved }));
+  await page.parkMouse(1500, 990); await page.call('nextFrame');
+  return shot(page, cropAround(union(r.sg, { x: r.panel.x, y: r.panel.y, w: r.panel.w, h: 600 }), { pad: 30, minW: 1200, minH: 600 }, VP), id, [
+    ...(moved.r.y >= 140 ? [{ kind: 'box', x: moved.r.x - 2, y: moved.r.y - 2, w: moved.r.w + 4, h: moved.r.h + 4, color: C.amber }] : [pin(eye.btn.x + eye.btn.w / 2, eye.btn.y + eye.btn.h / 2, '①', C.amber)]),
+    // 开关那栏没有 input / 下拉（是 button[role=switch]），rowPin 找不到控件就框整行
+    ...(r.row.ctrl ? rowPin(r.row, '②', C.green) : [{ kind: 'box', x: r.row.row.x - 2, y: r.row.row.y - 2, w: r.row.row.w + 4, h: r.row.row.h + 4, color: C.green }]),
+  ]);
+}
+/** 便签那几步的视图：子图左上角摆在 (300, 150)、scale 0.65，便签落点 (1300, 580) 投影到 (497, 380)，在右侧面板左边；返回落点的屏幕坐标 */
+const T2T_NOTE_SCALE = 0.65, T2T_NOTE_ANCHOR = [[997, 457], [300, 150]];
+async function noteView(page, wf, { panel = true } = {}) {
+  await stage(page, wf, 'L1_subgraph', { panel });
+  await page.call('place', T2T_NOTE_SCALE, ...T2T_NOTE_ANCHOR); await page.call('nextFrame');
+  await blurWidget(page);
+  return page.call('toScreen', ...NOTE_POS);
+}
+/** 第 24 步：双击便签正文（真实双击），核对 textarea（aria「编辑 text 内容」）出来并聚焦。返回 textarea、便签的矩形 */
+async function noteEditing(page) {
+  const n = await rects(page, `({ node: ${N(NOTE_ID)}, title: P.titleRect(${NOTE_ID}) })`);
+  await page.doubleClick(n.node.x + n.node.w / 2, n.node.y + n.node.h - 12); await sleep(700);
+  const s = await rects(page, `({ rect: P.domRect('[data-node-id="${NOTE_ID}"] textarea'), node: ${N(NOTE_ID)}, focused: document.activeElement === document.querySelector('[data-node-id="${NOTE_ID}"] textarea'), titleInput: !!document.querySelector('input[data-testid=node-title-input]') })`);
+  if (!s.rect?.w || !s.focused || s.titleInput) throw new Error('双击便签正文之后没进入编辑（或者弹出了改名框）：' + JSON.stringify(s));
+  return s;
+}
+/** 第 22 / 36 / 39 步：在空白处双击、输类名（真实输入），截搜索框：第一条框出。view：'l1'（第 22 步，子图右边的空白）/ 't2t'（新工作流）；blank 是新工作流里双击的点 */
+async function searchShot(page, id, wf, typeName, firstRe, { blank = null, view = 'l1', desc = null } = {}) {
+  let at;
+  if (view === 'l1') at = await noteView(page, wf);
+  else at = await t2tView(page, wf, blank);
+  const sb = await openSearch(page, at);
+  await page.insertText(typeName); await sleep(900);
+  const r = await rects(page, `(() => { const P = window.__shot; const d = [...document.querySelectorAll('[role=dialog]')].find((d) => /搜索|search/i.test(d.innerText) && d.getBoundingClientRect().height > 100); const rows = [...d.querySelectorAll('[data-testid=result-item]')].filter((e) => e.getBoundingClientRect().height > 0); return { d: P.rect(d), rows: rows.slice(0, 3).map((e) => ({ t: e.innerText.replace(/\\s+/g, ' '), r: P.rect(e) })) }; })()`);
+  console.log(`\n  搜「${typeName}」：${r.rows.map((q) => q.t.slice(0, 50)).join(' | ')}`);
+  if (!r.rows.length || !firstRe.test(r.rows[0].t) || (desc && !r.rows[0].t.includes(desc))) throw new Error(`搜「${typeName}」的第一条不对：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  await page.parkMouse(view === 'l1' ? 1500 : 120, 990); await page.call('nextFrame');
+  const png = await shot(page, searchClip(r.d), id, [{ kind: 'box', x: r.rows[0].r.x - 3, y: r.rows[0].r.y - 3, w: r.rows[0].r.w + 6, h: r.rows[0].r.h + 6, color: C.amber }]);
+  await page.key('Escape'); await sleep(400);
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  if (left.length) throw new Error('Escape 之后搜索框没关：' + JSON.stringify(left));
+  return png;
+}
+/** 新工作流 T2T 的视图：图坐标 (200, 100) 摆到 (150, 150)，scale 0.9（三个节点 250–1320 宽放得下）；blank 是要双击的空白点，核对它不在节点上 */
+const T2T_NEW_SCALE = 0.9, T2T_NEW_ANCHOR = [[200, 100], [150, 150]];
+async function t2tView(page, wf, blank = null) {
+  await stage(page, wf, 'T2T', { panel: true });
+  await page.call('place', T2T_NEW_SCALE, ...T2T_NEW_ANCHOR); await page.call('nextFrame');
+  await blurWidget(page);
+  if (blank) {
+    const on = await page.evaluate(`!!document.elementFromPoint(${blank[0]}, ${blank[1]})?.closest('[data-node-id], button')`);
+    if (on) throw new Error(`(${blank.join(', ')}) 不是空白画布`);
+    return { x: blank[0], y: blank[1] };
+  }
+  return page.call('toScreen', 150, 500);
+}
+/** 第 34 / 35 步（新工作流还是空的）：空白画布，双击点在左边（搜索框 352–1248 之外，回车前鼠标不动也不会落到哪一行上） */
+async function t2tBlankView(page) {
+  await stage(page, t2tWorkflow(32), 'T2T', { panel: true });
+  await page.call('place', T2T_NEW_SCALE, ...T2T_NEW_ANCHOR); await page.call('nextFrame');
+}
+/** 学习者点「+」之前顶栏的样子（第 32–33 步）：L1、L1_subgraph 两张（第 1–2 步真实打开 / 另存的）和页面自带的一张空白 Unsaved Workflow——
+ *  页面自带的这张在 fresh() 之后叫 Unsaved Workflow (2)（ensureBlankTab 把带节点的默认工作流换成了一张新的），所以先把全关掉再点一个「+」，它就叫 Unsaved Workflow */
+async function learnerTabs(page) {
+  await hideOverlays(page);
+  await page.evaluate(`(async () => { const ws = app.extensionManager.workflow; for (const w of [...ws.workflows]) if (!String(w.path || w.name || '').startsWith('subgraphs/')) await ws.closeWorkflow(w, { warnIfUnsaved: false }); return true; })()`);
+  await sleep(600);
+  await clickPlusT2T(page);
+  await openL1PanelT2T(page);
+  await saveAsTab(page, 'L1', 'L1_subgraph');
+  await openWorkflowPanel(page);
+  await closeSidebarPanel(page);
+  await hideOverlays(page);
+  // 当前标签页是 L1_subgraph；切到那张空白的，学习者点「+」之前停在哪张不要紧，新标签页总在当前标签页右边
+  const tabs = await page.call('tabs');
+  console.log(`\n  点「+」之前的标签页：${JSON.stringify(tabs)}`);
+  return tabs;
+}
+/** 点顶栏的「+」（真实点击），鼠标挪开等悬停提示消失；返回按钮矩形 */
+async function clickPlusT2T(page) {
+  const p = await rects(page, `P.center(${JSON.stringify(PLUS)})`);
+  if (!p) throw new Error('顶栏没找到「创建空白工作流」按钮');
+  await page.click(p.x, p.y); await sleep(900);
+  await page.parkMouse(800, 700); await sleep(400);
+  return p;
+}
+/** 点工具栏的「发布子图」（真实点击），等对话框「保存子工作流到节点库」。返回对话框、输入框（预填子图名且全选）、「确认」的矩形 */
+async function clickPublish(page, tb) {
+  const pub = tb.buttons.find((b) => b.aria === '发布子图');
+  if (!pub || pub.covered) throw new Error('工具栏上没有可点的「发布子图」：' + JSON.stringify(tb.buttons.map((b) => b.aria)));
+  await page.click(pub.r.x + pub.r.w / 2, pub.r.y + pub.r.h / 2); await sleep(1000);
+  const d = await rects(page, `(() => { const P = window.__shot; const d = [...document.querySelectorAll('[role=dialog]')].find((d) => /保存子工作流到节点库/.test(d.innerText) && d.getBoundingClientRect().width > 0); if (!d) return null; const i = d.querySelector('input'); const ok = [...d.querySelectorAll('button')].find((b) => b.innerText.trim() === '确认'); return { rect: P.rect(d), text: d.innerText.replace(/\\s+/g, ' '), input: P.rect(i), value: i?.value, selected: i ? i.selectionStart === 0 && i.selectionEnd === i.value.length : false, ok: P.rect(ok) }; })()`);
+  if (!d || d.value !== SUBGRAPH_NAME || !d.selected || !d.ok?.w) throw new Error('点「发布子图」之后对话框不对：' + JSON.stringify(d));
+  return d;
+}
+/** 第 41 / 42 步：把 分辨率选择器 的输出圆点拖到 Anima T2T 的控件行上（真实拖动，数字框变成输入圆点）。核对连线多一条、那一栏不再是数字框 */
+async function dragToWidgetT2T(page, id, step, outKey, nodeId, widgetName) {
+  await t2tView(page, t2tWorkflow(step));
+  const before = await page.evaluate(`JSON.stringify({ links: app.graph.links.size, value: window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)}) })`);
+  const a = await dragToWidget(page, outKey, nodeId, widgetName);
+  const r = await rects(page, `({ rs: ${N(T2T_RS)}, sg: ${N(nodeId)}, out: ${S(outKey)}, inn: ${S(a.key)} })`);
+  await page.parkMouse(1500, 950); await page.call('nextFrame');
+  console.log(`\n  「${widgetName}」变成输入口：${a.key}（数字框原来是 ${JSON.parse(before).value}）；连线 ${JSON.parse(before).links} → ${await page.evaluate('app.graph.links.size')}`);
+  return shot(page, cropAround(union(r.rs, r.sg), { pad: 60, minW: 900, minH: 600 }, VP), id, [dotPin(r.out, '①', await page.call('slotColor', outKey) || C.blue), dotPin(r.inn, '②', await page.call('slotColor', a.key) || C.blue, 'left')]);
+}
+/** 第 47 / 50 步：点 Anima T2T 上的开关（真实点击），from 是点之前的状态；核对值和 data-state */
+async function switchShot(page, id, step, from) {
+  await t2tView(page, t2tWorkflow(step));
+  const sw = `[data-node-id="${T2T_SG}"] [data-widget-name="value"] button[role=switch]`;
+  const b = await rects(page, `({ sw: P.domRect(${JSON.stringify(sw)}), value: window.__shot.widget(${T2T_SG}, 'value'), state: document.querySelector(${JSON.stringify(sw)})?.getAttribute('data-state'), node: ${N(T2T_SG)} })`);
+  if (b.value !== from || b.state !== (from ? 'checked' : 'unchecked')) throw new Error(`点之前开关是 ${b.value} / ${b.state}，不是 ${from}`);
+  await page.click(b.sw.x + b.sw.w / 2, b.sw.y + b.sw.h / 2); await sleep(600);
+  const a = await rects(page, `({ sw: P.domRect(${JSON.stringify(sw)}), value: window.__shot.widget(${T2T_SG}, 'value'), state: document.querySelector(${JSON.stringify(sw)})?.getAttribute('data-state'), node: ${N(T2T_SG)}, track: getComputedStyle(document.querySelector(${JSON.stringify(sw)})).backgroundColor })`);
+  if (a.value !== !from || a.state !== (from ? 'unchecked' : 'checked')) throw new Error('点开关之后状态不对：' + JSON.stringify(a));
+  const left = await settle(page, 1200, 900);
+  if (left.length) throw new Error('鼠标挪开后还有弹层：' + JSON.stringify(left));
+  console.log(`\n  开关 ${from} → ${a.value}（${a.state}，轨道 ${a.track}）`);
+  return shot(page, cropAround(a.node, { pad: 80, minW: 900, minH: 600 }, VP), id, [{ kind: 'box', x: a.sw.x - 3, y: a.sw.y - 3, w: a.sw.w + 6, h: a.sw.h + 6, color: from ? C.blue : C.green }, pinBeside(a.sw, '①', from ? C.blue : C.green, 'right')]);
+}
+// ---- 真出图（03-03）：产物 output/Anima/T2T_0000N_.png，每张拍完就删 ----
+const t2tProducts = [];
+/** 摆好某一步的 T2T，点 Run 栏「运行」，进度出来时截一张（顶栏按钮在转、「1 个活动任务」、Anima T2T 节点）；跑完把产物读进来当 resultId，在 figures-out/<resultId>/ 留 PNG 加 .api.json / .workflow.json；
+ *  ref 给了就逐字节比；expect 核 prompt 里的值：布尔值（value）、K采样器 的 steps / cfg、Turbo LoRA 在不在 */
+async function t2tRunShot(page, id, step, { resultId = id, minProgress = 0.4, ref = null, expect = null } = {}) {
+  await assertQueueEmpty();
+  await t2tView(page, t2tWorkflow(step));
+  await settle(page, 1200, 900);
+  await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); }); return true; })()`);
+  const run = await clickRun(page);
+  lastPage = page;
+  const t0 = Date.now();
+  let st = { p: 0, n: null };
+  while (Date.now() - t0 < 240000) { st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`)); if (st.p >= minProgress) break; await sleep(120); }
+  await assertOneActiveTask(page);
+  await hideOverlays(page, 1500);
+  await page.call('nextFrame');
+  const ui = await rects(page, `{ run: P.domRect('button[data-testid=queue-button]'), cancel: P.rect(document.querySelector('button[aria-label="取消当前任务"]')), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), counterText: document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' '), sg: ${N(T2T_SG)}, rs: ${N(T2T_RS)}, save: ${N(T2T_SAVE)}, progressBars: [...document.querySelectorAll('[data-node-id] [class*=progress], [data-node-id] [role=progressbar]')].filter((e) => e.getBoundingClientRect().width > 0).length }`);
+  console.log(`\n  运行中：进度 ${st.p.toFixed(2)}（节点 ${st.n}），Run 栏「${ui.counterText}」，画布上的进度条 ${ui.progressBars} 条，取消按钮 ${!!ui.cancel?.w}`);
+  if (!/^1 个活动任务/.test(ui.counterText || '') || ui.progressBars !== 0) throw new Error('运行中的样子不对（要「1 个活动任务」、画布上没有进度条）：' + JSON.stringify(ui));
+  const png = await shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: Math.min(VP[1], Math.ceil(Math.max(ui.sg.y + ui.sg.h, ui.save.y + ui.save.h) + 60)) }, id, [
+    { kind: 'box', x: ui.counter.x - 4, y: ui.counter.y - 4, w: ui.counter.w + 8, h: ui.counter.h + 8, color: C.amber },
+    ...(expect?.bool ? [{ kind: 'box', x: ui.sg.x - 3, y: ui.sg.y - 3, w: ui.sg.w + 6, h: ui.sg.h + 6, color: C.green }] : []),
+  ]);
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const files = outputFiles(entry);
+  const file = files[0];
+  console.log(`\n  出图：${files.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${((Date.now() - t0) / 1000).toFixed(0)} s）`);
+  if (!/^T2T_\d+_\.png$/.test(file.filename) || file.subfolder.replace(/\\/g, '/') !== 'Anima') throw new Error(`产物不在 output/Anima/T2T_0000N_.png：${file.subfolder}/${file.filename}`);
+  const local = join(OUTPUT_DIR, ...file.subfolder.replace(/\\/g, '/').split('/'), file.filename);
+  let compare = null;
+  if (ref) {
+    compare = samePixels(ref, local);
+    if (compare !== true) throw new Error(`${id} 的产物和参照 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${compare}）`);
+    console.log(`\n  与参照 ${ref.replace(ROOT + '/', '')} 逐字节相同`);
+  }
+  const out = readFileSync(local);
+  const texts = pngTexts(out);
+  await removeProduct(local);
+  t2tProducts.push(`${file.subfolder}/${file.filename}`);
+  if (expect) {
+    const api = JSON.parse(texts.prompt);
+    const ks = api[`${T2T_SG}:31`]?.inputs, lora = api[`${T2T_SG}:35`], bool = api[`${T2T_SG}:43`]?.inputs?.value;
+    const bad = [];
+    if (!ks) bad.push(`prompt 里没有 K采样器 ${T2T_SG}:31`);
+    if (expect.bool != null && bool !== expect.bool) bad.push(`布尔值 是 ${JSON.stringify(bool)}，不是 ${expect.bool}`);
+    // steps / cfg 走 切换（内层 41 / 42）：按 布尔值（内层 43）选 on_true / on_false，再顺着线取 整数 / 浮点数 的值（整数 37 = 30、38 = 8，浮点数 39 = 4、40 = 1）
+    const pick = (sw) => { const node = api[`${T2T_SG}:${sw}`]; const on = bool ? node?.inputs?.on_true : node?.inputs?.on_false; return on ? api[String(on[0])]?.inputs?.value : undefined; };
+    const steps = pick(41), cfg = pick(42);
+    if (expect.steps != null && Number(steps) !== expect.steps) bad.push(`steps 解出来是 ${JSON.stringify(steps)}，不是 ${expect.steps}`);
+    if (expect.cfg != null && Number(cfg) !== expect.cfg) bad.push(`cfg 解出来是 ${JSON.stringify(cfg)}，不是 ${expect.cfg}`);
+    if (expect.lora === true && !lora) bad.push('Turbo LoRA加载器 不在 prompt 里');
+    if (expect.lora === false && lora) bad.push('Turbo LoRA加载器 不该在 prompt 里');
+    if (bad.length) throw new Error(`${id} 的 prompt 不对：${bad.join('；')}`);
+    console.log(`\n  prompt 核过：K采样器 ${T2T_SG}:31 的 steps ← ${JSON.stringify(ks?.steps)} = ${steps}、cfg ← ${JSON.stringify(ks?.cfg)} = ${cfg}，布尔值 ${bool}，Turbo LoRA ${lora ? '在' : '不在'}`);
+  }
+  if (resultId) {
+    mkdirSync(join(ROOT, 'figures-out', resultId), { recursive: true });
+    writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}_00001_.png`), out);
+    if (texts.prompt) writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}.api.json`), texts.prompt);
+    if (texts.workflow) writeFileSync(join(ROOT, 'figures-out', resultId, `${resultId}.workflow.json`), texts.workflow);
+    console.log(`\n  产物已存 figures-out/${resultId}/（PNG ${pngSize(out).width}×${pngSize(out).height}，嵌 ${Object.keys(texts).join(' / ')}）`);
+  }
+  return { png, extra: resultId && resultId !== id ? { [resultId]: out } : {}, compare, file: `${file.subfolder}/${file.filename}` };
+}
+
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
@@ -6493,7 +7431,7 @@ const serverAfter = await snapshotServer();
 const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
 if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
 else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
-if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts])].join(', ')}`);
+if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts])].join(', ')}`);
 const queueNow = await (await fetch(`${COMFY}/queue`)).json();
 if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

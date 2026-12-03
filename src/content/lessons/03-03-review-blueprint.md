@@ -23,111 +23,163 @@ acceptance:
   - 对着实验记录本说得出自己当前的默认组合
 figures:
   - id: t2t-open-l1
-    caption: "整幅画布：从侧栏「工作流」打开的 L1，19 个节点，标签页叫 L1；最左边的 分辨率选择器 被「工作流」面板压着一半"
+    src: ../../assets/figures/t2t-open-l1.webp
+    caption: "整幅画布：从侧栏「工作流」打开的 L1，19 个节点，标签页叫 L1；最左边的 分辨率选择器 被「工作流」面板压着，UNet加载器、加载CLIP、加载VAE 那一列只露出右半截"
   - id: t2t-tab-l1subgraph
+    src: ../../assets/figures/t2t-tab-l1subgraph.webp
     caption: "顶栏和侧栏「工作流」面板：多出一个叫 L1_subgraph 的标签页（框出），L1 的标签页还在；面板列表里 L1（蓝框）和 L1_subgraph（绿框）都在"
   - id: t2t-sidebar-closed
+    src: ../../assets/figures/t2t-sidebar-closed.webp
     caption: "整幅画布：左侧「工作流」面板已收起，画布从窗口左缘开始，UNet加载器、加载CLIP、加载VAE 那一列整个露出来"
   - id: t2t-fit-view
-    caption: "整幅画布：点「适应视图」之后，19 个节点缩到画布的上下范围里（右下角缩放 42%）；保存图像（框出）还在右侧面板后面，只露出一半"
+    src: ../../assets/figures/t2t-fit-view.webp
+    caption: "整幅画布：点「适应视图」之后，19 个节点缩到画布的上下范围里（右下角缩放 42%）；保存图像（框出）还在右侧面板后面，只露出左边一条"
   - id: t2t-canvas-shifted
+    src: ../../assets/figures/t2t-canvas-shifted.webp
     caption: "整幅画布：画布往左拖过之后，保存图像（框出）整个露在右侧面板左边；19 个节点都在可见区里"
   - id: t2t-select-all
+    src: ../../assets/figures/t2t-select-all.webp
     caption: "按 Ctrl+A 之后：19 个节点都带白边，外面围着一个虚线框；右侧面板标题「选中了 19 个节点」；虚线框上方浮出选区工具栏（框出），从左到右 删除 / 颜色 / 排列 / 框选节点 / 将选区转换为子图 / 忽略 / 执行到选定输出 / 更多"
   - id: t2t-shift-resolution
+    src: ../../assets/figures/t2t-shift-resolution.webp
     caption: "按住 Shift 点 分辨率选择器 的标题栏之后：它的白边没了，虚线框缩到其余节点外面；右侧面板「选中了 18 个节点」"
   - id: t2t-shift-save
+    src: ../../assets/figures/t2t-shift-save.webp
     caption: "再按住 Shift 点 保存图像 的标题栏之后：保存图像 也没有白边，虚线框里是 17 个节点；右侧面板「选中了 17 个节点」"
   - id: t2t-converted
+    src: ../../assets/figures/t2t-converted.webp
     caption: "点「将选区转换为子图」之后：17 个节点收成一个方块，标题 New Subgraph（框出）；左边 width、height 两个输入圆点接着 分辨率选择器 的两条线，右边 图像 输出圆点接着 保存图像；方块上有 text、text_1 两个文本框和 seed 一栏"
   - id: t2t-canvas-converted
+    src: ../../assets/figures/t2t-canvas-converted.webp
     caption: "整幅画布：滚轮放大后，画布上只剩 分辨率选择器、New Subgraph 方块 和 保存图像 三个节点"
   - id: t2t-rename-input
+    src: ../../assets/figures/t2t-rename-input.webp
     caption: "双击标题之后：标题变成一个行内输入框（框出），里面的 New Subgraph 已全选"
   - id: t2t-renamed
+    src: ../../assets/figures/t2t-renamed.webp
     caption: "子图节点近景：标题已是 Anima T2T"
   - id: t2t-subgraph-toolbox
+    src: ../../assets/figures/t2t-subgraph-toolbox.webp
     caption: "点一下标题栏选中子图之后：节点带白边，上方浮出工具栏（框出），从左到右 删除 / 节点信息 / 颜色 / 解开所选子图 / 编辑子图组件 / 发布子图 / 忽略 / 更多"
   - id: t2t-promote-panel
+    src: ../../assets/figures/t2t-promote-panel.webp
     caption: "点「编辑子图组件」之后：右侧面板两栏。上面「节点上显示」：空Latent图像 width / height、Positive text、Negative text_1、K采样器 seed、K采样器 $$canvas-image-preview；下面「隐藏/嵌套参数」：UNet加载器 unet_name / weight_dtype、加载CLIP clip_name / type / device、加载VAE vae_name……每行右边一个闭着的眼睛图标（框出第一行的）"
   - id: t2t-promote-unet
+    src: ../../assets/figures/t2t-promote-unet.webp
     caption: "点了 unet_name 那行的眼睛之后：这一行跳到上面那栏 seed 的下面；画布上子图节点的 seed 下面多出一栏 unet_name 的下拉"
   - id: t2t-promote-clip
+    src: ../../assets/figures/t2t-promote-clip.webp
     caption: "再点 clip_name 那行的眼睛：「加载CLIP clip_name」也跳到上面那栏；子图节点上多出 clip_name"
   - id: t2t-promote-vae
+    src: ../../assets/figures/t2t-promote-vae.webp
     caption: "再点 vae_name 那行的眼睛：子图节点上 seed 下面三栏下拉 unet_name / clip_name / vae_name"
   - id: t2t-panel-scrolled
+    src: ../../assets/figures/t2t-panel-scrolled.webp
     caption: "右侧面板往下滚之后：「隐藏/嵌套参数」露出下面的行：空Latent图像 batch_size、K采样器 sampler_name / scheduler / denoise、LoRA加载器（仅模型） lora_name / strength_model、整数 value ×2、浮点数 value ×2、布尔值 value"
   - id: t2t-promote-lora
+    src: ../../assets/figures/t2t-promote-lora.webp
     caption: "点了 lora_name 那行的眼睛：子图节点上 vae_name 下面多出 lora_name"
   - id: t2t-promote-value
+    src: ../../assets/figures/t2t-promote-value.webp
     caption: "再滚一下、点了 布尔值 value 那行的眼睛：子图节点上多出一个开关；10 样都在了：width、height、text、text_1、seed、unet_name、clip_name、vae_name、lora_name、value"
   - id: t2t-canvas-promoted
+    src: ../../assets/figures/t2t-canvas-promoted.webp
     caption: "整幅画布：在空白处点过之后，白边和工具栏都没了；Anima T2T 方块上 10 样控件，左边 分辨率选择器、右边 保存图像"
   - id: t2t-search-note
+    src: ../../assets/figures/t2t-search-note.webp
     caption: "加节点搜索框：输入 MarkdownNote 之后第一条叫 Markdown Note（框出），下面写着 Node that add notes to your project. Reformats text as markdown."
   - id: t2t-note-added
+    src: ../../assets/figures/t2t-note-added.webp
     caption: "刚放下的 Markdown Note：棕色的小方块（框出），标题 Markdown Note，里面空着"
   - id: t2t-note-editing
+    src: ../../assets/figures/t2t-note-editing.webp
     caption: "双击正文之后：便签变成一个空白的编辑框，光标在里面（框出）"
   - id: t2t-note-pasted
+    src: ../../assets/figures/t2t-note-pasted.webp
     caption: "粘完之后：编辑框里排满带 # 和竖线的原文，便签自己长高了；右侧面板 text 一栏里已经排好了标题和表格"
   - id: t2t-note-rendered
+    src: ../../assets/figures/t2t-note-rendered.webp
     caption: "在空白处点过之后：便签里排好了标题、一张 Full 成品 / Turbo 试稿 两栏的表、「我现在的默认组合」、四条纪律、文件放哪；便签还很窄，表格的字折着"
   - id: t2t-note-widened
+    src: ../../assets/figures/t2t-note-widened.webp
     caption: "拖右下角加宽之后：便签变宽，表格三列不再折行（右下角的斜向箭头框出）"
   - id: t2t-canvas-note
+    src: ../../assets/figures/t2t-canvas-note.webp
     caption: "整幅画布：便签在 Anima T2T 右边，分辨率选择器、Anima T2T、便签、保存图像 都在；这就是 L1_subgraph 存下时的样子"
   - id: t2t-note-baseline
+    src: ../../assets/figures/t2t-note-baseline.webp
     caption: "便签近景：「我现在的默认组合」下面那一行已改成实验记录本最后一行今日基线的值（框出）"
   - id: t2t-subgraph-selected
+    src: ../../assets/figures/t2t-subgraph-selected.webp
     caption: "点一下标题栏选中 Anima T2T 之后：节点带白边，上方浮出工具栏（框出），里面有「发布子图」"
   - id: t2t-publish-dialog
+    src: ../../assets/figures/t2t-publish-dialog.webp
     caption: "对话框近景：「保存子工作流到节点库」，「子图名称」一栏预填着 Anima T2T（框出），右下「确认」"
   - id: t2t-publish-toast
+    src: ../../assets/figures/t2t-publish-toast.webp
     caption: "点「确认」之后：右上角绿色对勾的提示「已保存到节点库」（框出），下面一行写着在节点库的“子工作流蓝图”下能找到"
   - id: review-library
     src: ../../assets/figures/review-library.webp
     caption: "侧栏「节点」面板：子图蓝图 › 我的蓝图 › User 下的 Anima T2T（作者自己 Desktop 上的样子，位置一样）"
   - id: t2t-new-tab
+    src: ../../assets/figures/t2t-new-tab.webp
     caption: "顶栏近景：点「+」之后多出一张叫 Unsaved Workflow (2) 的空白标签页（框出），画布是空的"
   - id: t2t-tab-t2t
+    src: ../../assets/figures/t2t-tab-t2t.webp
     caption: "顶栏近景：这张标签页已改名 T2T（框出）"
   - id: t2t-search-blueprint
+    src: ../../assets/figures/t2t-search-blueprint.webp
     caption: "加节点搜索框：输入 Anima T2T 之后只有一条（框出），写着 Anima T2T，下面 Subgraph Blueprints / User，右边一个 Blueprint 角标；鼠标悬停时右边弹出节点预览，列着 width、height、text、text_1、seed、unet_name、clip_name、vae_name、lora_name、value"
   - id: t2t-instance-placed
+    src: ../../assets/figures/t2t-instance-placed.webp
     caption: "放下的蓝图副本近景：标题 Anima T2T，width、height 两栏数字 1024，text、text_1 是发布时的两句，seed 42 固定值，unet_name / clip_name / vae_name / lora_name 四个下拉，value 开关关着，底部「进入子图」"
   - id: t2t-search-resolution
+    src: ../../assets/figures/t2t-search-resolution.webp
     caption: "加节点搜索框：输入 ResolutionSelector，第一条 分辨率选择器"
   - id: t2t-resolution-placed
+    src: ../../assets/figures/t2t-resolution-placed.webp
     caption: "分辨率选择器 落在 Anima T2T 左边：宽高比 1:1 (Square)、百万像素 1.00、尺寸 1024 × 1024，右边「宽度」「高度」两个圆点"
   - id: t2t-resolution-multiple
+    src: ../../assets/figures/t2t-resolution-multiple.webp
     caption: "分辨率选择器 近景：点了「显示高级输入」之后多出一栏「倍数」（编号 1），已改成 16；尺寸那行还是 1024 × 1024"
   - id: t2t-search-save
+    src: ../../assets/figures/t2t-search-save.webp
     caption: "加节点搜索框：输入 SaveImage，第一条 保存图像"
   - id: t2t-save-placed
+    src: ../../assets/figures/t2t-save-placed.webp
     caption: "保存图像 落在 Anima T2T 右边：左边「图片」输入圆点空着，文件名前缀 一栏还是默认值"
   - id: t2t-link-width
+    src: ../../assets/figures/t2t-link-width.webp
     caption: "分辨率选择器 右侧的「宽度」圆点（编号 1）连到 Anima T2T 的 width 那一栏（编号 2）：接上后 width 那栏的数字框变成了输入圆点"
   - id: t2t-link-height
+    src: ../../assets/figures/t2t-link-height.webp
     caption: "「高度」也连上：width、height 两个输入圆点各一条线从 分辨率选择器 过来"
   - id: t2t-link-image
+    src: ../../assets/figures/t2t-link-image.webp
     caption: "Anima T2T 右侧的「图像」圆点（编号 1）连到 保存图像 的「图片」圆点（编号 2）"
   - id: t2t-filename-prefix
+    src: ../../assets/figures/t2t-filename-prefix.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/T2T"
   - id: t2t-canvas-new
+    src: ../../assets/figures/t2t-canvas-new.webp
     caption: "整幅画布：T2T 搭完的样子，三个节点、三条线：分辨率选择器 → Anima T2T → 保存图像"
   - id: t2t-running
-    caption: "运行中：顶栏「运行」按钮在转，「1 个活动任务」（框出）；画布上没有进度条，K采样器 在子图里面"
+    src: ../../assets/figures/t2t-running.webp
+    caption: "运行中：「运行」旁边多出一个红色的 ×（取消），「1 个活动任务」（框出）；Anima T2T 方块带上蓝框，顶上有一条细细的进度条——K采样器 在子图里面，画布上只有这一条"
   - id: t2t-result
+    src: ../../assets/figures/t2t-result.webp
     caption: "照课文做出来的成品，实际出的图：种子 42、模板 A、1024 × 1024、30 步、cfg 4、euler / simple。和 01-01 那张、01-02 的 Full 那张是同一张图"
   - id: t2t-switch-on
+    src: ../../assets/figures/t2t-switch-on.webp
     caption: "Anima T2T 近景：value 开关已打开（编号 1），滑块挪到右边，轨道变蓝"
   - id: t2t-running-turbo
-    caption: "运行中：顶栏「运行」按钮在转，Anima T2T 上的开关开着（框出）"
+    src: ../../assets/figures/t2t-running-turbo.webp
+    caption: "运行中：「运行」旁边多出红色的 ×，「1 个活动任务」，Anima T2T 上的开关开着（框出）；方块顶上的进度条和刚才一样"
   - id: t2t-turbo
+    src: ../../assets/figures/t2t-turbo.webp
     caption: "照课文做出来的 Turbo 试稿，实际出的图：种子 42、模板 A、1024 × 1024、Turbo LoRA 1.0、8 步、cfg 1。和 01-02 页尾「开关」组左边那张是同一张图"
   - id: t2t-switch-off
+    src: ../../assets/figures/t2t-switch-off.webp
     caption: "Anima T2T 近景：开关已关回去（编号 1）"
   - id: review-subgraph
     src: ../../assets/figures/review-subgraph.webp
@@ -189,7 +241,7 @@ L1 是这六天的底图。先另存一份来收拾，L1 留着不动。
 
 ![t2t-fit-view](figure:t2t-fit-view)
 
-「适应视图」只管画布，不管右边的面板。保存图像 还在面板后面，只露出一半。
+「适应视图」只管画布，不管右边的面板。保存图像 还在面板后面，只露出左边一条。
 
 #### 第 5 步 在空白处按住左键往左拖一下画布
 
@@ -363,7 +415,7 @@ L1 是这六天的底图。先另存一份来收拾，L1 留着不动。
 
 在画布空白处点一下。
 
-你会看到：右侧面板和工具栏都收起，白边没了。Anima T2T 方块上从上到下是 width、height 两个输入圆点，text、text_1、seed，四个模型名的下拉，一个开关。
+你会看到：右侧面板里的两栏收起，换成工作流总览；工具栏和白边也没了。Anima T2T 方块上从上到下是 width、height 两个输入圆点，text、text_1、seed，四个模型名的下拉，一个开关。
 
 不对的话：还想再露几个，面板找不到了。再点一下 Anima T2T 的标题栏，工具栏就回来。
 
@@ -644,13 +696,13 @@ L1_subgraph 里的子图只在这张工作流里。发布到节点库，以后�
 
 点顶栏的「运行」。
 
-你会看到：「运行」按钮在转，「0 个活动任务」变成「1 个活动任务」。画布上没有进度条，K采样器 在子图里面。
+你会看到：「运行」旁边多出一个红色的 ×（取消），「0 个活动任务」变成「1 个活动任务」。Anima T2T 方块带上蓝框，顶上有一条细细的进度条。K采样器 在子图里面，画布上只有这一条。
 
 ![t2t-running](figure:t2t-running)
 
-#### 第 46 步 等顶栏的按钮停转
+#### 第 46 步 等红 × 消失
 
-等顶栏的「运行」按钮停转，这次要走 30 步。
+等「运行」旁边的红 × 消失、进度条走完，这次要走 30 步。
 
 你会看到：保存图像 里出一张图，樱花树下的黑长直少女，和 01-01 那张一模一样。
 
@@ -678,13 +730,13 @@ Turbo 开关露在子图节点上，不用进去就能切。拨一下，出一�
 
 点顶栏的「运行」。
 
-你会看到：「运行」按钮在转，「1 个活动任务」。这次只走 8 步，比刚才快得多。
+你会看到：红色的 × 又出现，「1 个活动任务」。这次只走 8 步，比刚才快得多。
 
 ![t2t-running-turbo](figure:t2t-running-turbo)
 
-#### 第 49 步 等顶栏的按钮停转
+#### 第 49 步 等红 × 消失
 
-等顶栏的「运行」按钮停转。
+等「运行」旁边的红 × 消失。
 
 你会看到：保存图像 里出第二张，还是那个少女，画面糙一点。这次只走了 8 步，和 01-02 页尾那张对照的左边一张是同一张图。
 
@@ -800,5 +852,5 @@ Turbo 开关露在子图节点上，不用进去就能切。拨一下，出一�
 | 出的图和 01-01 那张不一样 | 开关开着、种子不是 42、text 在子图节点上被改过。逐个核 | 第 46 步 |
 | 出的是 Turbo 试稿，不是成品 | 开关开着。回练习最后一步关上再运行 | 第 50 步 |
 | 从 T2T 起的新工作流，出的都是试稿 | 上次用完开关没关。回 T2T 关上开关，`Ctrl+S` | 第 50 步 |
-| 画布上看不到进度条 | K采样器 在子图里面。看顶栏「运行」按钮转不转、「活动任务」的数字 | 第 45 步 |
+| 画布上看不到 K采样器 的进度条 | 它在子图里面，画布上只有 Anima T2T 方块顶上那一条细的。看「运行」旁边的红 × 和「活动任务」的数字 | 第 45 步 |
 | 找不到「添加子图到库」 | 这版叫「发布子图」，在选中子图后的工具栏里 | 第 30 步 |
