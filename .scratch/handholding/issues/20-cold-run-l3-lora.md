@@ -17,7 +17,7 @@
 
 **Blocked by:** 19
 
-**Status:** needs-triage（2026-12-03 起草；18 的三个问题作者同日定了、都按草稿——七张都跑、角色 LoRA 由 `prepare20.sh` 用 `download_models.py` 拉；等 18 / 19 结票后转 ready-for-agent）
+**Status:** ready-for-agent（2026-12-03 起草；18 的三个问题作者同日定了、都按草稿——七张都跑、角色 LoRA 由 `prepare20.sh` 用 `download_models.py` 拉；18 已于同日结票，19 已于同日实现完毕、待本票冷跑。**19 改了步号**：课文多了一步「第 86 步 把 Positive 换回带两个触发词的那句」，原第 86–93 步顺延成第 87–94 步，票面里的「第 91 步」是现在的第 92 步；起点仍是 `L3-built-r2.json`，对照用 `figures-out/coldrun/l3lxx/baseline/L3_lora-19.json`（sha256 `70747d82…`），见 19 Comments）
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
