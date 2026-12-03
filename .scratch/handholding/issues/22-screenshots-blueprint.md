@@ -1,0 +1,38 @@
+# 22: 截图——03-03 的步骤图
+
+**What to build:** 按 21 登记的待补图清单，给 `03-03` 拍全部步骤图：扩 `scripts/figures/screenshots.mjs`（辅助函数从票 03 / 07 / 10 / 13 / 16 / 19 的实现里取；各步的工作流状态另写 `scripts/figures/t2t-stage.mjs`，照 `l3-stage.mjs` 的办法内嵌 11 存下的那份 L1），用 CDP 原生输入触发侧栏「工作流」点 L1、标签页右键「另存为」、收起面板、「适应视图」、`Ctrl+A`、按住 `Shift` 点标题栏、点选区工具栏的「将选区转换为子图」/「编辑子图组件」/「发布子图」、双击标题改名、在右面板点 eye-off 图标和滚动、搜索框加 Markdown Note 并放下、双击便签正文粘全文、拖便签的角、顶栏「+」和 `Ctrl+S` 命名、搜索框加蓝图 / 分辨率选择器 / 保存图像、拖三条线、填前缀这些动作，近景裁剪加编号标注；两张结果图走前端真出图当参照登记；跑 `prepare-site.mjs` 转 WebP 并把 `src` 写回 frontmatter，直到 `npm run check:site` 的待补图清单里没有 `03-03`。
+
+先读：票 19、16、10 的 Comments（怎么拍的、坑；19 的 `installL3Lora` / `removeL3Lora`、`addViaSearch` / `addValueNodeShot` / `dragListLinkL3L` / `dragLinkShotL3L` / `replaceLinkShot` / `pasteShot` / `selectThree` + `pressCtrlB` / `typeWidget` / `l3lCanvas` / `l3lRunShot`；10 的 Ctrl 点选 `modifiers`、右键 `buttons` 位；16 的 `installL1L3` / `removeL3`）、`screenshots.mjs` 文件头与 `l1-*` 的写法、`prepare-site.mjs` 的 MAP、comfyui 技能 §8 与 §6 第 36 条（这一课核出的界面事实和坑：选区工具栏的三种样子、「编辑子图组件」面板、Markdown Note、发布、节点库、新加节点跟着鼠标）、`figures-out/coldrun/l3bxx/cdp23.mjs`（带修饰键的拖动 / Shift 点选的旁路 CDP，`screenshots.mjs` 的 `Page` 要加 `shift` 位）、`figures-out/coldrun/l3lxx/scripts/prepare20.sh`（往服务端放文件、存基线的办法）、票 21 的 caption、「留给 22 核的界面事实」、`figures-out/coldrun/l3bxx/baseline/L1_subgraph-p21.json`（起草时照草稿走一遍存下的，22 拍完的和它比）。
+
+前提：**起点是学习者 01-02 存下的 L1**：`figures-out/coldrun/l111/baseline/L1-built-r5.json`（sha256 `c85cf158…`；19 个节点、布尔值 关、前缀 `Anima/L1`），由脚本放进服务端 `workflows/L1.json`（照 16 的 `installL1L3`），拍完删；不重走 01-02 的 54 步。**这台机器的 `subgraphs\` 里有作者自己的 `Anima T2T.json`**（11-28 的，20815 字节，sha256 `68c229a0…`；`review-library` 那张就是它）：学习者发布之前库里没有同名蓝图，所以开拍前把它挪到 `figures-out/coldrun/l3bxx/baseline/`，拍发布那几张时库里是干净的，拍完放回并核 sha256——不挪的话「发布子图」会弹「覆盖现有子工作流？」，和学习者看到的不一样（要拍「覆盖」那一张就另说，21 没让它拍）。Nodes 2.0 开着，只截不点（§6 第 12 条）。21 留给 22 核的界面事实在这里定，以界面为准改课文并记在本票 Comments「与票面 / 21 不同的地方」。
+
+决定：
+
+- 渲染模式按 Nodes 2.0（Q22）；视口与缩放口径沿用前几课的步骤图（近景 1800 × 1200 起、DPR 2；整幅画布用 `wholeCanvasClip`）。L1 另存、收成子图、发布、新工作流四段各一张整幅（`t2t-canvas-converted` / `t2t-canvas-promoted` / `t2t-canvas-note` / `t2t-canvas-new`）；便签摆在子图左边、不压线，`t2t-stage.mjs` 文件头记下各节点的位置，课文里的方位词照它改。
+- 走真实路径的几张（学习者第一次做的操作）：侧栏「工作流」点 L1、右键「另存为」输 `L1_subgraph` 两张（复用 10 / 16 的拍法；拍完 `L1_subgraph.json` 删）；收起「工作流」面板（点面板右上角的 ×，`sidebar-close-button`）、「适应视图」（右下角，aria「适应视图 (.))」）各一张；`Ctrl+A`（`Input.dispatchKeyEvent` 带 Ctrl，核右侧面板「选中了 19 个节点」和 19 个白边）、按住 `Shift` 点 分辨率选择器 的标题（`modifiers: 8`，核「选中了 18 个节点」）、再点 保存图像（「选中了 17 个节点」）——`screenshots.mjs` 的 `Page.click` 要加 `shift` 位（§6 第 36 条：Ctrl 点不取消选中）；点选区工具栏的「将选区转换为子图」（`[data-testid=selection-toolbox] [data-testid=convert-to-subgraph-button]`，核 `app.graph._nodes` 剩 3 个、新节点 `subgraph.name === "New Subgraph"`、三条线自动改接）；双击标题改名 `Anima T2T`（核 `title` 和 `subgraph.name`）；点标题选中 → 工具栏「编辑子图组件」（核右面板出现 `subgraph-editor-shown-section` / `-hidden-section`）→ 右面板上滚轮 → 点五个 eye-off（`subgraph-widget-toggle`，核子图节点 `inputs` 多出 unet_name / clip_name / vae_name / lora_name / value）→ 点空白处（核面板收起）；搜索框加 Markdown Note（双击空白、输 `MarkdownNote`、回车，核 `type === "MarkdownNote"`）、挪到位置点一下放下（核 pos 不再跟鼠标变）、双击正文（核 textarea `aria-label="编辑 text 内容"` 显示）、`Input.insertText` 粘 21 定稿的便签全文（读回核对）、点空白处（核 `.comfy-markdown-content` 里有 `<table>` 和 `<h1>`）、拖便签最右下角的角加宽（要抓到角上，§6 第 36 条；核 `size[0]` 变大、pos 没变）；点标题 → 工具栏「发布子图」（aria「发布子图」）→ 对话框「保存子工作流到节点库」（名字预填 `Anima T2T`，照截）→ 点「确认」（核 `subgraphs/Anima T2T.json` 出现、toast「已保存到节点库」）；`Ctrl+S`（核 `L1_subgraph.json` 在服务端、`document.title` 没有 `*`）；顶栏「+」（aria「创建空白工作流」）→ `Ctrl+S` 输名 `T2T` 确认（核 `workflows/T2T.json`）；搜索框输 `Anima T2T` 回车（核加的节点 `subgraph` 存在、定义 id 和发布的不一样、控件值是发布时的）、放下、搜 `ResolutionSelector` / `SaveImage` 各放下；三条线真拖（圆点到圆点，`dragLinkShot`；核 `graph.links` 数 3）；前缀 `Ctrl+A` 输 `Anima/T2T` 回车（`typeWidget`，读回）。
+- 不走真实路径的（摆位）：选区工具栏三种样子的近景（多选 17 个 / 只选中子图 / 只选中便签；静态摆选中状态后截工具栏）、「编辑子图组件」面板两栏滚前 / 滚后的近景（静态摆提升状态后截右面板）、收成子图后 New Subgraph 节点的近景、点完五下之后子图节点的近景（四个下拉 + 开关，名字是英文）、Markdown Note 刚加 / 编辑框开着 / 渲染后的近景、搜索框里「Anima T2T Blueprint Subgraph Blueprints / User」那一条、蓝图节点上的值、运行中（画布上看不到进度条——进度事件在子图里面，画布上只有顶栏「运行」按钮在转；拍 `waitProgress` 时核一下节点上有没有进度条，照实改 caption）两张。
+- 真出图当参照（从 21 定稿、22 拍完那张 `T2T` 图点 Run 栏「运行」提交，出图前 `POST /free` 清缓存）：成品 `t2t-result`（开关 关，1024²）、Turbo 试稿 `t2t-turbo`（蓝图上的开关打开，`value` 控件真点一下，8 / 1，1024²）。比对：`t2t-result` 和 `output/Anima/L0_00001_.png`（01-01 那张，`figures.py` 的 `l0-prompt-tags`）解通道字节逐字节相同（起草时核过两遍）；`t2t-turbo` 和 01-02 的 `l1-turbo-result`（有 src）或 `l1-turbo-vs-full` 左格缩到 512 比平均差（办法同 16 的 `compare-grids.mjs`）。产物前缀 `Anima/T2T`，落在 `output/Anima/T2T_00001_.png` / `T2T_00002_.png`；每张真出图单张存 `figures-out/t2t-<id>/`（PNG 加前端导出的 JSON），`prepare-site.mjs` 的 MAP 里登记，`src` 写回 03-03 frontmatter。
+- 现有 2 张：`review-subgraph`、`review-library` 进正文（21 说了去哪），caption 按 21 改（加注是作者自己那张、控件名不同）；不重拍（`review-library` 的树和这版一样，起草时核过：子图蓝图 › 我的蓝图 › User）。
+- 每张图一条命令并带 timeout（`timeout 120 node scripts/figures/screenshots.mjs --only <id>`）；每张开头照 `fresh()` 重新打开页面；弹层「打开、截、Escape」收尾，用 `P.overlays()` 确认为空；截前把鼠标挪到画布中间；导航前 `closeWorkflowTabs()`（另存过、改过的标签页算已修改，beforeunload 会挡导航；蓝图编辑页 `Ctrl+S` 后再关也会问）。搜索框加的节点跟着鼠标走：回车后读 `pos` 把鼠标挪过差值再点一下放下，再做下一个动作（§6 第 30 / 36 条）；双击便签正文要在便签没被别的东西盖着的地方；右面板上的滚轮落在 x≈1440、y 在面板中段；发布对话框的名字框预填着 `Anima T2T`，别多打字。
+- 拍发布那几张之前：`subgraphs/Anima T2T.json`（作者的）挪到 `baseline/Anima-T2T-p22.json`，拍完放回并核 sha256 `68c229a0…`；自己发布出来的 `Anima T2T.json` 拍完删（核过结构再删：`definitions.subgraphs[0].name === "Anima T2T"`、10 个输入、17 个节点）。节点库面板那几张（我的蓝图 › User › Anima T2T）要在放回作者那张之前或之后拍，caption 说清库里是哪一张。
+- 全部拍完比对服务端 `comfy.settings.json`、`workflows/`、`subgraphs/`、`input/`、`output/` 与开跑前一致（`L1.json`、`L1_subgraph.json`、`T2T.json` 已删，`subgraphs/` 只剩作者的 `Anima T2T.json` 且 sha256 没变，`output/Anima` 没有 `T2T_*`），队列为空，产物已删（记下删了几张），自己起的无头 Chrome 已关、临时目录已删。
+- 输出仍到 `figures-out/screens/<图 id>.png` 与 `manifest.json`；在 `prepare-site.mjs` 的 MAP 里逐个登记（`dir: 'screens'`，`edge` 照前几课的步骤图）。界面截图不进 Releases 的原图 zip，确认 `embed_all.py` 跳过 `screens/`。
+- 拍完对照 21 的 caption 核一遍界面文字（选区工具栏的提示、「编辑子图组件」两栏的行名、Markdown Note、对话框、toast、节点库、蓝图节点上的英文控件名），有出入以界面为准改课文（控件名照界面原文是文风的约定），并把出入记在本票 Comments。这一课页尾对照图是空的：核一下构建出来的页面「对照图」区块是不渲染还是空壳，空壳就改模板或课文（记在 Comments，★请作者看）。
+- 收尾前把 21 定稿、22 拍完的两份前端 JSON 存到 `figures-out/coldrun/l3bxx/baseline/`（不入库，记 sha256），给 23 当对照：`L1_subgraph-22.json`（发布之后 `Ctrl+S` 那版，`app.graph.serialize()`；和起草时的 `L1_subgraph-p21.json` 归一后比，不一样的地方记下来）和 `T2T-22.json`（三条线接完、前缀填完、开关 关 那版）。
+
+**Blocked by:** 21
+
+**Status:** pending（等 21 的三个问题定了、文字稿提交并结票再开工）
+
+- [ ] `npm run check:site` 的待补图清单里没有 `03-03`；近景点开能读清界面上的字
+- [ ] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致
+- [ ] Shift 点选那张是松手后的样子（右侧面板「选中了 17 个节点」）；「编辑子图组件」面板五下点完的近景能看出 10 行都在「节点上显示」栏；便签编辑框那张是粘完全文、还没点别处的样子
+- [ ] 两张真出图的比对结果记在 Comments；参照的来历、产物文件名记在 Comments
+- [ ] 作者的 `Anima T2T.json` 放回原处（sha256 `68c229a0…`）；自己发布的那份已删；现有 2 张的去向按票面做了
+- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments
+
+## Comments
+
+（怎么拍的、与票面 / 21 不同的地方、留给 23 核的，写在这里。票面里跟着 21 变了的事实，21 结票时代理记在第一条，照 13 / 16 / 19 的办法。）
+
+**2026-12-03 起草。** 等 21 的三个问题定了再开工：问题 1 决定起点文件（草稿是 11 存下的 `L1-built-r5.json`；选 L3_lora 的话不重走前几课，但 `t2t-stage.mjs` 要内嵌 20 留下的那份并先删 30 多个节点）、问题 2 决定子图里有没有第二个 UNet加载器（备选多 4 张）、问题 3 决定 `t2t-turbo` 拍不拍、`T2T` 这张工作流存不存、控件要不要改名（改名多 5 张近景）。起草时代理已经用无头 Chrome 把草稿的步骤走了一遍（`figures-out/coldrun/l3bxx/`，不入库），两张结果图和参照逐字节相同，学习者的 `L1_subgraph` 存成 `baseline/L1_subgraph-p21.json`（sha256 `103e273f…`）——22 拍完的和它比。界面事实与坑在 comfyui 技能 §6 第 36 条。
