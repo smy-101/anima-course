@@ -22,7 +22,7 @@
 
 **Blocked by:** 21
 
-**Status:** pending（21 的三个问题作者同日定了、都按草稿——起点 `L1-built-r5.json`、子图里没有第二个 UNet加载器、`t2t-turbo` 要拍、`T2T` 这张工作流要存、控件不改名；等 21 文字稿提交并结票再开工）
+**Status:** pending（21 文字稿已提交 312d1e0、待作者通读；等 21 结票再开工。三个问题作者已定：起点 `L1-built-r5.json`、子图里没有第二个 UNet加载器、`t2t-turbo` 要拍、`T2T` 这张工作流要存、控件不改名；21 Comments「留给 22」是新加的拍法）
 
 - [ ] `npm run check:site` 的待补图清单里没有 `03-03`；近景点开能读清界面上的字
 - [ ] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致
