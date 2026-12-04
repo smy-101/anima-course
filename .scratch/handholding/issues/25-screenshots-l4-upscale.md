@@ -21,14 +21,14 @@
 
 **Blocked by:** 24
 
-**Status:** ready-for-agent（2026-12-04 起草；24 已于同日作者通读通过结票，课文 363ddf0 不动。三个问题作者已定：起点 `T2T-built-r3b.json`、像素数量 2.25、`l4-denoise-grid` 要出、三条路线不拼图、不拍 `l4-routes-grid`；跟着 24 变了的事实记在 Comments 第一条）
+**Status:** done（待冷跑，票 26；2026-12-04 实现完毕：101 张全拍、四次真出图与参照逐字节相同、四项检查全过，见 Comments「2026-12-04 · 实现完毕」）
 
-- [ ] `npm run check:site` 的待补图清单里没有 `03-04`；近景点开能读清界面上的字
-- [ ] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致（整批跑完 `serverUnchanged: true`）
-- [ ] 「进入子图」加输出口那几张是松手后的样子（`activeSubgraph.outputs` 六项、连线到 −20）；改名四张是回车后的（`label` 变、`name` 不变）；回到外面那张方块六个口（`outputs.length === 6`）
-- [ ] 真出图的比对结果记在 Comments；参照的来历、产物文件名记在 Comments（A / B / C 三张 + 扫描三张 + 拼图）
-- [ ] 服务端收尾和基线一致（`T2T.json` 没变且已删、`L4.json` 已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
-- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments
+- [x] `npm run check:site` 的待补图清单里没有 `03-04`；近景点开能读清界面上的字
+- [x] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致（整批跑完 `serverUnchanged: true`）
+- [x] 「进入子图」加输出口那几张是松手后的样子（`activeSubgraph.outputs` 六项、连线到 −20）；改名四张是回车后的（`label` 变、`name` 不变）；回到外面那张方块六个口（`outputs.length === 6`）
+- [x] 真出图的比对结果记在 Comments；参照的来历、产物文件名记在 Comments（A / B / C 三张 + 扫描三张 + 拼图）
+- [x] 服务端收尾和基线一致（`T2T.json` 没变且已删、`L4.json` 已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
+- [x] 四项检查全过；课文按界面事实改的地方记在 Comments
 
 ## Comments
 
@@ -50,3 +50,42 @@
 **2026-12-04 · 24 结票（作者通读通过，没有要改的）。** 课文 363ddf0 一字不动，上面这条清单照用，没有新的出入。24 里★请作者看的四处都按课文现状拍：扫描用两个 保存图像、三条路线去输出目录看原尺寸、第 19 步缩小画布、Latent 不进名词表。25 转 ready-for-agent，26 等 25。
 
 **2026-12-04 起草。** 24 的三个问题作者已定（都按草稿，见 24 Comments「作者定了三件」）：起点文件是 23 的 `T2T-built-r3b.json`，第 2 段进子图露五个口要拍；像素数量 填 2.25、页尾 A / C 用 `figures.py` 重出；`l4-denoise-grid` 拍、`l4-routes-grid` 不拍。起草时代理已经用无头 Chrome 把草稿的步骤走了一遍（`figures-out/coldrun/l4xx/`，不入库）：加输出口、改名、三条路线、列表扫描都走通，A / B / C 和扫描三张与参照逐字节相同，`probe/L4-probe-endstate.json` 是探测摆完的样子。界面事实与坑在 comfyui 技能 §6 第 40 条。
+
+**2026-12-04 · 实现完毕（待冷跑，票 26）。** 101 张全拍（97 张界面图 + 4 张真出图的运行中），`check:site` 待补图清单里没有 03-04（全站剩 11 张，都是别的课的）；四项检查全过（build 0、check:site 0、astro check 0 errors 0 warnings、npm test 60 pass）。
+
+怎么拍的：
+
+- 各步的工作流状态在新文件 `scripts/figures/l4-stage.mjs`：`l4Stage(step)`（第 1–97 步；内嵌 23 存下的 T2T 去掉视图的副本 T2T_BASE，sha256 d35d4b59… 核过）。第 7–11 步的五个输出口按前端的办法加（定义 `outputs` 末尾加一项、内层多一条到 −20 的线、内层源节点的输出多接一条、外层副本的 `outputs` 多一项、高 20；连线 id 的计数器内外层共用：内层 39–43，外层从 44 起），第 14–17 步只改 `label`。真实路径（第 1–18 步）走完之后 `app.graph.serialize()` 和 `l4Stage(18)` 归一后只差前端重算的布局值（输入括号的 bounding、各输入的 pos）和槽位的 uuid。
+- 走真实路径的：第 1–18 步整段（侧栏「工作流」点 T2T、右键「另存为」L4、点「进入子图」、点 × 收「工作流」面板、往左拖画布 300 px、五个内层圆点依次拖到括号灰点上（核 `activeSubgraph.outputs` 多一项、`linkIds`、内层线到 −20）、括号上滚轮六格、双击名字四次（Slot name 小框：`div.graphdialog`，核 `label` 变 `name` 不变）、面包屑回外面（核副本 `outputs` 六项、`size[1]` 434））、第 19 步滚轮缩小、八个搜索框（回车前不动鼠标）、十一次搜索框加节点（回车后挪差值再点，核 `_nodes` 最后一个的 type 和位置）、三十来处拖线（圆点到圆点、拖到 降噪 那一栏上变输入口、输出再拖第二条）、两个下拉真点选（鼠标停在选项上）、数字框 / 文本框 Ctrl+A 输入回车、「显示高级输入」两次、种子菜单选「固定值」两次、拔线（Esc 之后数字框 0.40）、Delete 删节点两次。每张开头 `fresh()`；走真实路径打开 T2T 的 21 张由 `installL4` / `removeL4` 管学习者的 `T2T.json` 和另存写出来的 `L4.json`，拍完连 `L4.json` 一起删。
+- 摆位记在 `l4-stage.mjs` 文件头（课文方位词照它）：路线 A 在 Anima T2T 上方一排（y 600），路线 C 在 缩放图像（像素） 下面（y 1000，落在 A 和 B 之间），路线 B 在 Anima T2T 右边、保存图像 下面（y 1420），三个 浮点数 在路线 B 的 K采样器 正下方（y 1742 / 1822 / 1902）、创建列表 在中间那个右边，图像表格 在 VAE解码（B）下面、它的 保存图像 在右边；同一排相邻节点留 60，行距够 保存图像 出图后长高的 320。新节点 id 49–66（16 个、11 种），`last_node_id` 66 / `last_link_id` 70。
+- 整幅七张：`l4-canvas-outputs` 按 T2T 存下时的视图（82%），`l4-zoomed-out` 真滚轮两下到 68%，`l4-canvas-route-a` 0.85、`-b` / `-c` 0.77、`l4-canvas-sweep` 0.62（2100 宽的视口，裁到最右 / 最下面的节点再留 60）。
+- 四次真出图走 Run 栏「运行」，**一条命令按 A → B → C → 扫描的顺序拍**（`--only l4-running-a,l4-running-b,l4-running-c,l4-running-sweep`，和票面「每张一条命令」不同，原因见下面第 6 条）：路线 A 出图前 `POST /free`（底图重出，Anima T2T 蓝框 + 顶上细进度条），B / C / 扫描不清缓存（底图走缓存，进度条在外面的 K采样器 上）。耗时（RTX 5060 Ti）：A 47 s、B 89 s、C 93 s、扫描 235–247 s。比对（解像素逐字节）：`Anima/L4_A_00001_`（1536²）= `figures.py` 像素数量 2.25 重出的 `figures-out/l4b/l4b-route-a_00001_.png`；`Anima/L4_B_00001_` = `figures-out/l4-hires/d040_00002_.png`；`Anima/L4_C_00001_` = `l4b-route-c_00001_.png`；`Anima/L4_denoise_00001 / 00002 / 00003_` = `l4-hires/d030 / d040 / d050_00002_.png`；拼图 `Anima/L4_denoise_grid_00001_` 1544 × 512。prompt 里核：缩放图像（像素） lanczos / 2.25 / 16、使用模型放大图像 的 图像 ← `46:32`；K采样器 B / C 种子 42、30 / 4 / 0.4、euler / simple，Latent ← 53 / 57，模型 ← `46:36`、正面 ← `46:20`、负面 ← `46:21`、vae ← `46:12`；扫描那次 降噪 ← 创建列表 [0.3, 0.4, 0.5]、图像表格 3 / 512 / 512、两个前缀。
+- 参照的去向：页尾 `l4-route-a` / `l4-route-c` 换成 `figures.py` 重出的 2.25 版（`fig_l4b` 的 `megapixels` 改 2.25，1536²；sha256 c39fb075… / e43d8ed7…，`l4b.api.json` 跟着更新；同批重出的 `l4b-two-stage_00002_` 和 `_00001_` 像素相同、已删），`l4-route-b` 不动，三张 denoise 不动；`l4-denoise-grid` 是前端真出的拼图，存 `figures-out/l4-denoise-grid/`（PNG 加嵌的 api / workflow JSON），`prepare-site.mjs` 的 MAP 登记 101 张 screens（edge 3200）加这一张。前端出的 A / B / C / 扫描 7 张 PNG 加 JSON 另存 `figures-out/l4-front/<tag>/`（不入库、不进 MAP，只给票 26 对照）。`l4-three-results` 是路线 C 那次跑完截三个 保存图像 拼的（都带 1536 × 1536 的预览），`l4-output-folder` 按真出的三张大小生成，实验记录本三张逐张累积（其它变量 三行 → denoise 三行 → 今日基线）。
+- 服务端：开跑前存的 p25 基线和 p24 逐项相同；整批跑完 `serverUnchanged: true`；收尾核过 settings c4a5b5cc…、workflows 只剩 `测试1.json`（`T2T.json` 放进去的 sha256 d35d4b59… 没变、已删，`L4.json` 已删）、作者蓝图 68c229a0… 没动、`input/` 和 `output/Anima`（含作者的 `L4_hires_*` 三个文件夹）和基线一致、`output/` 下没有 `L4_*` / `T2T_*`、队列空、自己起的无头 Chrome 已关、临时目录已删。`output/Anima_course/` 多了 `figures.py` 重出的 `l4b-route-a / c_00002_`（站内原图，照往届留着）。
+- 给 26 的对照（不入库）：`figures-out/coldrun/l4xx/baseline/L4-25.json`（`app.graph.serialize()`，sha256 2faebfda…，30882 字节：19 个节点 / 27 条线，`last_node_id` 66 / `last_link_id` 70；子图定义 10 个输入、6 个输出（label latent / model / positive / negative）、17 个内层节点、36 条内层线；两个 K采样器 42 固定值 / 30 / 4 / 0.4；前缀 `Anima/L4_A` / `L4_B` / `L4_C`；三个 浮点数 0.3 / 0.4 / 0.5 和 创建列表 留着，没有 图像表格）。
+
+与票面 / 24 不同的地方（★ = 改了课文 / caption）：
+
+1. ★ **扫描那张的任务队列是展开的列表**：作者机器的 `Comfy.Queue.History.Expanded` 为真，运行中浮层是「1个正在运行 / 清理队列 / 全部 已完成 / `全部: 68%` / `K采样器 ：36%` / 文件列表」，不是 24 探测（学习者设置）看到的紧凑条「全部: 69% 当前节点: K采样器 17%」（学习者默认是紧凑条）。`l4-running-sweep` 的 caption 按图改成「任务队列面板里「全部: 68%」，K采样器 自己这一遍 36%（三张一批，「全部」那一条走得慢）」，课文第 89 步那句不动（两种浮层都有「全部」一条）。两个百分比随缓存状态变（全冷时 全部 5% / K采样器 50%）。
+2. **第 6 步拖 300 px**（24 拖 220、量的窗口 211–312）：括号圆点 x 1144，括号右边放得下编号，加载VAE 的 VAE 圆点 x 71（还在图标栏右边），99% 下改名小框 x 1184–1600、OK（1527–1590）不出窗口——24 写的「OK 可能出窗口，回车就行」在 280 以上不出现，课文第 13 步那句「右边一个 OK」成立。
+3. **副本右边五个显示名在 82% 时被节点宽度截断**（`laten` / `mode` / `positiv` / `negativ`，Vue 节点溢出隐藏，任何缩放都一样），`l4-node-outputs` 照实拍，caption「六个圆点 图像、latent、model、positive、negative、VAE」不改（圆点和行序都对）。
+4. **第 12 步滚轮六格到 99%**：六行的字看得清，`CONDITIONING_1` 贴着右侧面板边缘；脚本只在名字被面板挡住超过 10 px 时才照课文「不对的话」再往左拖一下（这次没触发）。
+5. **运行中的进度条都是画布上画的**（DOM 里 `[class*=progress]` / `[role=progressbar]` 查不到）：A 在 Anima T2T 顶上（底图重出），B / C / 扫描在外面 K采样器 顶上（底图走缓存），和 24 记的一致；Anima T2T 走缓存时没有蓝框。
+6. **四张真出图一条命令**：缓存命中的输出节点（底图的 `Anima/T2T_`、前面的 `L4_A` 等）也列在 history 里但不写新文件；上一张拍完把产物删了，下一张（底图走缓存）节点上就是「图像加载失败 / 图像不存在」，`l4-three-results` 也截不到三张预览。所以同一进程里按顺序拍、产物整批跑完再删。单独重拍某一张要带 `L4_FREE=1`（清缓存，否则全部命中、没有进度条）。`Anima/T2T_00001_` 只在路线 A 那次（底图重出）写，和 24 记的一致。
+7. **`l4-links-ksampler-c` 只标两个编号**（① 来源 positive、② 去处 正面条件）：Anima T2T 右边三个圆点只隔 16 px，三个编号叠在一起看不清。
+8. **耗时**比 24 短一点（A 47 / B 89 / C 93 / 扫描 235–247 s，24 是 36.5 / 76.6 / 76.7 / 231）；课文里「一分钟左右」「一分半」「两分钟」「四五分钟」不动。
+9. 搜索框顺序、各节点默认值（缩放图像（像素）nearest-exact / 1 / 步数 1、缩放Latent（比例）nearest-exact / 1.5、K采样器 0 随机值 / 20 / 8 / euler / simple / 1、图像表格 4 / 256 / 256 / 4、加载放大模型 自动选中那个文件）、拔掉列表后 0.40、`Slot name` 小框、Esc 关搜索框不退出子图，都和 24 / 40 条一致，课文没改。
+10. `l4-denoise-grid` 由前端真出（1544 × 512），三张单图和页尾三张逐字节相同；A / C 页尾按作者定的 2.25 用 `figures.py` 重出，前端真出的 A / C 和它逐字节相同。
+
+留给 26（冷跑）核的：
+
+- 起点 `T2T-built-r3b.json`（d35d4b59…）放进 `workflows/T2T.json`，作者的蓝图 68c229a0… 不动；收尾前的 `L4.json` 和 `L4-25.json`（2faebfda…）归一后比（只差前端重算的布局值、槽位 uuid、视图）。
+- 产物：`Anima/L4_A_00001_` 对 `figures-out/l4-front/l4-route-a/L4_A_00001_.png`（= `figures-out/l4b/l4b-route-a_00001_.png`，1536²）、`L4_B_00001_` 对 `l4-front/l4-route-b/L4_B_00001_.png`（= `l4-hires/d040_00002_.png`）、`L4_C_00001_` 对 `l4-front/l4-route-c/`、`L4_denoise_00001–3_` 对 `l4-front/l4-denoise/`（= `d030 / d040 / d050_00002_`）、`L4_denoise_grid_00001_` 对 `figures-out/l4-denoise-grid/l4-denoise-grid_00001_.png`；`l4-front/` 里每张的 `.api.json` 是那次运行嵌的 prompt，可顺手核连线。
+- 学习者会不会卡在：第 6 步的拖量（24 量的 211–312）、灰点容差 ±5 px、Esc 多按退出子图、改名双击到括号上、两个 K采样器 接混、保存图像 长高压住下面的节点（66 在 56 长高之后会被压到，课文常见问题有这条）、扫描等四五分钟、第二个 保存图像 接错。
+
+26 转 ready-for-agent。
+
+**2026-12-04 · 两轴评审（Standards / Spec 两个子代理并行，对 b033e56）与处置。**
+
+- Standards：无硬违规。判断项里改了的——`l4Crop` 里一行死代码、`l4-stage.mjs` 没用到的 `SUBGRAPH_NAME` / `PREFIX_T2T` / `KS_ADDED` 和一句永远删不到东西的 filter、「280 px」的注释漂移、`prepare-site.mjs` / `figures.py` 的注释（2.25 是节点的 像素数量，不是 2.25 MP）；`l4-output-folder` 改成读真出图那三张的真实修改时间和大小，缺了就报（不编兜底数字）；README「迁移状态」补 03-03 / 03-04 两行，方案 §7.1 的界面截图数（560 余张）和待补图（11 张：9 张等插件、2 张未复现）更新。没改的——`dragLinkAt` 和 `dragLinkShotL3L` 的拖后核对重复（这门课的辅助函数一直按课各写一份，不去动 03-02 的）；`ROUTE_A` 等手抄的 id（文件头写了）；`l4StepOfAdvanced` 按 nodeId 反查步骤。
+- Spec：**「25 定的事」定了**——不另导一张课文做法的 L4 进 `public/workflows/`（课文的做法从 T2T 起照步骤搭，存下来就是学习者的 `L4.json`，26 存 `L4-built-rN.json` 当对照），`resources/workflows.md` 那行注明「分支法的一条，不是课文三条路线的做法」。票面的两项核对补上了：跑之前核 分辨率选择器 的宽高比是 1:1 (Square)（`l4RunShot`），拖完核左侧没有剩下的侧栏容器（面板收掉后 `.comfy-vue-side-bar-container` 不该在，拖宽了会剩一条）。`renameSlotL4` 补核小框标题 Slot name。`l4-switch-off` 的 caption 把 `unet_name` 改成界面原文 UNet名称；`l4-running-sweep` 的 caption 去掉写死的百分比（随缓存状态变）。「加载放大模型 的下拉（只有一项）」没有单独的图（24 登记的 101 张里没有这一张），`l4-upscale-loader-placed` 里核了 模型名称 自动选中 `4x_IllustrationJaNai_V1_ESRGAN_135k.pth`，没有点开下拉。

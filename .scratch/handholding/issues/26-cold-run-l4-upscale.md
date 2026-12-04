@@ -18,7 +18,7 @@
 
 **Blocked by:** 25
 
-**Status:** pending（等 25；24 的三个问题作者已定——起点 T2T（从 23 的 `T2T-built-r3b.json` 起）、像素数量 2.25、列表法扫描，票面按它写）
+**Status:** ready-for-agent（2026-12-04；25 已于同日实现完毕，起点 / 参照 / 对照文件见 25 Comments「2026-12-04 · 实现完毕」）
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
@@ -32,3 +32,5 @@
 ## Comments
 
 **2026-12-04 起草。** 等 24 的三个问题定了、25 实现完毕再开工：问题 1 决定起点文件（草稿是 23 的 `T2T-built-r3b.json`；选 L1 就不进子图、少 13 步，驱动不用加灰点拖 / 改名 / 面包屑三样）、问题 2 决定 A / C 的参照是 1536² 还是 1568²、问题 3 决定产物是四张还是五张（拼图）、扫描是一次三张还是三次单跑。起点文件、学习者的 `L4` 终态、产物文件名以 24 定稿、25 拍完的课文为准；24 结票和 25 实现完毕时代理各在后面记一条「票面里跟着变了的事实」。起草 24 时核事实的脚本在 `figures-out/coldrun/l4xx/`（不入库；`driver24.mjs` / `cr24.mjs` 端口 9460 / 9461，`tools/run-routes.mjs` 按 保存图像 剪上游子图分别提交计时，`probe/L4-probe-endstate.json` 是探测摆完的样子）。
+
+**2026-12-04 · 25 实现完毕时跟着定了的事实（代理写）。** 起点仍是 23 的 `T2T-built-r3b.json`（d35d4b59…）；25 拍完的对照是 `figures-out/coldrun/l4xx/baseline/L4-25.json`（`app.graph.serialize()`，sha256 2faebfda…，30882 字节，19 个节点 / 27 条线，`last_node_id` 66 / `last_link_id` 70：三条路线接完、扫描收尾完、降噪 0.4、前缀 `Anima/L4_B`，子图定义 6 个输出、label latent / model / positive / negative），归一后只差前端重算的布局值、槽位 uuid 和视图。参照：`Anima/L4_A_00001_` 对 `figures-out/l4-front/l4-route-a/L4_A_00001_.png`（= `figures.py` 2.25 重出的 `l4b-route-a_00001_.png`，1536²）、`L4_B_00001_` 对 `l4-front/l4-route-b/`（= `l4-hires/d040_00002_.png`）、`L4_C_00001_` 对 `l4-front/l4-route-c/`、`L4_denoise_00001–3_` 对 `l4-front/l4-denoise/`（= `d030 / d040 / d050_00002_.png`）、拼图对 `figures-out/l4-denoise-grid/l4-denoise-grid_00001_.png`（1544 × 512）；`l4-front/` 不入库，每张带那次运行嵌的 `.api.json` / `.workflow.json`。产物前缀 `Anima/L4_A` / `L4_B` / `L4_C` / `L4_denoise` / `L4_denoise_grid`，`Anima/T2T_` 只在底图重出时写（25 的四次按 A → B → C → 扫描一条命令拍，A 清了缓存、后三次走缓存，耗时 47 / 89 / 93 / 235–247 s）。驱动要加的三样（往 canvas 上画的括号灰点拖、双击括号右边的名字、面包屑回去）和坑在 comfyui 技能 §6 第 40–42 条：灰点容差 ±5 px、改名小框是 `div.graphdialog`、第 6 步能拖的窗口 211–312 px（25 用 300）、缓存命中的输出节点列在 history 里但不写新文件、视口外的节点没有预览。
