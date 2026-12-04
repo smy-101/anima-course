@@ -327,7 +327,7 @@ const MAP = {
   ].map((id) => [id, { lesson: '03-04-l4-upscale', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   // 03-04 的扫描拼图：从前端走 Run 栏「运行」真出的（列表 0.3 / 0.4 / 0.5 接路线 B 的 K采样器 降噪，图像表格 3 列 512，1544 × 512），PNG 里嵌着学习者那份 L4；原图进 Releases 的 zip。
-  // 路线 A / B / C 三张页尾参照不走这里：A / C 是 figures.py 的 fig_l4b（像素数量 2.25）出的，B 是 l4-hires 的 d040（见下面 B 类表）
+  // 路线 A / B / C 三张页尾参照不走这里：A / C 是 figures.py 的 fig_l4b（像素数量 2.25）出的（下面 B 类表），B 是 l4-hires 的 d040（上面 A 类表）
   'l4-denoise-grid': { lesson: '03-04-l4-upscale', dir: 'l4-denoise-grid', pattern: /^l4-denoise-grid_.*\.png$/ },
 
   // 03-02 的七张结果图：从前端走 Run 栏「运行」真出的（Ctrl+B 四张用 mode 4 摆忽略状态；强度网格、Turbo 网格、四宫格），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip

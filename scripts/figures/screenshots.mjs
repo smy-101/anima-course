@@ -114,7 +114,7 @@ import { l2Stage, l2LabelStage, L1_LEARNER, L2_ID, LABEL_ID, SAVE_SHIFT } from '
 import { l3Stage, L3_ID, L3_NEW, FLOATS_L3, TPL_A, NEG_OFFICIAL, TPL_E, NEG_E } from './l3-stage.mjs';
 import { l3lStage, L3_LEARNER, L3L_ID, L3L_NEW, L3L_LINKS, FLOATS_SWEEP, FLOATS_G, FLOATS_C, STRINGS_L3L, GRID_SHIFT, STRENGTH_SLOT, PROMPT_BOTH, PROMPT_STYLE, STYLE_LORA, CHAR_LORA, PREFIX_L3L } from './l3l-stage.mjs';
 import { t2tStage, t2tWorkflow, NOTE_TEXT, NOTE_BASELINE_LINE, NOTE_POS, NOTE_W_WIDE, SUBGRAPH_NAME, PREFIX_T2T, SG_ID, RS_ID, SAVE_ID, NOTE_ID, T2T_SG, T2T_RS, T2T_SAVE } from './t2t-stage.mjs';
-import { l4Stage, OUTPUTS, OUTER_OUTPUTS, L4_NEW, L4_ID, FLOATS_L4, ROUTE_A, ROUTE_B, ROUTE_C, PREFIX_A, PREFIX_B, PREFIX_C, PREFIX_DENOISE, PREFIX_GRID, UPSCALER, SG_ID as L4_SG_ID, RS_ID as L4_RS_ID, SAVE_ID as L4_SAVE_ID, IN_KS, IN_SWITCH, IN_POS, IN_NEG, IN_VAE, IN_DEC } from './l4-stage.mjs';
+import { l4Stage, OUTPUTS, OUTER_OUTPUTS, L4_NEW, L4_ID, ROUTE_A, ROUTE_B, ROUTE_C, PREFIX_A, PREFIX_B, PREFIX_C, PREFIX_DENOISE, PREFIX_GRID, UPSCALER, SG_ID as L4_SG_ID, RS_ID as L4_RS_ID, SAVE_ID as L4_SAVE_ID, IN_KS, IN_SWITCH, IN_POS, IN_NEG, IN_VAE, IN_DEC } from './l4-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -4844,7 +4844,7 @@ const FIGURES = {
     return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l4-sidebar-closed-inside', []);
   } },
 
-  /** 第 6 步：在画布下方的空白处按住左键往左拖（真实拖动 280 px）：括号整个露在右侧面板左边（框出），加载VAE 的 VAE 圆点还在图标栏右边 */
+  /** 第 6 步：在画布下方的空白处按住左键往左拖（真实拖动 300 px）：括号整个露在右侧面板左边（框出），加载VAE 的 VAE 圆点还在图标栏右边 */
   'l4-canvas-shifted-inside': { fresh: true, viewport: VP, before: installL4, after: removeL4, async run(page) {
     const { s6 } = await l4Steps1to6(page, 6);
     const b = bracketRect(s6);
@@ -5194,9 +5194,12 @@ const FIGURES = {
   /** 第 71 步：输出目录 Anima 文件夹的文件列表（按真出图那三张的大小生成，不是文件管理器截图） */
   'l4-output-folder': { viewport: [1400, 900], async run(page) {
     const code = 'font-family:Consolas,monospace;color:#ffd479;';
+    // 按真出图那三张（figures-out/l4-front/ 里前端出的原件）的修改时间和大小生成；没拍过真出图就报，不编数字
     const files = ['L4_A_00001_.png', 'L4_B_00001_.png', 'L4_C_00001_.png'].map((name, i) => {
       const p = join(L4_FRONT_DIR, ['l4-route-a', 'l4-route-b', 'l4-route-c'][i], name);
-      return { name, mtimeMs: Date.UTC(2026, 11, 5, 2, [12, 14, 16][i], 0), size: existsSync(p) ? statSync(p).size : [2641765, 3282856, 3213448][i] };
+      if (!existsSync(p)) throw new Error(`${p.replace(ROOT + '/', '')} 不在：先按顺序拍 l4-running-a / b / c`);
+      const st = statSync(p);
+      return { name, mtimeMs: st.mtimeMs, size: st.size };
     });
     console.log(`\n  文件列表：${files.map((f) => `${f.name} ${f.size}`).join('，')}`);
     return compose(page, listingHtml({ title: '输出目录下的 Anima 文件夹', intro: `三个 保存图像 的文件名前缀写的是 <code style="${code}">Anima/L4_A</code>、<code style="${code}">Anima/L4_B</code>、<code style="${code}">Anima/L4_C</code>：图都存进了输出目录的 Anima 文件夹，文件名以各自的前缀开头。用系统的图片查看器打开这三个文件，放大到实际像素看。`, crumbs: ['输出目录', 'Anima'], files }), 1560);
@@ -7859,7 +7862,6 @@ const bracketRect = (s) => ({ x: s.slots[0].screen.x - 14, y: s.slots[0].screen.
 /** 03-04 的近景裁剪：同 cropAround，但左缘不进左侧图标栏（x ≥ 56），右侧面板开着时也不进面板 */
 function l4Crop(rect, { pad = 120, minW = 900, minH = 600 } = {}, [vw, vh]) {
   const c = cropAround(rect, { pad, minW, minH }, [vw, vh]);
-  const limit = vh > 1000 ? vw : vw;
   if (c.x < CANVAS_MIN.x) { c.width -= CANVAS_MIN.x - c.x; c.x = CANVAS_MIN.x; }
   return c;
 }
@@ -7936,6 +7938,7 @@ async function dragCanvasLeftL4(page, dx = L4_DRAG) {
   if (Math.abs(moved * after.scale + dx) > 8 || after.sel.length) throw new Error(`拖画布之后 offset 只挪了 ${moved.toFixed(1)}（应挪 ${(-dx / after.scale).toFixed(1)}），或者拖成了框选：${JSON.stringify({ before: before.offset, after: after.offset, sel: after.sel })}`);
   if (after.slots[0].screen.x + 10 + 110 * after.scale > after.right.x) throw new Error(`拖完括号还在右侧面板后面：括号 x ${after.slots[0].screen.x.toFixed(0)}，面板 ${after.right.x}`);
   if (after.dots.vae.x < 56) throw new Error(`拖完 加载VAE 的 VAE 圆点进了图标栏：x ${after.dots.vae.x}`);
+  if (after.sideBar && after.sideBar.w > 60) throw new Error(`拖完左侧还剩一条 ${after.sideBar.w.toFixed(0)} px 宽的侧栏容器（面板被拖宽了？）：${JSON.stringify(after.sideBar)}`);
   console.log(`\n  拖画布 ${dx} px：括号圆点 x ${after.slots[0].screen.x.toFixed(0)}（面板 ${after.right.x.toFixed(0)}），加载VAE 的 VAE 圆点 x ${after.dots.vae.x.toFixed(0)}，缩放 ${after.scale.toFixed(3)}`);
   return after;
 }
@@ -8024,7 +8027,7 @@ async function renameSlotL4(page, idx, to, { dialogShot = null } = {}) {
   if (!row) throw new Error(`括号里没有第 ${idx + 1} 行`);
   await page.doubleClick(row.screen.x + 24, row.screen.y); await sleep(800);
   const d = await l4Dialog(page);
-  if (!d || d.value !== row.name || !d.selected) { if (d) await page.key('Escape'); throw new Error(`双击「${row.name}」之后小框不对：${JSON.stringify(d)}`); }
+  if (!d || !/^Slot name/.test(d.text) || d.value !== row.name || !d.selected) { if (d) await page.key('Escape'); throw new Error(`双击「${row.name}」之后小框不对（要标题 Slot name、原名全选）：${JSON.stringify(d)}`); }
   await page.parkMouse(1500, 950); await page.call('nextFrame');
   let png = null;
   if (dialogShot) {
@@ -8299,6 +8302,9 @@ async function l4RunShot(page, id, step, { progressNode, minProgress = 0.4, prog
   // L4_FREE=1：单独重拍某一张时清缓存（上一张已经把这条路线跑过、全部命中缓存的话没有进度条）
   await assertQueueEmpty({ free: free || process.env.L4_FREE === '1' });
   await stage(page, l4Stage(step), 'L4');
+  // 跑之前核 分辨率选择器 的 宽高比（票 25：探测时双击落在它标题栏上把它改成了 3:2）
+  const ratio = await page.evaluate(`String(window.__shot.widget(${L4_RS_ID}, 'aspect_ratio'))`);
+  if (ratio !== '1:1 (Square)') throw new Error(`分辨率选择器 的宽高比是「${ratio}」，不是 1:1 (Square)`);
   const ids = [...new Set([L4_SG_ID, Number(String(progressNode).split(':')[0]), ...extraIds])];
   // 1600 宽的视口：Run 栏在右上角，整幅裁剪从顶栏起到最下面的节点；缩放不过 0.7，节点连 Run 栏一起放得下
   const scale = Math.min(0.7, await spanScale(page, ids, vw));

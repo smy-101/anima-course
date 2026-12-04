@@ -38,7 +38,7 @@ figures:
     caption: "顶栏和侧栏「工作流」面板：多出一个叫 L4 的标签页（框出），T2T 的标签页还在；面板列表里 T2T 和 L4 都在"
   - id: l4-switch-off
     src: ../../assets/figures/l4-switch-off.webp
-    caption: "Anima T2T 近景：最下面一栏的开关是关着的（框出），unet_name 是 anima-base-v1.0"
+    caption: "Anima T2T 近景：最下面一栏的开关是关着的（框出），UNet名称 是 anima-base-v1.0"
   - id: l4-subgraph-inside
     src: ../../assets/figures/l4-subgraph-inside.webp
     caption: "整幅画布：点「进入子图」之后的子图里面。顶栏多出面包屑 L4 / Anima T2T；17 个节点缩到 56%；最左边三个加载器被「工作流」面板压着只露一截，最右边 VAE解码 后面的输出括号藏在右侧面板后面"
@@ -317,7 +317,7 @@ figures:
     caption: "整幅画布：扫描搭完的样子。K采样器（路线 B）下面一列三个 浮点数 和 创建列表，一条线从 创建列表 的「列表」回到 K采样器 的 降噪；VAE解码 下面 图像表格 和它的 保存图像"
   - id: l4-running-sweep
     src: ../../assets/figures/l4-running-sweep.webp
-    caption: "运行中：「运行」旁边的 × 是红色，「1 个活动任务」；任务队列面板里「全部: 68%」，K采样器 自己这一遍 36%（三张一批，「全部」那一条走得慢）；路线 B 的 K采样器 带上蓝框和进度条"
+    caption: "运行中：「运行」旁边的 × 是红色，「1 个活动任务」；任务队列面板里「全部」一条和「K采样器」自己这一遍各有一个百分比（三张一批，「全部」那一条走得慢）；路线 B 的 K采样器 带上蓝框和进度条"
   - id: l4-denoise-grid
     src: ../../assets/figures/l4-denoise-grid.webp
     caption: "照课文做出来的拼图，实际出的图：一行三格，1544 × 512，从左到右 denoise 0.3、0.4、0.5。三格乍看一样，差别在头发丝、眼睛和嘴的形状"
