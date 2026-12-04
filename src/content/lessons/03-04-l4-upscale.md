@@ -31,215 +31,316 @@ acceptance:
   - 知道放大模型选动漫向的原因
 figures:
   - id: l4-open-t2t
+    src: ../../assets/figures/l4-open-t2t.webp
     caption: "整幅画布：从侧栏「工作流」打开的 T2T，三个节点，标签页叫 T2T；Anima T2T 方块右边只有一个 图像 圆点，接着 保存图像"
   - id: l4-tab-l4
+    src: ../../assets/figures/l4-tab-l4.webp
     caption: "顶栏和侧栏「工作流」面板：多出一个叫 L4 的标签页（框出），T2T 的标签页还在；面板列表里 T2T 和 L4 都在"
   - id: l4-switch-off
+    src: ../../assets/figures/l4-switch-off.webp
     caption: "Anima T2T 近景：最下面一栏的开关是关着的（框出），unet_name 是 anima-base-v1.0"
   - id: l4-subgraph-inside
+    src: ../../assets/figures/l4-subgraph-inside.webp
     caption: "整幅画布：点「进入子图」之后的子图里面。顶栏多出面包屑 L4 / Anima T2T；17 个节点缩到 56%；最左边三个加载器被「工作流」面板压着只露一截，最右边 VAE解码 后面的输出括号藏在右侧面板后面"
   - id: l4-sidebar-closed-inside
+    src: ../../assets/figures/l4-sidebar-closed-inside.webp
     caption: "整幅画布：「工作流」面板已收起，画布从窗口左缘开始，UNet加载器、加载CLIP、加载VAE 那一列露出右边一截"
   - id: l4-canvas-shifted-inside
+    src: ../../assets/figures/l4-canvas-shifted-inside.webp
     caption: "整幅画布：画布往左拖过之后，最右边的输出括号整个露在右侧面板左边（框出）；最左边 加载VAE 右边的 VAE 圆点还在左边图标栏的右边"
   - id: l4-output-bracket
+    src: ../../assets/figures/l4-output-bracket.webp
     caption: "输出括号近景：括号里只有一行，左边一个蓝色圆点接着从 VAE解码 来的线，右边写着 图像；这一行下面一个灰色的小圆点，是空位（编号 1）；K采样器 右边的 Latent 圆点（编号 2）"
   - id: l4-link-latent-output
+    src: ../../assets/figures/l4-link-latent-output.webp
     caption: "把 K采样器 的 Latent 拖到灰点上松手之后：括号里多一行 LATENT，一条粉色的线从 K采样器 过来；灰点下移到最下面"
   - id: l4-link-model-output
+    src: ../../assets/figures/l4-link-model-output.webp
     caption: "把 切换 的 输出 拖到灰点上之后：括号里又多一行 output，紫色的线从 切换 过来"
   - id: l4-link-positive-output
+    src: ../../assets/figures/l4-link-positive-output.webp
     caption: "把 Positive 的 条件 拖到灰点上之后：括号里又多一行 CONDITIONING，橙色的线从 Positive 过来"
   - id: l4-link-negative-output
+    src: ../../assets/figures/l4-link-negative-output.webp
     caption: "把 Negative 的 条件 拖到灰点上之后：括号里又多一行 CONDITIONING_1，橙色的线从 Negative 过来"
   - id: l4-link-vae-output
+    src: ../../assets/figures/l4-link-vae-output.webp
     caption: "把 加载VAE 的 VAE 拖到灰点上之后：括号里又多一行 VAE，红色的线从最左边的 加载VAE 过来；六行从上到下 图像、LATENT、output、CONDITIONING、CONDITIONING_1、VAE"
   - id: l4-bracket-zoomed
+    src: ../../assets/figures/l4-bracket-zoomed.webp
     caption: "在括号上滚轮放大之后：括号占画面右边一条，六行的字看得清；灰点在最下面"
   - id: l4-rename-input
+    src: ../../assets/figures/l4-rename-input.webp
     caption: "双击 LATENT 那几个字之后：括号右边弹出一个小框，标题 Slot name，输入框里的 LATENT 已全选（框出），右边一个 OK"
   - id: l4-rename-latent
+    src: ../../assets/figures/l4-rename-latent.webp
     caption: "回车之后：那一行的字变成 latent，小框没了"
   - id: l4-rename-model
+    src: ../../assets/figures/l4-rename-model.webp
     caption: "同样改名之后：output 那一行变成 model"
   - id: l4-rename-positive
+    src: ../../assets/figures/l4-rename-positive.webp
     caption: "CONDITIONING 那一行变成 positive"
   - id: l4-rename-negative
+    src: ../../assets/figures/l4-rename-negative.webp
     caption: "CONDITIONING_1 那一行变成 negative；六行从上到下 图像、latent、model、positive、negative、VAE"
   - id: l4-node-outputs
+    src: ../../assets/figures/l4-node-outputs.webp
     caption: "回到外面之后 Anima T2T 的近景：右边从上到下六个圆点 图像、latent、model、positive、negative、VAE（框出后五个），方块比原来高了一截，底部的「进入子图」跟着下移"
   - id: l4-canvas-outputs
+    src: ../../assets/figures/l4-canvas-outputs.webp
     caption: "整幅画布：露完口的样子，还是 分辨率选择器、Anima T2T、保存图像 三个节点，Anima T2T 右边多了五个圆点"
   - id: l4-zoomed-out
+    src: ../../assets/figures/l4-zoomed-out.webp
     caption: "整幅画布：滚轮向下滚两下之后，三个节点缩小，Anima T2T 上方和右边空出地方"
   - id: l4-search-upscale-loader
+    src: ../../assets/figures/l4-search-upscale-loader.webp
     caption: "加节点搜索框：输入 UpscaleModelLoader 之后第一条叫 加载放大模型（框出），下面 模型 / 加载器；再往下是 加载Latent放大模型、加载风格模型"
   - id: l4-upscale-loader-placed
+    src: ../../assets/figures/l4-upscale-loader-placed.webp
     caption: "放到 Anima T2T 上方的 加载放大模型：一栏 模型名称，已经是 4x_IllustrationJaNai_V1_ESRGAN_135k.pth；右边一个 放大模型 圆点"
   - id: l4-search-upscale-image
+    src: ../../assets/figures/l4-search-upscale-image.webp
     caption: "加节点搜索框：输入 ImageUpscaleWithModel 之后只有一条，使用模型放大图像（框出），下面 图像 / 放大"
   - id: l4-upscale-image-placed
+    src: ../../assets/figures/l4-upscale-image-placed.webp
     caption: "放到 加载放大模型 右边的 使用模型放大图像：左边 放大模型、图像 两个圆点，右边一个 图像 圆点，节点上还没有图"
   - id: l4-link-upscale-model
+    src: ../../assets/figures/l4-link-upscale-model.webp
     caption: "加载放大模型 右边的「放大模型」圆点（编号 1）连到 使用模型放大图像 左边的「放大模型」圆点（编号 2）"
   - id: l4-link-image-upscale
+    src: ../../assets/figures/l4-link-image-upscale.webp
     caption: "Anima T2T 右边的「图像」圆点（编号 1）连到 使用模型放大图像 左边的「图像」圆点（编号 2）：一条蓝色的线从 Anima T2T 往上走"
   - id: l4-search-scale-pixels
+    src: ../../assets/figures/l4-search-scale-pixels.webp
     caption: "加节点搜索框：输入 ImageScaleToTotalPixels 之后只有一条，缩放图像（像素）（框出），下面 图像 / 放大"
   - id: l4-scale-placed
+    src: ../../assets/figures/l4-scale-placed.webp
     caption: "放到 使用模型放大图像 右边的 缩放图像（像素）：中间两栏 缩放算法 nearest-exact、像素数量 1.00，底部一个「显示高级输入」按钮"
   - id: l4-link-upscale-scale
+    src: ../../assets/figures/l4-link-upscale-scale.webp
     caption: "使用模型放大图像 右边的「图像」圆点连到 缩放图像（像素） 左边的「图像」圆点"
   - id: l4-scale-method
+    src: ../../assets/figures/l4-scale-method.webp
     caption: "缩放图像（像素） 近景：点开 缩放算法 的下拉，五项 nearest-exact、bilinear、area、bicubic、lanczos，鼠标停在 lanczos 上（框出）"
   - id: l4-scale-megapixels
+    src: ../../assets/figures/l4-scale-megapixels.webp
     caption: "缩放图像（像素） 近景：像素数量 已改成 2.25（框出），缩放算法 lanczos"
   - id: l4-scale-advanced
+    src: ../../assets/figures/l4-scale-advanced.webp
     caption: "点了「显示高级输入」之后：多出一栏 分辨率步数 1，带一圈蓝色；按钮变成「隐藏高级输入」"
   - id: l4-scale-steps
+    src: ../../assets/figures/l4-scale-steps.webp
     caption: "缩放图像（像素） 近景：分辨率步数 已改成 16；三栏 lanczos、2.25、16"
   - id: l4-search-save-a
+    src: ../../assets/figures/l4-search-save-a.webp
     caption: "加节点搜索框：输入 SaveImage 之后第一条 保存图像（框出），下面 保存图像（高级）、保存图像（网络接口）等"
   - id: l4-save-a-placed
+    src: ../../assets/figures/l4-save-a-placed.webp
     caption: "放到 缩放图像（像素） 右边的 保存图像：左边「图片」输入圆点空着，文件名前缀 一栏还是默认值"
   - id: l4-link-scale-save
+    src: ../../assets/figures/l4-link-scale-save.webp
     caption: "缩放图像（像素） 右边的「图像」圆点连到 保存图像 左边的「图片」圆点"
   - id: l4-prefix-a
+    src: ../../assets/figures/l4-prefix-a.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_A（框出）"
   - id: l4-canvas-route-a
+    src: ../../assets/figures/l4-canvas-route-a.webp
     caption: "整幅画布：路线 A 搭完的样子。Anima T2T 上方一排 加载放大模型、使用模型放大图像、缩放图像（像素）、保存图像，Anima T2T 的 图像 往上接到 使用模型放大图像"
   - id: l4-running-a
+    src: ../../assets/figures/l4-running-a.webp
     caption: "运行中：「运行」旁边的 × 是红色（取消），「1 个活动任务」；Anima T2T 方块带上蓝框，顶上一条细细的进度条：K采样器 在子图里面，底图重出时只有这一条"
   - id: l4-route-a
     src: ../../assets/figures/l4-route-a.webp
     caption: "照课文做出来的路线 A，实际出的图：1536 × 1536。和 01-01 那张同一个构图，线条变实，没有新细节"
   - id: l4-search-latent-upscale
+    src: ../../assets/figures/l4-search-latent-upscale.webp
     caption: "加节点搜索框：输入 LatentUpscaleBy 之后第一条 缩放Latent（比例）（框出），下面 模型 / Latent；再往下是 缩放Latent"
   - id: l4-latent-upscale-placed
+    src: ../../assets/figures/l4-latent-upscale-placed.webp
     caption: "放到 Anima T2T 右边、保存图像 下面的 缩放Latent（比例）：左边一个 Latent 圆点，中间两栏 缩放算法 nearest-exact、缩放比例 1.50，右边一个 Latent 圆点"
   - id: l4-link-latent-upscale
+    src: ../../assets/figures/l4-link-latent-upscale.webp
     caption: "Anima T2T 右边第二个圆点 latent（编号 1）连到 缩放Latent（比例） 左边的 Latent 圆点（编号 2）"
   - id: l4-latent-upscale-method
+    src: ../../assets/figures/l4-latent-upscale-method.webp
     caption: "缩放Latent（比例） 近景：缩放算法 的下拉里五项 nearest-exact、bilinear、area、bicubic、bislerp，鼠标停在 bislerp 上（框出）；缩放比例 1.50 不动"
   - id: l4-search-ksampler-b
+    src: ../../assets/figures/l4-search-ksampler-b.webp
     caption: "加节点搜索框：输入 KSampler 之后第一条 K采样器（框出），下面 模型 / 采样"
   - id: l4-ksampler-b-placed
+    src: ../../assets/figures/l4-ksampler-b-placed.webp
     caption: "放到 缩放Latent（比例） 右边的 K采样器：和子图里面那个长得一样，种子 0、步数 20、cfg 8.0、降噪 1.00，还没有连线"
   - id: l4-link-upscale-ksampler-b
+    src: ../../assets/figures/l4-link-upscale-ksampler-b.webp
     caption: "缩放Latent（比例） 右边的 Latent 圆点（编号 1）连到 K采样器 左边的「Latent图像」圆点（编号 2）"
   - id: l4-link-model-b
+    src: ../../assets/figures/l4-link-model-b.webp
     caption: "Anima T2T 右边第三个圆点 model（编号 1）连到 K采样器 左边的「模型」圆点（编号 2）"
   - id: l4-link-positive-b
+    src: ../../assets/figures/l4-link-positive-b.webp
     caption: "Anima T2T 右边第四个圆点 positive（编号 1）连到 K采样器 左边的「正面条件」圆点（编号 2）"
   - id: l4-link-negative-b
+    src: ../../assets/figures/l4-link-negative-b.webp
     caption: "Anima T2T 右边第五个圆点 negative（编号 1）连到 K采样器 左边的「负面条件」圆点（编号 2）"
   - id: l4-ksampler-b-params
+    src: ../../assets/figures/l4-ksampler-b-params.webp
     caption: "路线 B 的 K采样器 近景：种子框右边的按钮已经是铅笔图标，六栏从上到下 42、30、4.0、euler、simple、0.4"
   - id: l4-search-decode-b
+    src: ../../assets/figures/l4-search-decode-b.webp
     caption: "加节点搜索框：输入 VAEDecode 之后第一条 VAE解码（框出），下面 模型 / Latent"
   - id: l4-decode-b-placed
+    src: ../../assets/figures/l4-decode-b-placed.webp
     caption: "放到 K采样器 右边的 VAE解码：左边 Latent、vae 两个圆点，右边一个 图像 圆点"
   - id: l4-link-ksampler-decode-b
+    src: ../../assets/figures/l4-link-ksampler-decode-b.webp
     caption: "K采样器 右边的 Latent 圆点连到 VAE解码 左边的 Latent 圆点"
   - id: l4-link-vae-decode-b
+    src: ../../assets/figures/l4-link-vae-decode-b.webp
     caption: "Anima T2T 右边最下面的圆点 VAE（编号 1）连到 VAE解码 左边的 vae 圆点（编号 2）"
   - id: l4-save-b-placed
+    src: ../../assets/figures/l4-save-b-placed.webp
     caption: "放到 VAE解码 右边的 保存图像：左边「图片」圆点空着，文件名前缀 还是默认值"
   - id: l4-link-decode-save-b
+    src: ../../assets/figures/l4-link-decode-save-b.webp
     caption: "VAE解码 右边的「图像」圆点连到 保存图像 左边的「图片」圆点"
   - id: l4-prefix-b
+    src: ../../assets/figures/l4-prefix-b.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_B（框出）"
   - id: l4-canvas-route-b
+    src: ../../assets/figures/l4-canvas-route-b.webp
     caption: "整幅画布：路线 B 搭完的样子。Anima T2T 右边、保存图像 下面一排 缩放Latent（比例）、K采样器、VAE解码、保存图像，四条线从 Anima T2T 右边的圆点过来"
   - id: l4-running-b
+    src: ../../assets/figures/l4-running-b.webp
     caption: "运行中：「运行」旁边的 × 是红色，「1 个活动任务」；路线 B 的 K采样器 带上蓝框，顶上一条进度条（框出）；Anima T2T 上没有进度条，底图走的是缓存"
   - id: l4-route-b
     src: ../../assets/figures/l4-route-b.webp
     caption: "照课文做出来的路线 B，实际出的图：1536 × 1536，二次采样 denoise 0.4。构图不变，头发丝、樱花、衣褶都是重新画出来的"
   - id: l4-search-encode
+    src: ../../assets/figures/l4-search-encode.webp
     caption: "加节点搜索框：输入 VAEEncode 之后第一条 VAE编码（框出），下面 模型 / Latent"
   - id: l4-encode-placed
+    src: ../../assets/figures/l4-encode-placed.webp
     caption: "放到 缩放图像（像素） 下面的 VAE编码：左边 像素、vae 两个圆点，右边一个 Latent 圆点"
   - id: l4-link-scale-encode
+    src: ../../assets/figures/l4-link-scale-encode.webp
     caption: "缩放图像（像素） 右边的「图像」圆点连到 VAE编码 左边的「像素」圆点"
   - id: l4-link-vae-encode
+    src: ../../assets/figures/l4-link-vae-encode.webp
     caption: "Anima T2T 右边最下面的圆点 VAE 连到 VAE编码 左边的 vae 圆点；Anima T2T 的 VAE 现在接着子图外面的两个节点"
   - id: l4-ksampler-c-placed
+    src: ../../assets/figures/l4-ksampler-c-placed.webp
     caption: "放到 VAE编码 右边的 K采样器：第三个 K采样器（子图里面一个、路线 B 一个、这里一个），默认值和刚才一样"
   - id: l4-link-encode-ksampler-c
+    src: ../../assets/figures/l4-link-encode-ksampler-c.webp
     caption: "VAE编码 右边的 Latent 圆点（编号 1）连到 K采样器 左边的「Latent图像」圆点（编号 2）"
   - id: l4-links-ksampler-c
+    src: ../../assets/figures/l4-links-ksampler-c.webp
     caption: "Anima T2T 右边的 model、positive、negative 三个圆点各拖一条线到 K采样器 左边的 模型、正面条件、负面条件：三条线并排过来"
   - id: l4-ksampler-c-params
+    src: ../../assets/figures/l4-ksampler-c-params.webp
     caption: "路线 C 的 K采样器 近景：六栏 42、30、4.0、euler、simple、0.4，种子框右边是铅笔图标"
   - id: l4-decode-c-placed
+    src: ../../assets/figures/l4-decode-c-placed.webp
     caption: "放到 K采样器 右边的 VAE解码，两条线已接上：K采样器 的 Latent 到它的 Latent，Anima T2T 的 VAE 到它的 vae"
   - id: l4-save-c-placed
+    src: ../../assets/figures/l4-save-c-placed.webp
     caption: "放到 VAE解码 右边的 保存图像，图片 已接上 VAE解码 的 图像，文件名前缀 已改成 Anima/L4_C（框出）"
   - id: l4-canvas-route-c
+    src: ../../assets/figures/l4-canvas-route-c.webp
     caption: "整幅画布：路线 C 搭完的样子。缩放图像（像素） 下面一排 VAE编码、K采样器、VAE解码、保存图像，在路线 A 和路线 B 之间"
   - id: l4-running-c
+    src: ../../assets/figures/l4-running-c.webp
     caption: "运行中：「运行」旁边的 × 是红色，「1 个活动任务」；路线 C 的 K采样器 带上蓝框和进度条（框出）"
   - id: l4-route-c
     src: ../../assets/figures/l4-route-c.webp
     caption: "照课文做出来的路线 C，实际出的图：1536 × 1536，放大模型放大后图生图 denoise 0.4。和路线 B 同一个构图，边缘更干净"
   - id: l4-three-results
+    src: ../../assets/figures/l4-three-results.webp
     caption: "三个 保存图像 并排：前缀 Anima/L4_A、Anima/L4_B、Anima/L4_C 的各一张预览，底下都写着 1536 × 1536；节点上的预览只有几百像素，看细节要去输出目录打开原文件"
   - id: l4-output-folder
+    src: ../../assets/figures/l4-output-folder.webp
     caption: "输出目录 Anima 文件夹的文件列表（按实际出的那几张生成，不是文件管理器截图）：L4_A_00001_.png、L4_B_00001_.png、L4_C_00001_.png，各 1536 × 1536，按修改时间排"
   - id: l4-lab-log-routes
+    src: ../../assets/figures/l4-lab-log-routes.webp
     caption: "实验记录本：「生成扫描」之后表里多了三行，只有 其它变量 一列不同：路线 A 只放大、路线 B Latent 放大 + 二次采样、路线 C 放大模型 + 图生图；目的 一列都是 放大三路线"
   - id: l4-float-03
+    src: ../../assets/figures/l4-float-03.webp
     caption: "路线 B 的 K采样器 正下方的 浮点数：值 一栏显示 0.3"
   - id: l4-float-04
+    src: ../../assets/figures/l4-float-04.webp
     caption: "第二个 浮点数，正下方，值 一栏显示 0.4"
   - id: l4-float-05
+    src: ../../assets/figures/l4-float-05.webp
     caption: "第三个 浮点数，值 一栏显示 0.5；三个 浮点数 上下排成一列"
   - id: l4-list-added
+    src: ../../assets/figures/l4-list-added.webp
     caption: "三个 浮点数 中间那个右边的 创建列表：左边两个空的圆点 input0、input1，右边一个圆点写着「列表」"
   - id: l4-link-03-list
+    src: ../../assets/figures/l4-link-03-list.webp
     caption: "0.3 右边的圆点连到 创建列表 的 input0"
   - id: l4-link-04-list
+    src: ../../assets/figures/l4-link-04-list.webp
     caption: "0.4 右边的圆点连到 input1；下面多出 input2"
   - id: l4-link-05-list
+    src: ../../assets/figures/l4-link-05-list.webp
     caption: "0.5 右边的圆点连到 input2；下面多出一个空口 input3"
   - id: l4-link-list-denoise
+    src: ../../assets/figures/l4-link-list-denoise.webp
     caption: "创建列表 右边的「列表」圆点连到 K采样器（接着 缩放Latent（比例） 的那个）的 降噪 那一栏：数字框变成了输入圆点，一条线从 创建列表 过来"
   - id: l4-prefix-denoise
+    src: ../../assets/figures/l4-prefix-denoise.webp
     caption: "路线 B 的 保存图像 近景：文件名前缀 已改成 Anima/L4_denoise（框出）"
   - id: l4-grid-added
+    src: ../../assets/figures/l4-grid-added.webp
     caption: "放到 VAE解码（路线 B 那个）下面的 图像表格：左边一个「图像」圆点，一栏「列数」4，底部一个「显示高级输入」按钮，角上有个 BETA 角标"
   - id: l4-grid-advanced
+    src: ../../assets/figures/l4-grid-advanced.webp
     caption: "点了「显示高级输入」之后：多出三栏 单元格宽度 256、单元格高度 256、间距 4"
   - id: l4-grid-params
+    src: ../../assets/figures/l4-grid-params.webp
     caption: "图像表格 近景：列数 3、单元格宽度 512、单元格高度 512、间距 4"
   - id: l4-link-decode-grid
+    src: ../../assets/figures/l4-link-decode-grid.webp
     caption: "VAE解码 右边的「图像」圆点连到 图像表格 左边的「图像」圆点；VAE解码 的输出现在同时接着 保存图像 和 图像表格"
   - id: l4-save-grid-placed
+    src: ../../assets/figures/l4-save-grid-placed.webp
     caption: "放到 图像表格 右边的 保存图像：左边「图片」圆点空着，文件名前缀 还是默认值"
   - id: l4-link-grid-save
+    src: ../../assets/figures/l4-link-grid-save.webp
     caption: "图像表格 右边的「图像」圆点连到 保存图像 左边的「图片」圆点"
   - id: l4-prefix-grid
+    src: ../../assets/figures/l4-prefix-grid.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_denoise_grid（框出）"
   - id: l4-canvas-sweep
+    src: ../../assets/figures/l4-canvas-sweep.webp
     caption: "整幅画布：扫描搭完的样子。K采样器（路线 B）下面一列三个 浮点数 和 创建列表，一条线从 创建列表 的「列表」回到 K采样器 的 降噪；VAE解码 下面 图像表格 和它的 保存图像"
   - id: l4-running-sweep
-    caption: "运行中：「运行」旁边的 × 是红色，「1 个活动任务」；队列浮层里「全部」一条走到 69%、「当前节点：K采样器 17%」；路线 B 的 K采样器 带上蓝框和进度条"
+    src: ../../assets/figures/l4-running-sweep.webp
+    caption: "运行中：「运行」旁边的 × 是红色，「1 个活动任务」；任务队列面板里「全部: 68%」，K采样器 自己这一遍 36%（三张一批，「全部」那一条走得慢）；路线 B 的 K采样器 带上蓝框和进度条"
   - id: l4-denoise-grid
+    src: ../../assets/figures/l4-denoise-grid.webp
     caption: "照课文做出来的拼图，实际出的图：一行三格，1544 × 512，从左到右 denoise 0.3、0.4、0.5。三格乍看一样，差别在头发丝、眼睛和嘴的形状"
   - id: l4-lab-log-denoise
+    src: ../../assets/figures/l4-lab-log-denoise.webp
     caption: "实验记录本：「生成扫描」之后又多了三行，只有 denoise 一列不同：0.3、0.4、0.5；目的 一列是 二次采样 denoise 三档"
   - id: l4-unplug-denoise
+    src: ../../assets/figures/l4-unplug-denoise.webp
     caption: "把 降噪 上的线拔掉、按 Esc 关掉搜索框之后：K采样器 的 降噪 那一栏变回数字框，显示 0.40"
   - id: l4-denoise-restored
+    src: ../../assets/figures/l4-denoise-restored.webp
     caption: "K采样器 近景：降噪 一栏是你定的起点，课文是 0.40"
   - id: l4-prefix-b-again
+    src: ../../assets/figures/l4-prefix-b-again.webp
     caption: "保存图像 近景：文件名前缀 改回了 Anima/L4_B（框出）"
   - id: l4-delete-grid
+    src: ../../assets/figures/l4-delete-grid.webp
     caption: "删掉 图像表格 之后：VAE解码 下面只剩它右边的 保存图像，图片 圆点空着"
   - id: l4-delete-save-grid
+    src: ../../assets/figures/l4-delete-save-grid.webp
     caption: "再删掉那个 保存图像 之后：VAE解码 下面空了；三个 浮点数 和 创建列表 还在 K采样器 下面"
   - id: l4-baseline
+    src: ../../assets/figures/l4-baseline.webp
     caption: "实验记录本：实验表下面的「今日基线」表多出一行，模型 base-v1.0、euler / simple、cfg 4、steps 30、denoise 1，复盘 一栏写着放大那一句"
   - id: l4-denoise-030
     src: ../../assets/figures/l4-denoise-030.webp

@@ -309,6 +309,27 @@ const MAP = {
     't2t-save-placed', 't2t-link-width', 't2t-link-height', 't2t-link-image', 't2t-filename-prefix', 't2t-canvas-new', 't2t-running', 't2t-switch-on', 't2t-running-turbo', 't2t-switch-off'
   ].map((id) => [id, { lesson: '03-03-review-blueprint', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
+  // 03-04 的步骤图（screenshots.mjs 里的 l4-*：侧栏「工作流」、右键「另存为」、进子图后的三张整幅、括号近景与五次拖灰点、滚轮放大、四次改名、副本六个口、整幅七张、
+  // 搜索框 / 放置 / 连线 / 下拉 / 数字框 / 高级输入 / 前缀 / 参数的近景、运行中四张（队列浮层那张留着浮层）、三个 保存图像 并排、输出目录文件列表（生成的）、实验记录本三张、拔线 / 删节点）：
+  // 按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l4-open-t2t', 'l4-tab-l4', 'l4-switch-off', 'l4-subgraph-inside', 'l4-sidebar-closed-inside', 'l4-canvas-shifted-inside', 'l4-output-bracket', 'l4-link-latent-output', 'l4-link-model-output',
+    'l4-link-positive-output', 'l4-link-negative-output', 'l4-link-vae-output', 'l4-bracket-zoomed', 'l4-rename-input', 'l4-rename-latent', 'l4-rename-model', 'l4-rename-positive', 'l4-rename-negative',
+    'l4-node-outputs', 'l4-canvas-outputs', 'l4-zoomed-out', 'l4-search-upscale-loader', 'l4-upscale-loader-placed', 'l4-search-upscale-image', 'l4-upscale-image-placed', 'l4-link-upscale-model',
+    'l4-link-image-upscale', 'l4-search-scale-pixels', 'l4-scale-placed', 'l4-link-upscale-scale', 'l4-scale-method', 'l4-scale-megapixels', 'l4-scale-advanced', 'l4-scale-steps', 'l4-search-save-a',
+    'l4-save-a-placed', 'l4-link-scale-save', 'l4-prefix-a', 'l4-canvas-route-a', 'l4-running-a', 'l4-search-latent-upscale', 'l4-latent-upscale-placed', 'l4-link-latent-upscale', 'l4-latent-upscale-method',
+    'l4-search-ksampler-b', 'l4-ksampler-b-placed', 'l4-link-upscale-ksampler-b', 'l4-link-model-b', 'l4-link-positive-b', 'l4-link-negative-b', 'l4-ksampler-b-params', 'l4-search-decode-b', 'l4-decode-b-placed',
+    'l4-link-ksampler-decode-b', 'l4-link-vae-decode-b', 'l4-save-b-placed', 'l4-link-decode-save-b', 'l4-prefix-b', 'l4-canvas-route-b', 'l4-running-b', 'l4-search-encode', 'l4-encode-placed', 'l4-link-scale-encode',
+    'l4-link-vae-encode', 'l4-ksampler-c-placed', 'l4-link-encode-ksampler-c', 'l4-links-ksampler-c', 'l4-ksampler-c-params', 'l4-decode-c-placed', 'l4-save-c-placed', 'l4-canvas-route-c', 'l4-running-c',
+    'l4-three-results', 'l4-output-folder', 'l4-lab-log-routes', 'l4-float-03', 'l4-float-04', 'l4-float-05', 'l4-list-added', 'l4-link-03-list', 'l4-link-04-list', 'l4-link-05-list', 'l4-link-list-denoise',
+    'l4-prefix-denoise', 'l4-grid-added', 'l4-grid-advanced', 'l4-grid-params', 'l4-link-decode-grid', 'l4-save-grid-placed', 'l4-link-grid-save', 'l4-prefix-grid', 'l4-canvas-sweep', 'l4-running-sweep',
+    'l4-lab-log-denoise', 'l4-unplug-denoise', 'l4-denoise-restored', 'l4-prefix-b-again', 'l4-delete-grid', 'l4-delete-save-grid', 'l4-baseline'
+  ].map((id) => [id, { lesson: '03-04-l4-upscale', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
+  // 03-04 的扫描拼图：从前端走 Run 栏「运行」真出的（列表 0.3 / 0.4 / 0.5 接路线 B 的 K采样器 降噪，图像表格 3 列 512，1544 × 512），PNG 里嵌着学习者那份 L4；原图进 Releases 的 zip。
+  // 路线 A / B / C 三张页尾参照不走这里：A / C 是 figures.py 的 fig_l4b（像素数量 2.25）出的，B 是 l4-hires 的 d040（见下面 B 类表）
+  'l4-denoise-grid': { lesson: '03-04-l4-upscale', dir: 'l4-denoise-grid', pattern: /^l4-denoise-grid_.*\.png$/ },
+
   // 03-02 的七张结果图：从前端走 Run 栏「运行」真出的（Ctrl+B 四张用 mode 4 摆忽略状态；强度网格、Turbo 网格、四宫格），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip
   'l3l-result-none': { lesson: '03-02-l3-lora', dir: 'l3l-result-none', pattern: /^l3l-result-none_.*\.png$/ },
   'l3l-result-style': { lesson: '03-02-l3-lora', dir: 'l3l-result-style', pattern: /^l3l-result-style_.*\.png$/ },

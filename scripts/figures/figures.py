@@ -757,12 +757,12 @@ def fig_l4b():
     g = Graph(); m, c, v = loaders(g)
     p, n = cond(g, c, TPL_A, NEG_TEMPLATE)
     ks1, dec1 = _l4_chain(g, m, c, v, p, n)
-    # 路线 A：像素放大模型 → 缩到 2.36 MP，不重画
+    # 路线 A：像素放大模型 → 缩到 2.25 MP（1536²；课文 像素数量 2.25，2.36 出来是 1568²），不重画
     upm = g.add("UpscaleModelLoader", {"model_name": UPSCALER}, nid=40)
     up = g.add("ImageUpscaleWithModel", {"upscale_model": g.out(upm), "image": g.out(dec1)}, nid=41)
-    rs = g.add("ImageScaleToTotalPixels", {"image": g.out(up), "upscale_method": "lanczos", "megapixels": 2.36, "resolution_steps": 16}, nid=42)
+    rs = g.add("ImageScaleToTotalPixels", {"image": g.out(up), "upscale_method": "lanczos", "megapixels": 2.25, "resolution_steps": 16}, nid=42)
     save(g, rs, "Anima_course/l4b-route-a", 43)
-    # 路线 C：像素放大 → 缩到 2.36 MP → 图生图 denoise 0.4
+    # 路线 C：像素放大 → 缩到 2.25 MP → 图生图 denoise 0.4
     enc = g.add("VAEEncode", {"pixels": g.out(rs), "vae": g.out(v)}, nid=44)
     ks2 = ksampler(g, m, p, n, enc, 45, seed=SEED, denoise=0.4, title="KSampler 2 (route C, denoise 0.4)")
     dec2 = g.add("VAEDecode", {"samples": g.out(ks2), "vae": g.out(v)}, nid=46)
@@ -775,7 +775,7 @@ def fig_l4b():
     ks3 = ksampler(g, hr, p, n, up2, 54, seed=SEED, steps=25, denoise=0.3, title="KSampler 3 (2048, denoise 0.3, highres LoRA)")
     dec3 = g.add("VAEDecodeTiled", {"samples": g.out(ks3), "vae": g.out(v), "tile_size": 512, "overlap": 64, "temporal_size": 64, "temporal_overlap": 8}, nid=55)
     save(g, dec3, "Anima_course/l4b-two-stage", 56)
-    emit("l4b", [("", g)], note="路线 A（4x IllustrationJaNai → 2.36 MP）、路线 C（同上 + 图生图 denoise 0.4）、两段放大第二段挂 highres LoRA")
+    emit("l4b", [("", g)], note="路线 A（4x IllustrationJaNai → 2.25 MP，1536²）、路线 C（同上 + 图生图 denoise 0.4）、两段放大第二段挂 highres LoRA")
     # highres LoRA：直接出 1536²，不挂 vs 挂
     gb = Graph(); mb, cb, vb = loaders(gb)
     hb = _lora(gb, mb, HIGHRES_LORA, 1.0, 15)
