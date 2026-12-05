@@ -117,3 +117,5 @@
 3. **分块放大**：作者在 Desktop 的 Manager 里装 UltimateSDUpscale（05 Comments 2026-11-29 第 3 条；走 `/wizard` 写成脚本），**装好之前 27 不开工**；开工先核 `/object_info` 里有 `UltimateSDUpscale`，再把那一段的控件名、默认值、耗时按界面核一遍。29 票面里「插件没装时按前四段结票」那条用不上，留着。
 
 27 转 ready-for-agent，28 / 29 等前置。下一步是作者装插件，然后 27 开工。
+
+**2026-12-05 · 环境事实（父会话记）。** 服务端 14:16 又升了一版：ComfyUI 0.47.3（Desktop 重启时报的；前端仍 1.59.15），0.47.3 的像素有没有变没核。开工核对里加一条：先用 T2T 重出底图对 `output/Anima/L0_00001_.png`，再核两段放大那张对页尾 `l4-two-stage`；变了就停下来问作者（26 那次 0.47.1 → 0.47.2 是没变）。装插件的向导在 `figures-out/wizard/install-nodes.sh`（不入库；人装完 `--check` 复核，报告在同目录）：只有「点安装」那一下是人做，预检、等重启、核验、写报告是脚本做；可选顺带装 Impact Pack、WD14 Tagger，DepthAnything 的包名没定、不装。
