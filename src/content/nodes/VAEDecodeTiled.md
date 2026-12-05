@@ -3,16 +3,16 @@ name_zh: VAE解码（分块）
 category: Latent
 first_level: L4
 sources:
-  - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: "tile_size / overlap 范围" }
-verified: 2026-11-24
+  - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: "tile_size / overlap 范围；2026-12-05 按本机 ComfyUI 0.47.3 核过四个参数都标为 advanced" }
+verified: 2026-12-05
 inputs:
   - { name: samples, type: LATENT, desc: "接 K采样器 的 LATENT" }
   - { name: vae, type: VAE, desc: "接 加载VAE" }
 params:
-  - { name: tile_size, default: "512", range: "64 ~ 4096，步长 32", desc: "每块大小" }
-  - { name: overlap, default: "64", range: "0 ~ 4096", desc: "相邻块重叠，减少接缝" }
+  - { name: tile_size, default: "512", range: "64 ~ 4096，步长 32", desc: "每块大小（界面上叫 分块尺寸，在「显示高级输入」里）" }
+  - { name: overlap, default: "64", range: "0 ~ 4096", desc: "相邻块重叠，减少接缝（界面上叫 重叠）" }
 outputs:
   - { name: IMAGE, type: IMAGE, desc: "解码后的像素图；与整图解码有细微差别" }
 ---
 
-放大到 2048² 以上时 VAE 解码容易爆显存（报错只在 VAE 阶段出现），换成这个节点把图切成小块解码。只在显存不够时用，日常保持 VAE解码。
+把 Latent 切成小块解码再拼起来，省显存。16 GB 显存整图解码 2048² 不会爆，日常保持 VAE解码；03-05 用它是因为课文展示的 2048² 就是它出的，用它出来的图才和课文那张逐字节一样（整图 VAE解码 看着一样、像素有细微差别）。四个参数藏在「显示高级输入」里。
