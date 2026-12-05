@@ -15,13 +15,13 @@ inputs:
   - { name: upscale_model, type: UPSCALE_MODEL, desc: "接 加载放大模型（动漫向 4x）" }
 params:
   - { name: upscale_by, default: "2", range: "0.05 ~ 4", desc: "目标倍率。1024² → 2048² 用 2；要 4K 填 4" }
-  - { name: seed, default: "0", range: "随机值 / 固定值", desc: "每块图生图的种子；对照时设固定值（03-05 用 42）" }
-  - { name: steps, default: "20", range: "1 ~ 10000", desc: "每块的步数；03-05 用 20" }
-  - { name: cfg, default: "8.0", range: "0 ~ 100", desc: "每块的 cfg；Anima 用 4" }
+  - { name: seed, default: "0", range: "随机值 / 固定值", desc: "每块图生图的种子；对照时设固定值，03-05 起点 42" }
+  - { name: steps, default: "20", range: "1 ~ 10000", desc: "每块的步数；03-05 起点 20" }
+  - { name: cfg, default: "8.0", range: "0 ~ 100", desc: "每块的 cfg；Anima 比 SD 系低，03-05 起点 4" }
   - { name: sampler_name / scheduler, default: "euler / simple", range: "同 K采样器", desc: "每块的采样器与调度器" }
   - { name: denoise, default: "0.2", range: "0 ~ 1", desc: "每块重绘强度；03-05 起点 0.35，过高会改细节" }
-  - { name: mode_type, default: "Linear", range: "Linear / Chess / None", desc: "切块顺序。Chess 棋盘错位让相邻块不同时处理，接缝更隐蔽；03-05 用 Chess" }
-  - { name: tile_width / tile_height, default: "512", range: "64 ~ 8192，步长 8", desc: "每块尺寸，取模型舒适区（Anima 约 1 MP）。03-05 用 1024：2048² 上是 2 × 2 四块，每块 20 步约 20 s" }
+  - { name: mode_type, default: "Linear", range: "Linear / Chess / None", desc: "切块顺序。Chess 棋盘错位让相邻块不同时处理，接缝更隐蔽；03-05 起点 Chess" }
+  - { name: tile_width / tile_height, default: "512", range: "64 ~ 8192，步长 8", desc: "每块尺寸，取模型舒适区（Anima 约 1 MP）。03-05 起点 1024：2048² 上是 2 × 2 四块，每块 20 步约 20 s" }
   - { name: mask_blur, default: "8", range: "0 ~ 64", desc: "块边缘羽化" }
   - { name: tile_padding, default: "32", range: "0 ~ 8192，步长 8", desc: "块与块的重叠；接缝明显就加到 64" }
   - { name: seam_fix_mode, default: "None", range: "None / Band Pass / Half Tile / Half Tile + Intersections", desc: "二次接缝修复，接缝压不住再开；seam_fix_denoise 1 / seam_fix_width 64 / seam_fix_mask_blur 8 / seam_fix_padding 16 跟着它用" }

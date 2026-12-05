@@ -10,7 +10,9 @@ inputs:
   - { name: vae, type: VAE, desc: "接 加载VAE" }
 params:
   - { name: tile_size, default: "512", range: "64 ~ 4096，步长 32", desc: "每块大小（界面上叫 分块尺寸，在「显示高级输入」里）" }
-  - { name: overlap, default: "64", range: "0 ~ 4096", desc: "相邻块重叠，减少接缝（界面上叫 重叠）" }
+  - { name: overlap, default: "64", range: "0 ~ 4096，步长 32", desc: "相邻块重叠，减少接缝（界面上叫 重叠，在「显示高级输入」里）" }
+  - { name: temporal_size, default: "64", range: "8 ~ 4096，步长 4", desc: "时间尺寸：一次解码几帧，只对视频 VAE 起作用，图像不动（在「显示高级输入」里）" }
+  - { name: temporal_overlap, default: "8", range: "4 ~ 4096，步长 4", desc: "时间重叠：相邻两批帧的重叠，只对视频 VAE 起作用（在「显示高级输入」里）" }
 outputs:
   - { name: IMAGE, type: IMAGE, desc: "解码后的像素图；与整图解码有细微差别" }
 ---

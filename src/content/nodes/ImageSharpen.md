@@ -9,7 +9,7 @@ inputs:
   - { name: image, type: IMAGE, desc: "放大后的图" }
 params:
   - { name: sharpen_radius, default: "1", range: "1 ~ 31", desc: "半径。起点 1 ~ 2" }
-  - { name: sigma, default: "1.0", range: "0.1 ~ 10", desc: "模糊半径" }
+  - { name: sigma, default: "1.0", range: "0.1 ~ 10", desc: "模糊半径；03-05 起点 1，不动" }
   - { name: alpha, default: "1.0", range: "0 ~ 5", desc: "强度。平涂画风极易过头，起点 0.3 ~ 0.5" }
 outputs:
   - { name: IMAGE, type: IMAGE, desc: "锐化后的图" }
