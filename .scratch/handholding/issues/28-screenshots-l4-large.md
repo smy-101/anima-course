@@ -21,9 +21,9 @@
 
 **Blocked by:** 27
 
-**Status:** pending（27 的三个问题作者已定，等 27 文字稿提交并结票、UltimateSDUpscale 装好再开工；起草 2026-12-05，票面按草稿写——另存 `L4_2048`、第二段用 VAE解码（分块）对页尾 `l4-two-stage`、`l4-sharpen` 重出 / `l4-lora-2048` 新出、分块放大等作者装 UltimateSDUpscale）
+**Status:** ready-for-agent（2026-12-05：27 文字稿已提交 2fcd3ba，78 张待补图在 `npm run check:site` 清单里；UltimateSDUpscale 已装好，分块放大那一段一起拍；跟着 27 变了的事实见 Comments 第一条；等 27 作者通读结票再定稿摆位）
 
-- [ ] `npm run check:site` 的待补图清单里没有 `03-05`（分块放大那一段在插件装好之前可以留着 `l4-tiled` 等几张，记在 Comments）；近景点开能读清界面上的字
+- [ ] `npm run check:site` 的待补图清单里没有 `03-05`（UltimateSDUpscale 已装好，78 张一起拍）；近景点开能读清界面上的字
 - [ ] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致（整批跑完 `serverUnchanged: true`）
 - [ ] 顶掉那两张是松手后的（连线数不变、来源换成 锐化图像）；`Ctrl+B` 两张是按键后的（`mode` 4 / 回 0、Bypassed 角标有 / 无）；图像裁剪 的四个数是回车后的
 - [ ] 真出图的比对结果记在 Comments；参照的来历、产物文件名记在 Comments（`l4-two-stage` 逐字节比；`l4-lora-2048` / `l4-sharpen` / `l4-crop-result` / `l4-tiled` 的来历）
@@ -31,5 +31,17 @@
 - [ ] 四项检查全过；课文按界面事实改的地方记在 Comments
 
 ## Comments
+
+**2026-12-05 · 27 文字稿提交（2fcd3ba）时跟着变了的事实（代理写）。**
+
+- **步数与图**：课文 76 步（票面估 85）、78 张待补图（估 90），待补图清单以 27 登记的为准（`npm run check:site`）。段序：另存一份来放大到 2048² 4 步（多了第 4 步「收起「工作流」面板」★）→ 第二段 27 步 → 不挂 highres LoRA 8 步（多了第 38–39 步「再点一次运行」★，恢复 LoRA 后让第三段重跑、保存图像 的预览换回来，产物多一张 `Anima/L4_2048_00002_`）→ 放大后的锐化与裁切 19 步（四个裁切数合一步）→ 分块放大 16 步（多了第 59 步「往下拖一下画布」★，露出 加载放大模型；参数合一步）→ 记下来 1 步 → 写今日基线 1 步。整幅四张 `l4-canvas-opened` / `l4-canvas-panel-closed` / `l4-canvas-two-stage` / `l4-canvas-post` / `l4-canvas-tiled` / `l4-canvas-dragged-down`（六张，比票面的四张多了收面板后、拖画布后两张）；结果图 `l4-two-stage`（已有 src）、`l4-lora-2048`（新）、`l4-sharpen`（28 重出替换）、`l4-crop-result`（新）、`l4-tiled`（真出登记）、`l4-2048-again`（第 39 步 保存图像 的近景，新）。运行中六张：`l4-running-first` / `l4-running-nolora` / `l4-running-lora-back` / `l4-running-sharpen` / `l4-running-crop` / `l4-running-tiled`。
+- **UltimateSDUpscale 已装好，界面名就是英文**：搜 `UltimateSDUpscale` 第一条「Ultimate SD Upscale」，节点 278 × 638，六个输入口 image / model / positive / negative / vae / upscale_model，21 个控件全露着全英文（upscale_by 2.00 … batch_size 1），seed 框右边有和 K采样器 一样的「自动更新该值」按钮。课文固定值 seed 42 固定值 / steps 20 / cfg 4 / euler / simple / denoise 0.35 / Chess / tile 1024 × 1024 / tile_padding 32，其余默认。**真出图 4 块 85 s**（2048² 切 1024 的块是 2 × 2，不是 16 块；服务端日志「USDU: 4/4 … 19.5s/tile」），x / y = 1024 两条线上看不出接缝（tile_padding 32）；`l4-tiled` 由 28 真出登记，产物 `Anima/L4_tiled_00001_` 2048 × 2048。节点卡 `UltimateSDUpscale.md` 已按界面名和真实默认值改了，28 不用再管。
+- **锐化那次的耗时**：按课文的段序，锐化紧跟在「LoRA 恢复 → 再运行一次」之后，69 在缓存里，锐化 / 裁切那次才是 < 2 s（× 红一下）；起草时的 < 1 s 是锐化排在不挂 LoRA 之前。`l4-running-sharpen` / `l4-running-crop` 两张抓不到红 × 是正常的，caption 照实写。
+- **打开 L4 时**：61.6%，Anima T2T 被「工作流」面板压着（x 149–287 对面板右缘 368）、路线 A 那排在窗口顶上、Anima/L4_B 的 保存图像 在右侧面板后面；第 4 步收面板后画布从 56 起、Anima T2T 露出来。加载放大模型 在窗口顶上（y −69），第 59 步往下拖画布后才露出来。
+- **摆位**（1600 × 1000，面板收掉、不缩放时的图坐标，27 探测用的，28 按 stage 定稿）：缩放Latent (2260, 1420)、LoRA (2260, 1590)、K采样器 (2580, 1420)、VAE解码（分块） (2900, 1560)、保存图像 (2900, 1740)；锐化图像 (2580, 1740)；图像裁剪 (2260, 1720)、保存图像 (2580, 1900)；Ultimate SD Upscale (1250, 1300)、保存图像 (1250, 1980)（最后这个出图后预览会到底栏后面，看要不要换位置）。别摆到 y ≥ 2200 的一排；x ≥ 2900 的要核右面板 1291 和小地图 1030–1281 × 739–937。探测终态在 `figures-out/coldrun/l4lxx/baseline/L4_2048-built-w1.json`（`app.graph.serialize()`，sha256 `b7ce3a7d…`，29 个节点 / 46 条线）。
+- **控件原文**：缩放Latent 四栏 缩放算法 / 宽度 / 高度 / 裁剪；VAE解码（分块） 高级输入里是 分块尺寸 512 / 重叠 64 / 时间尺寸 64 / 时间重叠 8（`l4-decode-tiled-advanced` 非真实路径拍，caption 说不点）；Bypassed 角标和标题同一行；图像裁剪 面板「未连接输入图像」+ 比例（1:1 / 3:4 / 4:3 / 16:9 / 9:16 / 自定义）+ X / Y / 宽度 / 高度，接上线、跑完都还写「未连接输入图像」。
+- **记录本**：「生成扫描」其它变量 五行的新行带着上一行的 目的（`二次采样 denoise 三档`）和今日基线的 模型 / LoRA base-v1.0、denoise 1、steps 30、cfg 4；「+ 今日基线」新行从最后一行实验预填（分块放大那行的 steps 20 / denoise 0.35）。`l4-lab-log-2048` / `l4-baseline-2048` 照课文的值填。
+- **坑（27 探测踩的）**：侧栏列表不认 API 新放进 workflows/ 的文件，刷新页面；前端工作流管理器里挂着一条 L4_2048 记录时在背后删服务端文件再另存为同名会弹「覆盖现有文件？」且不写服务端；`link_step` 对顶掉那一步核「连线数不变、来源换了」；helpers27.sh 的 `CR` 是客户端脚本路径别当变量名。`baseline27.sh` / `prepare27.sh` / `restore27.sh` 是起草时写的（基线 `*-b27.*`、settings `c4a5b5cc…`），27 开工用的新副本是 `baseline27w.sh` / `prepare27w.sh` / `restore27w.sh`（基线 `*-b27w.*`、settings `1cb2b3ba…`），以后以开工时快照为准。
+- **像素**：0.47.3 上 T2T 底图对 `L0_00001_`、第二段对 `l4-two-stage` 原图、L4_B 对 d040 都逐字节相同；28 真出 `Anima/L4_2048_00001_` 时照旧只比不换。
 
 **2026-12-05 起草。** 27 的三个问题待作者定（见 27 Comments「请作者定的三件事」）：起点另存的名字（草稿 `L4_2048`）、第二段解码用不用 VAE解码（分块）（草稿用，产物才和页尾 `l4-two-stage` 逐字节相同；选整图解码的话这张页尾图由 28 重出替换）、分块放大在 UltimateSDUpscale 没装时怎么排（草稿等作者装，装好之前 27 不开工）。起草时代理已经用无头 Chrome 把草稿前四段的步骤走了一遍并真出图（`figures-out/coldrun/l4lxx/`，不入库）：`Anima/L4_2048_00001_`（整图解码）对页尾原图 4,258,173 / 12,582,912 个字节不同（平均差 0.8 / 255，看着一样），换成 VAE解码（分块） 后 0 / 12,582,912；不挂 LoRA 132 s、锐化和裁切 < 2 s；第一次运行 309 s。界面事实与坑在 comfyui 技能 §6 第 44 条，`baseline/L4-27-probe.json` 是探测摆完的样子（27 个节点 / 39 条线，其中 保存图像 71 被拖成 540 宽——抓到了节点角的改大小把手，不是课文的样子）。 UltimateSDUpscale 没装（`/object_info` 里没有），它的近景、参数、耗时和 `l4-tiled` 都要等作者装好再拍。
