@@ -218,7 +218,7 @@ figures:
     caption: "加节点搜索框：输入 UltimateSDUpscale 之后第一条 Ultimate SD Upscale（框出，后面标着 comfyui_ultimatesdupscale 图像 / 放大）；第二条 Ultimate SD Upscale (No Upscale)、第三条 Ultimate SD Upscale (Custom Sample)"
   - id: l4-usdu-placed
     src: ../../assets/figures/l4-usdu-placed.webp
-    caption: "放到 Anima T2T 下面的 Ultimate SD Upscale：一个高节点，左边六个输入圆点 image、model、positive、negative、vae、upscale_model，右边一个 图像 圆点，下面二十来栏英文控件，从 upscale_by 2 到 batch_size 1"
+    caption: "放到 Anima T2T 下面的 Ultimate SD Upscale：一个高节点，左边六个输入圆点 image、model、positive、negative、vae、upscale_model，右边一个 图像 圆点，下面二十来栏英文控件，从 upscale_by 2.00 到 batch_size 1"
   - id: l4-link-image-usdu
     src: ../../assets/figures/l4-link-image-usdu.webp
     caption: "Anima T2T 右边第一个圆点「图像」（编号 1）再拖一条出来，连到 Ultimate SD Upscale 左边的「image」圆点（编号 2）；图像 圆点上原来那条线还在"
@@ -889,7 +889,7 @@ X、Y 是裁切框左上角的位置，宽度、高度 是框的大小。2048 �
 
 把 Ultimate SD Upscale 放到 Anima T2T 下面，点一下。
 
-你会看到：一个高节点，左边六个输入圆点 image、model、positive、negative、vae、upscale_model，右边一个 图像 圆点，下面二十来栏英文控件，从 upscale_by 2 到 batch_size 1。
+你会看到：一个高节点，左边六个输入圆点 image、model、positive、negative、vae、upscale_model，右边一个 图像 圆点，下面二十来栏英文控件，从 upscale_by 2.00 到 batch_size 1。
 
 ![l4-usdu-placed](figure:l4-usdu-placed)
 

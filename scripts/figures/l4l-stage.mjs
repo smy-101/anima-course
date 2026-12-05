@@ -32,7 +32,7 @@
  *   - 分块放大：Ultimate SD Upscale 放在 Anima T2T 正下方（1320, 1330）。模型里 Anima T2T 高 434、Ultimate SD Upscale 高 638，但 Nodes 2.0 画出来分别是 540 和 748
  *     （Anima T2T 多了底部的「进入子图」一栏、放大节点多了种子按钮和底部的 comfyui_ultimatesdupscale 一行）：Anima T2T 画到 1300，放大节点 1330–2078，中间留 30；
  *     它的 保存图像 在它下面（1320, 2110，画到 2168）。x 1320–1598 和 缩放Latent（比例）（x 1617 起）留 19。61.6% 下放大节点在屏幕 x 133–299（小地图左边），
- *     保存图像 在 y 880–916；第 59 步把画布往下拖 80 px（露出路线 A 那排）之后它在 y 960–996，落在底部控制条（940）后面——课文第 70 步的「不对的话」：往上拖一下画布
+ *     保存图像 在 y 880–916；第 59 步把画布往下拖 120 px（露出路线 A 那排）之后它在 y 1000–1036，落在底部控制条（940）后面——课文第 70 步的「不对的话」：往上拖一下画布
  *     （L4L_VIEW_UP：再往上 150 px）就露出来，第 69–72 步的图按这个视图拍。
  *   - 行距：上下相邻的节点留 ≥ 18（LoRA加载器 底 1672 → 图像裁剪 标题 1530 不相邻；LoRA 底 1672 → 锐化图像 / 保存图像 那排标题 1710 / 1710 留 38）；
  *     同一排相邻留 20–60（缩放Latent 右 2530 → K采样器 2580 留 50；K采样器 右 2900 → VAE解码（分块）2900 贴着但上下错开 140）。
@@ -47,7 +47,7 @@ export const PREFIX_2048 = "Anima/L4_2048", PREFIX_NOLORA = "Anima/L4_nolora", P
 export const HIRES_LORA = "anima-highres-aesthetic-boost.safetensors", DEFAULT_LORA = "Maya-A1_v1.safetensors";
 /** L4 的三个老节点和 03-04 的路线节点（l4-stage.mjs 的 id） */
 export const SG_ID = 46, RS_ID = 47, SAVE_ID = 48, UPMODEL_ID = 49, KS_B = 54, LATUP_B = 53, SAVE_B = 56;
-/** 打开 L4 时存下时的视图（r7 的 extra.ds）和第 59 步往下拖 100 px 之后的视图 */
+/** 打开 L4 时存下时的视图（r7 的 extra.ds）和第 59 步往下拖 120 px 之后的视图 */
 export const L4_VIEW = { scale: 0.6156785505676053, offset: [-1104.2322595772066, -681.1366573790258] };
 export const L4_DRAG_DOWN_PX = 120;
 export const L4L_VIEW = { scale: L4_VIEW.scale, offset: [L4_VIEW.offset[0], L4_VIEW.offset[1] + L4_DRAG_DOWN_PX / L4_VIEW.scale] };
@@ -81,7 +81,7 @@ const ksInputs = () => [
   wi("seed", "INT", "种子", "seed"), wi("steps", "INT", "步数", "steps"), wi("cfg", "FLOAT", "cfg", "cfg"), wi("sampler_name", "COMBO", "采样器名称", "sampler_name"), wi("scheduler", "COMBO", "调度器", "scheduler"), wi("denoise", "FLOAT", "降噪", "denoise"),
 ];
 
-/** 新节点的 inputs / outputs / widgets_values（连线字段都先空着，syncLinks 再按 links 数组填）。n：{ type, widgets, advanced? } */
+/** 新节点的 inputs / outputs / widgets_values（连线字段都先空着，syncLinks 再按 links 数组填）。n：{ type, widgets } */
 function nodeBody(n) {
   switch (n.type) {
     case "LatentUpscale": return { size: [270, 130], inputs: [slot("samples", "LATENT", "Latent"), wi("upscale_method", "COMBO", "缩放算法", "upscale_method"), wi("width", "INT", "宽度", "width"), wi("height", "INT", "高度", "height"), wi("crop", "COMBO", "裁剪", "crop")], outputs: [slot("LATENT", "LATENT", "Latent", { slot_index: 0, links: [] })], widgets_values: n.widgets };
@@ -93,7 +93,7 @@ function nodeBody(n) {
       outputs: [slot("IMAGE", "IMAGE", "图像", { slot_index: 0, links: [] })], widgets_values: n.widgets,
     };
     case "SaveImage": return { ...saveBody(), widgets_values: n.widgets };
-    case "ImageSharpen": return { size: [270, 106], showAdvanced: !!n.advanced, inputs: [slot("image", "IMAGE", "图像"), wi("sharpen_radius", "INT", "锐化半径", "sharpen_radius"), wi("sigma", "FLOAT", "Sigma", "sigma"), wi("alpha", "FLOAT", "alpha", "alpha")], outputs: [slot("IMAGE", "IMAGE", "图像", { slot_index: 0, links: [] })], widgets_values: n.widgets };
+    case "ImageSharpen": return { size: [270, 106], inputs: [slot("image", "IMAGE", "图像"), wi("sharpen_radius", "INT", "锐化半径", "sharpen_radius"), wi("sigma", "FLOAT", "Sigma", "sigma"), wi("alpha", "FLOAT", "alpha", "alpha")], outputs: [slot("IMAGE", "IMAGE", "图像", { slot_index: 0, links: [] })], widgets_values: n.widgets };
     case "ImageCropV2": return { size: [300, 450], inputs: [slot("image", "IMAGE", "图像"), wi("crop_region", "BOUNDING_BOX", "裁剪区域", "crop_region")], outputs: [slot("IMAGE", "IMAGE", "图像", { slot_index: 0, links: [] })], widgets_values: n.widgets };
     case "UltimateSDUpscale": return {
       size: [277.859375, 638],
@@ -106,7 +106,7 @@ function nodeBody(n) {
     default: throw new Error(`l4l-stage：不认识的节点类型 ${n.type}`);
   }
 }
-const newNode = (n, extra = {}) => ({ id: n.id, type: n.type, pos: [...n.pos], flags: {}, mode: 0, ...nodeBody({ ...n, ...extra }), properties: { "Node name for S&R": n.type } });
+const newNode = (n) => ({ id: n.id, type: n.type, pos: [...n.pos], flags: {}, mode: 0, ...nodeBody(n), properties: { "Node name for S&R": n.type } });
 /** 让各节点的 inputs[].link / outputs[].links 和 links 数组对齐（只管外层）。没接着线的输出前端序列化成 links: null */
 function syncLinks(wf) {
   for (const n of wf.nodes) {
@@ -133,7 +133,7 @@ export function l4lStage(step = 76) {
   const wf = structuredClone(L4_BASE);
   const s = step;
   let lastNode = wf.last_node_id, lastLink = wf.last_link_id;
-  const add = (key, extra) => { const n = newNode(L4L_NEW.find((x) => x.key === key), extra); wf.nodes.push(n); lastNode = Math.max(lastNode, n.id); return n; };
+  const add = (key) => { const n = newNode(L4L_NEW.find((x) => x.key === key)); wf.nodes.push(n); lastNode = Math.max(lastNode, n.id); return n; };
   const link = (id, o, os, t, ts, type) => { if (wf.links.some((l) => l[0] === id)) throw new Error(`l4l-stage：连线 id ${id} 重复`); wf.links.push([id, o, os, t, ts, type]); lastLink = Math.max(lastLink, id); };
   const drop = (id) => { wf.links = wf.links.filter((l) => l[0] !== id); lastLink = Math.max(lastLink, id + 1); };
   const node = (id) => wf.nodes.find((n) => n.id === id);
@@ -164,7 +164,7 @@ export function l4lStage(step = 76) {
   // ---- 不挂 LoRA（第 32–39 步）：Ctrl+B 忽略 → 前缀 → 运行 → Ctrl+B 恢复 → 前缀改回 → 运行----
   if (s >= 32 && s < 36) node(by("lora")).mode = 4;
   if (s >= 33) setWidget(node(by("save2048")), 0, PREFIX_NOLORA);
-  if (s >= 37) setWidget(node(by("save2048"), 0), 0, PREFIX_2048);
+  if (s >= 37) setWidget(node(by("save2048")), 0, PREFIX_2048);
 
   // ---- 锐化 / 裁切（第 40–58 步）----
   if (s >= 41) add("sharpen");

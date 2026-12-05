@@ -5421,7 +5421,7 @@ const FIGURES = {
   'l4-latent-size-height': { fresh: true, viewport: VP, async run(page) { return typeWidgetShotL4L(page, 'l4-latent-size-height', 10, L4L_ID.latSize, 'height', '2048', { extraIds: [KS_B] }); } },
   /** 第 11 步：在 缩放Latent 下面的空白处双击、输 LoraLoaderModelOnly：只有一条，LoRA加载器（仅模型）（框出） */
   'l4-search-lora': { fresh: true, viewport: VP, async run(page) { return searchShotL4L(page, 'l4-search-lora', 11, 'LoraLoaderModelOnly', /^LoRA加载器（仅模型）/, l4lPos('lora'), { around: [L4L_ID.latSize] }); } },
-  /** 第 12 步：LoRA加载器（仅模型） 放到 缩放Latent 下面：① 左边 模型 圆点，② LoRA名称 Maya-A1_v1.safetensors，③ 模型强度 1.00，④ 右边 模型 圆点 */
+  /** 第 12 步：LoRA加载器（仅模型） 放到 缩放Latent 下面：① 左边 模型 圆点，② LoRA名称 Maya-A1_v1.safetensors（模型强度 1.00 和右边的 模型 圆点 不标） */
   'l4-lora-placed': { fresh: true, viewport: VP, async run(page) {
     const a = await addNodeL4L(page, 12, 'LoraLoaderModelOnly', l4lPos('lora'), { around: [L4L_ID.latSize] });
     if (a.fin.value.lora_name !== DEFAULT_LORA || a.fin.value.strength_model !== 1) throw new Error(`LoRA加载器 刚加上的默认值不对：${JSON.stringify(a.fin.value)}`);
@@ -5564,7 +5564,6 @@ const FIGURES = {
         const grid = await sideBySide(nolora[1].buf, readFileSync(withLora), { edge: 512 });
         const t = pngTexts(nolora[1].buf);
         saveResult('l4-lora-2048', grid, { prompt: t.prompt, workflow: t.workflow });
-        const same = samePixels(withLora, join(L4L_FRONT_DIR, 'l4-two-stage', 'L4_2048_00001_.png'));
         console.log(`\n  l4-lora-2048：左 ${nolora[0]}（${pngSize(nolora[1].buf).width}×${pngSize(nolora[1].buf).height}），右 L4_2048_00001_（挂着 highres LoRA 的那张），各缩到 512 并排 ${pngSize(grid).width}×${pngSize(grid).height}`);
         return {};
       },
@@ -5732,7 +5731,7 @@ const FIGURES = {
       },
     });
   } },
-  /** 第 59 步：在画布上方的空白处按住左键往下拖画布 100 px（真实拖动）：路线 A 那排从窗口顶上露出来，加载放大模型 在最左边；下面的节点跟着往下挪（整窗） */
+  /** 第 59 步：在画布上方的空白处按住左键往下拖画布 120 px（真实拖动）：路线 A 那排从窗口顶上露出来，加载放大模型 在最左边；下面的节点跟着往下挪（整窗） */
   'l4-canvas-dragged-down': { fresh: true, viewport: VP, async run(page) {
     await stage(page, l4lStage(58), 'L4_2048');
     await setView(page, L4_VIEW);
@@ -9047,7 +9046,6 @@ async function l4lSteps1to4(page, stop = 4) {
 }
 /** 03-05 的近景裁剪：同 l4Crop（左缘不进图标栏） */
 const l4lCrop = (rect, opts, vw) => l4Crop(rect, opts, vw);
-/** 摆好某一步的 L4_2048，按 view（给了就是 L4_VIEW / L4L_VIEW 这种固定视图）或者把 ids（含标题栏）的中心摆到视口中心偏 shift 处（scale 默认按跨度算，放得下就 1） */
 /** 把视图摆成 view（{ scale, offset }，L4_VIEW / L4L_VIEW 这种存下来时或拖过画布的视图） */
 async function setView(page, view) {
   await page.evaluate(`(() => { app.canvas.ds.scale = ${view.scale}; app.canvas.ds.offset = [${view.offset[0]}, ${view.offset[1]}]; app.canvas.setDirty(true, true); return true; })()`);
@@ -9141,7 +9139,7 @@ async function replaceLinkL4L(page, id, step, outKey, inKey, { extraIds = [], ol
   const s = scale ?? await spanScale(page, [o, t, ...extraIds], vw);
   await centerOn(page, [o, t, ...extraIds], { scale: s, vw, shift: [0, 40] });
   await blurWidget(page);
-  const probe = `(() => { const g = app.graph; const t = g._nodes.find((n) => String(n.id) === '${t}'); const slot = ${inKey.split('-')[2]}; const l = t.inputs[slot].link; return { links: g.links.size, origin: l == null ? null : String(g.links.get(l).origin_id), old: l }; })()`;
+  const probe = `(() => { const g = app.graph; const t = g._nodes.find((n) => String(n.id) === '${t}'); const slot = ${inKey.split('-')[2]}; const l = t.inputs[slot].link; return { links: g.links.size, origin: l == null ? null : String(g.links.get(l).origin_id), old: l, popups: window.__shot.overlays().length }; })()`;
   const pre = JSON.parse(await page.evaluate(`JSON.stringify(${probe})`));
   if (pre.origin == null || (oldFrom != null && pre.origin !== String(oldFrom))) throw new Error(`${inKey} 上原来的线来自 ${pre.origin}（应来自 ${oldFrom}），谈不上顶掉`);
   const d = await rects(page, `({ out: ${S(outKey)}, inn: ${S(inKey)} })`);
@@ -9150,6 +9148,7 @@ async function replaceLinkL4L(page, id, step, outKey, inKey, { extraIds = [], ol
   const post = JSON.parse(await page.evaluate(`JSON.stringify(${probe})`));
   if (post.links !== pre.links || post.origin !== o || post.old === pre.old) { if (post.popups) await page.key('Escape'); throw new Error(`顶掉之后不对（连线数 ${pre.links}→${post.links}，${inKey} 的来源 ${pre.origin}→${post.origin}，旧线还在 ${post.old === pre.old}）`); }
   console.log(`\n  顶掉：${inKey} 原来从 ${pre.origin} 来，现在从 ${o} 来；连线数不变（${post.links}）`);
+  if (post.popups) { await page.key('Escape'); throw new Error(`顶掉之后还留着弹层：${post.popups}`); }
   await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60);
   await page.call('nextFrame');
   const r = await rects(page, `{ a: ${N(o)}, b: ${N(t)}, out: ${S(outKey)}, inn: ${S(inKey)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} }`);
@@ -9261,7 +9260,7 @@ async function l4lCanvas(page, step, rectExpr, { vw = VP_L4L, maxScale = 0.85, a
   const clip = { x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(vw[0], Math.ceil(all.x + all.w + 60)) - CANVAS_MIN.x, height: Math.min(vw[1], Math.max(Math.ceil(all.y + all.h + 60), CANVAS_MIN.y + 700)) - CANVAS_MIN.y };
   return { all, scale: await page.evaluate(`app.canvas.ds.scale`), ...(rectExpr ? await rects(page, rectExpr) : {}), clip };
 }
-const l4lCanvasRects = (ids) => `({ sg: ${N(L4L_SG_ID)}, rs: ${N(L4L_RS_ID)}, save: ${N(L4L_SAVE_ID)}, neu: [${ids.map((i) => N(i)).join(', ')}], zoom: P.textRect(/^\\d+%$/) })`;
+const l4lCanvasRects = (ids) => `({ neu: [${ids.map((i) => N(i)).join(', ')}], zoom: P.textRect(/^\\d+%$/) })`;
 /** 第 59 步：在画布上方的空白处按住左键往下拖 L4_DRAG_DOWN_PX（真实拖动），核 ds.offset 挪对了、没拖成框选 */
 async function dragCanvasDownL4L(page) {
   const from = { x: 600, y: 300 };
@@ -9288,9 +9287,6 @@ async function sideBySide(a, b, { edge = 512, crop = null, gap = 24 } = {}) {
   const prep = async (buf) => { let s = sharp(buf); if (crop) s = s.extract(crop); return s.resize({ width: edge, height: edge, fit: 'fill' }).png().toBuffer(); };
   return stitchH(await Promise.all([prep(a), prep(b)]), gap);
 }
-/** 摆好某一步的 L4_2048，点 Run 栏「运行」，等到 progressNode 在跑（进度 ≥ minProgress）时截一张（progressId）；fast 为真时不等进度（几秒就跑完的那几张：点完立刻截，记下 × 抓没抓到红的）。
- *  跑完核产物、逐字节比参照（expect(api, extra, check)），产物另存 figures-out/l4-front/<tag>/（PNG 加嵌的 api / workflow JSON，不入库、不进 MAP，只给票 29 对照）。
- *  free 为真时出图前 POST /free 清缓存；keepQueue 为真时留着任务队列浮层；after(entry, outs, extra, api) 在产物删掉之前再截一张 / 拼图 */
 /** 这一批真出图的产物在 figures-out/l4-front/ 里的目录（按课文顺序）：不清缓存的几张开跑前把它们拷回 output/Anima（上一个进程跑完删了），
  *  缓存命中的 保存图像 才读得到预览（学习者那边文件都在），不然节点上显示「图像加载失败」；拷回去的记进 l4lDeferred，整批跑完一起删 */
 const L4L_FRONT_TAGS = ['l4-two-stage', 'l4-lora-2048', 'l4-2048-again', 'l4-sharpen', 'l4-crop-result', 'l4-tiled'];
@@ -9310,6 +9306,9 @@ function restoreL4LProducts() {
   }
   if (n) console.log(`\n  从 figures-out/l4-front/ 拷回 ${n} 张前几张的产物（缓存命中的 保存图像 要读预览）`);
 }
+/** 摆好某一步的 L4_2048（l4lStage(step)），点 Run 栏「运行」，等到 progressNode 在跑（进度 ≥ minProgress）时截一张（progressId）；fast 为真时不等进度（几秒就跑完的那几张：点完立刻截，记下 × 抓没抓到红的）。
+ *  跑完核产物、逐字节比参照（expect(api, extra, check)），产物另存 figures-out/l4-front/<tag>/（PNG 加嵌的 api / workflow JSON，不入库、不进 MAP，只给票 29 对照）。
+ *  free 为真时出图前 POST /free 清缓存；keepQueue 为真时留着任务队列浮层；after({ page, entry, outs, extra, api, check, secs }) 在产物删掉之前再截一张 / 拼图，返回的对象并进 extra */
 async function l4lRunShot(page, id, step, { progressNode, minProgress = 0.4, progressId = id, extraIds = [], free = false, keepQueue = false, fast = false, tag = null, expect = null, after = null, vw = VP, shift = [0, 30], maxScale = 0.7, view = null } = {}) {
   await assertQueueEmpty({ free: free || process.env.L4_FREE === '1' });
   if (!free) restoreL4LProducts();
@@ -9382,7 +9381,7 @@ async function l4lRunShot(page, id, step, { progressNode, minProgress = 0.4, pro
   const check = (re, ref) => {
     const hit = Object.entries(extra).find(([name]) => re.test(name));
     if (!hit) throw new Error(`${id}：产物里没有匹配 ${re} 的文件：${JSON.stringify(Object.keys(extra))}`);
-    if (ref) { const c = samePixels(ref, hit[1].buf ? join(OUTPUT_DIR, 'Anima', hit[0]) : hit[0]); if (c !== true) throw new Error(`${id} 的产物 ${hit[0]} 和参照 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${c}）`); console.log(`\n  ${hit[0]}（${hit[1].size.width}×${hit[1].size.height}）与参照 ${ref.replace(ROOT + '/', '')} 逐字节相同`); }
+    if (ref) { const c = samePixels(ref, join(OUTPUT_DIR, 'Anima', hit[0])); if (c !== true) throw new Error(`${id} 的产物 ${hit[0]} 和参照 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${c}）`); console.log(`\n  ${hit[0]}（${hit[1].size.width}×${hit[1].size.height}）与参照 ${ref.replace(ROOT + '/', '')} 逐字节相同`); }
     return hit[1];
   };
   if (expect) { const bad = expect(api, extra, check); if (bad.length) throw new Error(`${id} 的 prompt 不对：${bad.join('；')}`); console.log(`\n  prompt 核过`); }
