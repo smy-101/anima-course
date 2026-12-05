@@ -5510,6 +5510,20 @@ async function openSite(page) {
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 }
 /** 「生成扫描」：变量用上下方向键选到 variable（下拉默认在 cfg；选项顺序是 模型 / 提示词 / seed / 分辨率 / steps / cfg / …），取值填 values，点「生成扫描」 */
+/** 把一个输入框清空：聚焦并全选，按一下退格；写完读回核对，不为空就重试（insertText('') 不会删掉选区） */
+async function clearInto(page, sel) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ok = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return false; el.scrollIntoView({ block: 'center', inline: 'center' }); el.focus(); el.select?.(); return true; })()`);
+    if (!ok) throw new Error(`实验记录本里没找到 ${sel}`);
+    await sleep(150);
+    await page.key('Backspace');
+    await sleep(200);
+    const value = await page.evaluate(`document.querySelector(${JSON.stringify(sel)})?.value`);
+    if (value === '') return;
+    console.log(`\n  ${sel} 清空后还是「${value}」，重试`);
+  }
+  throw new Error(`${sel} 清不空`);
+}
 async function labScan(page, variable = 'seed', values = '11, 88, 23') {
   await page.evaluate(`document.querySelector('.lab-scan select').focus(); true`);
   const value = () => page.evaluate(`document.querySelector('.lab-scan select').value`);
@@ -8414,7 +8428,7 @@ const LAB_DENOISE_L4 = [
   { purpose: '二次采样 denoise 三档', result: '0.4：补细节、不改构图，选它' },
   { purpose: '二次采样 denoise 三档', result: '0.5：眼睛和嘴变了一点，发丝重画最多' },
 ].map((r) => ({ ...r, file: LAB_FILE_L4_DENOISE }));
-/** 课文第 72 → 91 → 97 步的实验记录本：三条路线三行（生成扫描，其它变量）、denoise 三行（生成扫描）、今日基线 */
+/** 课文第 72 → 91 → 97 步的实验记录本：三条路线三行（生成扫描，其它变量）、denoise 三行（生成扫描；新行带着上一行的 其它变量，第 91 步照课文清空）、今日基线 */
 async function labL4(page, upto) {
   await openSite(page);
   const fill = async (from, rows) => {
@@ -8429,7 +8443,12 @@ async function labL4(page, upto) {
   await labScan(page, 'other', '路线 A 只放大\n路线 B Latent 放大 + 二次采样\n路线 C 放大模型 + 图生图');
   await fill(0, LAB_ROUTES_L4);
   let rows = 3;
-  if (upto >= 91) { await labScan(page, 'denoise', '0.3, 0.4, 0.5'); await fill(rows, LAB_DENOISE_L4); rows += 3; }
+  if (upto >= 91) {
+    await labScan(page, 'denoise', '0.3, 0.4, 0.5'); await fill(rows, LAB_DENOISE_L4);
+    // 票 26 冷跑记的：生成扫描 的新行 其它变量 也带着上一行的（路线 C 放大模型 + 图生图），课文第 91 步叫学习者清空
+    for (let i = 0; i < 3; i++) await clearInto(page, `.lab-table tbody tr:nth-child(${rows + i + 1}) input[aria-label="其它变量"]`);
+    rows += 3;
+  }
   if (upto >= 97) {
     await scrollToToolbar(page);
     const b = await rects(page, `{ btn: P.center(P.byText(/^\\+ 今日基线$/, document.querySelector('.lint-toolbar'), 'button')) }`);
