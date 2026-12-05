@@ -18,7 +18,7 @@
 
 **Blocked by:** 28
 
-**Status:** pending（等 28 实现完毕再开工；27 的三个问题作者已定，开工前核前提——起点 `L4-built-r7.json`（sha256 `8e9ec5f4…`）、另存 `L4_2048`、第二段 VAE解码（分块）、UltimateSDUpscale 已装）
+**Status:** ready-for-agent（2026-12-05：28 实现完毕 470016d，78 张全拍；起点 `L4-built-r7.json`（sha256 `8e9ec5f4…`）放进 `workflows/L4.json`，对照 `figures-out/coldrun/l4lxx/baseline/L4_2048-28.json`（sha256 `75c6b39d…`）、参照文件、产物前缀、耗时、驱动要加的见 Comments 第一条；UltimateSDUpscale 已装好，分块放大那一段一起跑；课文按界面改了五处★待作者看（第 75 步两次「生成扫描」、第 69 / 70 步先往上拖画布等），以课文现状为准冷跑）
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
@@ -30,5 +30,16 @@
 - [ ] 收场前存下的 `L4_2048` 在 `figures-out/coldrun/l4lxx/baseline/`（不入库，记 sha256），和 28 的比过
 
 ## Comments
+
+**2026-12-05 · 28 实现完毕（470016d）时跟着变了的事实（代理写）。**
+
+- **起点**：26 的 `figures-out/coldrun/l4xx/baseline/L4-built-r7.json`（sha256 `8e9ec5f4…`）放进服务端 `workflows/L4.json`，拍完删；作者的蓝图 68c229a0… 没动；学习者的 `L4_2048.json` 拍完删。0.47.3 上像素没变：`Anima/L4_2048_00001_` 对页尾 `l4-two-stage` 的原图 0 处不同，`L4_B_00001_` 对 `d040_00002_` 相同。
+- **对照**：`figures-out/coldrun/l4lxx/baseline/L4_2048-28.json`（`app.graph.serialize()` 载入 `l4lStage(76)`，sha256 `75c6b39d708b4b3e38427900d45699d39aceeccb14e5b2f9f691f92610ff9fa4`，42300 字节：29 个节点 / 46 条线，`last_node_id` 76 / `last_link_id` 91；子图定义 6 个输出；第二段 K采样器 42 固定值 / 25 / 4 / 0.3、LoRA highres 1.0、VAEDecodeTiled 默认、锐化 1 / 1 / 0.4、裁切 {0, 448, 2048, 1152}、Ultimate SD Upscale 2 / 42 / 20 / 4 / euler / simple / 0.35 / Chess / 1024 / 1024；前缀 `Anima/L4_sharpen` / `Anima/L4_crop` / `Anima/L4_tiled`——71 的前缀是第 46 步改的 `Anima/L4_sharpen`、没改回）。`scripts/figures/l4l-stage.mjs` 的 `l4lStage(step)` 可以直接拿来当每一步的期望（摆位在文件头：图像裁剪 在 缩放Latent（比例） 正下面 (1617, 1560)、它的 保存图像 (1617, 2060)；Ultimate SD Upscale (1320, 1330)、它的 保存图像 (1320, 2110)——节点画出来 Anima T2T 540 高、放大节点 748 高，不是模型里的 434 / 638）。
+- **参照文件**（不入库）：`figures-out/l4-front/l4-two-stage/`（`T2T_00001_` / `L4_A` / `L4_B` / `L4_C` / `L4_2048_00001_`，第一次运行那批）、`l4-front/l4-lora-2048/L4_nolora_00001_.png`、`l4-front/l4-2048-again/L4_2048_00001_.png`（学习者那边是 `_00002_`，像素同 `_00001_`）、`l4-front/l4-sharpen/L4_sharpen_00001_.png`、`l4-front/l4-crop-result/L4_crop_00001_.png`（2048 × 1152）、`figures-out/l4-tiled/l4-tiled_00001_.png`（2048 × 2048）；每张的 `.api.json` 是那次运行嵌的 prompt。进站的结果图：`figures-out/l4-lora-2048/`（两格 512 并排）、`l4-sharpen-2048/`（2048² 脸部裁剪 (693, 400, 747, 747) 并排）、`l4-crop-result/`、`l4-tiled/`。
+- **产物前缀**：`Anima/L4_2048`（第一次 `_00001_`，第 39 步 `_00002_`）、`L4_nolora_00001_`、`L4_sharpen_00001_`、`L4_crop_00001_`、`L4_tiled_00001_`；第一次运行另写 `Anima/T2T_0000N_` / `L4_A` / `L4_B` / `L4_C` 各一张。history 的 outputs 里会多一个 `ComfyUI_temp_*_00001_.png`（前端取预览图时服务端出的，output/ 根下，服务端自己删），不算产物。
+- **耗时**（RTX 5060 Ti，0.47.3）：第一次清缓存 313 s（`46:31` → 50 → 54 → 69 → 58）、不挂 LoRA 133 s、LoRA 恢复再运行 135 s（69 的 model 输入变了、缓存失效）、锐化 / 裁切各 0.5 s（× 红一下）、分块放大 87 s（4 块）。只重拍其中一张时注意缓存：69 以恢复 LoRA 的状态跑过一次之后再「运行」会全部命中、没有进度条。
+- **课文按界面改了**（★请作者看的单列在 28 Comments「与票面 / 27 不同的地方」）：第 75 步分块放大那一行另起一次「生成扫描」（一个实验 ID = 一次扫描 = 一个变量，同一次扫描报红「同时改了 steps、denoise、其它变量」）、结论 五行手写；第 69 / 70 步先往上拖一下画布（放大节点下面那块在第 59 步拖过之后落在底部控制条后面）；第 1 步 Anima T2T 整个在面板后面；第 13 步 caption 是下拉展开的样子；`upscale_by 2.00`；常见问题 31 条。
+- **驱动要加的**：26 的 `close_agent_panel`（0.47.2 起每次全新配置目录都会自动开）；拖线起点按节点画出来的位置量（`46-out-0` 在 Anima T2T 右上 y ≈ 813，按模型大小居中会出视口）；第一次运行以后 Anima/L4_B 的 保存图像 带着预览长到约 1829，盖在 VAE解码（分块） / 保存图像 右边一截上——第 42 步从 VAE解码（分块） 的 图像 圆点（x 3170）拖线前核 `elementFromPoint`（27 的 w1 成功过）；实验记录本「生成扫描」两次、`labScan` 点之前核按钮上的「生成扫描（N 行）」。
+- **最可能卡的地方**：第一次运行五分钟；Anima/L4_B 的 保存图像 长高；Ultimate SD Upscale 下面的 保存图像 落在控制条 / 小地图后面（第 69 步叫往上拖）；搜 `LatentUpscale` 加成 缩放Latent（比例）；`Ctrl+B` 没按到；图像裁剪 的 比例 选成 16:9；分块放大等一分半。
 
 **2026-12-05 起草。** 等 27 的三个问题定了、28 实现完毕再开工：问题 1 决定另存的名字（草稿 `L4_2048`）、问题 2 决定第二段对哪张参照（草稿 VAE解码（分块） 对页尾 `l4-two-stage` 的原图；选整图解码的话对 28 重出的那张）和锐化 / 不挂 LoRA 两张的参照、问题 3 决定分块放大那一段跑不跑（草稿等作者装 UltimateSDUpscale，装好之前 27 不开工，本票跑的时候应当在）。起点文件、学习者的 `L4_2048` 终态、产物文件名以 27 定稿、28 拍完的课文为准；27 结票和 28 实现完毕时代理各在后面记一条「票面里跟着变了的事实」。起草 27 时核事实的脚本在 `figures-out/coldrun/l4lxx/`（不入库；`driver27.mjs` / `cr27.mjs` 端口 9470 / 9471，临时目录 `anima-course-coldrun27`；`run-p1.log` 是探测那一次的核对日志，`history-p1-*.json` 是五次运行的 history，`baseline/L4-27-probe.json` 是探测摆完的样子）。起草时真出图的耗时：第一次运行 309 s（底图 + A + B + 第二段 + C）、只重跑第三段 132 s、解码 / 锐化 / 裁切 < 2 s；探测里 `Ctrl+B`（点标题栏 + `key b --ctrl`）、顶掉、`[data-widget-name=crop_region]` 里的四个数字框、高级输入都走通过；探测踩的坑（全选节点、抓到角改大小、放到小地图后面、上面节点的标题栏点中下面的、图像裁剪 的 比例 变 16 × 16）在 comfyui 技能 §6 第 44 条。
