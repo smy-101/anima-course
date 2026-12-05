@@ -21,7 +21,7 @@
 
 **Blocked by:** 27
 
-**Status:** pending（等 27 的三个问题定了、文字稿提交并结票再开工；起草 2026-12-05，票面按草稿写——另存 `L4_2048`、第二段用 VAE解码（分块）对页尾 `l4-two-stage`、`l4-sharpen` 重出 / `l4-lora-2048` 新出、分块放大等作者装 UltimateSDUpscale）
+**Status:** pending（27 的三个问题作者已定，等 27 文字稿提交并结票、UltimateSDUpscale 装好再开工；起草 2026-12-05，票面按草稿写——另存 `L4_2048`、第二段用 VAE解码（分块）对页尾 `l4-two-stage`、`l4-sharpen` 重出 / `l4-lora-2048` 新出、分块放大等作者装 UltimateSDUpscale）
 
 - [ ] `npm run check:site` 的待补图清单里没有 `03-05`（分块放大那一段在插件装好之前可以留着 `l4-tiled` 等几张，记在 Comments）；近景点开能读清界面上的字
 - [ ] 走真实路径的几张拍的过程中没点任何会写设置的开关，`comfy.settings.json` 与开跑前一致（整批跑完 `serverUnchanged: true`）

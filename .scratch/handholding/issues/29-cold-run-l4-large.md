@@ -18,7 +18,7 @@
 
 **Blocked by:** 28
 
-**Status:** pending（等 28 实现完毕再开工；27 的三个问题作者定了再核前提——起点 `L4-built-r7.json`（sha256 `8e9ec5f4…`）、另存的名字、解码用不用分块、UltimateSDUpscale 装没装）
+**Status:** pending（等 28 实现完毕再开工；27 的三个问题作者已定，开工前核前提——起点 `L4-built-r7.json`（sha256 `8e9ec5f4…`）、另存 `L4_2048`、第二段 VAE解码（分块）、UltimateSDUpscale 已装）
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
