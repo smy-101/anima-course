@@ -329,6 +329,26 @@ const MAP = {
   // 03-04 的扫描拼图：从前端走 Run 栏「运行」真出的（列表 0.3 / 0.4 / 0.5 接路线 B 的 K采样器 降噪，图像表格 3 列 512，1544 × 512），PNG 里嵌着学习者那份 L4；原图进 Releases 的 zip。
   // 路线 A / B / C 三张页尾参照不走这里：A / C 是 figures.py 的 fig_l4b（像素数量 2.25）出的（下面 B 类表），B 是 l4-hires 的 d040（上面 A 类表）
   'l4-denoise-grid': { lesson: '03-04-l4-upscale', dir: 'l4-denoise-grid', pattern: /^l4-denoise-grid_.*\.png$/ },
+  // 03-05 的步骤图（screenshots.mjs 里的 l4-*（03-05 这一批，id 不与 03-04 重复）：侧栏「工作流」、右键「另存为」、收面板 / 拖画布的整幅、第二段 / 锐化裁切 / 分块放大三张整幅、
+  // 搜索框 / 放置 / 连线（含顶掉）/ 下拉 / 数字框 / 高级输入 / 前缀 / 参数 / Ctrl+B / 图像裁剪 面板 / Ultimate SD Upscale 参数的近景、运行中六张、保存图像 跑完的预览、实验记录本两张）：
+  // 按 2 倍分辨率存。结果图 l4-lora-2048 / l4-sharpen / l4-crop-result / l4-tiled 在下面按 <id> 登记
+  ...Object.fromEntries([
+    'l4-canvas-opened', 'l4-tab-l4-2048', 'l4-ksampler-b-checked', 'l4-canvas-panel-closed', 'l4-search-latent-size', 'l4-latent-size-placed', 'l4-link-ksampler-latent-size', 'l4-latent-size-method',
+    'l4-latent-size-width', 'l4-latent-size-height', 'l4-search-lora', 'l4-lora-placed', 'l4-lora-name', 'l4-link-model-lora', 'l4-search-ksampler-3', 'l4-ksampler-3-placed',
+    'l4-link-latent-size-ksampler', 'l4-link-lora-ksampler', 'l4-link-positive-3', 'l4-link-negative-3', 'l4-ksampler-3-params', 'l4-search-decode-tiled', 'l4-decode-tiled-placed',
+    'l4-decode-tiled-advanced', 'l4-link-ksampler-decode-tiled', 'l4-link-vae-decode-tiled', 'l4-search-save-2048', 'l4-save-2048-placed', 'l4-link-decode-tiled-save', 'l4-prefix-2048',
+    'l4-canvas-two-stage', 'l4-running-first', 'l4-lora-bypassed', 'l4-prefix-nolora', 'l4-running-nolora', 'l4-lora-restored', 'l4-prefix-2048-again', 'l4-running-lora-back', 'l4-2048-again', 'l4-search-sharpen',
+    'l4-sharpen-placed', 'l4-link-decode-sharpen', 'l4-link-sharpen-save', 'l4-sharpen-advanced', 'l4-sharpen-alpha', 'l4-prefix-sharpen', 'l4-running-sharpen', 'l4-search-crop', 'l4-crop-placed',
+    'l4-link-sharpen-crop', 'l4-crop-params', 'l4-search-save-crop', 'l4-save-crop-placed', 'l4-link-crop-save', 'l4-prefix-crop', 'l4-canvas-post', 'l4-running-crop', 'l4-canvas-dragged-down',
+    'l4-search-usdu', 'l4-usdu-placed', 'l4-link-image-usdu', 'l4-link-model-usdu', 'l4-link-positive-usdu', 'l4-link-negative-usdu', 'l4-link-vae-usdu', 'l4-link-upscale-model-usdu',
+    'l4-usdu-params', 'l4-search-save-tiled', 'l4-save-tiled-placed', 'l4-link-usdu-save', 'l4-prefix-tiled', 'l4-canvas-tiled', 'l4-running-tiled', 'l4-lab-log-2048', 'l4-baseline-2048',
+  ].map((id) => [id, { lesson: '03-05-l4-large', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
+  // 03-05 的四张结果图：从前端走 Run 栏「运行」真出的（第二段 2048² 只比不换、页尾沿用 figures.py 那张）。l4-lora-2048 是不挂 / 挂 highres LoRA 两张各缩到 512 并排（嵌不挂那次的工作流）；
+  // l4-sharpen 是 2048² 上脸部裁剪 (693, 400, 747, 747) 未锐化 / alpha 0.4 并排（嵌锐化那次的工作流）；l4-crop-result 2048 × 1152、l4-tiled 2048 × 2048 是单张。原图进 Releases 的 zip
+  'l4-lora-2048': { lesson: '03-05-l4-large', dir: 'l4-lora-2048', pattern: /^l4-lora-2048_.*\.png$/ },
+  'l4-crop-result': { lesson: '03-05-l4-large', dir: 'l4-crop-result', pattern: /^l4-crop-result_.*\.png$/ },
+  'l4-tiled': { lesson: '03-05-l4-large', dir: 'l4-tiled', pattern: /^l4-tiled_.*\.png$/ },
 
   // 03-02 的七张结果图：从前端走 Run 栏「运行」真出的（Ctrl+B 四张用 mode 4 摆忽略状态；强度网格、Turbo 网格、四宫格），PNG 里嵌着学习者那份工作流；原图进 Releases 的 zip
   'l3l-result-none': { lesson: '03-02-l3-lora', dir: 'l3l-result-none', pattern: /^l3l-result-none_.*\.png$/ },
@@ -389,7 +409,8 @@ const MAP = {
   'l4-denoise-030': { lesson: '03-04-l4-upscale', dir: 'l4-hires', pattern: /^d030_.*\.png$/ },
   'l4-denoise-040': { lesson: '03-04-l4-upscale', dir: 'l4-hires', pattern: /^d040_.*\.png$/ },
   'l4-denoise-050': { lesson: '03-04-l4-upscale', dir: 'l4-hires', pattern: /^d050_.*\.png$/ },
-  'l4-sharpen': { lesson: '03-05-l4-large', dir: 'l4-sharpen', pattern: /^l4-sharpen_.*\.png$/ },
+  // 03-05 的 l4-sharpen 换成 28 用学习者那张 2048² 重出的（上面 03-05 结果图那一段），figures.py 的 fig_l4_sharpen 那版（figures-out/l4-sharpen/）不再进站
+  'l4-sharpen': { lesson: '03-05-l4-large', dir: 'l4-sharpen-2048', pattern: /^l4-sharpen-2048_.*\.png$/ },
   'l4-two-stage': { lesson: '03-05-l4-large', dir: 'l4b', pattern: /^l4b-two-stage_.*\.png$/ },
 
   'l6-b-before': { lesson: '04-02-l6-inpaint', dir: 'l6-inpaint-before', pattern: /^before_.*\.png$/ },

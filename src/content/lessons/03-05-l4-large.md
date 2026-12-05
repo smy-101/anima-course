@@ -28,166 +28,244 @@ acceptance:
   - 知道脸 / 手问题要在放大之前解决，并能说出原因
 figures:
   - id: l4-canvas-opened
-    caption: "整幅画布：从侧栏「工作流」打开的 L4，还是 03-04 存下时的样子。「工作流」面板开着，Anima T2T 在它后面只露右边一截；路线 A 那排在窗口顶上只露半截；路线 B 的 K采样器 在中间，右边那个 Anima/L4_B 的 保存图像 一半在右侧面板后面"
+    src: ../../assets/figures/l4-canvas-opened.webp
+    caption: "整幅画布：从侧栏「工作流」打开的 L4，还是 03-04 存下时的样子。「工作流」面板开着，Anima T2T 整个在它后面，只看得见从面板右边出来的几条线；路线 A 那排在窗口顶上只露半截；路线 B 的 K采样器 在中间，右边那个 Anima/L4_B 的 保存图像 一半在右侧面板后面"
   - id: l4-tab-l4-2048
+    src: ../../assets/figures/l4-tab-l4-2048.webp
     caption: "顶栏和侧栏「工作流」面板：多出一个叫 L4_2048 的标签页（框出），L4 的标签页还在；面板列表里 L4 和 L4_2048 都在"
   - id: l4-ksampler-b-checked
+    src: ../../assets/figures/l4-ksampler-b-checked.webp
     caption: "路线 B 的 K采样器 近景：种子框右边是铅笔图标，六栏从上到下 42、30、4.0、euler、simple、0.40"
   - id: l4-canvas-panel-closed
+    src: ../../assets/figures/l4-canvas-panel-closed.webp
     caption: "整幅画布：「工作流」面板已收起，画布从左边图标栏旁边开始，Anima T2T 整个露出来，右边六个圆点 图像、latent、model、positive、negative、VAE 看得清"
   - id: l4-search-latent-size
+    src: ../../assets/figures/l4-search-latent-size.webp
     caption: "加节点搜索框：输入 LatentUpscale 之后第一条叫 缩放Latent（框出），下面 模型 / Latent；第二条才是 03-04 用过的 缩放Latent（比例）"
   - id: l4-latent-size-placed
+    src: ../../assets/figures/l4-latent-size-placed.webp
     caption: "放到路线 B 的 K采样器 右边的 缩放Latent：左边一个 Latent 圆点，中间四栏 缩放算法 nearest-exact、宽度 512、高度 512、裁剪 disabled，右边一个 Latent 圆点"
   - id: l4-link-ksampler-latent-size
+    src: ../../assets/figures/l4-link-ksampler-latent-size.webp
     caption: "路线 B 的 K采样器 右边的「Latent」圆点（编号 1）连到 缩放Latent 左边的「Latent」圆点（编号 2）"
   - id: l4-latent-size-method
+    src: ../../assets/figures/l4-latent-size-method.webp
     caption: "缩放Latent 近景：缩放算法 的下拉里五项 nearest-exact、bilinear、area、bicubic、bislerp，鼠标停在 bislerp 上（框出）"
   - id: l4-latent-size-width
+    src: ../../assets/figures/l4-latent-size-width.webp
     caption: "缩放Latent 近景：宽度 已改成 2048（框出），缩放算法 bislerp，高度 还是 512"
   - id: l4-latent-size-height
+    src: ../../assets/figures/l4-latent-size-height.webp
     caption: "缩放Latent 近景：高度 已改成 2048（框出）；四栏 bislerp、2048、2048、disabled"
   - id: l4-search-lora
+    src: ../../assets/figures/l4-search-lora.webp
     caption: "加节点搜索框：输入 LoraLoaderModelOnly 之后只有一条，LoRA加载器（仅模型）（框出），下面 模型 / 加载器"
   - id: l4-lora-placed
+    src: ../../assets/figures/l4-lora-placed.webp
     caption: "放到 缩放Latent 下面的 LoRA加载器（仅模型）：左右各一个薰衣草色的「模型」圆点，中间两栏 LoRA名称 Maya-A1_v1.safetensors、模型强度 1.00"
   - id: l4-lora-name
-    caption: "LoRA加载器 近景：LoRA名称 已选成 anima-highres-aesthetic-boost.safetensors（框出）；下拉里的四项 Maya-A1_v1、anima-greg-rutkowski-style、anima-highres-aesthetic-boost、anima-turbo-lora-v0.2；模型强度 1.00"
+    src: ../../assets/figures/l4-lora-name.webp
+    caption: "LoRA加载器 近景：LoRA名称 的下拉展开，鼠标停在 anima-highres-aesthetic-boost.safetensors 上（框出）；列表里四项 Maya-A1_v1.safetensors、anima-greg-rutkowski-style.safetensors、anima-highres-aesthetic-boost.safetensors、anima-turbo-lora-v0.2.safetensors"
   - id: l4-link-model-lora
+    src: ../../assets/figures/l4-link-model-lora.webp
     caption: "Anima T2T 右边第三个圆点 model（编号 1）连到 LoRA加载器 左边的「模型」圆点（编号 2）"
   - id: l4-search-ksampler-3
+    src: ../../assets/figures/l4-search-ksampler-3.webp
     caption: "加节点搜索框：输入 KSampler 之后第一条 K采样器（框出），下面 模型 / 采样"
   - id: l4-ksampler-3-placed
+    src: ../../assets/figures/l4-ksampler-3-placed.webp
     caption: "放到 缩放Latent 右边的 K采样器：和路线 B 那个长得一样，种子 0、步数 20、cfg 8.0、降噪 1.00，还没有连线"
   - id: l4-link-latent-size-ksampler
+    src: ../../assets/figures/l4-link-latent-size-ksampler.webp
     caption: "缩放Latent 右边的「Latent」圆点（编号 1）连到 K采样器 左边的「Latent图像」圆点（编号 2）"
   - id: l4-link-lora-ksampler
+    src: ../../assets/figures/l4-link-lora-ksampler.webp
     caption: "LoRA加载器 右边的「模型」圆点（编号 1）连到 K采样器 左边的「模型」圆点（编号 2）"
   - id: l4-link-positive-3
+    src: ../../assets/figures/l4-link-positive-3.webp
     caption: "Anima T2T 右边第四个圆点 positive（编号 1）连到 K采样器 左边的「正面条件」圆点（编号 2）"
   - id: l4-link-negative-3
+    src: ../../assets/figures/l4-link-negative-3.webp
     caption: "Anima T2T 右边第五个圆点 negative（编号 1）连到 K采样器 左边的「负面条件」圆点（编号 2）；K采样器 左边四个圆点都接着线"
   - id: l4-ksampler-3-params
+    src: ../../assets/figures/l4-ksampler-3-params.webp
     caption: "第二段的 K采样器 近景：种子框右边的按钮是铅笔图标，六栏从上到下 42、25、4.0、euler、simple、0.30"
   - id: l4-search-decode-tiled
+    src: ../../assets/figures/l4-search-decode-tiled.webp
     caption: "加节点搜索框：输入 VAEDecodeTiled 之后第一条 VAE解码（分块）（框出），下面 模型 / Latent；第二条是 VAE编码（分块）"
   - id: l4-decode-tiled-placed
+    src: ../../assets/figures/l4-decode-tiled-placed.webp
     caption: "放到 Anima/L4_B 的 保存图像 下面的 VAE解码（分块）：左边 Latent、vae 两个圆点，右边一个 图像 圆点，底部一个「显示高级输入」按钮"
   - id: l4-decode-tiled-advanced
+    src: ../../assets/figures/l4-decode-tiled-advanced.webp
     caption: "VAE解码（分块） 点了「显示高级输入」之后的样子：多出四栏 分块尺寸 512、重叠 64、时间尺寸 64、时间重叠 8，按钮变成「隐藏高级输入」。这一课不点它，四个数用默认"
   - id: l4-link-ksampler-decode-tiled
+    src: ../../assets/figures/l4-link-ksampler-decode-tiled.webp
     caption: "第二段的 K采样器 右边的「Latent」圆点连到 VAE解码（分块） 左边的「Latent」圆点"
   - id: l4-link-vae-decode-tiled
+    src: ../../assets/figures/l4-link-vae-decode-tiled.webp
     caption: "Anima T2T 右边最下面的圆点 VAE（编号 1）连到 VAE解码（分块） 左边的「vae」圆点（编号 2）"
   - id: l4-search-save-2048
+    src: ../../assets/figures/l4-search-save-2048.webp
     caption: "加节点搜索框：输入 SaveImage 之后第一条 保存图像（框出），下面 保存图像（高级）、保存图像（网络接口）等"
   - id: l4-save-2048-placed
+    src: ../../assets/figures/l4-save-2048-placed.webp
     caption: "放到 VAE解码（分块） 下面的 保存图像：左边「图片」输入圆点空着，文件名前缀 一栏还是默认值"
   - id: l4-link-decode-tiled-save
+    src: ../../assets/figures/l4-link-decode-tiled-save.webp
     caption: "VAE解码（分块） 右边的「图像」圆点连到 保存图像 左边的「图片」圆点"
   - id: l4-prefix-2048
+    src: ../../assets/figures/l4-prefix-2048.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_2048（框出）"
   - id: l4-canvas-two-stage
+    src: ../../assets/figures/l4-canvas-two-stage.webp
     caption: "整幅画布：第二段接完的样子。缩放Latent、LoRA加载器（仅模型） 在路线 B 的 K采样器 右边和下面，K采样器、VAE解码（分块）、保存图像 往右排成一排，Anima T2T 的 model、positive、negative、VAE 四条线拉过来"
   - id: l4-running-first
+    src: ../../assets/figures/l4-running-first.webp
     caption: "运行中：「运行」旁边的 × 是红色（取消），「1 个活动任务」；第一次运行 Anima T2T 带蓝框、顶上一条细进度条，接着进度条轮流出现在三个 K采样器 上，队列浮层「全部: N%」一直在走"
   - id: l4-two-stage
     src: ../../assets/figures/l4-two-stage.webp
     caption: "照课文做出来的第二段，实际出的图：2048 × 2048。和路线 B 同一个构图，头发丝、樱花瓣、衣褶的细节多了一层，脸没变"
   - id: l4-lora-bypassed
+    src: ../../assets/figures/l4-lora-bypassed.webp
     caption: "LoRA加载器 近景：按 Ctrl+B 之后节点暗了一半，标题右边多出英文角标 Bypassed（框出）"
   - id: l4-prefix-nolora
+    src: ../../assets/figures/l4-prefix-nolora.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_nolora（框出）"
   - id: l4-running-nolora
+    src: ../../assets/figures/l4-running-nolora.webp
     caption: "运行中：「1 个活动任务」，进度条只在第二段那个 K采样器 顶上，Anima T2T 和路线 B、C 的 K采样器 上都没有"
   - id: l4-lora-2048
+    src: ../../assets/figures/l4-lora-2048.webp
     caption: "同一个种子 2048² 两格并排：左不挂 highres LoRA（Anima/L4_nolora），右挂 anima-highres-aesthetic-boost 1.0（Anima/L4_2048）。构图一模一样，右边头发高光和花瓣的纹理密一点"
   - id: l4-lora-restored
+    src: ../../assets/figures/l4-lora-restored.webp
     caption: "LoRA加载器 近景：再按一次 Ctrl+B 之后角标没了，节点不透明了；LoRA名称 还是 anima-highres-aesthetic-boost.safetensors"
   - id: l4-prefix-2048-again
+    src: ../../assets/figures/l4-prefix-2048-again.webp
     caption: "保存图像 近景：文件名前缀 改回 Anima/L4_2048（框出）"
   - id: l4-running-lora-back
+    src: ../../assets/figures/l4-running-lora-back.webp
     caption: "运行中：进度条又只在第二段那个 K采样器 顶上，和上一次一样两分钟左右"
   - id: l4-2048-again
+    src: ../../assets/figures/l4-2048-again.webp
     caption: "保存图像 近景：跑完以后预览换回挂 LoRA 的那张，和第 31 步看到的一样；输出目录里多了一张 L4_2048_00002_.png"
   - id: l4-search-sharpen
+    src: ../../assets/figures/l4-search-sharpen.webp
     caption: "加节点搜索框：输入 ImageSharpen 之后只有一条，锐化图像（框出），下面 图像 / 滤镜"
   - id: l4-sharpen-placed
+    src: ../../assets/figures/l4-sharpen-placed.webp
     caption: "放到第二段的 K采样器 下面的 锐化图像：左边「图像」输入圆点、右边「图像」输出圆点，底部一个「显示高级输入」按钮，三个参数藏着"
   - id: l4-link-decode-sharpen
+    src: ../../assets/figures/l4-link-decode-sharpen.webp
     caption: "VAE解码（分块） 右边的「图像」圆点（编号 1）连到 锐化图像 左边的「图像」圆点（编号 2）"
   - id: l4-link-sharpen-save
+    src: ../../assets/figures/l4-link-sharpen-save.webp
     caption: "把 锐化图像 右边的「图像」圆点拖到 保存图像 左边接着线的「图片」圆点上松手（编号 1 → 2）：原来从 VAE解码（分块） 直接过来的那条线没了，换成经过 锐化图像 的"
   - id: l4-sharpen-advanced
+    src: ../../assets/figures/l4-sharpen-advanced.webp
     caption: "锐化图像 点了「显示高级输入」之后：多出三栏 锐化半径 1、Sigma 1.00、alpha 1.00，按钮变成「隐藏高级输入」"
   - id: l4-sharpen-alpha
+    src: ../../assets/figures/l4-sharpen-alpha.webp
     caption: "锐化图像 近景：alpha 已改成 0.40（框出），锐化半径 1、Sigma 1.00 不动"
   - id: l4-prefix-sharpen
+    src: ../../assets/figures/l4-prefix-sharpen.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_sharpen（框出）"
   - id: l4-running-sharpen
+    src: ../../assets/figures/l4-running-sharpen.webp
     caption: "运行中：× 红了一下，「1 个活动任务」；没有 K采样器 带进度条，一两秒就变回灰色"
   - id: l4-sharpen
     src: ../../assets/figures/l4-sharpen.webp
     caption: "放大后收尾：左未锐化、右 锐化图像 alpha 0.4，脸部局部并排。线条变实、发丝根根分明，边缘没有一圈亮边"
   - id: l4-search-crop
+    src: ../../assets/figures/l4-search-crop.webp
     caption: "加节点搜索框：输入 ImageCropV2 之后第一条 图像裁剪（框出），下面 基础 图像 / 变换；第二条是 按遮罩裁剪图像"
   - id: l4-crop-placed
+    src: ../../assets/figures/l4-crop-placed.webp
     caption: "放到 缩放Latent（比例） 下面的 图像裁剪：比别的节点大一圈，面板上一行「未连接输入图像」、比例 自定义、X 0、Y 0、宽度 512、高度 512，每个数带加减号"
   - id: l4-link-sharpen-crop
+    src: ../../assets/figures/l4-link-sharpen-crop.webp
     caption: "锐化图像 右边的「图像」圆点（编号 1）连到 图像裁剪 左边的「图像」圆点（编号 2）；连上了面板还是写着「未连接输入图像」，正常"
   - id: l4-crop-params
+    src: ../../assets/figures/l4-crop-params.webp
     caption: "图像裁剪 面板近景：比例 自定义不动，X 0、Y 448、宽度 2048、高度 1152（框出）"
   - id: l4-search-save-crop
+    src: ../../assets/figures/l4-search-save-crop.webp
     caption: "加节点搜索框：输入 SaveImage 之后第一条 保存图像（框出）"
   - id: l4-save-crop-placed
+    src: ../../assets/figures/l4-save-crop-placed.webp
     caption: "放到 图像裁剪 下面的 保存图像：左边「图片」输入圆点空着，文件名前缀 还是默认值"
   - id: l4-link-crop-save
+    src: ../../assets/figures/l4-link-crop-save.webp
     caption: "图像裁剪 右边的「图像」圆点连到 保存图像 左边的「图片」圆点"
   - id: l4-prefix-crop
+    src: ../../assets/figures/l4-prefix-crop.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_crop（框出）"
   - id: l4-canvas-post
+    src: ../../assets/figures/l4-canvas-post.webp
     caption: "整幅画布：锐化、裁切接完的样子。锐化图像 插在 VAE解码（分块） 和 保存图像 之间，图像裁剪 和它的 保存图像 在 缩放Latent（比例） 下面一列"
   - id: l4-running-crop
+    src: ../../assets/figures/l4-running-crop.webp
     caption: "运行中：× 红了一下，「1 个活动任务」，没有进度条"
   - id: l4-crop-result
+    src: ../../assets/figures/l4-crop-result.webp
     caption: "照课文裁出来的图：2048 × 1152，脸还在正中，上下各裁掉四分之一"
   - id: l4-canvas-dragged-down
+    src: ../../assets/figures/l4-canvas-dragged-down.webp
     caption: "整幅画布：画布往下拖过之后，路线 A 那排从窗口顶上露出来，加载放大模型 在最左边；下面的节点跟着往下挪"
   - id: l4-search-usdu
+    src: ../../assets/figures/l4-search-usdu.webp
     caption: "加节点搜索框：输入 UltimateSDUpscale 之后第一条 Ultimate SD Upscale（框出，后面标着 comfyui_ultimatesdupscale 图像 / 放大）；第二条 Ultimate SD Upscale (No Upscale)、第三条 Ultimate SD Upscale (Custom Sample)"
   - id: l4-usdu-placed
+    src: ../../assets/figures/l4-usdu-placed.webp
     caption: "放到 Anima T2T 下面的 Ultimate SD Upscale：一个高节点，左边六个输入圆点 image、model、positive、negative、vae、upscale_model，右边一个 图像 圆点，下面二十来栏英文控件，从 upscale_by 2 到 batch_size 1"
   - id: l4-link-image-usdu
+    src: ../../assets/figures/l4-link-image-usdu.webp
     caption: "Anima T2T 右边第一个圆点「图像」（编号 1）再拖一条出来，连到 Ultimate SD Upscale 左边的「image」圆点（编号 2）；图像 圆点上原来那条线还在"
   - id: l4-link-model-usdu
+    src: ../../assets/figures/l4-link-model-usdu.webp
     caption: "Anima T2T 右边第三个圆点 model（编号 1）再拖一条，连到 Ultimate SD Upscale 左边的「model」圆点（编号 2）"
   - id: l4-link-positive-usdu
+    src: ../../assets/figures/l4-link-positive-usdu.webp
     caption: "Anima T2T 右边第四个圆点 positive（编号 1）连到 Ultimate SD Upscale 左边的「positive」圆点（编号 2）"
   - id: l4-link-negative-usdu
+    src: ../../assets/figures/l4-link-negative-usdu.webp
     caption: "Anima T2T 右边第五个圆点 negative（编号 1）连到 Ultimate SD Upscale 左边的「negative」圆点（编号 2）"
   - id: l4-link-vae-usdu
+    src: ../../assets/figures/l4-link-vae-usdu.webp
     caption: "Anima T2T 右边最下面的圆点 VAE（编号 1）连到 Ultimate SD Upscale 左边的「vae」圆点（编号 2）"
   - id: l4-link-upscale-model-usdu
+    src: ../../assets/figures/l4-link-upscale-model-usdu.webp
     caption: "加载放大模型 右边的「放大模型」圆点（编号 1）再拖一条，连到 Ultimate SD Upscale 左边的「upscale_model」圆点（编号 2）"
   - id: l4-usdu-params
-    caption: "Ultimate SD Upscale 近景：seed 框右边的按钮是铅笔图标，upscale_by 2、seed 42、steps 20、cfg 4.0、sampler_name euler、scheduler simple、denoise 0.35、mode_type Chess、tile_width 1024、tile_height 1024（框出）；下面 mask_blur 8、tile_padding 32、seam_fix_mode None 等不动"
+    src: ../../assets/figures/l4-usdu-params.webp
+    caption: "Ultimate SD Upscale 近景：seed 框右边的按钮是铅笔图标，upscale_by 2.00、seed 42、steps 20、cfg 4.0、sampler_name euler、scheduler simple、denoise 0.35、mode_type Chess、tile_width 1024、tile_height 1024（改过的六栏框出）；下面 mask_blur 8、tile_padding 32、seam_fix_mode None 等不动"
   - id: l4-search-save-tiled
+    src: ../../assets/figures/l4-search-save-tiled.webp
     caption: "加节点搜索框：输入 SaveImage 之后第一条 保存图像（框出）"
   - id: l4-save-tiled-placed
+    src: ../../assets/figures/l4-save-tiled-placed.webp
     caption: "放到 Ultimate SD Upscale 下面的 保存图像：左边「图片」输入圆点空着，文件名前缀 还是默认值"
   - id: l4-link-usdu-save
+    src: ../../assets/figures/l4-link-usdu-save.webp
     caption: "Ultimate SD Upscale 右边的「图像」圆点连到 保存图像 左边的「图片」圆点"
   - id: l4-prefix-tiled
+    src: ../../assets/figures/l4-prefix-tiled.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L4_tiled（框出）"
   - id: l4-canvas-tiled
+    src: ../../assets/figures/l4-canvas-tiled.webp
     caption: "整幅画布：分块放大接完的样子。Ultimate SD Upscale 在 Anima T2T 下面，Anima T2T 的 图像、model、positive、negative、VAE 和 加载放大模型 的 放大模型 六条线接过来，保存图像 在它下面"
   - id: l4-running-tiled
+    src: ../../assets/figures/l4-running-tiled.webp
     caption: "运行中：「1 个活动任务」，进度条在 Ultimate SD Upscale 顶上，一块走一轮"
   - id: l4-tiled
+    src: ../../assets/figures/l4-tiled.webp
     caption: "分块放大出的 2048 × 2048：Ultimate SD Upscale 2×、tile 1024 × 1024、tile_padding 32、denoise 0.35、Chess。和两段放大那张同一个构图，块与块的交界处看不出线"
   - id: l4-lab-log-2048
-    caption: "实验记录本：「生成扫描」变量 其它变量 生成的五行，目的 都是 放大到 2048²，分辨率 1024 → 2048，seed 42，cfg 4，denoise 0.3（分块放大那行 0.35），文件名或目录 Anima/L4_2048 ~ L4_tiled，其它变量 一列五行各不同"
+    src: ../../assets/figures/l4-lab-log-2048.webp
+    caption: "实验记录本：「生成扫描」变量 其它变量 生成的四行，和第二次「生成扫描」加的分块放大那一行（它 steps 20、denoise 0.35，和四行不同，记录本给了下一个实验 ID E004）。五行 目的 都是 放大到 2048²，分辨率 1024 → 2048，seed 42，cfg 4，denoise 0.3（分块放大那行 0.35），文件名或目录 Anima/L4_2048 ~ L4_tiled，其它变量 一列五行各不同，结论 一列五行手写"
   - id: l4-baseline-2048
+    src: ../../assets/figures/l4-baseline-2048.webp
     caption: "实验记录本最下面的「今日基线」表：新的一行 模型 / LoRA base-v1.0、euler / simple、cfg 4、steps 30、denoise 1，复盘 一栏写着 2048² 那一句；检查结果没有蓝色提醒"
   - id: l4-highres-lora
     src: ../../assets/figures/l4-highres-lora.webp
@@ -223,7 +301,7 @@ verified: 2026-12-05
 
 点侧栏的「工作流」，在列表里点 L4。
 
-你会看到：画布上是 03-04 存下时的样子，标签页叫 L4。左边「工作流」面板开着，Anima T2T 在它后面只露右边一截；路线 A 那排在窗口顶上只露半截；路线 B 的 K采样器 在中间，右边那个 Anima/L4_B 的 保存图像 一半在右侧面板后面。
+你会看到：画布上是 03-04 存下时的样子，标签页叫 L4。左边「工作流」面板开着，Anima T2T 整个在它后面，只看得见从面板右边出来的几条线；路线 A 那排在窗口顶上只露半截；路线 B 的 K采样器 在中间，右边那个 Anima/L4_B 的 保存图像 一半在右侧面板后面。
 
 不对的话：找不到路线 B 的 K采样器。窗口比课文的小。在空白处滚轮向下滚两下，缩小画布（03-04 第 19 步）。
 
@@ -877,11 +955,13 @@ X、Y 是裁切框左上角的位置，宽度、高度 是框的大小。2048 �
 
 denoise 是每块的重绘强度，0.3 ~ 0.5 起步，过高会改细节。tile_width、tile_height 是每块的尺寸，取模型的舒适区，Anima 约 1 MP，所以填 1024。tiled_decode 和 batch_size 不动：16 GB 显存够用，batch_size 调大省时间但每块的结果会和一块一块跑的不一样。
 
-#### 第 69 步 在 Ultimate SD Upscale 下面的空白处双击，输入 `SaveImage`，回车
+#### 第 69 步 往上拖一下画布，在 Ultimate SD Upscale 下面的空白处双击，输入 `SaveImage`，回车
 
-在 Ultimate SD Upscale 下面的空白处双击，输入 `SaveImage`，回车。
+第 59 步把画布往下拖过以后，Ultimate SD Upscale 下面那块空地落到了底部控制条后面。先在空白处按住左键往上拖一下画布，把它拖出来，再在 Ultimate SD Upscale 下面的空白处双击，输入 `SaveImage`，回车。
 
 你会看到：搜索框里第一条 保存图像。回车后节点跟着鼠标走。
+
+不对的话：往下放节点的鼠标出不了窗口下面的边。画布拖得还不够，再往上拖一点。
 
 ![l4-search-save-tiled](figure:l4-search-save-tiled)
 
@@ -891,7 +971,7 @@ denoise 是每块的重绘强度，0.3 ~ 0.5 起步，过高会改细节。tile_
 
 你会看到：保存图像 落下来，左边「图片」输入圆点空着，文件名前缀 还是默认值。
 
-不对的话：放下去就落在底部控制条后面，点不到。在空白处按住左键往上拖一下画布，把它拖出来。
+不对的话：放下去落在右下角的小地图或者底部控制条后面，点不到。在空白处按住左键再往上拖一点画布，把它拖出来。
 
 ![l4-save-tiled-placed](figure:l4-save-tiled-placed)
 
@@ -941,19 +1021,20 @@ denoise 是每块的重绘强度，0.3 ~ 0.5 起步，过高会改细节。tile_
 
 #### 第 75 步 用「生成扫描」记下五行
 
-回到实验记录本，在「生成扫描」里变量选 其它变量，取值一行一个，填下面五行，点「生成扫描」：
+回到实验记录本，在「生成扫描」里变量选 其它变量，取值一行一个，填下面四行，点「生成扫描」：
 
 ```
 两段放大 2048² highres LoRA
 两段放大 不挂 LoRA
 锐化 alpha 0.4
 裁切 16:9
-分块放大 2× tile 1024 denoise 0.35
 ```
 
-新行带着上一行的 目的，还有 denoise 1、steps 30，都要改。五行的 目的 写 `放大到 2048²`，分辨率 填 `1024 → 2048`，seed 填 `42`，steps 填 `25`，cfg 填 `4`，denoise 填 `0.3`，文件名或目录 写 `Anima/L4_2048 ~ L4_tiled`。分块放大那一行 steps 改 `20`、denoise 改 `0.35`。结论 一列手写。
+新行带着上一行的 目的，还有 denoise 1、steps 30，都要改。四行的 目的 写 `放大到 2048²`，分辨率 填 `1024 → 2048`，seed 填 `42`，steps 填 `25`，cfg 填 `4`，denoise 填 `0.3`，文件名或目录 写 `Anima/L4_2048 ~ L4_tiled`。
 
-你会看到：表里多了五行，实验 ID 是记录本给的下一个，只有 其它变量 一列不同。
+分块放大那一张 steps 是 20、denoise 是 0.35，和上面四行不一样。记录本的规矩是一个实验 ID 只改一个变量：塞进同一次扫描，检查结果会报「同时改了 steps、denoise、其它变量」。再点一次「生成扫描」，取值只填 `分块放大 2× tile 1024 denoise 0.35`，记录本给它下一个实验 ID。那一行照上面的填，steps 写 `20`、denoise 写 `0.35`。五行 结论 一列手写。
+
+你会看到：表里多了五行，前四行一个实验 ID、分块放大那一行是下一个，只有 其它变量 一列不同。
 
 ![l4-lab-log-2048](figure:l4-lab-log-2048)
 
@@ -986,7 +1067,7 @@ denoise 是每块的重绘强度，0.3 ~ 0.5 起步，过高会改细节。tile_
 | 忽略 | `Ctrl+B`：节点不执行、数据原样透传；LoRA加载器 忽略就是模型直通 | 节点暗了一半、带 Bypassed 角标 |
 | 锐化 | 锐化图像 把线条边缘的对比拉高；alpha 是强度，0.3 ~ 0.5 起步，平涂画风极易过头 | VAE解码（分块） 和 保存图像 之间 |
 | 顶掉 | 一个输入只能接一条线，拖到已接线的输入圆点上松手就替换旧线 | 保存图像 的 图片 圆点 |
-| 裁切 | 图像裁剪 按左上角 X、Y 和 宽度、高度 裁一块；中间节点没有预览图，只能填数 | 缩放Latent（比例） 下面 |
+| 裁切 | 图像裁剪 按左上角 X、Y 和 宽度、高度 裁一块；中间节点没有预览图，只能填数 | 缩放Latent（比例） 下面，它的 保存图像 在它下面 |
 | 分块放大 | 先用放大模型放到目标尺寸，再切块、每块图生图、拼回；每块都在舒适分辨率里，整图不烧，要 4K 走这条 | Ultimate SD Upscale |
 | 接缝 / tile_padding | 块与块交界处可能出现的浅线；tile_padding 是块与块的重叠宽度，接缝明显就加；seam_fix_mode 是专门的接缝修复 | Ultimate SD Upscale 中段 |
 | Chess | mode_type 的一个选项：棋盘错位，相邻块不同时处理，接缝更隐蔽 | Ultimate SD Upscale 的 mode_type |
@@ -1092,3 +1173,4 @@ denoise 是每块的重绘强度，0.3 ~ 0.5 起步，过高会改细节。tile_
 | 运行完输出目录里又多了一张 `Anima/T2T_` 和 `L4_A` / `L4_B` / `L4_C` | 正常：03-04 那四个 保存图像 还接着，底图重出时它们也各存一张；底图走缓存时不存 | 第 31 步 |
 | 「生成扫描」的新行 目的 是「二次采样 denoise 三档」、denoise 是 1、steps 是 30 | 新行带着上一行的 目的 和今日基线的参数。照第 75 步逐列改 | 第 75 步 |
 | 「+ 今日基线」点完没看到 | 往下滚，「今日基线」表在实验表下面，不是表尾一行 | 第 76 步 |
+| 记录本报「同时改了 steps、denoise、其它变量」 | 分块放大那一行和四行放进了同一次扫描。一个实验 ID 只改一个变量：它另起一次「生成扫描」 | 第 75 步 |

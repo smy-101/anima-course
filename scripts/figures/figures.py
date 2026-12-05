@@ -315,7 +315,10 @@ def fig_l4():
 
 
 def fig_l4_sharpen():
-    """锐化对照：读已出的 denoise 0.4 那张（1536²），裁脸部局部，左右并排。单独成组，坐标改了也不用重跑采样。"""
+    """锐化对照：读已出的 denoise 0.4 那张（1536²），裁脸部局部，左右并排。单独成组，坐标改了也不用重跑采样。
+
+    2026-12-05 起站内 l4-sharpen 不用这张：03-05 课文换成了学习者那张 2048²（第二段出的）上的脸部裁剪 (693, 400, 747, 747)，
+    由 screenshots.mjs 的 l4-running-sharpen 从前端真出后拼（figures-out/l4-sharpen-2048/，票 28）；这组留着只作 1536² 上的参照。"""
     src = next(iter(sorted((OUT / "l4-hires").glob("d040_*.png"))))
     g = Graph()
     img = g.add("LoadImage", {"image": upload(src, "anima-course")}, nid=10)
