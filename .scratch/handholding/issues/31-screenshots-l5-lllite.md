@@ -21,7 +21,7 @@
 
 **Blocked by:** 30
 
-**Status:** ready-for-agent（30 已于 2026-12-06 作者通读通过结票，可以开工；起草 2026-12-06，票面按草稿写——起点从 T2T 另存 `L5`、补丁插在子图里 切换 和 K采样器 之间并露 image / strength 两个口、深度用核心的 Depth Anything 3 蓝图；Depth Anything 3 是核心节点、不用装插件）；**2026-12-06 实现完毕（待冷跑，票 32）**：提交 ae4bed2，87 张全拍、四次真出图与参照逐字节相同、课文按界面改两处★请作者看，见 Comments「2026-12-06 · 实现完毕」
+**Status:** done（待冷跑，票 32；2026-12-06 实现完毕，提交 ae4bed2；起草 2026-12-06，票面按草稿写——起点从 T2T 另存 `L5`、补丁插在子图里 切换 和 K采样器 之间并露 image / strength 两个口、深度用核心的 Depth Anything 3 蓝图；Depth Anything 3 是核心节点、不用装插件）；**2026-12-06 实现完毕（待冷跑，票 32）**：提交 ae4bed2，87 张全拍、四次真出图：Canny 成图 / 控制图 / 深度两张与参照逐字节相同，扫描的 1.0 那张 = Canny 那张、课文按界面改两处★请作者看，见 Comments「2026-12-06 · 实现完毕」；两轴评审后的修订 b73b21f（`l5-canny-result` 重出：11-28 那版右半是 strength 0.8 那张，换成 1.0 那张，★请作者看）
 
 - [x] 30 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-01（`l5-depth-control` / `l5-depth-result` 真出登记）
 - [x] 走真实路径的几张是动作之后的（另存为、「进入子图」、按住 K采样器 往下拖、露输入口、面包屑回外面、编辑子图组件、顶掉、下拉点选、搜索框「蓝图」页签加蓝图）
@@ -39,7 +39,7 @@
 **2026-12-06 · 30 结票，31 可以开工。** 课文以 9a58c15 + 0d4dd87 为准（84 步、85 张新登记的步骤图 + 两张深度对照）；`l5-strength` 用学习者出的三张重出替换（作者同日定）。开工顺序和要核的基线见票 30 Comments「2026-12-06 · 30 结票」。
 
 
-**2026-12-06 · 实现完毕（待冷跑，票 32）。** 87 张待补全拍（81 张界面图，含 4 张站点页面图；2 张新结果图 `l5-depth-control` / `l5-depth-result`），另把 `l5-strength` 用学习者照课文扫描出的三张重出替换；`npm run check:site` 的待补图清单里没有 04-01（全站剩 8 张：6 张等插件、2 张未复现）；四项检查全过（build 0、check:site 0、astro check 0 errors 0 warnings、npm test 60 pass）。提交 ae4bed2（图 + 课文按界面改的三处 + README / 方案计数）。服务端 ComfyUI 0.47.3、前端 **1.59.19**（`comfyui-frontend-package 1.59.19.dev1`，12-06 12:01 服务端重启时带的；required 1.59.15——30 探测时实际也是这版），Nodes 2.0。
+**2026-12-06 · 实现完毕（待冷跑，票 32）。** 87 张待补全拍（85 张步骤图 = 81 张界面图 + 4 张记录本页面图；深度对照 2 张新结果图 `l5-depth-control` / `l5-depth-result`），另把 `l5-strength` 用学习者照课文扫描出的三张重出替换；`npm run check:site` 的待补图清单里没有 04-01（全站剩 8 张：6 张等插件、2 张未复现）；四项检查全过（build 0、check:site 0、astro check 0 errors 0 warnings、npm test 60 pass）。提交 ae4bed2（图 + 课文按界面改的三处 + README / 方案计数）。服务端 ComfyUI 0.47.3、前端 **1.59.19**（`comfyui-frontend-package 1.59.19.dev1`，12-06 12:01 服务端重启时带的；required 1.59.15——30 探测时实际也是这版），Nodes 2.0。
 
 怎么拍的：
 
@@ -50,7 +50,7 @@
 - `l5-strength` 重出的做法：`l5-running-scan` 的产物拷在 `figures-out/l5-front/l5-running-scan/`，`screenshots.mjs` 的 `l5-strength` 条目（`gridLabeled`，sharp 把三张缩到 512、叠 SVG 标签、`stitchH` 拼成 1544 × 512）从那里拼、`saveResult` 进 `figures-out/l5-strength-scan/`；这台 WSL 没有 fontconfig 配置，librsvg 画 SVG 里的字会变方块，`gridLabeled` 把 `FONTCONFIG_FILE` 指到 `figures-out/coldrun/l5xx/fonts.conf`（Windows 字体目录，不入库）。`prepare-site.mjs` 的 MAP 把 `l5-strength` 改指 `l5-strength-scan`，WebP 重出（文件名不变，正文 src 不变），caption 改回「三张拼的」；`figures.py` 的 `fig_l5` 去掉三支 strength 采样和 `l5b-strength` 那次 save（docstring 注明换成学习者三张拼的；控制图和 Canny 成图两张还由它出，是正文 `l5-canny-control` / `l5-canny-result` 的原图）。
 - 结果图的去向：`l5-depth-control` / `l5-depth-result` 按 `<id>` 登记（`dir` 指 `figures-out/<id>/`，照 `l4-lora-2044` 那几行），`l5-strength` 改指 `l5-strength-scan`；85 张 screens（edge 3200）逐个登记。`embed_all.py` 本来就跳过 `screens/`。
 - 实验记录本四张（`labL5`）：先补 03-04 的 3 + 3 + 基线和 03-05 的 4 + 1 + 基线（`labL4L`，11 行 + 2 条基线），「生成扫描」其它变量 0.8 / 1.0 / 1.2 → 三行 E005（新行带着上一行的 目的 / 分辨率 / 文件名或目录 和基线的 模型 / steps / cfg / denoise，照课文改 目的 `LLLite 强度`、分辨率 `1024`、文件名或目录 `Anima/L5_strength`；没写结论时报提醒 1），结论 松 / 贴 / 线稿感 提醒消；第二次三行 E006（目的 结构控制、文件名或目录 `Anima/L5_canny ~ L5_strength`，结论 手写）；「+ 今日基线」从最后一行预填照课文改（复盘写 LLLite 那句）→「17 行实验、3 条基线，记录合格」。dev 4322 是自己起的（`--ignore-lock`），按 PID 杀了。
-- 服务端：开跑前存的 b31 基线（settings `1cb2b3ba…`、蓝图 `68c229a0…`、workflows 只剩 `测试1.json`、队列空、input 20 项、output/Anima 30 行）；拍的时候 settings 换成学习者那份（`settings-learner31.json`，同 30 的 prepare30.sh），`input/L0_00001_.png` 由 `prepare31.sh` 复制；每次 `screenshots.mjs` 跑完 `服务端设置、workflows/、subgraphs/ 与开跑前一致`；收场 `restore31.sh` 全 ok（settings 整份写回并核 `1cb2b3ba…`、`T2T.json` 钩子删过、`L5.json` 没留、蓝图没动、input / output 与基线一致、队列空、Chrome 与临时目录已清、dev 4322 已停）。产物共删了 20 张（`L5_canny_00001–2_`、`L5_cannycontrol_00001_`、`L5_depth_00001_`、`L5_depthmap_00001_`、`L5_strength_00001–3_`，含重拍和临时 保存图像 的），作者的 `L4_hires_*` 没动。
+- 服务端：开跑前存的 b31 基线（settings `1cb2b3ba…`、蓝图 `68c229a0…`、workflows 只剩 `测试1.json`、队列空、input 20 项、output/Anima 30 行）；拍的时候 settings 换成学习者那份（`settings-learner31.json`，同 30 的 prepare30.sh），`input/L0_00001_.png` 由 `prepare31.sh` 复制；每次 `screenshots.mjs` 跑完 `服务端设置、workflows/、subgraphs/ 与开跑前一致`；`T2T.json` 放进去前核过 sha256 `d35d4b59…`（`installL5` 每张核源文件），钩子删前没有再核服务端那份——它只被前端打开过、T2T 标签页没存过；收场 `restore31.sh` 全 ok（settings 整份写回并核 `1cb2b3ba…`、`T2T.json` 钩子删过、`L5.json` 没留、蓝图没动、input / output 与基线一致、队列空、Chrome 与临时目录已清、dev 4322 已停）。产物共删了 20 张（`L5_canny_00001–2_`、`L5_cannycontrol_00001_`、`L5_depth_00001_`、`L5_depthmap_00001_`、`L5_strength_00001–3_`，含重拍和临时 保存图像 的），作者的 `L4_hires_*` 没动。
 - 给 32 的对照（不入库）：`figures-out/coldrun/l5xx/baseline/L5-31.json`（`app.graph.serialize()` 载入 `l5Stage(82)` 后的，sha256 `25c234569001bb483a7f40c7fc0ed4f8e31b24cbaf579ef608485644f0cf3e82`，33883 字节：15 个节点 / 15 条线，`last_node_id` 95 / `last_link_id` 116；子图定义 12 个输入（10 + image + strength）/ 19 个内层节点 / 35 条内层线，另带蓝图定义 Image Depth Estimation (Depth Anything 3)（7 个输入 / 3 个内层节点 / 10 条线）；列表已拔掉、前缀 `Anima/L5_canny`；视图 56% offset [−241, −127.3]）。蓝图实例的 type 是前端每次新给的 uuid，和 30 探测终态（333eea2b-…）、32 冷跑的都会不一样，比的时候按名字和内层节点归一。
 
 与票面 / 30 不同的地方（★ = 改了课文 / caption）：
@@ -75,3 +75,23 @@
 - 学习者会不会卡在：第 1 步面板不压 分辨率选择器 但压着 加载图像 的位置；进子图后输出括号在右面板后面；蓝图放下时压到 分辨率选择器（课文「不对的话」有）；扫描等一分半。
 
 32 转 ready-for-agent。
+
+**2026-12-06 · 两轴评审（父会话起的 Standards / Spec 两个评审子代理并行，对 a6f425d…3fc3831；评审员没有 shell，按 HEAD 文件 + 父会话落成的 diff 评的）与处置（父会话逐条核过，全部采纳；修订提交 b73b21f）。**
+
+最重的一条（P1，父会话用像素和 api.json 坐实）：
+
+- **页尾 / 正文 `l5-canny-result`（第 48 步的「控制图 | 成图」）从 11-28 起右半就是 0.8 那张**：旧 `figures-out/l5b/l5b.api.json` 里 151 号（标签「any-test-like-v2, strength 1.0」）的输入是 `['140', 0]`，140 是 0.8 那支的标签图（`140 + i`，i = 0）；父会话用 sharp 比，`l5b-canny-compare_00002_.png` 右半对 `L5_strength_00001_`（0.8）只差 1259 / 2,961,408 字节、对 1.0 那张差 2,097,993。ae4bed2 删掉三支采样后 HEAD 的 `fig_l5` 里 `label(g, 140, …)` 还指着已不存在的 140 号，重跑即失败（硬违规）。**改法**：`fig_l5` 去掉单次循环，`b = label(g, dec, …, 151)` 接 1.0 那支的 `dec`（节点 id 沿用旧 api.json 的 43 / 44 / 45）；重跑 `fig_l5`（API，28.1 s：控制图 + 一次 1.0 采样）出 `l5b-canny-compare_00003_.png`，sharp 核：左半跳过顶上 70 px 的标签条对 `l5b-canny-control_00002_`、右半对 `l5b-canny-result_00002_` 都 0 字节不同（控制图 / 成图两张单图 `_00003_` 对 `_00002_` 也逐字节相同）；旧拼接图右半对 0.8 那张 0 字节不同、对 1.0 那张差 2,060,998。`prepare-site.mjs` 的 `findSource` 取排序后的第一个，`_00002_` 排在 `_00003_` 前面会把旧的选回来——MAP 的 pattern 把编号钉成 `^l5b-canny-compare_00003_`（照 l4-hires 的 d040_ 那几行），`l5-canny-result.webp` 重出、正文 src 不变。服务端多出的 `output/Anima_course/l5b-*_00003_` 三张拷回 `figures-out/l5b/` 后删掉，`output/Anima_course/` 回到 8 张；settings 没动（没走前端）。**票面写的「只比不换」因此变成「换」：★请作者看。**
+
+其余采纳项（Standards 2 硬违规 4 判断项、Spec 5 条）：
+
+1. 票 31 Status 行开头 `ready-for-agent` → `done（待冷跑，票 32；…）`、票 32 `pending` → `ready-for-agent（…）`（19 / 22 / 25 / 28 的先例）。
+2. 31 Status、05 三处、spec 里「四次真出图与参照逐字节相同」改成「Canny 成图 / 控制图 / 深度两张与参照逐字节相同，扫描的 1.0 那张 = Canny 那张」（扫描那次只有 1.0 那张 = Canny 那张，0.8 / 1.2 和参照无关）。
+3. 「87 张（81 界面 + 2 深度）」→「87 张（85 张步骤图 = 81 张界面 + 4 张记录本页面；深度对照 2 张）」（31 Comments / 05 / spec）。
+4. 31 Comments「服务端」补 `T2T.json` 放进去前核过的 sha256 `d35d4b59…`（钩子删前没再核服务端那份）。
+5. README「90 张已补」→「87 张已补（另 `l5-strength` 重出替换）」照 03-05 那行的口径；方案 §7.1 的界面截图数按 `figures-out/screens/` 实数写（746 张，原来「740 余张」）。
+6. `l5-stage.mjs` 文件头三句（「滚轮点在 保存图像 右边的空白处」「图像对比 屏幕 x 1100–1324」「节点 x 350–1324、y 206–826」）是滚轮点定在 (428, 168) 之前写的，和代码 / Comments 对不上——改成 L5_ZOOM_AT (428, 168)、offset [−241, −127.3] 算出来的数（图像对比 屏幕 x 931–1154、y 438–633；全部节点 x 179–1154、y 125–745；保存图像 右缘到面板 370 px），屏幕 = (图坐标 − 241, 图坐标 − 127.3) × 0.56 也写明。
+7. `FONTCONFIG_FILE`：fonts.conf 不在时 `console.warn` 一句（原来静默退回方块字）；fonts.conf 不入库（机器相关）。
+8. 重复代码：`l5-strength` 拼图 + `saveResult` 两处抽成 `l5StrengthGrid(items)`（l5-running-scan 的 after 钩子传 `[{ buf, texts }]`、l5-strength 条目传三张路径）；`saveViaTempL5` 手写的四行改成直接调 `saveResult`（workflow.json 仍是第 step 步干净的那份）。
+9. 死代码 / 注释漂移：`l5PanelClip` 没人用→删；`${s.ks && s.right ? '' : ''}` 恒空→删；蓝图那条「左上角在鼠标下」和「不是左上角跟鼠标」两句相反→留后一句（实际：横向居中、略偏下，读一次位置按差值再挪）；`l5-stage.mjs` 文件头「bounding 高 248 → 268」改成「T2T 里存的是 88，前端载入按 10 行重算成 248，露一行多 20（代码 248 + 20）」；`typeWidgetShotL5` 没人传的 `inner / extra / pinText` 删。
+
+验证：`node --check` 两个脚本过；`--only l5-strength` 重跑，`figures-out/l5-strength-scan/l5-strength-scan_00001_.png` 和修订前逐字节相同（sha256 c3c414b8…）；走真实路径的 `l5-canvas-opened` 重拍（prepare31.sh 放 `T2T.json` / 学习者 settings，拍完 restore31.sh 全 ok），3200 × 1588 的 PNG 0 / 15,244,800 字节不同。四项检查全过（见提交 b73b21f 的信息）。
