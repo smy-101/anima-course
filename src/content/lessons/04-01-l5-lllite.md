@@ -84,7 +84,7 @@ figures:
     caption: "选 中 Anima T2T 之后点工具栏的「编辑子图组件」：右侧面板换成两栏。上面一栏「节点上显示」列着 width、height、text、text_1、seed 和四个模型名、value；下面一栏「隐藏/嵌套参数」列着其余控件，每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标"
   - id: l5-promote-panel-scrolled
     src: ../../assets/figures/l5-promote-panel-scrolled.webp
-    caption: "右侧面板滚到「隐藏/嵌套参数」栏的最下面：整数 value、浮点数 value、应用 Anima LLLite strength、应用 Anima LLLite start_percent、应用 Anima LLLite end_percent、加载模型补丁 name 这几行（strength 那一行框出）"
+    caption: "右侧面板滚到「隐藏/嵌套参数」栏的最下面：整数 value、浮点数 value 各两行，然后是 应用 Anima LLLite strength（框出）、应用 Anima LLLite start_percent、应用 Anima LLLite end_percent、加载模型补丁 name"
   - id: l5-strength-promoted
     src: ../../assets/figures/l5-strength-promoted.webp
     caption: "点了「应用 Anima LLLite strength」右边的眼睛图标之后：这一行跳到上面一栏；画布上 Anima T2T 最下面、value 开关下面多一栏 strength 1.00 的数字框，左边带一个输入圆点"
@@ -500,7 +500,7 @@ Anima 的结构控制是挂在模型上的两件东西：一个权重文件，�
 
 点一下 Anima T2T 的标题栏，再点浮出来的工具栏里的「编辑子图组件」。
 
-你会看到：右侧面板换成两栏。上面一栏「节点上显示」，列着已经露在外面的 width、height、text、text_1、seed、四个模型名和 value。下面一栏「隐藏/嵌套参数」，列着里面其余的控件。每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标。
+你会看到：右侧面板换成两栏。上面一栏「节点上显示」，列着已经露在外面的 width、height、text、text_1、seed、四个模型名和 value。它最后一行 K采样器 $$canvas-image-preview 是 K采样器 的预览位，前端自己的名字，不用管。下面一栏「隐藏/嵌套参数」，列着里面其余的控件。每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标。
 
 ![l5-promote-panel](figure:l5-promote-panel)
 
@@ -510,7 +510,7 @@ Anima 的结构控制是挂在模型上的两件东西：一个权重文件，�
 
 把鼠标放到右侧面板上，滚轮向下滚，滚到下面那一栏的最后一行。
 
-你会看到：列表往上走，最下面几行是 整数 value、浮点数 value、应用 Anima LLLite strength、应用 Anima LLLite start_percent、应用 Anima LLLite end_percent、加载模型补丁 name。
+你会看到：列表往上走，最下面几行是 整数 value、浮点数 value（各两行），然后是 应用 Anima LLLite strength、应用 Anima LLLite start_percent、应用 Anima LLLite end_percent、加载模型补丁 name。
 
 不对的话：画布缩放了，面板没动。鼠标要放在面板上再滚。
 
@@ -520,7 +520,7 @@ Anima 的结构控制是挂在模型上的两件东西：一个权重文件，�
 
 找到「应用 Anima LLLite strength」那一行，点它最右边的眼睛图标。
 
-你会看到：这一行跳到上面一栏。画布上 Anima T2T 最下面、value 开关的下面多一栏 strength 1.00 的数字框，左边带一个输入圆点。
+你会看到：下面那一栏里这一行没了，它跳到了上面一栏，面板往上滚一点才看得见。画布上 Anima T2T 最下面、value 开关的下面多一栏 strength 1.00 的数字框，左边带一个输入圆点。
 
 ![l5-strength-promoted](figure:l5-strength-promoted)
 
@@ -1148,7 +1148,7 @@ DA3 v2_style · depth-1 1.0
 strength 0.8 / 1.0 / 1.2
 ```
 
-新行带着上一行的 目的 和文件名或目录，都要改。三行的 目的 写 `结构控制`，分辨率 填 `1024`，文件名或目录 写 `Anima/L5_canny ~ L5_strength`。结论 一列手写。
+新行带着上一行的 目的，文件名或目录 是记录本自动编的，都要改。三行的 目的 写 `结构控制`，分辨率 填 `1024`，文件名或目录 写 `Anima/L5_canny ~ L5_strength`。结论 一列手写。
 
 你会看到：又多了三行，实验 ID 是下一个，只有 其它变量 一列不同。
 
