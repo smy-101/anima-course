@@ -24,7 +24,7 @@
 
 **Blocked by:** 05（顺序表已定；29 已结，`03-05` 全结）
 
-**Status:** ready-for-human（提交 9a58c15 + 两轴评审后的修订 0d4dd87，待作者通读；84 步、87 张待补图（85 张新登记 + 两张深度对照）；开工前走无头 Chrome 把六段从头到尾做了一遍、真出图四次，核出的事实和与票面的出入见 Comments「2026-12-06 · 开工前核的事实」「2026-12-06 · 文字稿」，★请作者看的只看顺序 / 口吻 / 有没有跳步；31 / 32 等前置）
+**Status:** done（提交 9a58c15 + 两轴评审后的修订 0d4dd87；2026-12-06 作者通读通过结票——★都按课文现状，见 Comments「2026-12-06 · 30 结票」；84 步、87 张待补图（85 张新登记 + 两张深度对照）；开工前走无头 Chrome 把六段从头到尾做了一遍、真出图四次，核出的事实和与票面的出入见 Comments「2026-12-06 · 开工前核的事实」「2026-12-06 · 文字稿」，★请作者看的只看顺序 / 口吻 / 有没有跳步；31 / 32 等前置）
 - [x] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿）
 - [x] lint 全绿；加粗 ≤ 4 处 / 千字
 - [x] 要填的每个值都在正文里：`AnimaLLLiteApply` / `ModelPatchLoader` / `LoadImage` / `Canny` / `ImageInvert` / `PreviewImage` / `GetImageSize` / `ImageCompare` / `CreateList` / `PrimitiveFloat` 搜索词、`Depth Anything 3`、0.17 / 0.45、1.00 / 0.00 / 1.00、`anima-lllite-any-test-like-v2.safetensors` / `anima-lllite-depth-1.safetensors`、`L0_00001_.png`、0.8 / 1.0 / 1.2、三个前缀（`Anima/L5_canny` / `L5_depth` / `L5_strength`）、另存名 `L5`
@@ -33,7 +33,7 @@
 - [x] 验收清单顺序跟新排法；`nodes` 与课文一致
 - [x] 常见问题每条有「回到」列；按这版界面改写
 - [x] 节点卡跟着改（DA3 三张的中文界面名、Canny 的阈值默认值、ImageCompare 的说明写「只有界面、没有输出」），方案 §7.1 待补图数跟上
-- [ ] 作者通读的反馈写在下面的 Comments 里
+- [x] 作者通读的反馈写在下面的 Comments 里（2026-12-06「通过」：★都按课文现状，见「2026-12-06 · 30 结票」）
 
 ## Comments
 
@@ -176,3 +176,5 @@
 12. 不采纳，记一句——Standards 评审说 13 个步骤标题以「在…」开头、`docs/文风.md`「手把手课文」写了动词开头；已结票的 03-05 也是 11 / 76 个这样写，是全站口径问题，不在这一课单改，口径留给作者定。
 
 四项检查在 0d4dd87 上全过（build 0、check:site 0 待补图 95 张不变、astro check 0 errors 0 warnings、npm test 60 pass）。
+
+**2026-12-06 · 30 结票（作者通读「通过」，★都按课文现状）。** 课文 9a58c15 + 0d4dd87 不动。「与票面的出入」里★请作者看的都按课文现状：① 第 4 步滚轮向下四下缩小画布（82% 下 Anima T2T 上方放不下四个节点）；② 第 6 步把 K采样器 往下拖、不是往右（切换 和 K采样器 之间只有 112 个图坐标）；③ 第 15–20 步露两个口的顺序（image 在子图里拖到括号灰点，strength 退出子图后在「编辑子图组件」里点眼睛图标）；④ 第 47–48 步 图像对比 接上后要再运行一次才出图、滑块「左右挪」不能拖；⑤ 第 49–51 步蓝图从画布搜索框的「蓝图」页签加、搜 `Depth Anything`（侧栏节点库只列节点）；⑥ 第 79 步 strength 三张的读图按真出图写，页尾 `l5-strength` 由 31 用学习者的三张重出替换（作者同日已定，`figures.py` 的 `fig_l5` 跟着改）；⑦ 验收去掉「脸 / 手在这一课解决」那条（这一课没讲脸手，04-03 才是）；⑧ 多改的四张节点卡（PreviewImage / ModelPatchLoader / AnimaLLLiteApply / GetImageSize）留。两件仍留给作者定、不在本票定：步骤标题「在…」开头要不要全站统一成动词开头（文风「手把手课文」写了动词开头，已结课的 03-05 也是 11 / 76 个这样写）；别的节点卡要不要另开一张票（12 / 18 / 24 / 27 留下的老问题）。30 八个复选框打勾，Status 转 done；31 转 ready-for-agent，32 等 31。下一步 31 开工：先按 comfyui 技能核连通与基线（settings 以开工时快照为准，现为 `1cb2b3ba…`）、蓝图 `68c229a0…`、`workflows/` 只剩 `测试1.json`、作者的 `L4_hires_*` 不动；把 `T2T-built-r3b.json`（`d35d4b59…`）放进服务端 `workflows/T2T.json`、输入图由脚本复制；写 `scripts/figures/l5-stage.mjs` 定摆位（Comments「留给 31 核的」的图坐标，56%），逐张拍 85 张步骤图；真出图核出和界面不一样的地方按界面改（★请作者看）；`l5-depth-control` / `l5-depth-result` 真出登记（= 起草时 API 直出的 `probe30/depth-control` / `depth-result`），`l5-strength` 用学习者的三张重出替换。
