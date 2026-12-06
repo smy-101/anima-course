@@ -18,17 +18,120 @@
 
 **Blocked by:** 31
 
-**Status:** ready-for-agent（31 已于 2026-12-06 实现完毕，提交 ae4bed2 + 两轴评审后的修订 b73b21f；起草 2026-12-06，票面按草稿写——起点 `T2T-built-r3b.json`（sha256 `d35d4b59…`）、输入图由脚本复制、Depth Anything 3 是核心节点不用装）；**2026-12-06 转 ready-for-agent**：31 已实现完毕（提交 ae4bed2），对照 `figures-out/coldrun/l5xx/baseline/L5-31.json`（sha256 25c23456…，15 节点 / 15 线，子图 12 个输入 / 19 个内层节点 / 35 条内层线，蓝图定义 3 / 10；视图 56%），产物参照在 `figures-out/l5-front/l5-running-{canny,depth,scan}/`，深度图 = `figures-out/l5-depth-control/`、控制图 = `l5b-canny-control_00002_.png`；驱动要注意的（滚轮点 (428, 168)、蓝图跟着鼠标走不是左上角对齐、API 里子图副本解到内层节点 46:30 / 46:49、蓝图实例 90:86 / 90:87 / 90:88、全缓存那次 prompt 看 history）见 31 Comments「2026-12-06 · 实现完毕」的「留给 32」；两轴评审后的修订 b73b21f（`l5-canny-result` 重出：11-28 那版右半是 0.8 那张、换成 1.0 那张，32 的产物 `L5_canny_00001_` 对的参照改成 figures-out/l5-front/l5-running-canny/ 那张或 figures-out/l5b/l5b-canny-result_00002_.png 不变）
+**Status:** done（课文修订 916cfdf；2026-12-06 结票：机器冷跑三轮——第 1 轮交互式走完 84 步记 4 条（第 17 / 18 / 19 / 83 步的「你会看到」和一条 caption，都是文字），第 2 轮 r2、第 3 轮 r3 从第 1 步到第 84 步一次到底 315 / 316 项核对通过、零失败，四次真出图（Canny 28.3 s、图像对比 0.1 s 全缓存、深度 27.6 s、扫描 81.6 s）的产物与参照逐字节相同，控制图 / 深度图用临时 保存图像 存出来也对参照逐字节相同，`L5-built-r3.json` 和 31 的 `L5-31.json` 归一后 0 处不同，另核五件都有结论；30 / 31 留下的事都有结论；作者冷跑并入统一冷跑，待统一冷跑。票面里要改的见 Comments「与票面不同的地方」）
 
-- [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
-- [ ] 每条记录都已修订，或写明为什么不改
-- [ ] 最后一次完整冷跑零记录；Canny 成图 / 三张 / 深度两张与参照逐字节相同；另核的五件有结论
-- [ ] 30 / 31 留下的几件事有了结论，记在 Comments
-- [ ] 跑完后：`comfy.settings.json` 与开跑前一致、`T2T.json` 没变且 `T2T.json` / `L5.json` / 输入图已删、作者蓝图 sha256 68c229a0… 没动、队列空、产物已删（作者的 `L4_hires_*` 没动）；自己起的 Chrome 已关、临时目录已删
-- [ ] 四项收尾检查全过
-- [ ] 「留给统一冷跑的」小节写了；Status 标「待统一冷跑」
-- [ ] 收场前存下的 `L5` 在 `figures-out/coldrun/l5xx/baseline/`（不入库，记 sha256），和 31 的比过
+- [x] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节 （第 1 轮 4 条 + 不改只记下的；第 2 / 3 轮各一段）
+- [x] 每条记录都已修订，或写明为什么不改 （4 条都改了「你会看到」/ caption；Comfy Agent 面板、全缓存 0.1 s、滚轮点、临时文件 不改，写明为什么）
+- [x] 最后一次完整冷跑零记录；Canny 成图 / 三张 / 深度两张与参照逐字节相同；另核的五件有结论 （第 2 轮 r2、第 3 轮 r3 都一次到底 315 / 316 项通过、0 条失败，note 都是机器自己的事或课文已经写了的路径；Canny / 三张 / 深度成图 / 控制图 / 深度图各 0 处不同；五件见「另核五件」）
+- [x] 30 / 31 留下的几件事有了结论，记在 Comments （见「30 / 31 留下的事」）
+- [x] 跑完后：`comfy.settings.json` 与开跑前一致、`T2T.json` 没变且 `T2T.json` / `L5.json` / 输入图已删、作者蓝图 sha256 68c229a0… 没动、队列空、产物已删（作者的 `L4_hires_*` 没动）；自己起的 Chrome 已关、临时目录已删 （每轮 restore 核过：settings `1cb2b3ba…`、T2T.json 删前 `d35d4b59…` 没变、L5.json 已删、蓝图 `68c229a0…`、workflows 只剩 `测试1.json`、input / output 与基线一致、队列空、产物已删；r3 和另核那次收场后 Chrome 进程 0 个、临时目录 `anima-course-coldrun32` 不在了）
+- [x] 四项收尾检查全过 （课文修订提交前：build 0、check:site 0 待补图 8 张其中 04-01 0 张、astro check 0 errors 0 warnings、npm test 60 pass）
+- [x] 「留给统一冷跑的」小节写了；Status 标「待统一冷跑」 （十条）
+- [x] 收场前存下的 `L5` 在 `figures-out/coldrun/l5xx/baseline/`（不入库，记 sha256），和 31 的比过 （`L5-built-r1.json` 34462 字节 `40ddf452…`、`L5-built-r2.json` 34501 字节 `234707f3…`、`L5-built-r3.json` 34501 字节 `7316e3e8…`，都和 31 的 `L5-31.json` 归一后 0 处不同；给 04-02 用 r3 那份）
 
 ## Comments
 
 **2026-12-06 起草（代理写，跟着 30 / 31 一起；30 的三个问题作者定了才有这一票的定稿）。** 起点、输入图、不动的东西照上面「前提」；起草时 API 实测的耗时（30 步一张约 30 秒、三张约 1 分半、DA3 0.4 秒）记在 30 Comments。30 / 31 开工时核出来的界面事实（露输入口的操作、退出子图、节点库里蓝图的名字和分组、拔列表后 strength 口的行为）以它们的 Comments 为准，这一票开工前再读一遍。这一课存下的 `L5` 是 04-02（L6 重绘，LLLite inpainting 权重）最可能的起点——重绘用的也是 加载模型补丁 + 应用 Anima LLLite，只是多了 mask 口；要不要从它起、起草 04-02 时定。
+
+**2026-12-06 · 开工核对（代理写）。** 票面标题「32: 冷跑——04-01 并修订到零（机器冷跑结票，作者冷跑并入统一冷跑）」，开工时 Status 是 ready-for-agent、八个复选框都没勾；仓库 `main` @ `4dd9eef`、工作树干净；19:29 开工。服务端 **ComfyUI 0.47.3**，前端 **1.59.19**（`window.__COMFYUI_FRONTEND_VERSION__`；`/system_stats` 的 required 还是 1.59.15，和 31 记的一致），`healthcheck.sh --all` 六层 OK，队列空；`/object_info` 里 `LoadDA3Model` / `DA3Inference` / `DA3Render` 都在，三个 LLLite 权重和 `depth_anything_3_mono_large` 都在（不装任何东西）。基线以开工时快照为准（`baseline/*-b32.*`）：settings sha256 `1cb2b3ba…`、workflows 只剩 `测试1.json`、subgraphs 只有作者的 `Anima T2T.json` `68c229a0…`、input 20 项、`output/Anima` 30 行（含作者的 `L4_hires_*` 三个文件夹，没有 `L5_*` / `T2T_*`）。起点 `l3bxx/baseline/T2T-built-r3b.json` sha256 `d35d4b59…`、对照 `l5xx/baseline/L5-31.json` `25c23456…`（33883 字节）都和票面一致；参照 `figures-out/l5-front/l5-running-{canny,depth,scan}/`、`figures-out/l5-depth-control/`、`figures-out/l5-depth-result/`、`figures-out/l5b/l5b-canny-control_00002_.png` / `l5b-canny-result_00002_.png` 都在；`output/Anima/L0_00001_.png` 和 `figures-out/l0-prompt-tags/l0-prompt-tags_00003_.png` 解像素 0 / 3,145,728（文件字节不同只是 PNG 里嵌的元数据，机器复制服务端那张）。作者 4321 的 dev server 没开着，自己的起在 4322（`npx astro dev --port 4322 --ignore-lock`）。驱动是 30 的副本 `l5xx/driver32.mjs` / `cr32.mjs`（端口 9494 / 9495，临时目录 `anima-course-coldrun32`），脚本 `l5xx/scripts/`（`baseline32.sh` / `prepare32.sh`（放 `T2T.json`、复制输入图、学习者设置）/ `restore32.sh` / `begin32.sh` / `end32.sh` / `round32.sh` / `runseg32.sh` / `helpers32.sh` / `lib32.sh` + `steps32.sh`（84 步，每步一个函数）/ `compare32.mjs`（子图定义按名字配对；`L5-30-probe-x.json` 对 `L5-31.json` 归一后 0 处不同）/ `resolve32.mjs`，不入库）。
+
+**2026-12-06 · 机器冷跑第 1 轮（代理跑，不算验收；交互式分段，从头到尾 84 步，20:00 → 20:49）**
+
+怎么跑的：照 26 / 29 的办法（常驻无头 Chrome + 命令口，全新配置目录，视口 1600 × 1000，不刷新、不摆位、不藏浮层，所有动作走 CDP 原生输入），课文从自己的 4322 读。起点 `T2T-built-r3b.json` 放进服务端当 `workflows/T2T.json`（prepare 核 sha256），学习者设置同前几课，作者蓝图不挪，`input/L0_00001_.png` 由脚本复制（文件管理器里那一步留给统一冷跑）。驱动用 29 / 30 的那一套（`add` / `link` / `replace` / `select_combo` / `type_widget` / 子图里的 `add_in` / `idrag_to` / `select_combo_in`），新加：第 4 步滚轮四下（点定在 (428, 168)）、按住 K采样器 标题栏拖到 (1530, 467)（dx 按图坐标算：DOM 矩形含标题栏，按 DOM 左上角算会多落 30 图坐标）、把 应用 的 图像 输入圆点拖到输入括号最下面的灰点上（从 `activeSubgraph.inputNode.emptySlot._pos` 换算）、面包屑退出、「编辑子图组件」面板滚轮到底再点眼睛（这版前端的眼睛按钮没有 aria-label / title，按「没有文字、30 × 24 的按钮 + 所在行的文字」找）、蓝图从搜索框「蓝图」页签点那一行后跟着鼠标走（放一下、读 pos、按差值再拖到 (560, 789)）、`last_entry`（按 `execution_start` 找 history，全缓存那次没有新产物）、记录本 `lab_preload32`（先补 03-04 / 03-05 的 11 行 + 2 条基线，日期 12-04 / 12-05）。中间停的二三十次全是核对脚本自己的错（`ev` 对对象出 `[object Object]`、`nodeinfo` 的 pos 是 Float32Array、`replace_step` 的源槽位写死 0、`j` 里混用 `r` / `v`、`SGBYID` 少一层括号、段与段之间 NEWID / 滚轮点这类变量不传、面板眼睛按钮的找法、`outputs[i].links` 数组不更新按 `graph.links` 数），课文的问题只有下面记的四条。
+
+出图：四次真出图都和参照逐字节相同（`sharp` 解通道字节）：Canny **28.3 s**（history；`Anima/L5_canny_00001_` 对 `figures-out/l5-front/l5-running-canny/L5_canny_00001_.png` 和 `figures-out/l5b/l5b-canny-result_00002_.png` 都 0 / 3,145,728）；图像对比 那次 **0.1 s**（全部走缓存，点「运行」0.6 s 后队列已经空了，× 没来得及红；history 里 56 多出 `a_images` / `b_images` 两张 `comfy.compare.*` 临时图）；深度 **27.6 s**（`L5_depth_00001_` 对 `l5-front/l5-running-depth/` 和 `figures-out/l5-depth-result/` 都 0 / 3,145,728）；扫描 **81.6 s**（三张 `L5_strength_00001–3_` 对 `l5-front/l5-running-scan/` 各 0 / 3,145,728，1.0 那张 = `L5_canny_00001_`）。预览图像 的 `ComfyUI_temp_*` 跑完服务端马上删（盯 output/ 根下 0.2 s 一轮也没拷到），控制图 / 深度图照 31 的办法在第 84 步之后加两个临时的 保存图像（节点 96 / 97，前缀 `Anima/L5_cannycontrol` / `Anima/L5_depthmap`，走缓存 + K采样器 重跑 28.9 s）存出来比：控制图对 `l5b-canny-control_00002_.png`、深度图对 `figures-out/l5-depth-control/l5-depth-control_00001_.png` 都 0 / 3,145,728。
+
+记录（步骤号 | 卡在哪 | 当时以为该怎么做 | 建议改成什么）：
+
+1. **第 19 步 | 点完「应用 Anima LLLite strength」右边的眼睛图标，「这一行跳到上面一栏」看不见**：面板停在「隐藏/嵌套参数」栏那一截，点完那一行从列表里消失了（模型里它已经在上面一栏，眼睛按钮的 y 是 −42，上面一栏在面板可见区外面；31 拍图时是把面板滚回顶上才拍到它跳上去的）| 以为没点对、或者那一行没了，想在列表里找到它。| 「你会看到」改成「下面那一栏里这一行没了，它跳到了上面一栏，面板往上滚一点才看得见。画布上 Anima T2T 最下面、value 开关的下面多一栏 strength 1.00 的数字框，左边带一个输入圆点」。
+2. **第 17 步 | 「节点上显示」一栏的最后一行是 `K采样器 $$canvas-image-preview`，课文列的十个名字里没有它** | 以为露错了什么东西。| 「你会看到」补一句「它最后一行 K采样器 $$canvas-image-preview 是 K采样器 的预览位，前端自己的名字，不用管」。
+3. **第 18 步 | 滚到最下面，是 整数 value、整数 value、浮点数 value、浮点数 value 四行（两个 整数 节点、两个 浮点数 节点各一行），课文写的是「整数 value、浮点数 value」** | 照课文数行数对不上，以为还没滚到底。| 改成「整数 value、浮点数 value（各两行），然后是 应用 Anima LLLite strength…」；`l5-promote-panel-scrolled` 的 caption 同改（图里本来就是各两行）。
+4. **第 83 步 | 「新行带着上一行的 目的 和文件名或目录」——目的 带着上一行的（LLLite 强度），文件名或目录 却是记录本自动编的 `Anima/E006/00001`，不是上一行的 `Anima/L5_strength`** | 照课文去找「上一行的文件名或目录」，看到的是自动编的，以为记错行。| 改成「新行带着上一行的 目的，文件名或目录 是记录本自动编的，都要改」（和第 68 步一个说法）。
+
+不改、只记下的：
+
+- 第 1 步：全新配置目录里右上角的 Comfy Agent 面板自动开着（26 的记录 3，环境事实），照做过前几课的学习者关了再开工；关了之后 82% 下三个节点都在面板右边（分辨率选择器 不在面板后面，31 记的），被面板压着的是一会儿放 加载图像 的那一块。
+- 第 4 步：滚轮点定在 Anima T2T 左上方的空白处 (428, 168)，四下 82% → 56.0%、右下角显示 56%，offset [−241, −127.3]（31 的 L5_VIEW），整张画布在小地图 / 底栏 / 右面板外面。课文只说「在空白处滚轮向下滚四下」；滚轮点落在别处时 offset 不同，后面「放到 保存图像 的右边、右侧面板的左边」靠常见问题「新节点没地方放」兜底。
+- 第 4 步后面复制 L0 那一段：文件管理器里的事，机器由 prepare32.sh 复制（像素 = `figures-out/l0-prompt-tags/l0-prompt-tags_00003_.png`），留给统一冷跑。
+- 第 5 / 57 / 65 步：进子图是前端的适应视图 55.8%（offset [368, 443]），17 / 19 / 19 个节点；输出括号在右侧面板后面（31 记的，caption 已写）。
+- 第 6 步：K采样器 从 (1530, 60) 拖到 (1531, 467)，标题栏 y 491、中间那个 切换 的 DOM 下沿 474，差不多平；大小 320 × 270 没变。
+- 第 7 / 9 / 27 / 33 步：搜 `AnimaLLLiteApply` / `ModelPatchLoader` / `ImageInvert` / `GetImageSize` 各只有一条；第 21 / 23 / 30 / 43 / 69 步第一条 加载图像 / Canny边缘检测 / 预览图像 / 图像对比 / 浮点数（第二条 加载图像（来自输出）；Canny 后两条 Canny to Video (LTX 2.0) / Canny to Image (Z-Image-Turbo)；预览图像 第二条 预览遮罩、第三条起 Impact Pack 的 图像发送器）。
+- 第 8 / 10 / 14 步：应用 Anima LLLite 左边 模型 / 模型补丁 / 图像 / 掩码、三栏 1.00 / 0.000 / 1.000（模型 1 / 0 / 1）、BETA；加载模型补丁 名称 默认 any-test-like-v2。
+- 第 15 步：把 应用 的 图像 输入圆点拖到括号灰点 (159, 602) 上一次就成，没弹搜索框；括号里第 11 行 image，内层线 −10.10 → 49.2（子图里连线 33 → 34）。
+- 第 16 / 59 / 67 步：面包屑根按钮 `subgraph-breadcrumb-item-root` 一直在 DOM 里（退出后宽 0），点它退出；实例左上角 image 圆点在 width 上面（y 358 < 372）。
+- 第 17 步：面板 27 个眼睛按钮（上面一栏 11 行、下面一栏 16 行）；「K采样器 $$canvas-image-preview」那行的眼睛和下面一栏同一列（x 1554）。
+- 第 20 步：空白处点一下，面板回「工作流总览」，工具栏没了，实例 12 个输入（image 第 11、strength 第 12）。
+- 第 22 步：加载图像 放下来 图像 自动选 `L0_00001_.png`，预览 1024 x 1024。
+- 第 24 / 26 步：Canny 两栏默认 0.40 / 0.80，填 0.17 / 0.45 在 56% 下就能点进焦点（30 记的「56% 以下点不进焦点」在 56% 这一级不出现，驱动的门槛改成 < 55%）。
+- 第 32 / 35 / 38 步：反转图像 的 图像 第二、三条线一次就成；第 36 / 37 步顶掉 width / height 连线数不变、分辨率选择器 两个输出口空着。
+- 第 41 / 42 步：点「运行」之前 Run 栏是「运行 0 个活动任务」，点完「1 个活动任务」、× 红；第一个报进度的是 `46:31`；保存图像 出图后带着预览长高（DOM 186 px，模型 58）；预览图像 里出线稿。
+- 第 47 步：图像对比 接上两条线再「运行」，0.1 s 全缓存，× 没红、队列瞬间就空；节点里两张图叠着、把手 left 50%。
+- 第 48 步：鼠标在图上 25% / 75% 处挪，把手 left 24.8% / 74.7%，节点 pos 没动。
+- 第 49 / 50 步：搜索框页签 节点 / 蓝图 / 舒适 / 合作伙伴 / 扩展，「蓝图」页签列 Subgraph Blueprints / User / Audio / Image Tools / … / Preprocessors / Text Tools；带 3 搜没结果（课文「不对的话」），搜 `Depth Anything` 两条都带 Blueprint 角标；点 Image 那行后 400 × 360 的方块跟着鼠标走（不是左上角对齐）。
+- 第 51 步：蓝图实例 type 是前端新给的 uuid（这次 `67e772f9-…`，31 的是 `333eea2b-…`），里面 DA3Render / DA3Inference / LoadDA3Model、10 条线。
+- 第 56 / 60 / 64 步：三处顶掉（image、image_a、image 换回）都一次就成，连线数不变；反转图像 的 图像 一直接着 预览图像、获取图像尺寸、图像对比 三处（第 56 步后少了去 Anima T2T 那条，所以还是 3 条）。
+- 第 58 / 66 步：加载模型补丁 的 名称 下拉三项 any-test-like-v2 / depth-1 / inpainting-v2，真点选 depth-1 再换回。
+- 第 63 步：第二个 预览图像 里出深度图；图像对比 的 image_a 接蓝图；这次 history 的 outputs 里 54 / 91 各列一个 `ComfyUI_temp_*`（前端重新取预览时服务端又出的，马上删）。
+- 第 68 步：机器的记录本是空的，先补 03-04 的 3 + 3 行 + 基线、03-05 的 4 + 1 行 + 基线（日期 12-04 / 12-05，11 行 + 2 条基线记录合格）；「生成扫描」其它变量 0.8 / 1.0 / 1.2 → 三行 E005，新行带着上一行的 目的「放大到 2048²」、分辨率「1024 → 2048」、seed 42、steps 30 / cfg 4 / denoise 1 / 模型 base-v1.0，文件名或目录 自动编 `Anima/E005/00001–3`；照课文改 目的 / 分辨率 / 文件名或目录 后 错误 0、提醒 1（3 行没写结论）、提示 1（今天还没写基线）。
+- 第 69–72 步：三个 浮点数 竖排在 分辨率选择器 下面（x 976，y 1180 / 1291 / 1400），值 0.8 / 1.0 / 1.2（模型 0.8 / 1 / 1.2）；创建列表 放下后两个口，接满一个多一个（2 → 2 → 3 → 4）。
+- 第 76 / 81 步：列表拖到 strength 那一行左边的圆点，数字框没了；拔线拖到空白处弹搜索框、Esc 一下线断、数字框回来 1.00，连线 16 → 15，创建列表 还在没连出去。
+- 第 78 / 79 步：扫描点「运行」到 × 变回灰色 85 s（history 81.6 s），保存图像 里三张缩略图；history 的 outputs 里 56 列了三对 `comfy.compare.*` 临时图。
+- 第 80 / 83 / 84 步：结论 写 松 / 贴 / 线稿感 提醒消；第二次「生成扫描」三行 E006（带着 目的「LLLite 强度」、文件名或目录 自动编 `Anima/E006/0000N`）；「+ 今日基线」预填 base-v1.0 / euler / simple / 4 / 30 / 1、日期今天，复盘 写 LLLite 那句 →「17 行实验、3 条基线，记录合格」；`Ctrl+S` 存了，服务端 `L5.json` 15 个节点 / 15 条线，`T2T.json` 还是 d35d4b59…。
+- 第 81 步：鼠标停在 (800, 960) 时 Run 栏「运行工作流」的 tooltip 常驻在 overlays 里（机器自己的事，核对里把它排除）。
+
+另核（第 1 轮）：`baseline/L5-built-r1.json`（第 84 步 `Ctrl+S` 那版，34462 字节，sha256 `40ddf452…`）和 31 的 `L5-31.json` 归一后 **0 处不同**（15 节点 / 15 线；子图定义 12 个输入 / 19 个内层节点 / 35 条内层线；蓝图定义 7 / 3 / 10；只差前端重算的布局值、蓝图实例的 uuid、视图）；四次 history 用 `resolve32.mjs` 解出来都对（K采样器 46:31：种子 42、steps / cfg ← 切换 46:41 / 46:42、euler / simple / 1，模型 ← 46:49 应用 Anima LLLite ← 46:36 切换、model_patch ← 46:50（any / depth-1 / any / any），image ← 53 反转图像 / 90:86 DA3Render，strength 1 / 1 / 1 / ← 95 创建列表 [0.8, 1, 1.2]，start 0 / end 1，正面 / 负面 ← 46:20 / 46:21，Latent ← 46:30（width / height ← 55）；Canny 0.17 / 0.45 ← 51；DA3Inference 504 / upper_bound_resize / mono，DA3Render depth / v2_style / 假；保存图像 的前缀四次 Anima/L5_canny / L5_canny / L5_depth / L5_strength）。产物文件名 `L5_canny_00001_` / `L5_depth_00001_` / `L5_strength_00001–3_`，history 里多 `ComfyUI_temp_*` 和 `comfy.compare.*` 临时文件（服务端自己删）——正常。收场 `restore32.sh` 全 ok（T2T.json 删前 d35d4b59… 没变、L5.json 已删、settings 整份写回 `1cb2b3ba…` 并核、蓝图 `68c229a0…` 没动、input / output 与基线一致、队列空、产物删了 8 张、Chrome / 临时目录已清）。
+
+修订（课文，待提交）：第 17 步「你会看到」补一句 `$$canvas-image-preview`、第 18 步「各两行」+ caption、第 19 步「你会看到」改成「下面那一栏里这一行没了…面板往上滚一点才看得见」、第 83 步「文件名或目录 是记录本自动编的」。图不用重拍（`l5-promote-panel-scrolled` 里本来就是各两行；`l5-strength-promoted` 是滚回顶上拍的，caption 不用动）。步骤编号没动。四项检查全过（build 0、check:site 0 待补图 8 张、astro check 0 errors 0 warnings、npm test 60 pass）。
+
+**第 2 轮 r2（修订后的课文，脚本一次到底，21:02 → 21:20，`round32.sh r2`）：从第 1 步到第 84 步一次跑完，315 项核对通过、0 条失败、14 条 note（日志 `figures-out/coldrun/l5xx/run-r2.log`）。** 14 条 note 都是机器自己的事、环境事实或课文已经写了的路径：第 1 步关 Comfy Agent 面板（26 的记录 3）、第 19 步点完眼睛那一行从列表里消失（课文已按第 1 轮的记录 1 改）、第 32 步反转图像 的输出条数（核对脚本的期望写成了 2，这时只接着 预览图像 一条——脚本的错，第 3 轮改对）、第 37 步分辨率选择器 两个圆点的 class（多记的）、第 42 / 63 步预览图像 的临时文件没拷到（见下）、第 47 步三条（点「运行」0.6 s 后队列已空、× 没来得及红、Run 栏回到「0 个活动任务」——课文「几秒就完，× 多半来不及变红」）、第 49 步搜索框开着时算弹层（多记的）、第 51 步蓝图放下去压着 分辨率选择器（右缘 1031 ≥ 996，照课文「不对的话」往左挪——课文写了的路径）、第 68 步两条（记录本是空的先补 11 行 + 2 条基线；今天还没写基线的蓝色提示，第 84 步补掉）、第 83 步新行的 文件名或目录 是自动编的（课文已按记录 4 改）。四次真出图与参照逐字节相同（`sharp` 解通道字节）：`Anima/L5_canny_00001_` 对 `l5-front/l5-running-canny/` 和 `figures-out/l5b/l5b-canny-result_00002_.png` 都 0 / 3,145,728（28.3 s）；图像对比 那次 0.1 s 全缓存（history 里 56 多出 `a_images` / `b_images`）；`Anima/L5_depth_00001_` 对 `l5-front/l5-running-depth/` 和 `figures-out/l5-depth-result/` 都 0 / 3,145,728（27.7 s）；`Anima/L5_strength_00001–3_` 对 `l5-front/l5-running-scan/` 各 0 / 3,145,728（81.7 s），1.0 那张 = `L5_canny_00001_`。`baseline/L5-built-r2.json`（34501 字节，sha256 `234707f3…`）对 `L5-31.json` 归一后 **0 处不同**，四次 history 解出来都对，收场 `restore32.sh` 全 ok。
+
+**第 3 轮 r3（修订后的课文，脚本一次到底，21:21 → 21:39，`round32.sh r3`）：又是从第 1 步到第 84 步一次跑完，316 项核对通过、0 条失败、13 条 note（和 r2 同一类，少了第 32 步那条；日志 `run-r3.log`）。** 四次真出图与参照逐字节相同（八处像素核对都是 0 / 3,145,728）：Canny **28.3 s**（history `02bf4673…`）、图像对比 **0.1 s**（`24e502b0…`）、深度 **27.6 s**（`ab995bc8…`）、扫描 **81.6 s**（`96d2acc9…`；点「运行」到 × 变回灰色 84 s）。`baseline/L5-built-r3.json`（第 84 步 `Ctrl+S` 那版，34501 字节，sha256 `7316e3e85c8f46571a4bf369f115305a6a2491431dc3ef10851cf93689248bf5`）对 31 的 `L5-31.json` 归一后 **0 处不同**，对 r2 那份也归一后 0 处不同（只差前端重算的布局值、蓝图实例的 uuid、视图）；四次 history 解出来都对；收场全 ok。给 04-02 用 r3 这份。
+
+另核五件（票面，最终轮 r3；r2 / r1 同）：
+
+- `T2T.json` 没被改：每轮收场核 sha256 都是 `d35d4b59…`（r1 / r2 / r3 / 另核那次 x 共四次），再删；`L5.json` 每轮收场删（`baseline/L5-built-rN.json` 是删前存的）。
+- 学习者存下的 `L5.json`（`baseline/L5-built-r3.json`，34501 字节，sha256 `7316e3e8…`；r1 那份 34462 字节、sha256 `40ddf452…`，r2 那份 34501 字节、sha256 `234707f3…`，三份归一后相同）：15 个节点 / 15 条线，`last_node_id` 95 / `last_link_id` 118；子图定义 Anima T2T 12 个输入（10 + image + strength）/ 19 个内层节点（17 + 49 应用 Anima LLLite 1 / 0 / 1 + 50 加载模型补丁 any-test-like-v2）/ 35 条内层线，另带蓝图定义 Image Depth Estimation (Depth Anything 3)（7 个输入 / 3 个内层节点 / 10 条线）；新节点 11 个（51 加载图像 `L0_00001_.png`、52 Canny边缘检测 0.17 / 0.45、53 反转图像、54 / 91 预览图像、55 获取图像尺寸、56 图像对比、90 蓝图实例（type 是前端新给的 uuid，每轮不一样）、92–94 浮点数 0.8 / 1.0 / 1.2、95 创建列表）；K采样器 的 model ← 46:49 应用 Anima LLLite ← 46:36 切换（切换 直连那条没了）；Anima T2T 的 image ← 反转图像、width / height ← 获取图像尺寸（分辨率选择器 还在、两个输出口空着）；图像对比 的 image_a ← 蓝图、image_b ← Anima T2T；三个 浮点数 → 创建列表 还在、没连出去（strength 口空着）；保存图像 的前缀终态 `Anima/L5_canny`（第 82 步改回的）。`compare32.mjs` 和 31 的 `L5-31.json` 归一后 **0 处不同**（日志 `baseline/compare32-built-r{1,2,3}-vs-31.log`；顺手把 30 的探测终态 `L5-30-probe-x.json` 对 `L5-31.json` 也比了，0 处不同）。
+- 四次运行的 history（`resolve32.mjs`，`history-r3-{canny,compare,depth,strength}.json`，日志 `baseline/resolve32-r{1,2,3}.log`）：K采样器 46:31 种子 42、steps / cfg ← 切换 46:41 / 46:42（假 → 30 / 4）、euler / simple / denoise 1，模型 ← 46:49 应用 Anima LLLite（strength 1 / 1 / 1 / ← 95 创建列表，start 0 / end 1）← 46:36 切换（假 → UNet加载器 anima-base-v1.0）、model_patch ← 46:50 加载模型补丁（any-test-like-v2 / depth-1 / any / any），image ← 53 反转图像（Canny / 对比 / 扫描）或 90:86 DA3Render（深度）；正面 / 负面 ← 46:20 / 46:21；Latent ← 46:30 空 Latent（width / height ← 55 获取图像尺寸，batch 1）；Canny 0.17 / 0.45 ← 51 加载图像 `L0_00001_.png`；蓝图 DA3Render depth / v2_style / apply_sky_clip 假 ← 90:87 DA3Inference 504 / upper_bound_resize / mono ← 90:88 LoadDA3Model `depth_anything_3_mono_large.safetensors`（image ← 51）；扫描那次 创建列表 ← 92 / 93 / 94（0.8 / 1 / 1.2），保存图像 收到三张；保存图像 的前缀四次 Anima/L5_canny / L5_canny / L5_depth / L5_strength，images ← 46:32。
+- 实验记录本：机器的全新配置目录是空的，先照 03-04 第 72 / 91 / 97 步、03-05 第 75 / 76 步补 11 行 + 2 条基线（日期 2026-12-04 / 12-05）；这一课「生成扫描」其它变量 0.8 / 1.0 / 1.2 三行 E005（新行带着上一行的 目的「放大到 2048²」、分辨率「1024 → 2048」，文件名或目录 自动编，照课文改；结论 空着时提醒 1）→ 结论 松 / 贴 / 线稿感；第二次「生成扫描」三行 E006（带着 目的「LLLite 强度」，文件名或目录 自动编）→ 目的 结构控制、分辨率 1024、文件名或目录 `Anima/L5_canny ~ L5_strength`、结论 手写；「+ 今日基线」一行（预填 base-v1.0 / euler / simple / 4 / 30 / 1，日期今天，复盘 写 LLLite 那句）→「17 行实验、3 条基线，记录合格」，没有蓝色提醒。
+- 产物文件名：`Anima/L5_canny_00001_` / `L5_depth_00001_` / `L5_strength_00001–3_`，正常；history 的 outputs 里多 `ComfyUI_temp_*`（54 / 91 预览图像，前端取预览时服务端出的，**这次核出来 0.2 s 内就删**，盯 output/ 根下一轮一拷也没拷到）和 `comfy.compare.*`（56 图像对比 的 a / b 临时图）——服务端自己删，不算产物。
+- 控制图 / 深度图（票面「深度两张对 l5-depth-control / l5-depth-result」里的深度图没有产物）：照 31 的办法在 84 步之后加两个临时的 保存图像（反转图像 / 蓝图的 IMAGE → 前缀 `Anima/L5_cannycontrol` / `Anima/L5_depthmap`）各做了一次——第 1 轮的 L5 上（r1 之后）和把 `L5-built-r3.json` 当 `L5x` 打开的那次（r3 之后，history `43d5ff0b…`）：拔掉列表之后 K采样器 的输入变了要重跑，28.9 s；控制图对 `figures-out/l5b/l5b-canny-control_00002_.png`、深度图对 `figures-out/l5-depth-control/l5-depth-control_00001_.png`、顺手重出的 `L5_canny_00001_` 对参照都 **0 / 3,145,728**。两次都收场（`restore-r1-after.log` / `restore-x-after.log` 全 ok）。
+
+30 / 31 留下的事：
+
+- 30 的「留给 32（冷跑）核的」：起点 / 蓝图 / 另存的删与核 ✓；探测终态 `L5-30-probe-x.json` 当对照 ✓（对 `L5-31.json` 归一后 0 处不同，学习者存下的三份对两份都 0 处不同）；驱动（`driver30` / `cr30`、`steps30b.sh` 的 `add_in` / `idrag_node_to` / `select_combo_in` / `type_float` / `lab_preload30`）都抄了 ✓；坑（子图里 `Ctrl+A` 全选——这一课没删节点，没用到；侧栏面板盖住圆点——第 56 步先取消选中蓝图，没碰到；预览临时文件——确认 0.2 s 内就删，比「三秒内」还快）✓。「最可能卡的地方」逐条：打开 T2T 时实例整个在面板后面（不是：三个节点都在中间，面板压的是一会儿放 加载图像 的那一块，31 记的）；进子图后右边的节点被面板挡（是：输出括号在右侧面板后面，`l5-subgraph-inside` 的 caption 写了）；切换 和 K采样器 之间放不下节点（是：第 6 步往下拖）；露输入口的操作（第 15 步把 图像 输入圆点拖到括号灰点，三轮都一次就成）；退出子图的按钮（面包屑根，没有「返回」）；新节点落到小地图 / 底部控制条后面（机器按 stage 的位置摆没碰到：56% 下 图像对比 放 保存图像 右边放得下；蓝图放下去压到 分辨率选择器 是课文「不对的话」写了的路径，r2 / r3 都走到）；阈值默认 0.4 / 0.8 没改（第 26 步核了 0.17 / 0.45）；忘了反转（第 28–29 步，核了 反转图像 ← Canny）；加载图像 下拉里没有 L0（输入图由脚本放了；按 `R` 那条在「不对的话」里）；节点库里 Depth Anything 3 好几条（画布搜索框「蓝图」页签两条，带 3 搜无结果，课文「不对的话」两条都核了）；把线连到蓝图的口上（第 56 步一次就成）；换补丁后忘换回（第 66 步核了 any-test-like-v2）；列表接上后一次出三张等了一分半（81.6 s）；拔掉列表后 strength 口的行为（数字框回来 1.00、不报缺输入）；分辨率选择器 的线变灰点（两个输出口空着）。
+- 31 的「留给 32」：起点 ✓；产物 ✓（Canny / 深度 / 三张对 `l5-front/` 都逐字节相同）；驱动要加的——滚轮点 (428, 168) ✓（四下 82% → 56.0%）、蓝图跟着鼠标走不是左上角对齐 ✓（放一下读 pos 按差值再拖）、K采样器 往下拖 227 px ✓（到 (1531, 467)）、数字框在 56% 能点进焦点 ✓（30 记的「56% 以下」不含 56%）、`l5-strength` 的 1.0 格 = Canny 那张 ✓；学习者会不会卡在的四处：第 1 步面板不压 分辨率选择器 但压着 加载图像 的位置（第 2 步收了面板再放，没卡）、进子图后输出括号在右面板后面（caption 写了）、蓝图放下时压到 分辨率选择器（「不对的话」有，r2 / r3 碰到、照做）、扫描等一分半（81.6 s）。
+- 31 的 ★（`l5-canny-result` 重出，右半换成 1.0 那张）：机器照课文出的 `L5_canny_00001_` 对 `l5-front/l5-running-canny/` 和 `l5b-canny-result_00002_.png` 都逐字节相同，和重出的图一致。
+
+**2026-12-06 · 32 结票：机器冷跑通过；作者冷跑并入铺完后的统一冷跑。**
+
+- **验收依据**：第 2 轮 r2、第 3 轮 r3 都从第 1 步到第 84 步一次跑完，315 / 316 项核对通过、零记录（note 都是机器自己的事、环境事实或课文已经写了的路径），四次真出图的产物（Canny `L5_canny_00001_`、三张 `L5_strength_00001–3_`、深度 `L5_depth_00001_`）与参照逐字节相同，控制图 / 深度图用临时 保存图像 存出来也对参照逐字节相同，`T2T.json` 没变，存下的 `L5.json` 和 31 的 `L5-31.json` 归一后 0 处不同，四次 history 里 K采样器 的输入解出来都对，记录本三行 + 三行 + 今日基线记录合格。与票面 04 / 11 / … / 29 同一口径（作者判定机器冷跑足够），作者的冷跑挪到终票。结票没有改图；课文改一处提交（第 1 轮的 4 条记录），四项检查全过（build 0、`check:site` 0 待补图 8 张其中 04-01 0 张、`astro check` 0 errors 0 warnings、`npm test` 60 pass）。
+- **★请作者看的**（都是文字，不动固定值和步骤结构）：记录 1 第 19 步「你会看到」改成「下面那一栏里这一行没了，它跳到了上面一栏，面板往上滚一点才看得见」；记录 2 第 17 步补 `K采样器 $$canvas-image-preview` 那一句；记录 3 第 18 步「各两行」+ `l5-promote-panel-scrolled` 的 caption；记录 4 第 83 步「文件名或目录 是记录本自动编的」。
+- **给 04-02 的基线**：`figures-out/coldrun/l5xx/baseline/L5-built-r3.json`（第 84 步 `Ctrl+S` 那版，34501 字节，sha256 `7316e3e8…`；r1 `40ddf452…`、r2 `234707f3…` 归一后都和它相同——只差前端重算的布局值、蓝图实例的 uuid 和视图）。上面是：T2T 的三个节点（Anima T2T 实例多出 image / strength 两个口，子图里 切换 和 K采样器 之间接着 应用 Anima LLLite 1 / 0 / 1 和 加载模型补丁 any-test-like-v2，K采样器 拖到 (1530, 467)）+ Canny 路线（加载图像 L0 → Canny边缘检测 0.17 / 0.45 → 反转图像 → 预览图像 / 获取图像尺寸 → Anima T2T 的 image / width / height）+ 图像对比（image_a ← 蓝图、image_b ← Anima T2T）+ 蓝图 Image Depth Estimation (Depth Anything 3)（← 加载图像，→ 预览图像 #2 / Anima T2T 的 image 曾接过、第 64 步换回）+ 三个 浮点数 0.8 / 1.0 / 1.2 → 创建列表（没连出去）；保存图像 前缀 `Anima/L5_canny`。04-02（L6 重绘）要不要从它起、起草时定（重绘用 加载模型补丁 + 应用 Anima LLLite 的 mask 口，蓝图和 Canny 那一排多半用不上）。
+- **留给统一冷跑的**：见下面小节（十条）。
+- **环境事实**：服务端 0.47.3 / 前端 1.59.19 像素没变（Canny / 深度 / 三张 / 控制图 / 深度图五轮六次核对都和 31 的参照逐字节相同）；「编辑子图组件」面板的眼睛按钮没有无障碍标签、点完面板自己滚到下面那一栏；记录本的 文件名或目录 是自动编的；预览图像 的临时文件 0.2 s 内就删。comfyui 技能 §6 第 52 条记了这一课查清的事（不入库）。
+
+**留给统一冷跑的**（只有作者 Desktop 上才看得到的）
+
+1. **Comfy Agent 面板**（26 的记录 3，原样带过去）：0.47.2 起全新配置目录前两次访问自动开右上角的 Comfy Agent 面板，00-01 要不要加一步关掉由作者定；面板开着时各课「右侧面板后面」的说法都对不上。
+2. 作者 Desktop 上 `output\Anima\` 里有没有同名的 `L5_canny_*` / `L5_depth_*` / `L5_strength_*`（有的话 保存图像 的编号不从 `_00001_` 起；`L4_hires_*` 是文件夹、不冲突）；`input\` 里有没有 L0（有别的 L0 之外的图的话，加载图像 放下来自动选的就不是 `L0_00001_.png`，要走第 22 步「不对的话」）。
+3. 文件管理器里复制 L0 那一步长什么样（第 4 步后面那一段：输出目录的 `Anima` 文件夹 → 旁边的 `input` 文件夹；机器由脚本复制，像素 = `figures-out/l0-prompt-tags/l0-prompt-tags_00003_.png`）。
+4. 作者机器上三个 LLLite 权重在不在（`download_models.py` 跑过没有；没有的话第 2 段开头「问题」页会报缺，课文导语那句要看）；Depth Anything 3 蓝图在作者那版节点库的分组和中文名（这台机器上在画布搜索框的「蓝图」页签、分组 Subgraph Blueprints / Preprocessors / Depth，条目名就是英文原名 Image Depth Estimation (Depth Anything 3)，里面三个节点的界面名 加载 / 运行 / 渲染Depth Anything 3；前端版本变了「蓝图」页签的分组名可能不同）。
+5. 「等 × 变回灰色」半分钟（Canny / 深度）和一分半（扫描）在真屏幕上好不好等；图像对比 那次 0.1 s 全缓存，机器点「运行」0.6 s 后队列已经空了，真屏幕上「几秒就完、× 多半来不及变红」是什么样。
+6. 第 19 步点完眼睛要把面板往上滚一点才看得见那一行跳到上面一栏（真屏幕上的滚轮手感；第 1 轮的记录 1）。
+7. 第 51 步蓝图跟着鼠标走不是左上角对齐、放下去压到 分辨率选择器 时「不对的话」往左挪的量（机器放一下读位置按差值拖到 (560, 789)；学习者看它压没压着就行）。
+8. 第 48 步鼠标在 图像对比 上左右挪的手感（竖线跟手，不用按）；第 17 步面板里 `K采样器 $$canvas-image-preview` 那一行在作者那版前端上有没有（1.59.19 有）。
+9. 第 4 步滚轮向下滚四下：滚轮点落在哪儿决定 offset（机器点在 (428, 168)，56% 下 保存图像 右边到右侧面板有 370 px，图像对比 放得下）；点在别处时第 44 步「保存图像 的右边、右侧面板的左边」可能放不下，走常见问题「新节点没地方放」。
+10. 实验记录本：学习者自己的记录本里 03-04 / 03-05 的行和基线是哪天记的（机器写成 12-04 / 12-05，所以这一课有「今天还没写基线」的蓝色提示、第 84 步补掉）；两次「生成扫描」的 结论 一列要自己写（课文只说「手写」）；文件名或目录 自动编的 `Anima/E005/00001` 这类值在作者的记录本上是几号（接着作者自己的实验 ID）。
+
+**与票面不同的地方**
+
+1. 机器冷跑三轮：第 1 轮交互式分段（20:00 → 20:49，中间停的二三十次全是核对脚本自己的错），r2 / r3 脚本一次到底（315 / 316 项）；课文改一批（4 条记录），图不用重拍。
+2. 票面「四次运行」之外，控制图 / 深度图没有产物（预览图像 的临时文件 0.2 s 内就删，比 30 / 31 记的「三秒内」还快）：照 31 的办法加两个临时的 保存图像 存出来比（第 1 轮后、第 3 轮后各一次，28.9 s），不算步骤。
+3. 票面「第 83 步新行带着上一行的 目的 和文件名或目录」（30 记的）：文件名或目录 是记录本自动编的，不是上一行的（记录 4，课文改了）。
+4. 票面「驱动」里的「三条顶掉」：外面是 width / height / image（换来换去两次）/ image_a，加子图里 K采样器 的 model，都核了「连线数不变、来源换了」；「下拉点选」两处（加载图像 自动选了 L0、加载模型补丁 两次）、「阈值两个框」（56% 下能填两位小数）、「列表接 strength 口再拔掉」（history 里是一个 prompt 三张）都核了。
+5. 票面「这台机器复现不了的事」里的「Depth Anything 3 蓝图在作者那版节点库的分组和中文名」：这台机器上核了（见「留给统一冷跑的」第 4 条），作者那版前端可能不同。
+6. 票面「核对项里写清等多久」：Canny 28.3 s（三轮一样）、图像对比 0.1 s、深度 27.6–27.7 s、扫描 81.6–81.7 s（history 耗时；墙钟 32 / 31 / 84–86 s）。
+
+**跑完的清理**：自己起的 Chrome 已关、临时配置目录 `anima-course-coldrun32` 已删（每轮 restore 核过，r3 和另核那次 x 之后 `%TEMP%` 下 0 个）；服务端 `comfy.settings.json`（sha256 `1cb2b3ba…`，与基线相同）、`workflows/`（只剩 `测试1.json`；`T2T.json` 每轮收场时核 sha256 `d35d4b59…` 再删，`L5.json` / 另核用的 `L5x.json` 已删）、`subgraphs/`（作者的 `Anima T2T.json` 在原处 `68c229a0…`）、`input/`（20 项与基线一致，`L0_00001_.png` 已删）、队列空；产物每轮收场时都删了（r1 删 8 张、r2 / r3 各删 5 张、另核那次删 3 张），`output/Anima/` 下回到开跑前的 30 行 + 作者的 `L4_hires_*` 三个文件夹（没动）；自己的 4322 dev server 已停，4321 没开过。三轮的 L5 存成 `baseline/L5-built-r1.json` / `-r2.json` / `-r3.json`，history 存 `history-r{1,2,3}-{canny,compare,depth,strength}.json`、`history-r1-maps.json`、`history-x-maps-r3.json`，日志 `run-r1…r3.log`、`round-r{2,3}.console`、`restore-rN-{before,after}.log`、`restore-x-after.log`、`prepare-rN.log`，比对日志 `baseline/compare32-*.log`、`baseline/resolve32-*.log`。
+
+两轴自审（父会话提交后跑正式的 code-review）：Standards——四项检查全过（check:site 文风硬规则全绿）；改的四处都是「你会看到」和一个 caption，一句一个意思、控件名照界面原文（`$$canvas-image-preview` 是界面上的原文）；步骤编号没动；每课自足（没写「见上一课」）；固定值和步骤结构没动。Spec——票面「要做」的每一条在 Comments 里有着落：起点 / 服务端设置 / 基线快照、驱动（露输入口、面包屑、「编辑子图组件」点眼睛、蓝图页签、往下拖 K采样器、顶掉、下拉点选、阈值两个框、列表接拔、`resolve32` / `compare32`）、记录格式、修订、通过标准（零记录 + 产物逐字节 + 另核五件）、30 / 31 留下的事、留给统一冷跑的、`L5-built-rN.json`；没有票面之外的行为（临时 保存图像 是 31 用过的另核办法）；改动文件：课文一个、tracker 三个文件、comfyui 技能一条（§6 第 52 条），不入库的脚本和基线在 `figures-out/coldrun/l5xx/`。和票面的出入见「与票面不同的地方」。
