@@ -445,7 +445,8 @@ const MAP = {
   'l4-route-c': { lesson: '03-04-l4-upscale', dir: 'l4b', pattern: /^l4b-route-c_.*\.png$/ },
   'l4-highres-lora': { lesson: '03-05-l4-large', dir: 'l4b-highres-lora', pattern: /^l4b-highres-lora_.*\.png$/ },
   'l5-canny-control': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-control_.*\.png$/ },
-  'l5-canny-result': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-compare_.*\.png$/ },
+  // 04-01 的 l5-canny-result：2026-12-06 重出的拼接图（右半 = strength 1.0 那张；11-28 那版 _00002_ 右半接的是 0.8 那支，两轴评审核出来重出）。findSource 取排序后的第一个，编号钉在 pattern 里
+  'l5-canny-result': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-compare_00003_.*\.png$/ },
   // 04-01 的 l5-strength：2026-12-06 起换成学习者照课文扫描出的三张各缩 512 拼的（票 31，figures-out/l5-strength-scan/，嵌扫描那次的 prompt / workflow），figures.py 的 fig_l5 不再出这张
   'l5-strength': { lesson: '04-01-l5-lllite', dir: 'l5-strength-scan', pattern: /^l5-strength-scan_.*\.png$/ },
   // 04-01 的两张深度对照：前端走 Run 栏「运行」真出的（票 31；深度图是蓝图的 IMAGE 经临时 保存图像 存的，成图是 Anima/L5_depth_00001_；都和起草时 API 直出的 probe30 两张逐字节相同）

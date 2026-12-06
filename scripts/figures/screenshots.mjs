@@ -5880,7 +5880,7 @@ const FIGURES = {
     await l5Steps1to4(page, 4);
     const s = await enterSubgraphL5(page);
     if (s.nodesN !== 17 || s.inputs.length !== 10) throw new Error(`刚进子图应该是 17 个内层节点、括号 10 行：${JSON.stringify({ nodesN: s.nodesN, inputs: s.inputs })}`);
-    console.log(`\n  面包屑「${s.crumbText}」；K采样器 ${JSON.stringify(s.ksPos)} 屏幕 (${s.ks.x.toFixed(0)}, ${s.ks.y.toFixed(0)})；输出括号在右侧面板（${s.right?.x?.toFixed(0)}）${s.ks && s.right ? '' : ''}后面与否见整幅`);
+    console.log(`\n  面包屑「${s.crumbText}」；K采样器 ${JSON.stringify(s.ksPos)} 屏幕 (${s.ks.x.toFixed(0)}, ${s.ks.y.toFixed(0)})；输出括号在右侧面板（${s.right?.x?.toFixed(0)}）后面`);
     return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l5-subgraph-inside', [{ kind: 'box', x: s.ksTitle.x - 6, y: s.ksTitle.y - 4, w: s.ksTitle.w + 12, h: s.ksTitle.h + 8, color: C.blue }]);
   } },
   /** 第 6 步：按住 K采样器 的标题栏往下拖（真实拖动）到标题栏和中间那个 切换 的下沿差不多平 */
@@ -6378,10 +6378,7 @@ const FIGURES = {
         const cmp = samePixels(ref, join(OUTPUT_DIR, 'Anima', files[1][0]));
         if (cmp !== true) throw new Error(`扫描的第二张（1.0）${files[1][0]} 和 Canny 那张 ${ref.replace(ROOT + '/', '')} 不逐字节相同（${cmp}）`);
         console.log(`\n  扫描的第二张（1.0）${files[1][0]} 与 ${ref.replace(ROOT + '/', '')} 逐字节相同`);
-        const t = files.map((f) => f[1].size).map((s) => `${s.width}×${s.height}`).join('，');
-        const grid = await gridLabeled(files.map((f) => f[1].buf), ['strength 0.8', 'strength 1.0', 'strength 1.2']);
-        saveResult('l5-strength-scan', grid, { prompt: files[1][1].texts.prompt, workflow: files[1][1].texts.workflow });
-        console.log(`\n  l5-strength：三张 ${t} 各缩到 512 并排 ${pngSize(grid).width}×${pngSize(grid).height}（替换页尾 11-28 的旧版）`);
+        await l5StrengthGrid(files.map((f) => ({ buf: f[1].buf, texts: f[1].texts })));
         return {};
       },
     });
@@ -6392,11 +6389,7 @@ const FIGURES = {
     const dir = join(L5_FRONT_DIR, 'l5-running-scan');
     const files = [1, 2, 3].map((k) => join(dir, `L5_strength_0000${k}_.png`));
     for (const f of files) if (!existsSync(f)) throw new Error(`${f.replace(ROOT + '/', '')} 不在：先按顺序拍 l5-running-scan`);
-    const texts = { prompt: readFileSync(join(dir, 'L5_strength_00002_.api.json'), 'utf8'), workflow: readFileSync(join(dir, 'L5_strength_00002_.workflow.json'), 'utf8') };
-    const grid = await gridLabeled(files.map((f) => readFileSync(f)), ['strength 0.8', 'strength 1.0', 'strength 1.2']);
-    saveResult('l5-strength-scan', grid, texts);
-    console.log(`\n  l5-strength：三张各缩到 512 并排 ${pngSize(grid).width}×${pngSize(grid).height}（替换页尾 11-28 的旧版）`);
-    return grid;
+    return l5StrengthGrid(files);
   } },
   /** 第 80 步：实验记录本：strength 三行的 结论 一列写上了 松 / 贴 / 线稿感 */
   'l5-lab-log-conclusion': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
@@ -10282,15 +10275,15 @@ async function dragLinkL5(page, id, step, outKey, inKey, { extraIds = [], outLin
   return { png: await shot(page, clip, id, ps), r, color };
 }
 /** 文本框 / 数字框真填（点一下、Ctrl+A、输入、回车），框住那一栏截近景。inner：子图里的节点 */
-async function typeWidgetShotL5(page, id, step, nodeId, widgetName, text, { extraIds = [], vw = VP, pad = 100, pinText = '①', color = C.green, expect = null, minW = 900, minH = 500, inner = false, extra = '' } = {}) {
-  const expr = `({ n: ${N(nodeId)}, w: ${W(nodeId, widgetName)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')}${extra ? ', ' + extra : ''} })`;
-  const { clip } = inner ? await l5InsideFocus(page, step, [nodeId, ...extraIds], expr, { vw, pad, minW, minH }) : await l5Focus(page, step, [nodeId, ...extraIds], expr, { vw, pad, minW, minH });
+async function typeWidgetShotL5(page, id, step, nodeId, widgetName, text, { extraIds = [], vw = VP, pad = 100, expect = null, minW = 900, minH = 500 } = {}) {
+  const expr = `({ n: ${N(nodeId)}, w: ${W(nodeId, widgetName)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} })`;
+  const { clip } = await l5Focus(page, step, [nodeId, ...extraIds], expr, { vw, pad, minW, minH });
   await typeWidget(page, nodeId, widgetName, text, { expect });
   const left = await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
   if (left.length) throw new Error(`填完「${widgetName}」后还有弹层：${JSON.stringify(left)}`);
   const r2 = await rects(page, expr);
   console.log(`\n  「${widgetName}」填成 ${JSON.stringify(await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`))}`);
-  return shot(page, inner ? insideClip({ right: null }, union(...flatten(r2)), { pad, minW, minH, vw }) : l4lCrop(union(...flatten(r2)), { pad, minW, minH }, vw), id, [...rowPin(r2.w, pinText, color)]);
+  return shot(page, l4lCrop(union(...flatten(r2)), { pad, minW, minH }, vw), id, [...rowPin(r2.w, '①', C.green)]);
 }
 /** 第 5 / 57 / 65 步：点 Anima T2T 底部的「进入子图」（真实点击），核 isSubgraphActive；返回进子图后的量测（前端「适应视图」给的视图） */
 async function enterSubgraphL5(page) {
@@ -10361,8 +10354,6 @@ async function openEditorL5(page, step, { scale = 1, shift = [-330, 0] } = {}) {
   await page.parkMouse(1500, 990); await page.call('nextFrame');
   return { ...s, rows };
 }
-/** 右面板的裁剪：面板本身加左边 150 px 的画布做上下文，从标签栏下缘到底（同 03-03 的 panelClip） */
-const l5PanelClip = (panel, vw = VP) => ({ x: Math.round(panel.x - 60), y: CANVAS_MIN.y, width: vw[0] - Math.round(panel.x - 60), height: vw[1] - CANVAS_MIN.y });
 /** 第 49 / 50 步：在画布空白处双击、点搜索框顶上的「蓝图」页签（真实点击）；phase 'tab' 截页签换过去的样子，'rows' 再输 Depth Anything 截两条 */
 async function searchBlueprintL5(page, id, step, phase, { dropPos, around = [], vw = VP, maxScale = 0.75 } = {}) {
   await stage(page, l5Stage(step - 1), l5Tab);
@@ -10413,7 +10404,7 @@ async function addBlueprintL5(page, step, dropPos, { around = [], vw = VP, maxSc
   await page.click(r.rows[0].r.x + r.rows[0].r.w / 2, r.rows[0].r.y + r.rows[0].r.h / 2); await sleep(1500);
   const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const g = app.graph; const n = g._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, pos: [...n.pos], scale: app.canvas.ds.scale, count: g._nodes.length, defs: g.definitions?.subgraphs?.length ?? 0, isSub: !!(n.isSubgraphNode && n.isSubgraphNode()), sgName: n.subgraph?.name ?? null, ov: window.__shot.overlays().length }; })())`));
   if (!n.isSub || n.sgName !== BP_NAME || n.count !== 10 || n.ov) throw new Error(`点那一行之后跟着鼠标的不是 DA3 蓝图实例：${JSON.stringify(n)}`);
-  // 方块跟着鼠标 1:1 走（左上角在鼠标下）：鼠标挪到 dropPos 的屏幕位置就是它该落的地方
+  // 先把鼠标挪到 dropPos 的屏幕位置附近（方块跟着鼠标走，但不是左上角对齐，下面按差值再挪一次）
   const target = await page.call('toScreen', dropPos[0], dropPos[1]);
   if (target.x < 60 || target.y < 50 || target.x > vw[0] - 300 || target.y > vw[1] - 280) throw new Error(`放蓝图的鼠标位置出视口了（蓝图 400 × 360）：${JSON.stringify({ at, n, dropPos, target })}`);
   const row = await rects(page, `({ c: P.center([...document.querySelectorAll('[data-testid=result-item]')].find((e) => /^Image Depth Estimation/.test((e.innerText || '').trim()) && e.getBoundingClientRect().height > 0)) })`);
@@ -10574,11 +10565,8 @@ async function saveViaTempL5(page, step, fromId, fromSlot, prefix, outId) {
   const buf = readFileSync(local);
   const texts = pngTexts(buf);
   l5Deferred.push(local); l5Products.push(`Anima/${outs[0].filename}`);
-  const dir = join(ROOT, 'figures-out', outId);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${outId}_00001_.png`), buf);
-  if (texts.prompt) writeFileSync(join(dir, `${outId}.api.json`), texts.prompt);
-  writeFileSync(join(dir, `${outId}.workflow.json`), JSON.stringify(l5Stage(step)));
+  // 和别的结果图一样登记进 figures-out/<outId>/，workflow.json 换成第 step 步干净的那份（不带临时的 保存图像）
+  saveResult(outId, buf, { prompt: texts.prompt, workflow: JSON.stringify(l5Stage(step)) });
   console.log(`\n  ${outs[0].filename}（${pngSize(buf).width}×${pngSize(buf).height}）已存 figures-out/${outId}/（嵌的 prompt 是带临时 保存图像 的那次；workflow.json 是第 ${step} 步干净的那份）`);
   return { buf, texts, file: outs[0].filename, local };
 }
@@ -10586,7 +10574,10 @@ async function saveViaTempL5(page, step, fromId, fromSlot, prefix, outId) {
 async function gridLabeled(bufs, labels, { edge = 512, gap = 4 } = {}) {
   // 这台 WSL 没有 fontconfig 配置：librsvg 画 SVG 里的字会变成方块（Fontconfig error），指一份带 Windows 字体目录的配置
   const fc = join(ROOT, 'figures-out', 'coldrun', 'l5xx', 'fonts.conf');
-  if (!process.env.FONTCONFIG_FILE && existsSync(fc)) process.env.FONTCONFIG_FILE = fc;
+  if (!process.env.FONTCONFIG_FILE) {
+    if (existsSync(fc)) process.env.FONTCONFIG_FILE = fc;
+    else console.warn(`\n  （没有 ${fc.replace(ROOT + '/', '')}（机器相关、不入库）：librsvg 画 SVG 里的字会变成方块）`);
+  }
   const { default: sharp } = await import('sharp');
   const cells = await Promise.all(bufs.map(async (buf, i) => {
     const img = await sharp(buf).resize({ width: edge, height: edge, fit: 'fill' }).png().toBuffer();
@@ -10594,6 +10585,17 @@ async function gridLabeled(bufs, labels, { edge = 512, gap = 4 } = {}) {
     return sharp(img).composite([{ input: svg, left: 0, top: 0 }]).png().toBuffer();
   }));
   return stitchH(cells, gap);
+}
+/** l5-strength 的拼图（l5-running-scan 的 after 钩子和 l5-strength 条目共用）：学习者扫描出的三张（0.8 / 1.0 / 1.2）各缩 512 并排，存 figures-out/l5-strength-scan/
+ *  （嵌 1.0 那张的 prompt / workflow，替换页尾 11-28 的旧版）。items：三张 PNG 的路径（同目录要有 .api.json / .workflow.json）或 [{ buf, texts }] */
+async function l5StrengthGrid(items) {
+  const bufs = items.map((it) => (typeof it === 'string' ? readFileSync(it) : it.buf));
+  const mid = items[1];
+  const texts = typeof mid === 'string' ? { prompt: readFileSync(mid.replace(/\.png$/, '.api.json'), 'utf8'), workflow: readFileSync(mid.replace(/\.png$/, '.workflow.json'), 'utf8') } : mid.texts;
+  const grid = await gridLabeled(bufs, ['strength 0.8', 'strength 1.0', 'strength 1.2']);
+  saveResult('l5-strength-scan', grid, texts);
+  console.log(`\n  l5-strength：三张 ${bufs.map((x) => { const s = pngSize(x); return `${s.width}×${s.height}`; }).join('，')} 各缩到 512 并排 ${pngSize(grid).width}×${pngSize(grid).height}（替换页尾 11-28 的旧版）`);
+  return grid;
 }
 // ---- 实验记录本（04-01 的四张是逐张累积的：先补上 03-04 的 3 + 3 + 基线和 03-05 的 4 + 1 + 基线，再「生成扫描」三行 strength、结论、第二次三行、今日基线）----
 const LAB_FILE_L5_STRENGTH = 'Anima/L5_strength', LAB_FILE_L5_ROWS = 'Anima/L5_canny ~ L5_strength';

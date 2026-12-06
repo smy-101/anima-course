@@ -796,10 +796,12 @@ def fig_l4b():
 
 # --------------------------------------------------------------------- 04-01 L5 Canny 控制
 def fig_l5():
-    """04-01 的 Canny 对照：控制图（= 正文 l5-canny-control 的原图）和「控制图 | 成图」拼接（= l5-canny-result）。
+    """04-01 的 Canny 对照：控制图（= 正文 l5-canny-control 的原图）和「控制图 | 成图」拼接（= l5-canny-result，右半是 strength 1.0 那张 = 学习者的 Anima/L5_canny）。
     2026-12-06 起不再自己出 strength 三格：页尾 / 正文的 l5-strength 换成学习者照课文扫描出的三张各缩 512 拼的
     （票 31：scripts/figures/screenshots.mjs 的 l5-running-scan 真出 → l5-strength 拼接，figures-out/l5-strength-scan/；
-    票 30 核过旧的三格里 1.0 / 1.2 两格和照课文出的不一样，作者定了重出替换）。"""
+    票 30 核过旧的三格里 1.0 / 1.2 两格和照课文出的不一样，作者定了重出替换）。
+    拼接图 2026-12-06 重出过一次（票 31 两轴评审）：11-28 那版右半接的是 140 号 = strength 0.8 那支的标签图（标签却写 1.0），
+    现在直接接 1.0 这支的 dec（节点 id 沿用旧 api.json 的 43 / 44 / 45，只跑一次采样）。"""
     src = base_png()
     name = upload(src, "anima-course")
     g = Graph(); m, c, v = loaders(g)
@@ -810,16 +812,15 @@ def fig_l5():
     p, n = cond(g, c, TPL_A, NEG_TEMPLATE)
     patch = g.add("ModelPatchLoader", {"name": LLL_ANY}, nid=34)
     lat = g.add("EmptyLatentImage", {"width": 1024, "height": 1024, "batch_size": 1}, nid=35)
-    for i, s in enumerate((1.0,)):
-        ap = g.add("AnimaLLLiteApply", {"model": g.out(m), "model_patch": g.out(patch), "image": g.out(ctrl),
-                                        "strength": s, "start_percent": 0.0, "end_percent": 1.0}, f"strength {s}", nid=40 + i * 3)
-        ks = ksampler(g, ap, p, n, lat, 41 + i * 3, seed=SEED, title=f"KSampler (strength {s})")
-        dec = g.add("VAEDecode", {"samples": g.out(ks), "vae": g.out(v)}, nid=42 + i * 3)
-        save(g, dec, "Anima_course/l5b-canny-result", 60)
+    ap = g.add("AnimaLLLiteApply", {"model": g.out(m), "model_patch": g.out(patch), "image": g.out(ctrl),
+                                    "strength": 1.0, "start_percent": 0.0, "end_percent": 1.0}, "strength 1.0", nid=43)
+    ks = ksampler(g, ap, p, n, lat, 44, seed=SEED, title="KSampler (strength 1.0)")
+    dec = g.add("VAEDecode", {"samples": g.out(ks), "vae": g.out(v)}, nid=45)
+    save(g, dec, "Anima_course/l5b-canny-result", 60)
     a = label(g, ctrl, "Canny control (inverted)", 150)
-    b = label(g, 140, "any-test-like-v2, strength 1.0", 151)
+    b = label(g, dec, "any-test-like-v2, strength 1.0", 151)
     save(g, stitch_right(g, [a, b], 152), "Anima_course/l5b-canny-compare", 153)
-    emit("l5b", [("", g)], note="控制图 = 底图 Canny(0.17, 0.45) 取反；any-test-like-v2 1.0，Base 30/4；strength 三格 2026-12-06 起由 screenshots.mjs 的 l5-strength 用学习者扫描出的三张拼（figures-out/l5-strength-scan/）")
+    emit("l5b", [("", g)], note="控制图 = 底图 Canny(0.17, 0.45) 取反；any-test-like-v2 1.0，Base 30/4；拼接图右半 = 1.0 那张（2026-12-06 重出：11-28 那版右半接的是 0.8 那支）；strength 三格 2026-12-06 起由 screenshots.mjs 的 l5-strength 用学习者扫描出的三张拼（figures-out/l5-strength-scan/）")
 
 
 # --------------------------------------------------------------------- 04-02 L6 路线 A / B（LLLite inpainting）
