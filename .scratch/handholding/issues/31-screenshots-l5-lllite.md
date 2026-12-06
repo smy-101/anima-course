@@ -21,14 +21,14 @@
 
 **Blocked by:** 30
 
-**Status:** ready-for-agent（30 已于 2026-12-06 作者通读通过结票，可以开工；起草 2026-12-06，票面按草稿写——起点从 T2T 另存 `L5`、补丁插在子图里 切换 和 K采样器 之间并露 image / strength 两个口、深度用核心的 Depth Anything 3 蓝图；Depth Anything 3 是核心节点、不用装插件）
+**Status:** ready-for-agent（30 已于 2026-12-06 作者通读通过结票，可以开工；起草 2026-12-06，票面按草稿写——起点从 T2T 另存 `L5`、补丁插在子图里 切换 和 K采样器 之间并露 image / strength 两个口、深度用核心的 Depth Anything 3 蓝图；Depth Anything 3 是核心节点、不用装插件）；**2026-12-06 实现完毕（待冷跑，票 32）**：提交 ae4bed2，87 张全拍、四次真出图与参照逐字节相同、课文按界面改两处★请作者看，见 Comments「2026-12-06 · 实现完毕」
 
-- [ ] 30 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-01（`l5-depth-control` / `l5-depth-result` 真出登记）
-- [ ] 走真实路径的几张是动作之后的（另存为、「进入子图」、按住 K采样器 往下拖、露输入口、面包屑回外面、编辑子图组件、顶掉、下拉点选、搜索框「蓝图」页签加蓝图）
-- [ ] 真出图的比对结果记在 Comments；参照的来历、产物文件名记在 Comments（Canny 成图 / 控制图只比不换；三张重出替换 `l5-strength`；深度两张新登记）
-- [ ] 服务端收尾和基线一致（`T2T.json` 没变且已删、`L5.json` 已删、输入图已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
-- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
-- [ ] 节点卡、方案 §7.1 跟着改
+- [x] 30 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-01（`l5-depth-control` / `l5-depth-result` 真出登记）
+- [x] 走真实路径的几张是动作之后的（另存为、「进入子图」、按住 K采样器 往下拖、露输入口、面包屑回外面、编辑子图组件、顶掉、下拉点选、搜索框「蓝图」页签加蓝图）
+- [x] 真出图的比对结果记在 Comments；参照的来历、产物文件名记在 Comments（Canny 成图 / 控制图只比不换；三张重出替换 `l5-strength`；深度两张新登记）
+- [x] 服务端收尾和基线一致（`T2T.json` 没变且已删、`L5.json` 已删、输入图已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
+- [x] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
+- [x] 节点卡、方案 §7.1 跟着改
 
 ## Comments
 
@@ -37,3 +37,41 @@
 **2026-12-06 · 跟着 30 文字稿变了的事实（30 已提交 9a58c15 + 两轴评审后的修订 0d4dd87，84 步、87 张待补图；细节在 30 Comments「2026-12-06 · 开工前核的事实」「2026-12-06 · 文字稿」）。** 课文和票面不一样的地方，拍的时候以课文为准：界面名 Canny边缘检测（不是 检测边缘）、控件 低阈值 / 高阈值；应用 Anima LLLite 的三栏 强度 1.00 / 起始百分比 0.000 / 结束百分比 1.000，口 模型 / 模型补丁 / 图像 / 掩码；加载模型补丁 一栏 名称；搜 `AnimaLLLiteApply` / `ModelPatchLoader` / `ImageInvert` / `GetImageSize` 各只有一条，`PreviewImage` 第一条 预览图像；子图里 切换 和 K采样器 之间放不下节点，课文是按住 K采样器 往下拖（应用 放 K采样器 原来的位置、加载模型补丁 放 切换 下面）；露输入口是把 应用 的 图像 圆点拖到输入括号最下面的灰点；退出点面包屑上的 L5；露 strength 在子图外面「编辑子图组件」里滚到最下面点眼睛；第 4 步滚轮向下滚四下缩到 56%；图像对比 放 保存图像 右边、接上线后要再「运行」一次（全缓存 0 s、× 多半不变红）才出图、滑块是鼠标悬停跟着走；蓝图在画布搜索框的「蓝图」页签（搜 `Depth Anything`，带 3 搜不到；侧栏节点库没有蓝图），实例 400 × 360 六栏控件都露着，放 加载图像 下面、分辨率选择器 的左边；记录本新行还带着上一行的 分辨率。摆位（56%，图坐标）和各步要核的界面事实在 30 Comments「留给 31 核的」。参照：`l5-canny-control` / `l5-canny-result` 只比不换（前端真出的 Canny 成图对 l5b-canny-result 0 / 4,194,304）；`l5-depth-control` / `l5-depth-result` 真出登记（= `figures-out/coldrun/l5xx/probe30/depth-control_00001_.png` / `depth-result_00001_.png`，深度成图 0 / 4,194,304）；**`l5-strength` 用学习者照课文出的三张重出替换（作者 2026-12-06 定），`figures.py` 的 `fig_l5` 跟着改、WebP 和正文 src 一起换**。驱动可以抄 `figures-out/coldrun/l5xx/`（`driver30.mjs` / `cr30.mjs`，`steps30b.sh` 的 `add_in` / `idrag_node_to` / `select_combo_in`；坑：子图里 `Ctrl+A` 全选、侧栏面板盖住圆点、预览临时文件三秒内就删）。
 
 **2026-12-06 · 30 结票，31 可以开工。** 课文以 9a58c15 + 0d4dd87 为准（84 步、85 张新登记的步骤图 + 两张深度对照）；`l5-strength` 用学习者出的三张重出替换（作者同日定）。开工顺序和要核的基线见票 30 Comments「2026-12-06 · 30 结票」。
+
+
+**2026-12-06 · 实现完毕（待冷跑，票 32）。** 87 张待补全拍（81 张界面图，含 4 张站点页面图；2 张新结果图 `l5-depth-control` / `l5-depth-result`），另把 `l5-strength` 用学习者照课文扫描出的三张重出替换；`npm run check:site` 的待补图清单里没有 04-01（全站剩 8 张：6 张等插件、2 张未复现）；四项检查全过（build 0、check:site 0、astro check 0 errors 0 warnings、npm test 60 pass）。提交 ae4bed2（图 + 课文按界面改的三处 + README / 方案计数）。服务端 ComfyUI 0.47.3、前端 **1.59.19**（`comfyui-frontend-package 1.59.19.dev1`，12-06 12:01 服务端重启时带的；required 1.59.15——30 探测时实际也是这版），Nodes 2.0。
+
+怎么拍的：
+
+- 各步的工作流状态在新文件 `scripts/figures/l5-stage.mjs`：`l5Stage(step)`（第 1–84 步；内嵌 23 存下的 T2T 去掉视图的副本 T2T_BASE，sha256 d35d4b59… 核过）。新节点 id 和 30 探测终态一样：子图里 49 应用 Anima LLLite (1530, 90)、50 加载模型补丁 (1147, 189)、K采样器 (31) 拖到 (1530, 467)；外面 51 加载图像 (700, 380)、52 Canny边缘检测 (1010, 380)、53 反转图像 (1320, 380)、54 预览图像 (1630, 380)、55 获取图像尺寸 (1320, 520)、56 图像对比 (1900, 910)、90 蓝图实例 (560, 789)（type 是蓝图的 uuid，定义抄自 30 探测终态）、91 预览图像 #2 (560, 1180)、92–94 浮点数 (975, 1180 / 1290 / 1399)、95 创建列表 (1290, 1235)；内层线 39–43、外层线 44–52、108–116（蓝图定义带进 53–58 / 106 / 107）。视图：打开 T2T 时 82%（r3b 存下时的），第 4 步真滚轮（点在 (428, 168)）缩到 56%、offset [−241, −127.3]（L5_VIEW；56% 下 保存图像 右边到右侧面板有 370 px，放得下 图像对比，整张画布都在小地图 / 底栏外面），进子图是前端的适应视图 55.8%、offset [368, 443]（L5_IN_VIEW）。
+- 走真实路径的：第 1–4 步整段（侧栏「工作流」点 T2T、点 × 收面板、右键「另存为」L5、空白处滚轮四下；`installL5` / `removeL5` 管学习者的 `T2T.json` 和另存写出来的 `L5.json`）、第 5 / 57 / 65 步真点「进入子图」、第 6 步按住 K采样器 的标题栏往下拖 227 px、子图里的搜索框加 应用 / 加载模型补丁（回车后挪差值再点，核子图里最后一个节点的 type 和位置）、子图里三条线（第三条顶掉：核子图里连线数不变、K采样器 的 模型 换成从 49 来）、第 15 步把 应用 的 图像 输入圆点拖到输入括号最下面的灰点上（核子图定义的 inputs 多一项 image、内层多一条 10>49.2 的线、没弹搜索框）、第 16 / 59 / 67 步点面包屑回外面（核面包屑没了、实例左上角多 image 圆点）、第 17–19 步选 中 Anima T2T → 工具栏「编辑子图组件」→ 右面板滚到最下面 → 点「应用 Anima LLLite strength」的眼睛（核实例 inputs 多一项 strength、最下面多一栏 1.00 的数字框；点完把面板滚回顶上看那一行跳到「节点上显示」栏）、第 20 步空白处点一下、外面十个搜索框（核第一条和第二 / 三条：`LoadImage` 第二条 加载图像（来自输出）、`Canny` 后两条 Canny to Video (LTX 2.0) / Canny to Image (Z-Image-Turbo) 蓝图、`PreviewImage` 第二条 预览遮罩、第三条起 Impact Pack 的 图像发送器）和十次放下（加载图像 放下来 图像 自动选 `L0_00001_.png`、预览 1024 x 1024；蓝图实例放下后左边 image、右边 IMAGE、六栏默认）、二十来处拖线（含从输出圆点再拖第二条、width / height / image / image_a 四处顶掉，核连线数不变、来源换了、分辨率选择器 的两个圆点空着）、两个阈值 0.17 / 0.45 和三个 浮点数 0.8 / 1.0 / 1.2（模型里 1.0 是 1，按数字比）、前缀四次、加载模型补丁 的 名称 下拉真点选两次（depth-1 / 换回 any-test-like-v2）、搜索框「蓝图」页签（页签 节点 / 蓝图 / 舒适 / 合作伙伴 / 扩展，分组 Subgraph Blueprints / User / Audio / Image Tools / … / Preprocessors / Text Tools；搜 Depth Anything 两条，点 Image 那行后一个 400 × 360 的方块跟着鼠标走——它不是左上角跟鼠标、横向居中略偏下，读一次位置按差值再挪一次才落到 (560, 789)）、创建列表 接三个 浮点数（核口数 2 → 2 → 3 → 4，接满才多一个）、列表拖到 Anima T2T 最下面的 strength 圆点（数字框没了）、拔线（拖到空白处 → 搜索框 → Esc，数字框回来显示 1.00、连线 −1）、鼠标放到 图像对比 上左右挪（竖线跟到鼠标下，不重新载入工作流——载入会丢刚出的图）。每张开头 `fresh()`。
+- 四次真出图按课文顺序走 Run 栏「运行」（一个进程 `--only l5-running-canny,l5-running-compare,l5-running-depth,l5-running-scan`，4 分 8 秒）：Canny 那次先 `POST /free` 清缓存 **28.7 s**（进度 46:31、× 红、「1 个活动任务」、Anima T2T 蓝框）、图像对比 那次 **0.2 s** 全缓存（fast：× 红抓到了）、深度 **27.9 s**、扫描 **82.5 s**（三张）。产物 `Anima/L5_canny_00001_` / `L5_depth_00001_` / `L5_strength_00001–3_` 另存 `figures-out/l5-front/<tag>/`（PNG 加嵌的 api / workflow JSON，不入库、不进 MAP，只给票 32 对照），整批跑完再删；跑完各加一个临时的 保存图像（节点 99、前缀 `Anima/L5_cannycontrol` / `Anima/L5_depthmap`，走缓存几秒）从 反转图像 / 蓝图的 IMAGE 存出控制图 / 深度图再删。
+- 比对（`samePixels` 解像素）：Canny 成图 `L5_canny_00001_` 对页尾 `l5-canny-result` 的原图 `figures-out/l5b/l5b-canny-result_00002_.png` **逐字节相同（只比不换）**；控制图 `L5_cannycontrol_00001_` 对 `l5b-canny-control_00002_.png` **逐字节相同（只比不换）**；深度成图 `L5_depth_00001_` 对起草时 API 直出的 `probe30/depth-result_00001_.png`、深度图 `L5_depthmap_00001_` 对 `probe30/depth-control_00001_.png` **都逐字节相同**（登记成 `l5-depth-result` / `l5-depth-control`，`figures-out/<id>/`，嵌的 workflow 另存第 61 / 63 步干净的那份）；扫描三张里 **1.0 那张和 Canny 那张逐字节相同**，三张缩 512 拼成 `l5-strength`（`figures-out/l5-strength-scan/` 1544 × 512，格子间 4 px、左上角白字黑边标 strength 0.8 / 1.0 / 1.2，和 figures.py 的 ImageGrid 一个样子；嵌扫描那次的 prompt / workflow）。prompt 里核：应用 Anima LLLite 1.0 / 0 / 1、image ← 反转图像（53）/ DA3Render（90:86），模型补丁 any / depth-1，K采样器 42 / euler / simple / 1、模型 ← 46:49、steps / cfg 走 46:41 / 46:42，空Latent图像 的 width / height ← 获取图像尺寸（55）、扫描时 应用 的 strength ← 创建列表（95）、三个 浮点数 0.8 / 1 / 1.2，Canny 0.17 / 0.45，前缀三次。**子图副本在 API 里不是一个节点**：提升的口解到内层节点上（46:30 的 width / height、46:49 的 image），蓝图实例同理（90:86 / 90:87 / 90:88）。
+- `l5-strength` 重出的做法：`l5-running-scan` 的产物拷在 `figures-out/l5-front/l5-running-scan/`，`screenshots.mjs` 的 `l5-strength` 条目（`gridLabeled`，sharp 把三张缩到 512、叠 SVG 标签、`stitchH` 拼成 1544 × 512）从那里拼、`saveResult` 进 `figures-out/l5-strength-scan/`；这台 WSL 没有 fontconfig 配置，librsvg 画 SVG 里的字会变方块，`gridLabeled` 把 `FONTCONFIG_FILE` 指到 `figures-out/coldrun/l5xx/fonts.conf`（Windows 字体目录，不入库）。`prepare-site.mjs` 的 MAP 把 `l5-strength` 改指 `l5-strength-scan`，WebP 重出（文件名不变，正文 src 不变），caption 改回「三张拼的」；`figures.py` 的 `fig_l5` 去掉三支 strength 采样和 `l5b-strength` 那次 save（docstring 注明换成学习者三张拼的；控制图和 Canny 成图两张还由它出，是正文 `l5-canny-control` / `l5-canny-result` 的原图）。
+- 结果图的去向：`l5-depth-control` / `l5-depth-result` 按 `<id>` 登记（`dir` 指 `figures-out/<id>/`，照 `l4-lora-2044` 那几行），`l5-strength` 改指 `l5-strength-scan`；85 张 screens（edge 3200）逐个登记。`embed_all.py` 本来就跳过 `screens/`。
+- 实验记录本四张（`labL5`）：先补 03-04 的 3 + 3 + 基线和 03-05 的 4 + 1 + 基线（`labL4L`，11 行 + 2 条基线），「生成扫描」其它变量 0.8 / 1.0 / 1.2 → 三行 E005（新行带着上一行的 目的 / 分辨率 / 文件名或目录 和基线的 模型 / steps / cfg / denoise，照课文改 目的 `LLLite 强度`、分辨率 `1024`、文件名或目录 `Anima/L5_strength`；没写结论时报提醒 1），结论 松 / 贴 / 线稿感 提醒消；第二次三行 E006（目的 结构控制、文件名或目录 `Anima/L5_canny ~ L5_strength`，结论 手写）；「+ 今日基线」从最后一行预填照课文改（复盘写 LLLite 那句）→「17 行实验、3 条基线，记录合格」。dev 4322 是自己起的（`--ignore-lock`），按 PID 杀了。
+- 服务端：开跑前存的 b31 基线（settings `1cb2b3ba…`、蓝图 `68c229a0…`、workflows 只剩 `测试1.json`、队列空、input 20 项、output/Anima 30 行）；拍的时候 settings 换成学习者那份（`settings-learner31.json`，同 30 的 prepare30.sh），`input/L0_00001_.png` 由 `prepare31.sh` 复制；每次 `screenshots.mjs` 跑完 `服务端设置、workflows/、subgraphs/ 与开跑前一致`；收场 `restore31.sh` 全 ok（settings 整份写回并核 `1cb2b3ba…`、`T2T.json` 钩子删过、`L5.json` 没留、蓝图没动、input / output 与基线一致、队列空、Chrome 与临时目录已清、dev 4322 已停）。产物共删了 20 张（`L5_canny_00001–2_`、`L5_cannycontrol_00001_`、`L5_depth_00001_`、`L5_depthmap_00001_`、`L5_strength_00001–3_`，含重拍和临时 保存图像 的），作者的 `L4_hires_*` 没动。
+- 给 32 的对照（不入库）：`figures-out/coldrun/l5xx/baseline/L5-31.json`（`app.graph.serialize()` 载入 `l5Stage(82)` 后的，sha256 `25c234569001bb483a7f40c7fc0ed4f8e31b24cbaf579ef608485644f0cf3e82`，33883 字节：15 个节点 / 15 条线，`last_node_id` 95 / `last_link_id` 116；子图定义 12 个输入（10 + image + strength）/ 19 个内层节点 / 35 条内层线，另带蓝图定义 Image Depth Estimation (Depth Anything 3)（7 个输入 / 3 个内层节点 / 10 条线）；列表已拔掉、前缀 `Anima/L5_canny`；视图 56% offset [−241, −127.3]）。蓝图实例的 type 是前端每次新给的 uuid，和 30 探测终态（333eea2b-…）、32 冷跑的都会不一样，比的时候按名字和内层节点归一。
+
+与票面 / 30 不同的地方（★ = 改了课文 / caption）：
+
+1. ★ **第 1 步「工作流」面板不压 分辨率选择器**：82% 下面板右缘 368、分辨率选择器 在 x 420–642（30 Comments 写的 x 333–554 不对），压着的是一会儿放 加载图像 的那一块（图坐标 (700, 380) → 屏幕 x 178）。课文第 1 步「你会看到」改成「左边「工作流」面板开着，画布从面板右边开始」，`l5-canvas-opened` 的 caption 同改；第 2 步「一会儿要在 分辨率选择器 的左上方放节点，面板开着那一块就被压着」本来就对，不改。
+2. ★ **第 5 步进子图（适应视图 55.8%）时输出括号在右侧面板后面**，看得见的是 VAE解码 的大半；`l5-subgraph-inside` 的 caption「再往右是 VAE解码 和输出括号」改成「再往右是 VAE解码，输出括号在右侧面板后面」。课文正文第 5 步只说了 VAE解码 和输入括号，不改。
+3. `l5-strength` 的 caption 改回「三张拼的」（图已换），第 79 步正文「三张翻着看」不动。
+4. **滚轮点定在 Anima T2T 左上方的空白处 (428, 168)**：30 探测的 61.6% 视图下 保存图像 右边到面板有 262 px，56% 下要是滚轮点在节点附近，保存图像 会落在 x 1031、图像对比 放不下；滚轮点在左上方时 offset [−241, −127.3]，整张画布（x 179–1153、y 125–745）都在小地图 / 底栏 / 右面板外面。课文只说「在空白处滚轮向下滚四下」，不改。
+5. **蓝图实例的 type 是前端每次新给的 uuid**（三次拍三个不同的），核按名字 `Image Depth Estimation (Depth Anything 3)` 和内层三个节点；它跟着鼠标走时不是左上角对齐鼠标（横向居中、略偏下），驱动读一次位置按差值再挪一次。
+6. **API 里没有子图副本这个节点**：提升的口解到内层节点上（46:30 的 width / height ← 55，46:49 的 image / strength），蓝图实例是 90:86 / 90:87 / 90:88；K采样器 的 steps / cfg 走 46:41 / 46:42（切换）。给 32 的 `resolve` 用。
+7. **全缓存那次（图像对比）的 prompt 以 history 里提交的为准**：没有新产物，PNG 里嵌的是上一次的——`l5RunShot` 用 `entry.prompt[2]`。
+8. **单独重拍 `l5-compare-canny`**：要在同一进程里先点一次「运行」（缓存里是扫描的状态时会重跑 K采样器 30 s，再出图像对比 的两张临时图），然后不能重新载入工作流（载入会丢刚出的图），只把节点摆到视口中间放大到 100%。
+9. 节点卡核过没漏：DA3 三张的 name_zh（加载 / 运行 / 渲染Depth Anything 3）、Canny 的 0.4 / 0.8（框里 0.40 / 0.80）、ImageCompare 的「只有界面、没有输出」30 都改了，这一票没动节点卡。
+
+两轴自审（父会话之后正式跑 code-review）：Standards——四项检查全过（check:site 文风硬规则全绿：H2 加粗 2 处、H4 导语 70 字、H7 84 步、H6 没有直引号）；控件名照界面原文；`screenshots.mjs` 文件头加了 04-01 一段，辅助函数按课另写一份（不动 03-04 / 03-05 的；通用的只改了 `scrollPanel` 让负数往上滚）；`l5-stage.mjs` 文件头记了位置和视图。Spec——渲染模式 Nodes 2.0、近景 DPR 2、整幅用 56% 的固定视图；走真实路径的几张（打开 T2T、另存为、滚轮、进子图、拖 K采样器、子图里加节点 / 拖线 / 顶掉 / 露口、面包屑、编辑子图组件、蓝图页签、下拉、数字框、创建列表、拔线）都是动作之后的；真出图四次走 Run 栏「运行」、参照逐字节比、产物前缀和 `L5_cannycontrol` / `L5_depthmap` 临时前缀；每张一条命令带 timeout（四次真出图一个进程按顺序拍，`l5-compare-canny` 单独）；每张 `fresh()`、弹层 Escape 收尾、`P.overlays()` 为空、双击前 `elementFromPoint` 是主画布、每加一个核最后一个的 type；输出到 `figures-out/screens/` + MAP 登记；拍完对照 caption 核界面文字，出入见上；服务端收尾 ✓；`L5-31.json` 存了 ✓。偏差都在「与票面 / 30 不同的地方」里。
+
+留给 32（冷跑）核的：
+
+- 起点 `T2T-built-r3b.json`（d35d4b59…）放进 `workflows/T2T.json`，`input/L0_00001_.png` 由脚本复制；作者的蓝图 68c229a0… 不动；`T2T.json` 删前核 sha、`L5.json` 跑完删。对照 `L5-31.json`（25c23456…）归一后比（只差前端重算的布局值、槽位 uuid、蓝图实例的 uuid、视图）。
+- 产物：`Anima/L5_canny_00001_` 对 `figures-out/l5-front/l5-running-canny/L5_canny_00001_.png`（= `l5b-canny-result_00002_.png`）、`L5_depth_00001_` 对 `l5-front/l5-running-depth/`（= `probe30/depth-result_00001_.png`）、`L5_strength_00001–3_` 对 `l5-front/l5-running-scan/`（1.0 = Canny 那张）；`l5-front/` 里每张的 `.api.json` 是那次运行嵌的 prompt，可顺手核连线；深度图 = `figures-out/l5-depth-control/`（= `probe30/depth-control_00001_.png`）、控制图 = `l5b-canny-control_00002_.png`。
+- 驱动要加的：第 4 步滚轮点 (428, 168)（四下 82% → 56%）；蓝图从搜索框「蓝图」页签点那一行后跟着鼠标走、不是左上角对齐；K采样器 往下拖 227 px（55.8%）；数字框在 56% 以下点不进焦点（30 记的，近景先放大到 100%）；`l5-strength` 的 1.0 格 = Canny 那张，0.8 / 1.2 对页尾旧版只有 0.8 对得上（旧版 11-28 的）。
+- 学习者会不会卡在：第 1 步面板不压 分辨率选择器 但压着 加载图像 的位置；进子图后输出括号在右面板后面；蓝图放下时压到 分辨率选择器（课文「不对的话」有）；扫描等一分半。
+
+32 转 ready-for-agent。

@@ -18,7 +18,7 @@
 
 **Blocked by:** 31
 
-**Status:** pending（等 30 的三个问题定了、31 拍完结票再开工；起草 2026-12-06，票面按草稿写——起点 `T2T-built-r3b.json`（sha256 `d35d4b59…`）、输入图由脚本复制、Depth Anything 3 是核心节点不用装）
+**Status:** pending（等 30 的三个问题定了、31 拍完结票再开工；起草 2026-12-06，票面按草稿写——起点 `T2T-built-r3b.json`（sha256 `d35d4b59…`）、输入图由脚本复制、Depth Anything 3 是核心节点不用装）；**2026-12-06 转 ready-for-agent**：31 已实现完毕（提交 ae4bed2），对照 `figures-out/coldrun/l5xx/baseline/L5-31.json`（sha256 25c23456…，15 节点 / 15 线，子图 12 个输入 / 19 个内层节点 / 35 条内层线，蓝图定义 3 / 10；视图 56%），产物参照在 `figures-out/l5-front/l5-running-{canny,depth,scan}/`，深度图 = `figures-out/l5-depth-control/`、控制图 = `l5b-canny-control_00002_.png`；驱动要注意的（滚轮点 (428, 168)、蓝图跟着鼠标走不是左上角对齐、API 里子图副本解到内层节点 46:30 / 46:49、蓝图实例 90:86 / 90:87 / 90:88、全缓存那次 prompt 看 history）见 31 Comments「2026-12-06 · 实现完毕」的「留给 32」
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
