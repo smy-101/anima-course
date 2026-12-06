@@ -7,7 +7,7 @@ sources:
   - { badge: 官方, url: "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_anima_lllite_any_control_to_image.json", note: "Canny → ImageInvert" }
 verified: 2026-11-24
 inputs:
-  - { name: image, type: IMAGE, desc: "接 检测边缘 的输出" }
+  - { name: image, type: IMAGE, desc: "接 Canny边缘检测 的输出" }
 params: []
 outputs:
   - { name: IMAGE, type: IMAGE, desc: "颜色取反" }

@@ -126,12 +126,12 @@ figures:
   - id: l5-link-t2t-compare
     caption: "Anima T2T 右边的「图像」圆点（编号 1）再拖一条，连到 图像对比 左边的 image_b 圆点（编号 2）；保存图像 那条不受影响"
   - id: l5-running-compare
-    caption: "再点一次「运行」：全部走缓存，× 红一下就变回灰色，几秒"
+    caption: "再点一次「运行」：全部走缓存，几秒就完，× 多半来不及变红；图像对比 里出两张叠着的图"
   - id: l5-compare-canny
     caption: "图像对比 近景：两张图叠着，中间一条细竖线带圆把手；鼠标放在图上，竖线跟到鼠标下。左边是线稿，右边是成图"
   - id: l5-canny-result
     src: ../../assets/figures/l5-canny-result.webp
-    caption: "同一提示词、any-test-like-v2 1.0 的成图，和控制图并排。学习者在 图像对比 里拖的是同一组东西，这张是拼好的样子"
+    caption: "同一提示词、any-test-like-v2 1.0 的成图，和控制图并排。学习者在 图像对比 里左右挪着看的是同一组东西，这张是拼好的样子"
   - id: l5-search-blueprint-tab
     caption: "加节点搜索框：顶上的页签换成「蓝图」（框出），下面列着分组 Subgraph Blueprints、User、Image Tools、Preprocessors 等"
   - id: l5-search-da3
@@ -200,7 +200,7 @@ figures:
     caption: "运行中：「1 个活动任务」，进度条在 Anima T2T 上，一次出三张"
   - id: l5-strength
     src: ../../assets/figures/l5-strength.webp
-    caption: "strength 0.8 / 1.0 / 1.2 三格拼的对照（同一个 Canny 控制图）。学习者在 保存图像 里翻的是这三张单图"
+    caption: "strength 0.8 / 1.0 / 1.2 三格拼的对照（同一个 Canny 控制图）。这张是 11-28 出的旧版，中 / 右两格和照课文出的不一样（照课文出的 1.0 那张就是 Canny 那张）；31 会用学习者照课文出的三张重出替换。学习者在 保存图像 里翻的是三张单图"
   - id: l5-lab-log-conclusion
     caption: "实验记录本：strength 三行的 结论 一列写上了 松 / 贴 / 线稿感，检查结果里「没写结论」的提醒没了"
   - id: l5-unplug-list
@@ -691,7 +691,7 @@ Canny 是找边缘的算法，两个阈值决定哪些明暗变化算线。调�
 
 点顶栏的「运行」。
 
-你会看到：× 红一下就变回灰色，几秒。上一张还在缓存里，这次只让 图像对比 取两张图。
+你会看到：几秒就完，× 多半来不及变红。上一张还在缓存里，这次只让 图像对比 取两张图，节点里两张图叠着、中间一条竖线。
 
 ![l5-running-compare](figure:l5-running-compare)
 
@@ -707,13 +707,13 @@ Canny 是找边缘的算法，两个阈值决定哪些明暗变化算线。调�
 
 ![l5-compare-canny](figure:l5-compare-canny)
 
-读图：竖线挪到脸和头发上，看成图的轮廓有没有落在控制图的线上。页尾那张 `l5-canny-result` 是同一组东西拼好的样子。
+读图：竖线挪到脸和头发上，看成图的轮廓有没有落在控制图的线上。下面这张 `l5-canny-result` 是同一组东西拼好的样子。
 
 ![l5-canny-result](figure:l5-canny-result)
 
 ## 深度路线 深度图当控制图
 
-线稿管的是线条。深度图管的是另一件事：谁在前谁在后、各占多大。ComfyUI 自带一个估深度的模型 Depth Anything 3，官方把它打包成了蓝图，从节点库加。
+线稿管的是线条。深度图管的是另一件事：谁在前谁在后、各占多大。ComfyUI 自带一个估深度的模型 Depth Anything 3，官方把它打包成了蓝图，从画布上双击弹出的搜索框的「蓝图」页签里加。
 
 #### 第 49 步 在画布空白处双击，点搜索框上的「蓝图」页签
 
@@ -1013,7 +1013,7 @@ depth-1 是按深度图训的那一代 LLLite 权重。LLLite 的权重按吃的
 
 等「运行」旁边的 × 变回灰色。三张一批，每张 30 步，一分半左右。
 
-你会看到：保存图像 里出三张缩略图，点开轮流看，像下面这张。
+你会看到：保存图像 里出三张缩略图，三张翻着看。
 
 不对的话：以为卡住了。看「运行」旁边的 × 是不是红的、队列浮层里「全部: N%」是不是还在走，在走就没卡。
 
@@ -1098,10 +1098,11 @@ strength 0.8 / 1.0 / 1.2
 | 预览图像 | 只看不存，图显示在节点里；右边也有一个输出口，图原样出去 | 反转图像 右边、蓝图下面 |
 | 画布对齐 / 中心裁剪 | 应用 Anima LLLite 把控制图按画布的比例从中间裁一块再缩放到画布大小；画布和控制图一样大就裁不到，所以画布的宽高跟着控制图走 | 获取图像尺寸 的 宽度 / 高度，接 Anima T2T 的 width / height |
 | 图像对比 / 滑块 | 两张图叠在一起、一条竖线当分界；鼠标放在图上左右挪，竖线跟着走，按住拖会把节点拖走；只有同一次运行里的两路图才接得上 | 保存图像 右边 |
-| 蓝图 | Comfy 官方打包好的子图，在节点库搜索框的「蓝图」页签里；Image Depth Estimation (Depth Anything 3) 里面是加载模型、跑一遍、画成灰度图三个节点，控件露在外面 | 加载图像 下面 |
+| 蓝图 | Comfy 官方打包好的子图，在画布上双击弹出的搜索框的「蓝图」页签里（侧栏的「节点库」只列节点）；Image Depth Estimation (Depth Anything 3) 里面是加载模型、跑一遍、画成灰度图三个节点，控件露在外面 | 加载图像 下面 |
 | 深度图 / Depth Anything 3 | 专门估“每个像素离镜头多远”的模型，出一张灰度图，白 = 近、黑 = 远；人最白、花是灰的、天最黑，跑起来不到一秒 | 蓝图的 IMAGE |
 | depth-1 / 训练代际 | LLLite 的权重按吃的控制图分，any-test-like-v2 吃线稿和灰度图，depth-1 吃深度图；v2 代是在 Base v1.0 上训的，最稳 | 加载模型补丁 的 名称 |
 | 创建列表 | 把几个数合成一个列表，接进一个数值口，运行一次按列表出几张 | 三个 浮点数 右边 |
+| 顶掉 | 一个输入只能接一条线，拖到已接线的输入圆点上松手就替换旧线，不用先拔；这一课用它把 应用 Anima LLLite 插进模型线、把 获取图像尺寸 的宽高换掉 分辨率选择器 的 | K采样器 的 模型 圆点、Anima T2T 的 width / height / image 圆点 |
 
 这一课加的节点。界面上显示的是中文名，搜索框里输的是英文类名：
 
@@ -1120,6 +1121,8 @@ strength 0.8 / 1.0 / 1.2
 | 蓝图 Image Depth Estimation (Depth Anything 3)，里面的 [LoadDA3Model](/nodes/LoadDA3Model/) / [DA3Inference](/nodes/DA3Inference/) / [DA3Render](/nodes/DA3Render/) 不单独加 | resolution 504、resize_method upper_bound_resize、output_type depth、output_normalization v2_style、apply_sky_clip 关、model_name `depth_anything_3_mono_large.safetensors`，都是默认 |
 
 模型线读图。回头看第 15 步那张 `l5-subgraph-patched`：UNet加载器 的 MODEL 进 LoRA加载器（仅模型），出来和直通的一起进 切换。切换 的 输出 进 应用 Anima LLLite，应用 Anima LLLite 的 模型 进 K采样器。加载模型补丁 的 模型补丁 从旁边进 应用 Anima LLLite。K采样器 拿到的是带着控制图的模型，Positive、Negative 两条条件线没动。SD 系的 应用ControlNet 把控制图编进条件，Anima 的 LLLite 改的是模型的前向，所以它长在模型线上，和 LoRA 一样可以串起来。补丁挂在 LoRA加载器 之前还是之后，出的图逐像素相同，所以插在 切换 和 K采样器 之间，和官方模板插在 UNet加载器 后面是等价的。
+
+画布为什么要跟着控制图走：应用 Anima LLLite 会把控制图按画布的比例从中间裁一块，再缩放到画布大小（latent 的 8 倍）。画布和控制图一样大，就裁不到；画布的比例和控制图不一样，控制图的边就被裁掉了。所以第 36 / 37 步用 获取图像尺寸 把画布的宽高定成控制图的宽高，1024 × 1024 的控制图出 1024 × 1024 的图。
 
 ### 六种权重怎么选
 
@@ -1176,7 +1179,7 @@ strength 0.8 / 1.0 / 1.2
 |---|---|---|---|
 | 边缘 / 线稿（最省事） | Canny边缘检测 0.17 / 0.45 接 反转图像 | any-test-like-v2 | 核心；这一课 |
 | 深度 | 蓝图 Image Depth Estimation (Depth Anything 3)，近白远黑 | depth-1 | 核心；这一课 |
-| 深度（备选） | Depth Anything V2 / Lotus / MoGe 蓝图 | depth-1 | 节点库搜索框的「蓝图」页签；没试过 |
+| 深度（备选） | Depth Anything V2 / Lotus / MoGe 蓝图 | depth-1 | 画布搜索框的「蓝图」页签；没试过 |
 | 姿势 | DWPose（社区 `comfyui_controlnet_aux`）；核心的 SDPose 蓝图输出格式和训练用的 DWPose 不同 | pose-1 | 社区 |
 | 线稿 / 涂鸦 | `comfyui_controlnet_aux` 的 Lineart / HED / PiDiNet，或 kohya 训练时用的 AniLines、MangaLineExtraction | lineart-1 / scribble-1 | 社区 |
 | 手涂 | Painter 节点白底黑线直接画 | any-test-like-v2 | 核心；下一课 |

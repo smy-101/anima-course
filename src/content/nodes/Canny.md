@@ -17,4 +17,4 @@ outputs:
 
 核心自带的边缘预处理器，界面名 Canny边缘检测（搜 `Canny` 第一条，后面两条是别的模型的 Canny 蓝图），分类 图像 / 滤镜。Anima 官方 “Any Control” 模板的用法：`Canny(0.17, 0.45) → 反转图像`，得到白底黑线，再配 `anima-lllite-any-test-like-v2`；[L5](/lessons/04-01-l5-lllite/) 照它做。两个阈值调大线少、调小线多（连噪点也算线）。
 
-其它预处理器：深度用核心的 Image Depth Estimation (Depth Anything 3) 蓝图（节点库搜索框的「蓝图」页签，Subgraph Blueprints / Preprocessors）；姿势、线稿、涂鸦在社区包 `comfyui_controlnet_aux`。
+其它预处理器：深度用核心的 Image Depth Estimation (Depth Anything 3) 蓝图（在画布上双击弹出的搜索框的「蓝图」页签里，Subgraph Blueprints / Preprocessors；侧栏的节点库只列节点）；姿势、线稿、涂鸦在社区包 `comfyui_controlnet_aux`。
