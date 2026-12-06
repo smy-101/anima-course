@@ -81,13 +81,13 @@ figures:
     caption: "点面包屑上的 L5 之后：回到外面，面包屑没了，画布上还是 分辨率选择器、Anima T2T、保存图像 三个节点；Anima T2T 左上角多一个 image 圆点，在 width 上面"
   - id: l5-promote-panel
     src: ../../assets/figures/l5-promote-panel.webp
-    caption: "选 中 Anima T2T 之后点工具栏的「编辑子图组件」：右侧面板换成两栏。上面一栏「节点上显示」列着 width、height、text、text_1、seed 和四个模型名、value；下面一栏「隐藏/嵌套参数」列着其余控件，每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标"
+    caption: "选 中 Anima T2T 之后点工具栏的「编辑子图组件」：右侧面板换成两栏。上面一栏「节点上显示」列着 width、height、text、text_1、seed 和四个模型名、value，最后一行 K采样器 $$canvas-image-preview；下面一栏「隐藏/嵌套参数」列着其余控件，每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标"
   - id: l5-promote-panel-scrolled
     src: ../../assets/figures/l5-promote-panel-scrolled.webp
     caption: "右侧面板滚到「隐藏/嵌套参数」栏的最下面：整数 value、浮点数 value 各两行，然后是 应用 Anima LLLite strength（框出）、应用 Anima LLLite start_percent、应用 Anima LLLite end_percent、加载模型补丁 name"
   - id: l5-strength-promoted
     src: ../../assets/figures/l5-strength-promoted.webp
-    caption: "点了「应用 Anima LLLite strength」右边的眼睛图标之后：这一行跳到上面一栏；画布上 Anima T2T 最下面、value 开关下面多一栏 strength 1.00 的数字框，左边带一个输入圆点"
+    caption: "点了「应用 Anima LLLite strength」右边的眼睛图标之后：这一行从下面一栏里消失，跳到了上面一栏（图里面板还停在下栏，那一行在图里看不见）；画布上 Anima T2T 最下面、value 开关下面多一栏 strength 1.00 的数字框，左边带一个输入圆点"
   - id: l5-instance-ports
     src: ../../assets/figures/l5-instance-ports.webp
     caption: "在空白处点一下之后：面板换回工作流总览。Anima T2T 左上角是 image 圆点，最下面是 strength 1.00 那一栏——子图里面露出来的两个口"
@@ -500,9 +500,11 @@ Anima 的结构控制是挂在模型上的两件东西：一个权重文件，�
 
 点一下 Anima T2T 的标题栏，再点浮出来的工具栏里的「编辑子图组件」。
 
-你会看到：右侧面板换成两栏。上面一栏「节点上显示」，列着已经露在外面的 width、height、text、text_1、seed、四个模型名和 value。它最后一行 K采样器 $$canvas-image-preview 是 K采样器 的预览位，前端自己的名字，不用管。下面一栏「隐藏/嵌套参数」，列着里面其余的控件。每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标。
+你会看到：右侧面板换成两栏。上面一栏「节点上显示」，列着已经露在外面的 width、height、text、text_1、seed、四个模型名和 value。下面一栏「隐藏/嵌套参数」，列着里面其余的控件。每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标。
 
 ![l5-promote-panel](figure:l5-promote-panel)
+
+上面一栏最后一行 K采样器 $$canvas-image-preview 是 K采样器 的预览位，界面自己的名字，不用管。
 
 03-03 用这个面板露过模型名、LoRA 名和开关。强度是 应用 Anima LLLite 的一栏数字，露出来以后在外面就能接列表、也能直接改。
 
