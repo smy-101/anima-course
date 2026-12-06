@@ -344,6 +344,12 @@ const MAP = {
     'l4-usdu-params', 'l4-search-save-tiled', 'l4-save-tiled-placed', 'l4-link-usdu-save', 'l4-prefix-tiled', 'l4-canvas-tiled', 'l4-running-tiled', 'l4-lab-log-2048', 'l4-baseline-2048',
   ].map((id) => [id, { lesson: '03-05-l4-large', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
+  // 04-01 的步骤图（screenshots.mjs 里的 l5-*：侧栏「工作流」/ 另存为 / 收面板 / 滚轮缩小的整幅、进子图 / 拖 K采样器 / 搜索框 / 放置 / 连线（含顶掉）/ 露输入口 / 编辑子图组件 / 面包屑 /
+  //  蓝图页签 / 下拉 / 数字框 / 创建列表 / 拔线的近景、三张整幅、运行中四张、图像对比 的滑块、实验记录本四张）：按 2 倍分辨率存。结果图 l5-depth-control / l5-depth-result / l5-strength 在下面按 <id> 登记
+  ...Object.fromEntries([
+    'l5-canvas-opened', 'l5-panel-closed', 'l5-tab-l5', 'l5-zoomed-out', 'l5-subgraph-inside', 'l5-ksampler-dragged', 'l5-search-apply', 'l5-apply-placed', 'l5-search-patch', 'l5-patch-placed', 'l5-link-patch-apply', 'l5-link-switch-apply', 'l5-link-apply-ksampler', 'l5-apply-params', 'l5-expose-image', 'l5-subgraph-patched', 'l5-back-outside', 'l5-promote-panel', 'l5-promote-panel-scrolled', 'l5-strength-promoted', 'l5-instance-ports', 'l5-search-loadimage', 'l5-loadimage-placed', 'l5-search-canny', 'l5-canny-placed', 'l5-link-loadimage-canny', 'l5-canny-thresholds', 'l5-search-invert', 'l5-invert-placed', 'l5-link-canny-invert', 'l5-search-preview', 'l5-preview-placed', 'l5-link-invert-preview', 'l5-search-getsize', 'l5-getsize-placed', 'l5-link-invert-getsize', 'l5-link-width', 'l5-link-height', 'l5-link-invert-image', 'l5-prompt-unchanged', 'l5-prefix-canny', 'l5-canvas-canny', 'l5-running-canny', 'l5-search-compare', 'l5-compare-placed', 'l5-link-invert-compare', 'l5-link-t2t-compare', 'l5-running-compare', 'l5-compare-canny', 'l5-search-blueprint-tab', 'l5-search-da3', 'l5-blueprint-added', 'l5-link-loadimage-da3', 'l5-search-preview-2', 'l5-preview-2-placed', 'l5-link-da3-preview', 'l5-link-da3-image', 'l5-inside-again', 'l5-patch-depth', 'l5-back-outside-depth', 'l5-link-da3-compare', 'l5-prefix-depth', 'l5-canvas-depth', 'l5-running-depth', 'l5-link-invert-image-back', 'l5-inside-third', 'l5-patch-back', 'l5-back-outside-scan', 'l5-lab-log-strength', 'l5-float-08', 'l5-float-10', 'l5-float-12', 'l5-list-added', 'l5-link-08-list', 'l5-link-10-list', 'l5-link-12-list', 'l5-link-list-strength', 'l5-prefix-strength', 'l5-canvas-scan', 'l5-running-scan', 'l5-lab-log-conclusion', 'l5-unplug-list', 'l5-prefix-back', 'l5-lab-log-rows', 'l5-baseline'
+  ].map((id) => [id, { lesson: '04-01-l5-lllite', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+
   // 03-05 的四张结果图：从前端走 Run 栏「运行」真出的（第二段 2048² 只比不换、页尾沿用 figures.py 那张）。l4-lora-2048 是不挂 / 挂 highres LoRA 两张各缩到 512 并排（嵌不挂那次的工作流）；
   // l4-sharpen 是 2048² 上脸部裁剪 (693, 400, 747, 747) 未锐化 / alpha 0.4 并排（嵌锐化那次的工作流）；l4-crop-result 2048 × 1152、l4-tiled 2048 × 2048 是单张。原图进 Releases 的 zip
   'l4-lora-2048': { lesson: '03-05-l4-large', dir: 'l4-lora-2048', pattern: /^l4-lora-2048_.*\.png$/ },
@@ -440,7 +446,11 @@ const MAP = {
   'l4-highres-lora': { lesson: '03-05-l4-large', dir: 'l4b-highres-lora', pattern: /^l4b-highres-lora_.*\.png$/ },
   'l5-canny-control': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-control_.*\.png$/ },
   'l5-canny-result': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-compare_.*\.png$/ },
-  'l5-strength': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-strength_.*\.png$/ },
+  // 04-01 的 l5-strength：2026-12-06 起换成学习者照课文扫描出的三张各缩 512 拼的（票 31，figures-out/l5-strength-scan/，嵌扫描那次的 prompt / workflow），figures.py 的 fig_l5 不再出这张
+  'l5-strength': { lesson: '04-01-l5-lllite', dir: 'l5-strength-scan', pattern: /^l5-strength-scan_.*\.png$/ },
+  // 04-01 的两张深度对照：前端走 Run 栏「运行」真出的（票 31；深度图是蓝图的 IMAGE 经临时 保存图像 存的，成图是 Anima/L5_depth_00001_；都和起草时 API 直出的 probe30 两张逐字节相同）
+  'l5-depth-control': { lesson: '04-01-l5-lllite', dir: 'l5-depth-control', pattern: /^l5-depth-control_.*\.png$/ },
+  'l5-depth-result': { lesson: '04-01-l5-lllite', dir: 'l5-depth-result', pattern: /^l5-depth-result_.*\.png$/ },
   'l7-two-stage': { lesson: '05-01-l7-custom-sampler', dir: 'l7b', pattern: /^l7b-two-stage_.*\.png$/ },
   'l7-vs-oneshot': { lesson: '05-01-l7-custom-sampler', dir: 'l7b', pattern: /^l7b-vs-oneshot_.*\.png$/ },
   'l8-grid': { lesson: '05-03-l8-compare-loop', dir: 'l8b-grid', pattern: /^l8b-grid_.*\.png$/ },

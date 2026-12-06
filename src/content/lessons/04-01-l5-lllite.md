@@ -29,187 +29,274 @@ acceptance:
   - 用 创建列表 扫过 strength 0.8 / 1.0 / 1.2，选定了自己的起点值，连同两种控制的结论记进实验记录本
 figures:
   - id: l5-canvas-opened
-    caption: "整幅画布：从侧栏「工作流」打开的 T2T，还是 03-03 存下时的样子（82%）。三个节点都在中间：分辨率选择器 在左、Anima T2T 在中、保存图像 在右；左边「工作流」面板开着，压着 分辨率选择器 的左边一截"
+    src: ../../assets/figures/l5-canvas-opened.webp
+    caption: "整幅画布：从侧栏「工作流」打开的 T2T，还是 03-03 存下时的样子（82%）。三个节点都在中间：分辨率选择器 在左、Anima T2T 在中、保存图像 在右；左边「工作流」面板开着，压着画布左边那一块（T2T 那一行框出）"
   - id: l5-panel-closed
+    src: ../../assets/figures/l5-panel-closed.webp
     caption: "整幅画布：「工作流」面板已收起，画布从左边图标栏旁边开始，三个节点整个露出来；Anima T2T 右边只有一个 图像 圆点，底下一栏「进入子图」"
   - id: l5-tab-l5
+    src: ../../assets/figures/l5-tab-l5.webp
     caption: "顶栏：多出一个叫 L5 的标签页（框出），T2T 的标签页还在；L5 上是同样三个节点"
   - id: l5-zoomed-out
+    src: ../../assets/figures/l5-zoomed-out.webp
     caption: "整幅画布：滚轮向下滚四下之后，右下角的百分比从 82% 变成 56% 左右，三个节点缩小、往中间靠，四周空出放新节点的地方"
   - id: l5-subgraph-inside
-    caption: "进了子图：顶栏多出一条面包屑 L5 / Anima T2T，画布上是子图里面的 17 个节点（56%）。左边一列是 UNet加载器、加载CLIP、加载VAE，中间是 Positive、Negative，右边一列 切换，K采样器 在 切换 的右边，再往右是 VAE解码 和输出括号；最左边还有输入括号，width、height 那十条线从那里进来"
+    src: ../../assets/figures/l5-subgraph-inside.webp
+    caption: "进了子图：顶栏多出一条面包屑 L5 / Anima T2T，画布上是子图里面的 17 个节点（56%）。左边一列是 UNet加载器、加载CLIP、加载VAE，中间是 Positive、Negative，右边一列 切换，K采样器 在 切换 的右边（标题框出），再往右是 VAE解码，输出括号在右侧面板后面；最左边还有输入括号，width、height 那十条线从那里进来"
   - id: l5-ksampler-dragged
+    src: ../../assets/figures/l5-ksampler-dragged.webp
     caption: "子图里面：按住 K采样器 的标题栏往下拖之后，它的标题栏和中间那个 切换 的下沿差不多平；它上边空出一块竖着放得下两个节点的地，原来接它的线跟着拉长"
   - id: l5-search-apply
+    src: ../../assets/figures/l5-search-apply.webp
     caption: "加节点搜索框：输入 AnimaLLLiteApply 之后只有一条，应用 Anima LLLite（框出），下面 模型 / 补丁"
   - id: l5-apply-placed
+    src: ../../assets/figures/l5-apply-placed.webp
     caption: "放到 切换 右边、K采样器 原来那块空地上的 应用 Anima LLLite：左边四个圆点 模型、模型补丁、图像、掩码，中间三栏 强度 1.00、起始百分比 0.000、结束百分比 1.000，右边一个 模型 圆点，角上一个 BETA 角标"
   - id: l5-search-patch
+    src: ../../assets/figures/l5-search-patch.webp
     caption: "加节点搜索框：输入 ModelPatchLoader 之后只有一条，加载模型补丁（框出），下面 模型 / 加载器"
   - id: l5-patch-placed
+    src: ../../assets/figures/l5-patch-placed.webp
     caption: "放到 切换 下面、应用 Anima LLLite 左边的 加载模型补丁：一栏 名称 anima-lllite-any-test-like-v2.safetensors，右边一个 模型补丁 圆点，角上 BETA 角标"
   - id: l5-link-patch-apply
+    src: ../../assets/figures/l5-link-patch-apply.webp
     caption: "加载模型补丁 右边的「模型补丁」圆点（编号 1）连到 应用 Anima LLLite 左边的「模型补丁」圆点（编号 2）"
   - id: l5-link-switch-apply
+    src: ../../assets/figures/l5-link-switch-apply.webp
     caption: "切换 右边的「输出」圆点（编号 1）再拖一条，连到 应用 Anima LLLite 左边的「模型」圆点（编号 2）；切换 到 K采样器 的那条线还在"
   - id: l5-link-apply-ksampler
+    src: ../../assets/figures/l5-link-apply-ksampler.webp
     caption: "把 应用 Anima LLLite 右边的「模型」圆点拖到 K采样器 左边接着线的「模型」圆点上松手（编号 1 → 2）：K采样器 的 模型 线换成从 应用 Anima LLLite 来的，切换 直连的那条没了"
   - id: l5-apply-params
+    src: ../../assets/figures/l5-apply-params.webp
     caption: "应用 Anima LLLite 近景：三栏 强度 1.00、起始百分比 0.000、结束百分比 1.000（框出），都不动"
   - id: l5-expose-image
+    src: ../../assets/figures/l5-expose-image.webp
     caption: "子图里面的输入括号近景：应用 Anima LLLite 的「图像」圆点拖到括号最下面的灰点上松手之后，括号里多出一行 image（在 value 下面），一条蓝线连到 应用 Anima LLLite 的 图像；灰点下移到 image 下面"
   - id: l5-subgraph-patched
+    src: ../../assets/figures/l5-subgraph-patched.webp
     caption: "整幅子图：补丁接完的样子。模型线从 切换 的 输出 进 应用 Anima LLLite（切换 右边），再进 K采样器（往下拖过）；加载模型补丁 在 切换 下面、应用 Anima LLLite 的左边，模型补丁 那条线过去；输入括号最下面多一行 image，连到 应用 Anima LLLite 的 图像"
   - id: l5-back-outside
+    src: ../../assets/figures/l5-back-outside.webp
     caption: "点面包屑上的 L5 之后：回到外面，面包屑没了，画布上还是 分辨率选择器、Anima T2T、保存图像 三个节点；Anima T2T 左上角多一个 image 圆点，在 width 上面"
   - id: l5-promote-panel
+    src: ../../assets/figures/l5-promote-panel.webp
     caption: "选 中 Anima T2T 之后点工具栏的「编辑子图组件」：右侧面板换成两栏。上面一栏「节点上显示」列着 width、height、text、text_1、seed 和四个模型名、value；下面一栏「隐藏/嵌套参数」列着其余控件，每行上面是节点名、下面是控件名，最右边一个闭着的眼睛图标"
   - id: l5-promote-panel-scrolled
+    src: ../../assets/figures/l5-promote-panel-scrolled.webp
     caption: "右侧面板滚到「隐藏/嵌套参数」栏的最下面：整数 value、浮点数 value、应用 Anima LLLite strength、应用 Anima LLLite start_percent、应用 Anima LLLite end_percent、加载模型补丁 name 这几行（strength 那一行框出）"
   - id: l5-strength-promoted
+    src: ../../assets/figures/l5-strength-promoted.webp
     caption: "点了「应用 Anima LLLite strength」右边的眼睛图标之后：这一行跳到上面一栏；画布上 Anima T2T 最下面、value 开关下面多一栏 strength 1.00 的数字框，左边带一个输入圆点"
   - id: l5-instance-ports
+    src: ../../assets/figures/l5-instance-ports.webp
     caption: "在空白处点一下之后：面板换回工作流总览。Anima T2T 左上角是 image 圆点，最下面是 strength 1.00 那一栏——子图里面露出来的两个口"
   - id: l5-search-loadimage
+    src: ../../assets/figures/l5-search-loadimage.webp
     caption: "加节点搜索框：输入 LoadImage 之后第一条 加载图像（框出），第二条 加载图像（来自输出）"
   - id: l5-loadimage-placed
+    src: ../../assets/figures/l5-loadimage-placed.webp
     caption: "放到 分辨率选择器 左上方的 加载图像：「图像」一栏显示 L0_00001_.png，下面是这张图的预览（樱花树下的黑长直少女），底下写着 1024 x 1024；右边 图像、遮罩 两个圆点"
   - id: l5-search-canny
+    src: ../../assets/figures/l5-search-canny.webp
     caption: "加节点搜索框：输入 Canny 之后第一条 Canny边缘检测（框出），下面 图像 / 滤镜；后面两条是别的模型的 Canny 蓝图"
   - id: l5-canny-placed
+    src: ../../assets/figures/l5-canny-placed.webp
     caption: "放到 加载图像 右边的 Canny边缘检测：左边一个 图像 圆点，中间两栏 低阈值 0.40、高阈值 0.80，右边一个 图像 圆点"
   - id: l5-link-loadimage-canny
+    src: ../../assets/figures/l5-link-loadimage-canny.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）连到 Canny边缘检测 左边的「图像」圆点（编号 2）"
   - id: l5-canny-thresholds
+    src: ../../assets/figures/l5-canny-thresholds.webp
     caption: "Canny边缘检测 近景：低阈值 已改成 0.17、高阈值 已改成 0.45（两栏框出）"
   - id: l5-search-invert
+    src: ../../assets/figures/l5-search-invert.webp
     caption: "加节点搜索框：输入 ImageInvert 之后只有一条，反转图像（框出），下面 基础 图像 / 颜色"
   - id: l5-invert-placed
+    src: ../../assets/figures/l5-invert-placed.webp
     caption: "放到 Canny边缘检测 右边的 反转图像：一个小节点，左边 图像 圆点、右边 图像 圆点"
   - id: l5-link-canny-invert
+    src: ../../assets/figures/l5-link-canny-invert.webp
     caption: "Canny边缘检测 右边的「图像」圆点（编号 1）连到 反转图像 左边的「图像」圆点（编号 2）"
   - id: l5-search-preview
+    src: ../../assets/figures/l5-search-preview.webp
     caption: "加节点搜索框：输入 PreviewImage 之后第一条 预览图像（框出），第二条 预览遮罩，第三条起是 Impact Pack 的 图像发送器"
   - id: l5-preview-placed
+    src: ../../assets/figures/l5-preview-placed.webp
     caption: "放到 反转图像 右边的 预览图像：左边一个 图像 圆点，右边一个 images 圆点，里面还空着"
   - id: l5-link-invert-preview
+    src: ../../assets/figures/l5-link-invert-preview.webp
     caption: "反转图像 右边的「图像」圆点（编号 1）再拖一条，连到 预览图像 左边的「图像」圆点（编号 2）；线连上了，预览图像 里还没有图"
   - id: l5-search-getsize
+    src: ../../assets/figures/l5-search-getsize.webp
     caption: "加节点搜索框：输入 GetImageSize 之后只有一条，获取图像尺寸（框出）"
   - id: l5-getsize-placed
+    src: ../../assets/figures/l5-getsize-placed.webp
     caption: "放到 反转图像 下面的 获取图像尺寸：左边一个 图像 圆点，右边三个圆点 宽度、高度、批处理大小"
   - id: l5-link-invert-getsize
+    src: ../../assets/figures/l5-link-invert-getsize.webp
     caption: "反转图像 右边的「图像」圆点再拖一条，连到 获取图像尺寸 左边的「图像」圆点"
   - id: l5-link-width
+    src: ../../assets/figures/l5-link-width.webp
     caption: "把 获取图像尺寸 右边的「宽度」圆点（编号 1）拖到 Anima T2T 左边接着线的 width 圆点上松手（编号 2）：width 的线换成从 获取图像尺寸 来的，分辨率选择器 右边的 宽度 圆点空了"
   - id: l5-link-height
+    src: ../../assets/figures/l5-link-height.webp
     caption: "把「高度」圆点也拖到 Anima T2T 的 height 圆点上松手（编号 1 → 2）；分辨率选择器 右边的 宽度、高度 两个圆点都空着，变成灰点"
   - id: l5-link-invert-image
+    src: ../../assets/figures/l5-link-invert-image.webp
     caption: "反转图像 右边的「图像」圆点（编号 1）再拖一条，连到 Anima T2T 左上角的 image 圆点（编号 2）；它的 图像 圆点上原来去 预览图像、获取图像尺寸 的两条线还在"
   - id: l5-prompt-unchanged
+    src: ../../assets/figures/l5-prompt-unchanged.webp
     caption: "Anima T2T 近景：text 框里还是模板 A 那句（masterpiece, best quality, score_7 …），text_1 还是负向模板；这一课不改"
   - id: l5-prefix-canny
+    src: ../../assets/figures/l5-prefix-canny.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L5_canny（框出）"
   - id: l5-canvas-canny
+    src: ../../assets/figures/l5-canvas-canny.webp
     caption: "整幅画布：Canny 路线接完的样子。上面一排从左到右 加载图像、Canny边缘检测、反转图像、预览图像，获取图像尺寸 在 反转图像 下面；Anima T2T 的 image 连着 反转图像，width / height 连着 获取图像尺寸；分辨率选择器 的两条线被顶掉了，圆点空着；保存图像 的前缀是 Anima/L5_canny"
   - id: l5-running-canny
+    src: ../../assets/figures/l5-running-canny.webp
     caption: "运行中：「运行」旁边的 × 是红色（取消），「1 个活动任务」；Anima T2T 带蓝框、顶上一条细进度条"
   - id: l5-canny-control
     src: ../../assets/figures/l5-canny-control.webp
     caption: "照课文做出来的控制图：Canny 0.17 / 0.45 再反转，白底黑线，1024 × 1024。脸的轮廓、发丝、裙褶都是线，背景的花是一团团的"
   - id: l5-search-compare
+    src: ../../assets/figures/l5-search-compare.webp
     caption: "加节点搜索框：输入 ImageCompare 之后第一条 图像对比（框出）「通过滑块并排比较两张图像」"
   - id: l5-compare-placed
+    src: ../../assets/figures/l5-compare-placed.webp
     caption: "放到 保存图像 右边的 图像对比：400 × 350 的大节点，左边 image_a、image_b 两个圆点，右边没有输出口，里面写着「没有可以对比的图像」"
   - id: l5-link-invert-compare
+    src: ../../assets/figures/l5-link-invert-compare.webp
     caption: "反转图像 右边的「图像」圆点（编号 1）再拖一条，连到 图像对比 左边的 image_a 圆点（编号 2）"
   - id: l5-link-t2t-compare
+    src: ../../assets/figures/l5-link-t2t-compare.webp
     caption: "Anima T2T 右边的「图像」圆点（编号 1）再拖一条，连到 图像对比 左边的 image_b 圆点（编号 2）；保存图像 那条不受影响"
   - id: l5-running-compare
+    src: ../../assets/figures/l5-running-compare.webp
     caption: "再点一次「运行」：全部走缓存，几秒就完，× 多半来不及变红；图像对比 里出两张叠着的图"
   - id: l5-compare-canny
+    src: ../../assets/figures/l5-compare-canny.webp
     caption: "图像对比 近景：两张图叠着，中间一条细竖线带圆把手；鼠标放在图上，竖线跟到鼠标下。左边是线稿，右边是成图"
   - id: l5-canny-result
     src: ../../assets/figures/l5-canny-result.webp
     caption: "同一提示词、any-test-like-v2 1.0 的成图，和控制图并排。学习者在 图像对比 里左右挪着看的是同一组东西，这张是拼好的样子"
   - id: l5-search-blueprint-tab
+    src: ../../assets/figures/l5-search-blueprint-tab.webp
     caption: "加节点搜索框：顶上的页签换成「蓝图」（框出），下面列着分组 Subgraph Blueprints、User、Image Tools、Preprocessors 等"
   - id: l5-search-da3
+    src: ../../assets/figures/l5-search-da3.webp
     caption: "「蓝图」页签里输入 Depth Anything 之后的两条：Image Depth Estimation (Depth Anything 3)（框出，后面标着 Blueprint、Subgraph Blueprints / Preprocessors / Depth）和 Video Depth Estimation (Depth Anything 3)"
   - id: l5-blueprint-added
+    src: ../../assets/figures/l5-blueprint-added.webp
     caption: "放到 加载图像 下面的蓝图实例：标题 Image Depth Estimation (Depth Anything 3)，左边一个 image 圆点，右边一个 IMAGE 圆点，中间六栏 resolution 504、resize_method upper_bound_resize、output_type depth、output_normalization v2_style、apply_sky_clip 关、model_name depth_anything_3_mono_large.safetensors，底部「进入子图」"
   - id: l5-link-loadimage-da3
+    src: ../../assets/figures/l5-link-loadimage-da3.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）再拖一条，连到蓝图左边的 image 圆点（编号 2）"
   - id: l5-search-preview-2
+    src: ../../assets/figures/l5-search-preview-2.webp
     caption: "蓝图下面那块空白处双击出来的加节点搜索框：输入 PreviewImage 之后第一条 预览图像（框出），和第一个 预览图像 是同一个节点"
   - id: l5-preview-2-placed
+    src: ../../assets/figures/l5-preview-2-placed.webp
     caption: "放到蓝图下面的第二个 预览图像：左边 图像 圆点，右边 images 圆点，里面空着"
   - id: l5-link-da3-preview
+    src: ../../assets/figures/l5-link-da3-preview.webp
     caption: "蓝图右边的 IMAGE 圆点（编号 1）连到 预览图像 左边的「图像」圆点（编号 2）"
   - id: l5-link-da3-image
+    src: ../../assets/figures/l5-link-da3-image.webp
     caption: "把蓝图右边的 IMAGE 圆点（编号 1）拖到 Anima T2T 左上角接着线的 image 圆点上松手（编号 2）：image 的线换成从蓝图来的，反转图像 那条没了"
   - id: l5-inside-again
+    src: ../../assets/figures/l5-inside-again.webp
     caption: "第二次进子图：面包屑 L5 / Anima T2T 又出来了，应用 Anima LLLite 和 加载模型补丁 还在 切换 旁边"
   - id: l5-patch-depth
+    src: ../../assets/figures/l5-patch-depth.webp
     caption: "加载模型补丁 近景：名称 的下拉展开，鼠标停在 anima-lllite-depth-1.safetensors 上（框出）；列表里三项 anima-lllite-any-test-like-v2.safetensors、anima-lllite-depth-1.safetensors、anima-lllite-inpainting-v2.safetensors"
   - id: l5-back-outside-depth
+    src: ../../assets/figures/l5-back-outside-depth.webp
     caption: "点面包屑上的 L5 回到外面：Anima T2T 左上角的 image 圆点接着从蓝图来的线"
   - id: l5-link-da3-compare
+    src: ../../assets/figures/l5-link-da3-compare.webp
     caption: "把蓝图右边的 IMAGE 圆点（编号 1）再拖一条，拖到 图像对比 左边接着线的 image_a 圆点上松手（编号 2）：image_a 换成蓝图，反转图像 那条没了"
   - id: l5-prefix-depth
+    src: ../../assets/figures/l5-prefix-depth.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L5_depth（框出）"
   - id: l5-canvas-depth
+    src: ../../assets/figures/l5-canvas-depth.webp
     caption: "整幅画布：深度路线接完的样子。蓝图实例和它的 预览图像 在 加载图像 下面一列；Anima T2T 的 image 换成蓝图的 IMAGE；Canny 那一排还在上面（预览图像 里是线稿）；图像对比 的 image_a 也换成了蓝图；保存图像 的前缀是 Anima/L5_depth"
   - id: l5-running-depth
+    src: ../../assets/figures/l5-running-depth.webp
     caption: "运行中：「1 个活动任务」，进度条在 Anima T2T 上；深度估计那一步不到一秒，看不出进度"
   - id: l5-depth-control
+    src: ../../assets/figures/l5-depth-control.webp
     caption: "照课文做出来的深度图：Depth Anything 3 出的 1024 × 1024 灰度图，白 = 近、黑 = 远。人最白，花是灰的，天最黑；没有一条线，只有大块"
   - id: l5-depth-result
+    src: ../../assets/figures/l5-depth-result.webp
     caption: "depth-1 的成图：构图和 Canny 那张相同，人还在正中、花枝在两边；头发和花没有线稿那种硬边，天空是蓝的、发带是红的（提示词没写这两样，深度图也不管颜色）"
   - id: l5-link-invert-image-back
+    src: ../../assets/figures/l5-link-invert-image-back.webp
     caption: "把 反转图像 右边的「图像」圆点（编号 1）拖回 Anima T2T 的 image 圆点上松手（编号 2）：image 的线换回 反转图像，蓝图那条没了"
   - id: l5-inside-third
+    src: ../../assets/figures/l5-inside-third.webp
     caption: "第三次进子图：还是那 19 个节点，面包屑 L5 / Anima T2T"
   - id: l5-patch-back
+    src: ../../assets/figures/l5-patch-back.webp
     caption: "加载模型补丁 近景：名称 换回 anima-lllite-any-test-like-v2.safetensors（框出）"
   - id: l5-back-outside-scan
+    src: ../../assets/figures/l5-back-outside-scan.webp
     caption: "点面包屑上的 L5 回到外面，准备扫描"
   - id: l5-lab-log-strength
+    src: ../../assets/figures/l5-lab-log-strength.webp
     caption: "实验记录本：「生成扫描」变量 其它变量、取值 0.8 / 1.0 / 1.2 生成的三行（一个实验 ID），只有 其它变量 一列不同；目的 写 LLLite 强度，分辨率 1024，seed 42，cfg 4，denoise 1，文件名或目录 Anima/L5_strength，结论 一列还空着"
   - id: l5-float-08
+    src: ../../assets/figures/l5-float-08.webp
     caption: "放到 分辨率选择器 下面的 浮点数：值 一栏显示 0.8（框出），右边一个圆点"
   - id: l5-float-10
+    src: ../../assets/figures/l5-float-10.webp
     caption: "正下方第二个 浮点数：值 一栏显示 1.0"
   - id: l5-float-12
+    src: ../../assets/figures/l5-float-12.webp
     caption: "再往下第三个 浮点数：值 一栏显示 1.2；三个 上下排成一列"
   - id: l5-list-added
+    src: ../../assets/figures/l5-list-added.webp
     caption: "放到中间那个 浮点数 右边的 创建列表：左边两个空圆点 input0、input1，右边一个圆点写着「列表」"
   - id: l5-link-08-list
+    src: ../../assets/figures/l5-link-08-list.webp
     caption: "0.8 那个 浮点数 右边的圆点（编号 1）拖到 创建列表 的 input0 圆点上松手（编号 2）"
   - id: l5-link-10-list
+    src: ../../assets/figures/l5-link-10-list.webp
     caption: "1.0 的圆点（编号 1）拖到 input1 上松手（编号 2）；下面多出第三个口 input2"
   - id: l5-link-12-list
+    src: ../../assets/figures/l5-link-12-list.webp
     caption: "1.2 的圆点（编号 1）拖到 input2 上松手（编号 2）；下面多出一个空口 input3，不用管"
   - id: l5-link-list-strength
+    src: ../../assets/figures/l5-link-list-strength.webp
     caption: "创建列表 右边的「列表」圆点（编号 1）拖到 Anima T2T 最下面 strength 那一行左边的圆点上松手（编号 2）：strength 的数字框没了，一条线从 创建列表 过来"
   - id: l5-prefix-strength
+    src: ../../assets/figures/l5-prefix-strength.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L5_strength（框出）"
   - id: l5-canvas-scan
+    src: ../../assets/figures/l5-canvas-scan.webp
     caption: "整幅画布：扫描接完的样子。三个 浮点数 竖排在 分辨率选择器 下面，创建列表 在它们右边，列表 连到 Anima T2T 最下面的 strength；Anima T2T 的 image 又接回 反转图像；保存图像 的前缀是 Anima/L5_strength"
   - id: l5-running-scan
+    src: ../../assets/figures/l5-running-scan.webp
     caption: "运行中：「1 个活动任务」，进度条在 Anima T2T 上，一次出三张"
   - id: l5-strength
     src: ../../assets/figures/l5-strength.webp
-    caption: "strength 0.8 / 1.0 / 1.2 三格拼的对照（同一个 Canny 控制图）。这张是 11-28 出的旧版，中 / 右两格和照课文出的不一样（照课文出的 1.0 那张就是 Canny 那张）；31 会用学习者照课文出的三张重出替换。学习者在 保存图像 里翻的是三张单图"
+    caption: "strength 0.8 / 1.0 / 1.2 三格拼的对照（同一个 Canny 控制图，照课文扫描出的三张各缩到 512）。学习者在 保存图像 里翻的是三张单图，这张是拼好的样子"
   - id: l5-lab-log-conclusion
+    src: ../../assets/figures/l5-lab-log-conclusion.webp
     caption: "实验记录本：strength 三行的 结论 一列写上了 松 / 贴 / 线稿感，检查结果里「没写结论」的提醒没了"
   - id: l5-unplug-list
+    src: ../../assets/figures/l5-unplug-list.webp
     caption: "按住 Anima T2T 最下面 strength 那一行左边的圆点拖到空白处松手：弹出搜索框，按 Esc 关掉；strength 那一行的数字框回来了，显示 1.00，创建列表 过来的线没了"
   - id: l5-prefix-back
+    src: ../../assets/figures/l5-prefix-back.webp
     caption: "保存图像 近景：文件名前缀 改回 Anima/L5_canny（框出）"
   - id: l5-lab-log-rows
+    src: ../../assets/figures/l5-lab-log-rows.webp
     caption: "实验记录本：第二次「生成扫描」加的三行（下一个实验 ID），其它变量 一列三行各不同，目的 都是 结构控制，分辨率 1024，文件名或目录 Anima/L5_canny ~ L5_strength，结论 一列手写"
   - id: l5-baseline
+    src: ../../assets/figures/l5-baseline.webp
     caption: "实验记录本最下面的「今日基线」表：新的一行 模型 / LoRA base-v1.0、euler / simple、cfg 4、steps 30、denoise 1，复盘 一栏写着 LLLite 那一句；检查结果没有蓝色提醒"
 transfers: true
 sources:
@@ -241,7 +328,7 @@ verified: 2026-12-06
 
 点侧栏的「工作流」，在列表里点 T2T。
 
-你会看到：画布上是三个节点：分辨率选择器、Anima T2T、保存图像，标签页叫 T2T。左边「工作流」面板开着，压着 分辨率选择器 的左边一截。
+你会看到：画布上是三个节点：分辨率选择器、Anima T2T、保存图像，标签页叫 T2T。左边「工作流」面板开着，画布从面板右边开始。
 
 不对的话：画布里只有一两个节点。窗口比课文的小。在空白处滚轮向下滚两下，缩小画布（03-04 第 19 步）。
 
