@@ -43,3 +43,7 @@ Issues 和 spec 是仓库里的本地 markdown：`.scratch/<feature>/spec.md`、
 ### Domain docs
 
 单语境：根目录 `GLOSSARY.md`，ADR 在 `docs/adr/`。见 `docs/agents/domain.md`。
+
+### Subagents
+
+把 `.scratch/` 里的一张票整张交给子代理做之前，先读 `docs/agents/subagents.md`：任务书七段、按票型给的上限与 checkpoint、落盘约定、续跑前核现场、两轴评审与修订。

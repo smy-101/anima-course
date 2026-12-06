@@ -34,3 +34,6 @@ figures-out-*/
 
 # Python 字节码缓存
 __pycache__/
+# pi 的项目级运行数据不入库，只留 agents/（子代理定义：worker 的默认上限、reviewer 的只读 bash）
+.pi/*
+!.pi/agents/

@@ -444,8 +444,9 @@ const MAP = {
   'l4-route-a': { lesson: '03-04-l4-upscale', dir: 'l4b', pattern: /^l4b-route-a_.*\.png$/ },
   'l4-route-c': { lesson: '03-04-l4-upscale', dir: 'l4b', pattern: /^l4b-route-c_.*\.png$/ },
   'l4-highres-lora': { lesson: '03-05-l4-large', dir: 'l4b-highres-lora', pattern: /^l4b-highres-lora_.*\.png$/ },
-  'l5-canny-control': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-control_.*\.png$/ },
-  // 04-01 的 l5-canny-result：2026-12-06 重出的拼接图（右半 = strength 1.0 那张；11-28 那版 _00002_ 右半接的是 0.8 那支，两轴评审核出来重出）。findSource 取排序后的第一个，编号钉在 pattern 里
+  // 04-01 的 l5-canny-control / l5-canny-result：2026-12-06 票 31 重出的那组（_00003_；控制图和 _00002_ 逐像素相同，拼接图右半 = strength 1.0 那张，11-28 那版右半接的是 0.8 那支，两轴评审核出来重出）。
+  // 编号钉在 pattern 里：findSource 现在遇到没钉编号又匹配到多个文件的 pattern 会报错（重出过图就把编号钉进来，或删掉旧的）
+  'l5-canny-control': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-control_00003_.*\.png$/ },
   'l5-canny-result': { lesson: '04-01-l5-lllite', dir: 'l5b', pattern: /^l5b-canny-compare_00003_.*\.png$/ },
   // 04-01 的 l5-strength：2026-12-06 起换成学习者照课文扫描出的三张各缩 512 拼的（票 31，figures-out/l5-strength-scan/，嵌扫描那次的 prompt / workflow），figures.py 的 fig_l5 不再出这张
   'l5-strength': { lesson: '04-01-l5-lllite', dir: 'l5-strength-scan', pattern: /^l5-strength-scan_.*\.png$/ },
@@ -465,7 +466,13 @@ function findSource(id) {
   const { dir, pattern } = MAP[id];
   const d = join(OUT, dir);
   if (!existsSync(d)) return null;
-  const f = readdirSync(d).filter((n) => pattern.test(n)).sort()[0];
+  const hits = readdirSync(d).filter((n) => pattern.test(n)).sort();
+  // 重出过图时同一前缀会有 _00002_ / _00003_ 好几张，排序第一个永远是旧的：没钉编号就报错，逼着重出的人钉编号（或删旧的）
+  const pinned = /_\d{5}_/.test(pattern.source);
+  if (hits.length > 1 && !pinned) {
+    throw new Error(`MAP['${id}'] 的 pattern 没钉编号，却匹配到多个文件：${hits.join(', ')}——把编号钉进 pattern（如 l5-canny-result），或删掉旧的`);
+  }
+  const f = hits[0];
   return f ? join(d, f) : null;
 }
 
