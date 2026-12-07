@@ -28,86 +28,127 @@ acceptance:
   - 两张各记进了实验记录本
 figures:
   - id: l6-canvas-opened
+    src: ../../assets/figures/l6-canvas-opened.webp
     caption: "整幅画布：从侧栏「工作流」打开的 L5，还是 04-01 存下时的样子（56%）。上面一排 加载图像、Canny边缘检测、反转图像、预览图像，获取图像尺寸 在 反转图像 下面；中间 Anima T2T、保存图像；左下 蓝图 和它下面的 预览图像、三个 浮点数、分辨率选择器、创建列表；右边 图像对比。左边「工作流」面板开着"
   - id: l6-panel-closed
+    src: ../../assets/figures/l6-panel-closed.webp
     caption: "整幅画布：「工作流」面板已收起，画布从左边图标栏旁边开始，所有节点整个露出来"
   - id: l6-tab-l6
+    src: ../../assets/figures/l6-tab-l6.webp
     caption: "顶栏：多出一个叫 L6 的标签页（框出），L5 的标签页还在；L6 上是同样 15 个节点"
   - id: l6-box-select
+    src: ../../assets/figures/l6-box-select.webp
     caption: "整幅画布：按住 Ctrl 从 Canny边缘检测 左上方的空白处拖到 获取图像尺寸 的右下角之后，Canny边缘检测、反转图像、预览图像、获取图像尺寸 四个带白边，外面一圈虚线框，虚线框上方浮出选区工具栏；右侧面板标题「选中了 4 个节点」；加载图像、Anima T2T 没被圈到"
   - id: l6-row-deleted
+    src: ../../assets/figures/l6-row-deleted.webp
     caption: "Anima T2T 近景：上面一排删掉之后，它左边的 width、height 两个圆点空着、显示 1024（灰点）；image 圆点还接着一条线，换成从 加载图像 直接来的（蓝线从左上角的 加载图像 过来）"
   - id: l6-box-select-bottom
+    src: ../../assets/figures/l6-box-select-bottom.webp
     caption: "整幅画布：按住 Ctrl 从蓝图左上方、加载图像 下面那一条空白处拖到最下面那个 浮点数 的右下角之后，蓝图、它下面的 预览图像、三个 浮点数、分辨率选择器 六个带白边，外面一圈虚线框；右侧面板「选中了 6 个节点」；加载图像、创建列表、Anima T2T 没被圈到"
   - id: l6-pile-deleted
+    src: ../../assets/figures/l6-pile-deleted.webp
     caption: "整幅画布：左下一堆删掉之后。蓝图、预览图像、三个 浮点数、分辨率选择器 没了，图像对比 的 image_a 直接接到了 加载图像 上（蓝线从左上角绕过去）；创建列表 还在"
   - id: l6-canvas-cleaned
+    src: ../../assets/figures/l6-canvas-cleaned.webp
     caption: "整幅画布：三次删完的样子。画布上只剩 加载图像、Anima T2T、保存图像、图像对比 四个节点；加载图像 的 图像 连着 Anima T2T 的 image 和 图像对比 的 image_a，Anima T2T 的 图像 连着 保存图像 和 图像对比 的 image_b；Anima T2T 的 width / height 空着"
   - id: l6-subgraph-inside
+    src: ../../assets/figures/l6-subgraph-inside.webp
     caption: "进了子图：顶栏多出一条面包屑 L6 / Anima T2T，画布上是子图里面的 19 个节点。左边一列 UNet加载器、加载CLIP、加载VAE，中间 Positive、Negative，右边一列 切换，应用 Anima LLLite 和 加载模型补丁 在 切换 旁边，K采样器 在它们下面，VAE解码 再往右；最左边是输入括号，width、height 那十二条线从那里进来"
   - id: l6-patch-inpainting
+    src: ../../assets/figures/l6-patch-inpainting.webp
     caption: "加载模型补丁 近景：名称 一栏已改成 anima-lllite-inpainting-v2.safetensors（框出）；下拉里三项 anima-lllite-any-test-like-v2.safetensors、anima-lllite-depth-1.safetensors、anima-lllite-inpainting-v2.safetensors"
   - id: l6-expose-mask
+    src: ../../assets/figures/l6-expose-mask.webp
     caption: "子图里的输入括号近景：应用 Anima LLLite 的「掩码」圆点拖到括号最下面的灰点上松手之后，括号里多出一行 mask（在 strength 下面），一条线连到 应用 Anima LLLite 的 掩码；灰点下移到 mask 下面"
   - id: l6-latent-unplugged
+    src: ../../assets/figures/l6-latent-unplugged.webp
     caption: "按住 Ctrl 和 Alt 点过 K采样器 的「Latent图像」圆点之后：从 空Latent图像 过来的那条线没了，Latent图像 圆点空着；空Latent图像 留在原处，右边的 Latent 圆点也空着"
   - id: l6-expose-latent
+    src: ../../assets/figures/l6-expose-latent.webp
     caption: "子图里的输入括号近景：K采样器 的「Latent图像」圆点拖到括号最下面的灰点上松手之后，括号里又多出一行 latent_image（在 mask 下面），一条线连到 K采样器 的 Latent图像；灰点再下移一行"
   - id: l6-canvas-ports
+    src: ../../assets/figures/l6-canvas-ports.webp
     caption: "整幅画布：点面包屑上的 L6 回到外面。Anima T2T 左上角多了 mask 和 latent_image 两个口，和 04-01 露的 image 一起排在 width 上面（image 接着 加载图像，mask 和 latent_image 还空着），下面照旧 width、height、text、……、value 开关、strength"
   - id: l6-maskeditor-open
-    caption: "遮罩编辑器：全屏弹层，中间是加载图像 那张图（左下角写着 100% 1024x1024）；顶上 撤回 / 重做 / 反转 / 清除；右上 保存 / 取消；左边一竖排是遮罩缩略图和 画笔 / 橡皮 / 油漆桶 / 按颜色选择；右边「笔刷设置」：笔刷形状、色彩选取、厚度 10、不透明度 0.7、硬度 1、间距 10"
+    src: ../../assets/figures/l6-maskeditor-open.webp
+    caption: "遮罩编辑器：全屏弹层，中间是加载图像 那张图（左下角写着 100% 1024x1024）；顶上 撤回 / 重做 / 反转 / 清除；右上 保存 / 取消；左边一竖排五个工具图标，最上面带白底的 画笔 就是默认选中的，下面是 彩色画笔 / 橡皮 / 油漆桶 / 按颜色选择；右边「笔刷设置」：笔刷形状、色彩选取、厚度 10、不透明度 0.7、硬度 1、间距 10"
   - id: l6-maskeditor-brush
+    src: ../../assets/figures/l6-maskeditor-brush.webp
     caption: "笔刷设置 近景：「厚度」的数字框已改成 100（框出），下面的滑块跟着走到右边"
   - id: l6-maskeditor-painted
-    caption: "遮罩编辑器：在脸上来回涂过之后，涂到的地方盖着一层暗色（眼睛、嘴、脸颊都盖住了，比脸大一圈）；鼠标下面是一个圆圈（画笔的大小）；左上角的缩略图里多了一块白"
+    src: ../../assets/figures/l6-maskeditor-painted.webp
+    caption: "遮罩编辑器：在脸上来回涂过之后，涂到的地方盖着一层暗色（眼睛、嘴、脸颊都盖住了，比脸大一圈）；鼠标下面是一个圆圈（画笔的大小）"
   - id: l6-maskeditor-saved
-    caption: "点「保存」之后回到画布：遮罩编辑器关了；加载图像 的 图像 一栏换成了 clipspace-painted-masked- 开头的一长串文件名（框出），预览里脸那一块是黑的；右边 遮罩 圆点就是刚才涂的这张"
+    src: ../../assets/figures/l6-maskeditor-saved.webp
+    caption: "点「保存」之后回到画布：遮罩编辑器关了；加载图像 的 图像 一栏换成了 clipspace 开头的文件名，一栏太窄只露出 clipspace-pa… 几个字母（框出），预览里脸那一块是黑的；右边 遮罩 圆点就是刚才涂的这张"
   - id: l6-search-growmask
+    src: ../../assets/figures/l6-search-growmask.webp
     caption: "加节点搜索框：输入 GrowMask 之后第一条 扩展遮罩（框出），第二条 裁剪遮罩"
   - id: l6-growmask-placed
+    src: ../../assets/figures/l6-growmask-placed.webp
     caption: "放到 加载图像 下面的 扩展遮罩：左边一个 掩码 圆点，中间一栏 扩展 0，下面一行「显示高级输入」，右边一个 掩码 圆点"
   - id: l6-link-growmask
+    src: ../../assets/figures/l6-link-growmask.webp
     caption: "加载图像 右边的「遮罩」圆点（编号 1）连到 扩展遮罩 左边的「掩码」圆点（编号 2）"
   - id: l6-growmask-8
+    src: ../../assets/figures/l6-growmask-8.webp
     caption: "扩展遮罩 近景：「扩展」已改成 8（框出）"
   - id: l6-search-maskpreview
+    src: ../../assets/figures/l6-search-maskpreview.webp
     caption: "加节点搜索框：输入 MaskPreview 之后第一条 预览遮罩（框出）；后面是 Impact Pack 的 SEGS 预览、SAM3 跟踪预览"
   - id: l6-maskpreview-placed
+    src: ../../assets/figures/l6-maskpreview-placed.webp
     caption: "放到 扩展遮罩 右边的 预览遮罩：一个小节点，左边 遮罩 圆点，右边 mask 圆点，中间空着"
   - id: l6-link-maskpreview
+    src: ../../assets/figures/l6-link-maskpreview.webp
     caption: "扩展遮罩 右边的「掩码」圆点（编号 1）连到 预览遮罩 左边的「遮罩」圆点（编号 2）"
   - id: l6-search-vaeencode
+    src: ../../assets/figures/l6-search-vaeencode.webp
     caption: "加节点搜索框：输入 VAEEncodeForInpaint 之后只有一条，VAE编码（局部重绘）（框出）"
   - id: l6-vaeencode-placed
+    src: ../../assets/figures/l6-vaeencode-placed.webp
     caption: "放到 扩展遮罩 下面的 VAE编码（局部重绘）：左边 像素、vae、遮罩 三个圆点，中间一栏 扩展遮罩 6，右边 Latent 圆点"
   - id: l6-link-pixels
+    src: ../../assets/figures/l6-link-pixels.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）再拖一条，连到 VAE编码（局部重绘） 左边的「像素」圆点（编号 2）；它的 图像 上原来去 Anima T2T、图像对比 的两条线还在"
   - id: l6-search-vaeloader
+    src: ../../assets/figures/l6-search-vaeloader.webp
     caption: "加节点搜索框：输入 VAELoader 之后第一条 加载VAE（框出），后面是 LTXV音频VAE加载器 等"
   - id: l6-vaeloader-placed
+    src: ../../assets/figures/l6-vaeloader-placed.webp
     caption: "放到 VAE编码（局部重绘） 下面的 加载VAE：一栏 vae名称，已经是 qwen_image_vae.safetensors（目录里只有这一个 VAE），右边 VAE 圆点"
   - id: l6-link-vae
+    src: ../../assets/figures/l6-link-vae.webp
     caption: "加载VAE 右边的「VAE」圆点（编号 1）连到 VAE编码（局部重绘） 左边的「vae」圆点（编号 2）"
   - id: l6-link-mask-vae
+    src: ../../assets/figures/l6-link-mask-vae.webp
     caption: "扩展遮罩 右边的「掩码」圆点（编号 1）再拖一条，连到 VAE编码（局部重绘） 左边的「遮罩」圆点（编号 2）；它的 掩码 上去 预览遮罩 的那条还在"
   - id: l6-grow-6
+    src: ../../assets/figures/l6-grow-6.webp
     caption: "VAE编码（局部重绘） 近景：「扩展遮罩」一栏是 6（默认，框出），不动"
   - id: l6-link-latent-b
+    src: ../../assets/figures/l6-link-latent-b.webp
     caption: "VAE编码（局部重绘） 右边的「Latent」圆点（编号 1）连到 Anima T2T 顶上的 latent_image 圆点（编号 2）"
   - id: l6-link-mask-t2t
+    src: ../../assets/figures/l6-link-mask-t2t.webp
     caption: "扩展遮罩 右边的「掩码」圆点（编号 1）再拖一条，连到 Anima T2T 顶上的 mask 圆点（编号 2）；它的 掩码 上现在三条线"
   - id: l6-image-already
+    src: ../../assets/figures/l6-image-already.webp
     caption: "Anima T2T 近景：顶上三个口 image、mask、latent_image 都接着线（image 那条从 加载图像 直接来，是第 5 步删那一排时 ComfyUI 接上的），width / height 空着"
   - id: l6-prompt-b
+    src: ../../assets/figures/l6-prompt-b.webp
     caption: "Anima T2T 近景：text 框里换成 1girl, long black hair, amber eyes, smile, open mouth, blush, looking at viewer；text_1 还是负向模板"
   - id: l6-prefix-face
+    src: ../../assets/figures/l6-prefix-face.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6_face（框出）"
   - id: l6-canvas-route-b
+    src: ../../assets/figures/l6-canvas-route-b.webp
     caption: "整幅画布：路线 B 接完的样子。加载图像 在左上，遮罩 连到它下面的 扩展遮罩（扩展 8），扩展遮罩 的 掩码 分三路去 预览遮罩、VAE编码（局部重绘） 的 遮罩 和 Anima T2T 的 mask；加载图像 的 图像 分三路去 Anima T2T 的 image、图像对比 的 image_a 和 VAE编码（局部重绘） 的 像素；加载VAE 在最下面；VAE编码（局部重绘） 的 Latent 连着 Anima T2T 的 latent_image；保存图像 的前缀是 Anima/L6_face"
   - id: l6-running-b
+    src: ../../assets/figures/l6-running-b.webp
     caption: "运行中：「运行」旁边的 × 是红色（取消），「1 个活动任务」；Anima T2T 带蓝框、顶上一条细进度条"
   - id: l6-mask-preview
+    src: ../../assets/figures/l6-mask-preview.webp
     caption: "预览遮罩 近景：运行之后里面出一张黑底白脸的图，白 = 要重画；白色那一块比涂的时候又大了 8 像素（扩展遮罩 往外扩的）"
   - id: l6-b-before
     src: ../../assets/figures/l6-b-before.webp
@@ -118,66 +159,96 @@ figures:
     caption: "路线 B 换表情：重绘后，嘴张开笑了，眼睛还是琥珀色，头发、衣服、背景没变；没涂的地方看不出变化"
     group: 换表情
   - id: l6-compare-b
+    src: ../../assets/figures/l6-compare-b.webp
     caption: "图像对比 近景：两张图叠着，中间一条细竖线跟着鼠标走。左边是 加载图像 现在载入的那张（脸那一块是黑的，涂过的记号），右边是成图；竖线挪到头发、衣服、背景上，两边一样"
   - id: l6-search-painter
+    src: ../../assets/figures/l6-search-painter.webp
     caption: "加节点搜索框：输入 Painter 之后第一条就叫 Painter（框出，后面标着 舒适 图像）"
   - id: l6-painter-added
+    src: ../../assets/figures/l6-painter-added.webp
     caption: "放到 加载图像 左边的 Painter：一个 450 宽的大节点，上面一块 512 × 512 的黑色画布，下面 工具 画笔 / 橡皮擦、光标大小 20（滑块）、取色器 #ffffff、硬度 100%、宽度 512、高度 512、背景 #000000、清除；左边一个 图像 输入圆点，右边 图像、遮罩 两个输出圆点"
   - id: l6-link-painter-image
+    src: ../../assets/figures/l6-link-painter-image.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）再拖一条，连到 Painter 左边的「图像」圆点（编号 2）；Painter 的画布还是黑的，运行以后才看得到底图"
   - id: l6-painter-cursor
+    src: ../../assets/figures/l6-painter-cursor.webp
     caption: "Painter 近景：「光标大小」的滑块已拖到右边，数字从 20 变成 100 左右（框出）"
   - id: l6-painter-painted
+    src: ../../assets/figures/l6-painter-painted.webp
     caption: "Painter 近景：用画笔在画布左上角来回涂过之后，那一块涂满了白色笔迹（樱花后面那块），鼠标下面是一个圆圈（画笔的大小）"
   - id: l6-a-before
-    caption: "路线 A 加物件：原图与 Painter 涂出的重绘区域（白 = 重绘区，左上角樱花后面一块）"
+    src: ../../assets/figures/l6-a-before.webp
+    caption: "路线 A 加物件：原图与 Painter 的 图像（底图加笔迹）。左上角白色的一块是涂的重绘区，在樱花后面；脸那一块也是白的，因为底图是遮罩编辑器存出来的那张（涂过的地方透明，这里显示成白），路线 A 整张图重新生成，不碍事"
     group: 加物件
   - id: l6-painter-stored
-    caption: "在空白处点一下之后：Painter 上方的工具栏没了；画布上的笔迹还在，这一下已经让它把笔迹存进了 input 文件夹"
+    src: ../../assets/figures/l6-painter-stored.webp
+    caption: "在空白处点一下之后：画布上的笔迹还在，看不出别的变化（节点涂完本来就没选着；笔迹要到点「运行」时才存成 input 文件夹里 painter 开头的文件）"
   - id: l6-painter-image-t2t
+    src: ../../assets/figures/l6-painter-image-t2t.webp
     caption: "把 Painter 右边的「图像」圆点（编号 1）拖到 Anima T2T 顶上接着线的 image 圆点上松手（编号 2）：image 的线换成从 Painter 来的，加载图像 那条没了"
   - id: l6-painter-mask-t2t
+    src: ../../assets/figures/l6-painter-mask-t2t.webp
     caption: "把 Painter 右边的「遮罩」圆点（编号 1）拖到 Anima T2T 顶上接着线的 mask 圆点上松手（编号 2）：mask 的线换成从 Painter 来的，扩展遮罩 那条没了"
   - id: l6-painter-mask-preview
+    src: ../../assets/figures/l6-painter-mask-preview.webp
     caption: "把 Painter 右边的「遮罩」圆点（编号 1）再拖一条，拖到 预览遮罩 左边接着线的「遮罩」圆点上松手（编号 2）：预览遮罩 的线换成从 Painter 来的"
   - id: l6-search-emptylatent
+    src: ../../assets/figures/l6-search-emptylatent.webp
     caption: "加节点搜索框：输入 EmptyLatentImage 之后第一条 空Latent图像（框出）"
   - id: l6-emptylatent-placed
+    src: ../../assets/figures/l6-emptylatent-placed.webp
     caption: "放到 预览遮罩 下面的 空Latent图像：三栏 宽度 1024、高度 1024、批量大小 1，右边 Latent 圆点"
   - id: l6-search-getsize
+    src: ../../assets/figures/l6-search-getsize.webp
     caption: "加节点搜索框：输入 GetImageSize 之后只有一条，获取图像尺寸（框出）"
   - id: l6-getsize-placed
+    src: ../../assets/figures/l6-getsize-placed.webp
     caption: "放到 空Latent图像 下面的 获取图像尺寸：左边 图像 圆点，右边 宽度、高度、批处理大小 三个圆点"
   - id: l6-link-getsize
+    src: ../../assets/figures/l6-link-getsize.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）再拖一条，连到 获取图像尺寸 左边的「图像」圆点（编号 2）"
   - id: l6-width-input
+    src: ../../assets/figures/l6-width-input.webp
     caption: "把 获取图像尺寸 右边的「宽度」圆点（编号 1）拖到 空Latent图像 的「宽度」数字框上松手（编号 2）：数字框变成了一个输入圆点，一条线从 获取图像尺寸 连过来，那一行只剩「宽度」两个字"
   - id: l6-height-input
+    src: ../../assets/figures/l6-height-input.webp
     caption: "把「高度」圆点也拖到「高度」数字框上松手（编号 1 → 2）：高度 那一行也只剩两个字和一个输入圆点"
   - id: l6-link-latent-a
+    src: ../../assets/figures/l6-link-latent-a.webp
     caption: "把 空Latent图像 右边的「Latent」圆点（编号 1）拖到 Anima T2T 顶上接着线的 latent_image 圆点上松手（编号 2）：latent_image 的线换成从 空Latent图像 来的，VAE编码（局部重绘） 那条没了"
   - id: l6-switch-turbo
+    src: ../../assets/figures/l6-switch-turbo.webp
     caption: "Anima T2T 近景：value 那一栏的开关点成了开（框出，lora_name 下面、strength 上面）；text 框还在原处"
   - id: l6-prompt-a
+    src: ../../assets/figures/l6-prompt-a.webp
     caption: "Anima T2T 近景：text 框里换成模板 A 全文再加一句 a red paper umbrella"
   - id: l6-strength-065
+    src: ../../assets/figures/l6-strength-065.webp
     caption: "Anima T2T 近景：最下面 strength 一栏已改成 0.65（框出）"
   - id: l6-prefix-umbrella
+    src: ../../assets/figures/l6-prefix-umbrella.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6_umbrella（框出）"
   - id: l6-canvas-route-a
+    src: ../../assets/figures/l6-canvas-route-a.webp
     caption: "整幅画布：路线 A 接完的样子。Painter 在最左边，底图从 加载图像 来，图像 接 Anima T2T 的 image，遮罩 分两路去 Anima T2T 的 mask 和 预览遮罩；预览遮罩 下面 空Latent图像 和 获取图像尺寸 一上一下，获取图像尺寸 的 宽度 / 高度 接 空Latent图像 的两个圆点，空Latent图像 的 Latent 接 Anima T2T 的 latent_image；扩展遮罩、VAE编码（局部重绘）、加载VAE 还在，但没接到 Anima T2T 上；Anima T2T 的开关开着、strength 0.65；保存图像 的前缀是 Anima/L6_umbrella"
   - id: l6-running-a
+    src: ../../assets/figures/l6-running-a.webp
     caption: "运行中：「1 个活动任务」，进度条在 Anima T2T 上；Turbo 只有 8 步，几秒就完"
   - id: l6-mask-umbrella
+    src: ../../assets/figures/l6-mask-umbrella.webp
     caption: "预览遮罩 近景：运行之后里面换成左上角一块白（Painter 涂的那块），其它地方是黑的"
   - id: l6-a-after
+    src: ../../assets/figures/l6-a-after.webp
     caption: "路线 A 加物件：成图，左上角的樱花后面多了一把红纸伞；整张图都是重新生成的，没涂的地方细节和原图略有不同"
     group: 加物件
   - id: l6-compare-a
+    src: ../../assets/figures/l6-compare-a.webp
     caption: "图像对比 近景：竖线挪到没涂的地方（头发、衣服、背景），左边原图、右边成图的细节和颜色也看得出不同"
   - id: l6-lab-log
+    src: ../../assets/figures/l6-lab-log.webp
     caption: "实验记录本：「生成扫描」其它变量 两行（一个实验 ID），目的 写 重绘，分辨率 1024，文件名或目录 Anima/L6_face ~ L6_umbrella，结论 一列手写（嘴张开、眼睛没变、没涂的看不出变化 / 出伞、整图重画）"
   - id: l6-baseline
+    src: ../../assets/figures/l6-baseline.webp
     caption: "实验记录本最下面的「今日基线」表：新的一行 模型 / LoRA base-v1.0、euler / simple、cfg 4、steps 30、denoise 1，复盘 一栏写着 LLLite inpainting-v2 那一句；检查结果没有蓝色提醒"
 transfers: true
 sources:
@@ -365,7 +436,7 @@ inpainting-v2 是 LLLite 的第三种权重，吃的不是线稿和深度图，�
 
 在 加载图像 上点右键。菜单很长，往下找到「用遮罩编辑器打开」，点它。
 
-你会看到：弹出全屏的遮罩编辑器。中间是加载图像 那张图；顶上 撤回 / 重做 / 反转 / 清除，右上 保存 / 取消；左边一竖排是遮罩缩略图和 画笔 / 橡皮 / 油漆桶 / 按颜色选择 四个工具；右边「笔刷设置」。
+你会看到：弹出全屏的遮罩编辑器。中间是加载图像 那张图；顶上 撤回 / 重做 / 反转 / 清除，右上 保存 / 取消；左边一竖排五个工具图标，最上面带白底的 画笔 就是默认选中的，下面是 彩色画笔、橡皮、油漆桶、按颜色选择；右边「笔刷设置」。
 
 不对的话：菜单里找不到这一项。它排在菜单最下面，窗口不够高时看不见。鼠标放到菜单上，滚轮向下滚一下再点。
 
@@ -387,7 +458,7 @@ inpainting-v2 是 LLLite 的第三种权重，吃的不是线稿和深度图，�
 
 把鼠标放到脸上，按住左键来回涂，眼睛、嘴、脸颊都涂到，涂的范围比脸大一圈。
 
-你会看到：涂过的地方盖了一层半透明的暗色；鼠标下面是一个圆圈，就是画笔的大小；左上角的缩略图里多了一块白。
+你会看到：涂过的地方盖了一层半透明的暗色；鼠标下面是一个圆圈，就是画笔的大小。
 
 不对的话：涂到脸外面去了。点顶上的 撤回，或者换左边的 橡皮 擦掉。
 
@@ -399,7 +470,7 @@ inpainting-v2 是 LLLite 的第三种权重，吃的不是线稿和深度图，�
 
 点右上的「保存」。
 
-你会看到：编辑器关了，回到画布。加载图像 的 图像 一栏换成了 clipspace-painted-masked- 开头的一长串文件名，预览里脸那一块是黑的；右边 遮罩 圆点还是那个圆点。
+你会看到：编辑器关了，回到画布。加载图像 的 图像 一栏换成了 clipspace 开头的文件名（一栏太窄，只露出 clipspace-pa… 几个字母），预览里脸那一块是黑的；右边 遮罩 圆点还是那个圆点。
 
 ![l6-maskeditor-saved](figure:l6-maskeditor-saved)
 
@@ -679,17 +750,17 @@ Painter 是独立节点（界面上就是这个英文名，搜索时输 `Painter
 
 ![l6-a-before](figure:l6-a-before)
 
-笔迹的颜色不重要：模型看的是“哪里涂了”，笔迹的透明度当遮罩用。下面那张是原图和涂出的重绘区域拼好的样子。
+笔迹的颜色不重要：模型看的是“哪里涂了”，笔迹的透明度当遮罩用。下面那张是原图和 Painter 的 图像 拼好的样子：左上角白色的一块是涂的重绘区；脸那一块也是白的，因为底图是遮罩编辑器存出来的那张（涂过的地方透明，这里显示成白），路线 A 整张图重新生成，不碍事。
 
 #### 第 47 步 在空白处点一下
 
 在画布空白处点一下。
 
-你会看到：Painter 上方的工具栏没了，节点取消选中。别的看不出变化。
+你会看到：看不出什么变化，画布上的笔迹还在。
 
 ![l6-painter-stored](figure:l6-painter-stored)
 
-这一下让 Painter 把笔迹存进 input 文件夹（painter 开头的一个文件），点「运行」时带过去的就是它。涂完直接去找圆点拖线也行，但节点选着时它上方的工具栏会挡住旁边的圆点。
+这一下只是让画布收回焦点，不做也行。笔迹不是这时候存的：点「运行」时前端才把画布存进 input 文件夹（painter 开头的一个文件），随提示词一起交给服务端，不用点保存。
 
 #### 第 48 步 把 Painter 的 图像 拖到 Anima T2T 的 image 口上松手
 
@@ -845,7 +916,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 等「运行」旁边的 × 变回灰色。Turbo 只有 8 步，几秒就完。
 
-你会看到：保存图像 里出一张图，左上角的樱花后面多了一把红纸伞。Painter 节点里多了一张预览：原图上盖着白色笔迹。预览遮罩 里换成左上角一块白。
+你会看到：保存图像 里出一张图，左上角的樱花后面多了一把红纸伞。Painter 节点里多了一张预览：底图上盖着白色笔迹（脸那一块也是白的，和第 46 步那张一样）。预览遮罩 里换成左上角一块白。
 
 ![l6-mask-umbrella](figure:l6-mask-umbrella)
 
@@ -908,7 +979,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 | 预览遮罩 | 只看不存，运行后遮罩显示在节点里，白 = 要重画 | 扩展遮罩 右边 |
 | VAE编码（局部重绘） / 噪波遮罩 | 把原图变成 latent 并带一张“哪里要重画”的噪波遮罩，采样时只在这块加噪；它那一栏 扩展遮罩 默认 6 | 扩展遮罩 下面 |
 | latent_image 口 | 子图里 K采样器 的 Latent图像，露到外面；路线 B 接 VAE编码（局部重绘），路线 A 接 空Latent图像 | Anima T2T 顶上 |
-| Painter | 独立节点（界面名就是英文），在节点里粗涂，输出“底图加笔迹”的图和遮罩；底图要从 图像 口接进来；笔迹在别处点一下就存进 input 文件夹 | 加载图像 左边 |
+| Painter | 独立节点（界面名就是英文），在节点里粗涂，输出“底图加笔迹”的图和遮罩；底图要从 图像 口接进来；笔迹在点「运行」时存进 input 文件夹 | 加载图像 左边 |
 | 空 Latent / 整图重新生成 | 一块纯噪声当起点，整张图都是重新生成的，没涂的地方靠控制图照抄 | 空Latent图像，路线 A 的 latent_image |
 | Turbo 开关 | value 那一栏的开关，开着是 Turbo LoRA、8 步、cfg 1，负向无效 | Anima T2T 上 value 那一栏 |
 | 强度在重绘里 | 1.0 时“把洞补得和周围一致”压过提示词；调到 0.65 提示词才在洞里有话语权 | Anima T2T 最下面一栏 strength |
@@ -1009,7 +1080,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 | 加载图像 的右键菜单里找不到「用遮罩编辑器打开」 | 菜单太长，这一项在最下面。鼠标放到菜单上滚轮向下滚一下 | 第 15 步 |
 | 遮罩编辑器里涂不动 | 鼠标要放在图上按住左键拖；画笔默认就是当前工具，不用选 | 第 17 步 |
 | 遮罩编辑器涂完没点「保存」就关了 | 遮罩没存，加载图像 的 遮罩 是全零：预览遮罩 全黑、出图和原图一样。重新打开涂一遍，点「保存」 | 第 18 步 |
-| 保存遮罩后 加载图像 的 图像 一栏变成一长串 clipspace 开头的名字，脸是黑的 | 正常：遮罩编辑器把涂过的图另存进 `input\`，涂过的地方透明，预览里显示成黑的；原图没动 | 第 18 步 |
+| 保存遮罩后 加载图像 的 图像 一栏变成 clipspace 开头的名字（只露出 clipspace-pa…），脸是黑的 | 正常：遮罩编辑器把涂过的图另存进 `input\`，涂过的地方透明，预览里显示成黑的；原图没动 | 第 18 步 |
 | 预览遮罩 里没有图 | 还没运行。线接对了，第 40 步运行以后才出 | 第 40 步 |
 | 点「运行」右上角弹「缺少必需输入」 | 哪一条线没接上，提示里写着节点名（常见是 扩展遮罩 的 掩码）。回到那一步接上再运行 | 第 39 步 |
 | 预览遮罩 全黑 | 遮罩编辑器没保存，或者 加载图像 的 遮罩 没连到 扩展遮罩 | 第 18 步 |
