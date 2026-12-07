@@ -9,9 +9,9 @@
 1. `npm run build`——frontmatter 不合 schema 会在这里报错，错误信息给出文件与字段。
 2. `npm run check:site`——列出待补图、死链、站点地图、未渲染的加粗、残留的图引用、分享标签与文风违规。除待补图外，任一项有问题都退出码 1（站点地图：成人附录进了 sitemap 或 sitemap 缺失；未渲染的加粗：闭合 `**` 前是标点、后接汉字，页面上显示星号，写成 `**…**。`）。
 3. `npx astro check`——类型检查。
-4. `npm test`——提示词检查器与文风检查的规则测试（`tests/`，改 `src/lib/prompt-lint.ts` 或 `src/lib/prose-lint.ts` 后必跑）。
+4. `npm test`——提示词检查器、文风检查、tracker 的规则测试（`tests/`，改 `src/lib/prompt-lint.ts`、`src/lib/prose-lint.ts` 或 `scripts/check-tracker.mjs` 后必跑）。
 
-四项都过再提交。
+四项都过再提交。本地钩子（husky，`npm install` 时自动装）：pre-commit 跑 `npm run check:tracker` + `npm test`，pre-push 跑 build + check:site（astro check 约 4 分钟，留给 CI）；改了 `.scratch/` 里的票先跑 `npm run check:tracker`（规则见 `docs/agents/issue-tracker.md`）。
 
 ## 按任务分支
 

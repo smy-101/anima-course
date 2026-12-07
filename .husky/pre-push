@@ -1,0 +1,4 @@
+# 推送前：build + check:site（AGENTS.md 四项收尾里的前两项，几秒钟）；npm test 在 pre-commit 里跑过，
+# astro check 约 4 分钟、CI（deploy.yml）推送后本来就跑，这里不重复
+npm run build
+npm run check:site

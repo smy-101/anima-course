@@ -28,3 +28,12 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+
+## Checking the tracker
+
+`npm run check:tracker`（`scripts/check-tracker.mjs`；`npm test` 里也有一条「真 `.scratch/` 零 error」）对每个 `.scratch/<feature>/` 查四条，有 error 退出码 1：
+
+- **T1** 每张票和 `spec.md` 都有 `Status:` 行，开头是五个角色之一或 `done` / `pending`。
+- **T2** 票号从 `01` 起连续、不重号；`Blocked by:` 和正文里的「票 N」都指向存在的票。
+- **T3** 表头有「票」列的表（铺开顺序表）：一行的票都 `done` 之后，末段（最后一个顶层「；」之后）不能再写「等前置 / 待通读 / 待做 / ready-for-*」这类没结的话，中间段落里的历史状态不管；没全 `done` 的行不能写紧挨着这一行课号或票号区间的「全结」。
+- **T4** Status 行和顺序表「票」列里的提交号在 `git` 里找得到（`sha256` 摘要、蓝图 id 不查；浅克隆里只提醒）。

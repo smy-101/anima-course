@@ -1,0 +1,3 @@
+# 提交前（秒级）：tracker 四条规则 + 规则测试（tests/tracker.test.mjs 里有一条「真 .scratch 零 error」）
+npm run check:tracker
+npm test
