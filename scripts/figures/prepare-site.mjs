@@ -426,7 +426,7 @@ const MAP = {
   'l4-two-stage': { lesson: '03-05-l4-large', dir: 'l4b', pattern: /^l4b-two-stage_.*\.png$/ },
 
   // 04-02 的四张结果图：2026-12-07 起换成学习者手涂遮罩、前端走 Run 栏「运行」真出的（票 34；11-27 椭圆遮罩出的 l6-inpaint-before / l6b-b-after 两版不再进站）：
-  //  l6-b-after = Anima/L6_face_00001_（遮罩编辑器涂脸，路线 B）；l6-b-before = 原图 | 扩展遮罩 的输出经临时 MaskToImage + 保存图像 存的遮罩（Anima/L6_masktmp）左右拼；
+  //  l6-b-after = Anima/L6_face_00002_（遮罩编辑器涂脸，路线 B；_00001_ 是第一次跑断言失败留下的，没进站）；l6-b-before = 原图 | 扩展遮罩 的输出经临时 MaskToImage + 保存图像 存的遮罩（Anima/L6_masktmp）左右拼；
   //  l6-a-after = Anima/L6_umbrella_00001_（Painter 涂左上角，路线 A Turbo）；l6-a-before = 原图 | Painter 的 IMAGE 经临时 保存图像 存的（Anima/L6_paintertmp）左右拼
   'l6-a-before': { lesson: '04-02-l6-inpaint', dir: 'l6-a-before', pattern: /^l6-a-before_.*\.png$/ },
   'l6-a-after': { lesson: '04-02-l6-inpaint', dir: 'l6-a-after', pattern: /^l6-a-after_.*\.png$/ },

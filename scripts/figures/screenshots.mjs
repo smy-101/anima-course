@@ -138,7 +138,7 @@ import { t2tStage, t2tWorkflow, NOTE_TEXT, NOTE_BASELINE_LINE, NOTE_POS, NOTE_W_
 import { l4Stage, OUTPUTS, OUTER_OUTPUTS, L4_NEW, L4_ID, ROUTE_A, ROUTE_B, ROUTE_C, PREFIX_A, PREFIX_B, PREFIX_C, PREFIX_DENOISE, PREFIX_GRID, UPSCALER, SG_ID as L4_SG_ID, RS_ID as L4_RS_ID, SAVE_ID as L4_SAVE_ID, IN_KS, IN_SWITCH, IN_POS, IN_NEG, IN_VAE, IN_DEC } from './l4-stage.mjs';
 import { l4lStage, PREFIX_2048, PREFIX_NOLORA, PREFIX_SHARPEN, PREFIX_CROP, PREFIX_TILED, HIRES_LORA, DEFAULT_LORA, SG_ID as L4L_SG_ID, RS_ID as L4L_RS_ID, SAVE_ID as L4L_SAVE_ID, UPMODEL_ID, KS_B, LATUP_B, SAVE_B, L4_VIEW, L4L_VIEW, L4L_VIEW_UP, L4_DRAG_DOWN_PX, L4L_ID, L4L_NEW, SECOND_STAGE, POST, TILED } from './l4l-stage.mjs';
 import { l5Stage, PREFIX_CANNY, PREFIX_DEPTH, PREFIX_STRENGTH, PATCH_ANY, PATCH_DEPTH, SG_ID as L5_SG_ID, RS_ID as L5_RS_ID, SAVE_ID as L5_SAVE_ID, IN_KS as L5_IN_KS, IN_SWITCH as L5_IN_SWITCH, IN_APPLY as L5_IN_APPLY, IN_PATCH as L5_IN_PATCH, SG_SLOT_IMAGE, SG_SLOT_STRENGTH, T2T_VIEW as L5_T2T_VIEW, L5_VIEW, L5_ZOOM_AT, L5_IN_VIEW, KS_DRAGGED_POS, BP_UUID, BP_NAME, BP_ID, L5_NEW, L5_ID, CANNY_ROUTE, DEPTH_ROUTE, SCAN } from './l5-stage.mjs';
-import { l6Stage, readSidecar, PREFIX_FACE, PREFIX_UMBRELLA, PATCH_INPAINT, PATCH_ANY as PATCH_ANY_L6, PROMPT_A, PROMPT_B, SG_ID as L6_SG_ID, SAVE_ID as L6_SAVE_ID, LOAD_ID, COMPARE_ID, ROW_DELETED, PILE_DELETED, LIST_ID, IN_KS as L6_IN_KS, IN_APPLY as L6_IN_APPLY, IN_PATCH as L6_IN_PATCH, IN_EMPTY as L6_IN_EMPTY, SG_SLOT_MASK, SG_SLOT_LATENT, SLOT_IMAGE as L6_SLOT_IMAGE_IN, SLOT_STRENGTH as L6_SLOT_STRENGTH_IN, SLOT_MASK as L6_SLOT_MASK_IN, SLOT_LATENT as L6_SLOT_LATENT_IN, W_VALUE, W_TEXT, W_STRENGTH, L6_VIEW, GROW_ID, MASKPREVIEW_ID, VAEENC_ID, VAELOAD_ID, PAINTER_ID, EMPTY_ID, GETSIZE_ID, L6_POS, L6_NEW, l6Pos, ROUTE_B_NEW, ROUTE_A_NEW } from './l6-stage.mjs';
+import { l6Stage, readSidecar, PREFIX_FACE, PREFIX_UMBRELLA, PATCH_INPAINT, PROMPT_A, PROMPT_B, SG_ID as L6_SG_ID, SAVE_ID as L6_SAVE_ID, LOAD_ID, COMPARE_ID, ROW_DELETED, PILE_DELETED, LIST_ID, IN_KS as L6_IN_KS, IN_APPLY as L6_IN_APPLY, IN_PATCH as L6_IN_PATCH, IN_EMPTY as L6_IN_EMPTY, SG_SLOT_MASK, SG_SLOT_LATENT, SLOT_IMAGE as L6_SLOT_IMAGE_IN, SLOT_STRENGTH as L6_SLOT_STRENGTH_IN, SLOT_MASK as L6_SLOT_MASK_IN, SLOT_LATENT as L6_SLOT_LATENT_IN, L6_VIEW, GROW_ID, MASKPREVIEW_ID, VAEENC_ID, VAELOAD_ID, PAINTER_ID, EMPTY_ID, GETSIZE_ID, l6Pos, ROUTE_B_NEW, ROUTE_A_NEW } from './l6-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -6606,7 +6606,10 @@ const FIGURES = {
     await l6View(page, 14);
     const m = await openMaskEditorL6(page);
     await page.mouse('mouseMoved', 20, 520); await sleep(400); await page.call('nextFrame');
-    const brush = m.tools.find((t) => /画笔/.test(t.title)) || m.tools[1];
+    // 最上面那一格是默认选中的 画笔（带 Selected 类；五个图标都没有 title，别按文字找）
+    const brush = m.tools.find((t) => t.selected) || m.tools[0];
+    if (!brush || brush.i !== 0 || brush.r.y > 160) throw new Error(`遮罩编辑器左边第一格不是选中的画笔：${JSON.stringify(m.tools)}`);
+    console.log(`\n  ③ 框在左边第 ${brush.i + 1} 格（y ${brush.r.y.toFixed(0)}，Selected ${brush.selected}），中心 (${(brush.r.x + brush.r.w / 2).toFixed(0)}, ${(brush.r.y + brush.r.h / 2).toFixed(0)})`);
     const png = await shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l6-maskeditor-open', [
       { kind: 'box', x: m.save.x - 44, y: m.save.y - 16, w: 88, h: 32, color: C.amber }, pin(m.save.x - 70, m.save.y, '①', C.amber),
       { kind: 'box', x: m.thick.x - 10, y: m.thick.y - 6, w: m.thick.w + 150, h: m.thick.h + 12, color: C.green }, pin(m.thick.x + 6, m.thick.y - 26, '②', C.green),
@@ -6743,7 +6746,7 @@ const FIGURES = {
     await page.parkMouse(VP[0] - 100, VP[1] - 60); await page.call('nextFrame');
     return shot(page, r.clip, 'l6-canvas-route-b', r.neu.map((n) => ({ kind: 'box', x: n.x - 3, y: n.y - 3, w: n.w + 6, h: n.h + 6, color: C.green })));
   } },
-  /** 第 39 步：点「运行」（真实出图，先清缓存：Anima T2T 蓝框 + 顶上细进度条，约 30 秒）；产物 Anima/L6_face_00001_ 登记成 l6-b-after；
+  /** 第 39 步：点「运行」（真实出图，先清缓存：Anima T2T 蓝框 + 顶上细进度条，约 30 秒）；产物 Anima/L6_face_00002_ 登记成 l6-b-after；
    *  跑完加临时的 MaskToImage + 保存图像 从 扩展遮罩 存一张遮罩（Anima/L6_masktmp，走缓存几秒），和原图左右拼成 l6-b-before；遮罩外像素差用 33 的 maskdiff33.mjs 算；另存 figures-out/l6-front/l6-running-b/ */
   'l6-running-b': { fresh: true, viewport: VP, async run(page) {
     return l6RunShot(page, 'l6-running-b', 38, {
@@ -6822,7 +6825,7 @@ const FIGURES = {
     await page.call('nextFrame');
     return shot(page, clip, 'l6-painter-painted', []);
   } },
-  /** 第 47 步：在画布空白处点一下（真实点击）：Painter 上方的工具栏没了，笔迹还在，这一下让它把笔迹存进 input 文件夹（painter-<节点号>-<时间戳>.png）；文件名写进 sidecar-34.json */
+  /** 第 47 步：在画布空白处点一下（真实点击）：看不出什么变化（涂完节点本来就没选着）；笔迹不是这一下存的——点「运行」时（graphToPrompt）才存成 input 文件夹里的 painter-<节点号>-<时间戳>.png，这里照「运行」那样调一次 graphToPrompt 拿文件名写进 sidecar-34.json */
   'l6-painter-stored': { fresh: true, viewport: VP, async run(page) {
     const { clip } = await l6Focus(page, 43, [PAINTER_ID], `({ n: ${N(PAINTER_ID)} })`, { pad: 40, minW: 900, minH: 900 });
     await dragCursorSliderL6(page);
@@ -11823,7 +11826,8 @@ async function l6RunShot(page, id, step, { progressNode = `${L6_SG_ID}:${L6_IN_K
   };
   if (expect) { const bad = expect(api, extra, check); if (bad.length) throw new Error(`${id} 的 prompt 不对：${bad.join('；')}`); console.log(`\n  prompt 核过`); }
   const more = after ? await after({ page, entry, outs, extra, api, check, secs }) : {};
-  return { png, extra: more || {}, file: outs.map((f) => `${f.subfolder}/${f.filename}`).join(', '), compare: true };
+  // after 钩子返回的是统计（遮罩外像素差那一行），不进 extra——extra 会被当成 PNG 写到 figures-out/screens/ 下
+  return { png, extra: {}, stats: more || {}, file: outs.map((f) => `${f.subfolder}/${f.filename}`).join(', '), compare: true };
 }
 /** 在第 step 步的工作流上加一条临时的 保存图像（前缀 prefix）：fromId 的第 fromSlot 个输出直接存（viaMask 为假），或先过一个临时的 MaskToImage 再存（viaMask 为真，遮罩存成黑白图），
  *  点「运行」（其余节点走缓存，几秒），拿产物；存成 figures-out/<outId>/（嵌的 prompt 是这次的、workflow 另存第 step 步干净的那份），产物和别的真出图一起删 */
