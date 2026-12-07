@@ -54,7 +54,7 @@ figures:
   - id: l6-expose-latent
     caption: "子图里的输入括号近景：K采样器 的「Latent图像」圆点拖到括号最下面的灰点上松手之后，括号里又多出一行 latent_image（在 mask 下面），一条线连到 K采样器 的 Latent图像；灰点再下移一行"
   - id: l6-canvas-ports
-    caption: "整幅画布：点面包屑上的 L6 回到外面。Anima T2T 左上角多了 image、mask、latent_image 三个口（image 接着 加载图像，mask 和 latent_image 还空着），下面照旧 width、height、text、……、value 开关、strength"
+    caption: "整幅画布：点面包屑上的 L6 回到外面。Anima T2T 左上角多了 mask 和 latent_image 两个口，和 04-01 露的 image 一起排在 width 上面（image 接着 加载图像，mask 和 latent_image 还空着），下面照旧 width、height、text、……、value 开关、strength"
   - id: l6-maskeditor-open
     caption: "遮罩编辑器：全屏弹层，中间是加载图像 那张图（左下角写着 100% 1024x1024）；顶上 撤回 / 重做 / 反转 / 清除；右上 保存 / 取消；左边一竖排是遮罩缩略图和 画笔 / 橡皮 / 油漆桶 / 按颜色选择；右边「笔刷设置」：笔刷形状、色彩选取、厚度 10、不透明度 0.7、硬度 1、间距 10"
   - id: l6-maskeditor-brush
@@ -98,7 +98,7 @@ figures:
   - id: l6-link-mask-t2t
     caption: "扩展遮罩 右边的「掩码」圆点（编号 1）再拖一条，连到 Anima T2T 顶上的 mask 圆点（编号 2）；它的 掩码 上现在三条线"
   - id: l6-image-already
-    caption: "Anima T2T 近景：顶上四个口 image、mask、latent_image 都接着线（image 那条从 加载图像 直接来，是第 5 步删那一排时 ComfyUI 接上的），width / height 空着"
+    caption: "Anima T2T 近景：顶上三个口 image、mask、latent_image 都接着线（image 那条从 加载图像 直接来，是第 5 步删那一排时 ComfyUI 接上的），width / height 空着"
   - id: l6-prompt-b
     caption: "Anima T2T 近景：text 框里换成 1girl, long black hair, amber eyes, smile, open mouth, blush, looking at viewer；text_1 还是负向模板"
   - id: l6-prefix-face
@@ -243,7 +243,9 @@ verified: 2026-12-07
 
 你会看到：Canny边缘检测、反转图像、预览图像、获取图像尺寸 四个节点带白边，外面一圈虚线框，虚线框上方浮出一条工具栏；右侧面板标题写着「选中了 4 个节点」。
 
-不对的话：画布动了，一个节点都没选中。没按 `Ctrl`，空白处拖动是挪画布。按 `Ctrl+Z` 退回，按住 `Ctrl` 重拖。不对的话：加载图像 或 Anima T2T 也带了白边。框到它们了。按 `Ctrl+Z` 退回，起点往右挪一点、终点往上挪一点，框只在 加载图像 右边、Anima T2T 上面。
+不对的话：画布动了，一个节点都没选中。没按 `Ctrl`，空白处拖动是挪画布。按 `Ctrl+Z` 退回，按住 `Ctrl` 重拖。
+
+不对的话：加载图像 或 Anima T2T 也带了白边。框到它们了。按 `Ctrl+Z` 退回，起点往右挪一点、终点往上挪一点，框只在 加载图像 右边、Anima T2T 上面。
 
 ![l6-box-select](figure:l6-box-select)
 
@@ -265,7 +267,9 @@ ComfyUI 删节点时会把被删节点两头的线接起来（03-04 第 95 步�
 
 你会看到：蓝图、它下面的 预览图像、三个 浮点数、分辨率选择器 六个节点带白边，右侧面板写着「选中了 6 个节点」。
 
-不对的话：加载图像 也带了白边。起点太高。加载图像 的下沿和蓝图的标题栏之间只有窄窄一条空白，起点按在这一条里。不对的话：创建列表 也带了白边。终点往左挪一点，别碰到它。
+不对的话：加载图像 也带了白边。起点太高。加载图像 的下沿和蓝图的标题栏之间只有窄窄一条空白，起点按在这一条里。
+
+不对的话：创建列表 也带了白边。终点往左挪一点，别碰到它。
 
 ![l6-box-select-bottom](figure:l6-box-select-bottom)
 
@@ -347,7 +351,7 @@ inpainting-v2 是 LLLite 的第三种权重，吃的不是线稿和深度图，�
 
 点顶栏面包屑上的 L6。
 
-你会看到：面包屑没了，画布上还是四个节点。Anima T2T 左上角多了 image、mask、latent_image 三个口，都在 width 上面；image 接着 加载图像，mask 和 latent_image 还空着。
+你会看到：面包屑没了，画布上还是四个节点。Anima T2T 左上角多了 mask 和 latent_image 两个口，和 image 一起排在 width 上面；image 接着 加载图像，mask 和 latent_image 还空着。
 
 ![l6-canvas-ports](figure:l6-canvas-ports)
 
@@ -551,7 +555,7 @@ VAE编码（局部重绘）和 03-01 的 VAE编码 一样把图变成 latent，�
 
 #### 第 36 步 看一眼 Anima T2T 的 image 口
 
-看一眼 Anima T2T 顶上的四个口。
+看一眼 Anima T2T 顶上的三个口。
 
 你会看到：image、mask、latent_image 都接着线，image 那条从 加载图像 直接来；width / height 空着。
 
@@ -587,9 +591,9 @@ image 口不用再接：第 5 步删那一排时 ComfyUI 已经把 加载图像 
 
 你会看到：「运行」旁边的 × 变成红色（取消），「0 个活动任务」变成「1 个活动任务」。Anima T2T 带蓝框，顶上一条细细的进度条。
 
-![l6-running-b](figure:l6-running-b)
-
 不对的话：右上角弹「缺少必需输入」，什么都不跑。哪一条线没接上，提示里写着节点名。回到那一步把线接上再运行。
+
+![l6-running-b](figure:l6-running-b)
 
 #### 第 40 步 等 × 变回灰色
 
@@ -641,7 +645,7 @@ image 口不用再接：第 5 步删那一排时 ComfyUI 已经把 加载图像 
 
 ![l6-painter-added](figure:l6-painter-added)
 
-Painter（画板）是独立节点，在节点里涂，输出“涂过的图”和“遮罩”两路，官方 Inpainting 模板用它。它和遮罩编辑器的区别是粗涂一块顺手，没有油漆桶那些精涂的工具。放下来就这么大，加载图像 右边那块放不下，所以放左边。
+Painter 是独立节点（界面上就是这个英文名，搜索时输 `Painter`），在节点里涂，输出“涂过的图”和“遮罩”两路，官方 Inpainting 模板用它。它和遮罩编辑器的区别是粗涂一块顺手，没有油漆桶那些精涂的工具。放下来就这么大，加载图像 右边那块放不下，所以放左边。
 
 #### 第 44 步 把 加载图像 的 图像 连到 Painter 的 图像
 
@@ -665,7 +669,7 @@ Painter（画板）是独立节点，在节点里涂，输出“涂过的图”�
 
 #### 第 46 步 用画笔在画布左上角来回涂一块
 
-把鼠标放到画布左上角，按住左键来回涂，涂满樱花后面那一块，大约画布的四分之一。
+画布上看不到原图，按位置涂：把鼠标放到画布左上角，按住左键来回涂，涂满左上角大约四分之一的那块，就是樱花后面那块。
 
 你会看到：涂过的地方是白色笔迹，鼠标下面是一个圆圈（画笔的大小）。
 
@@ -791,7 +795,7 @@ Painter（画板）是独立节点，在节点里涂，输出“涂过的图”�
 
 ![l6-switch-turbo](figure:l6-switch-turbo)
 
-这是 03-03 露出来的 Turbo 开关：开着就是 Turbo LoRA、8 步、cfg 1。官方 Inpainting 模板默认就开着，路线 A 用它出图快，起草时核过也听话；想要成品再换回 Base 30 步。
+这是 03-03 露出来的 Turbo 开关：开着就是 Turbo LoRA、8 步、cfg 1。官方 Inpainting 模板默认就开着，路线 A 用它出图快，也听话；想要成品再换回 Base 30 步。
 
 #### 第 60 步 点 Anima T2T 的 text，`Ctrl+A`，输入模板 A 全文再加一句红伞
 
@@ -805,7 +809,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 ![l6-prompt-a](figure:l6-prompt-a)
 
-**路线 A 的提示词写整张图再加物件，和路线 B 正好相反**。整张图都重新生成，提示词不写整张图，没写的部分只能靠控制图照抄，写到的物件也进不了洞里；起草时核过只写 a red paper umbrella 出不来伞。Turbo 下负向无效，想要什么全写进正向。
+**路线 A 的提示词写整张图再加物件，和路线 B 正好相反**。整张图都重新生成，提示词不写整张图，没写的部分只能靠控制图照抄，写到的物件也进不了洞里；只写 a red paper umbrella 出不来伞。Turbo 下负向无效，想要什么全写进正向。
 
 #### 第 61 步 把 strength 改成 0.65
 
@@ -815,7 +819,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 ![l6-strength-065](figure:l6-strength-065)
 
-强度在重绘里的作用和在结构控制里不一样。应用 Anima LLLite 没有文字输入，只看图：inpainting-v2 把遮罩里的控制图涂黑，模型学的是“把洞补得和周围一致”。强度 1.0 时这件事压过提示词，洞里补出来的是和周围一样的樱花；调到 0.65，提示词才在洞里有话语权，外面照抄得松一点。起草时核过 0.6、0.65、0.7 都出伞，0.5 和 0.8 不出，1.0 也不出。
+强度在重绘里的作用和在结构控制里不一样。应用 Anima LLLite 没有文字输入，只看图：inpainting-v2 把遮罩里的控制图涂黑，模型学的是“把洞补得和周围一致”。强度 1.0 时这件事压过提示词，洞里补出来的是和周围一样的樱花；调到 0.65，提示词才在洞里有话语权，外面照抄得松一点。实测 0.6、0.65、0.7 都出伞，0.5 和 0.8 不出，1.0 也不出。
 
 #### 第 62 步 把 保存图像 的前缀改成 `Anima/L6_umbrella`
 
@@ -903,8 +907,8 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 | 扩展遮罩 | 把遮罩往外扩几像素，接缝有残影就加大；应用 Anima LLLite 要接扩过的 | 加载图像 下面 |
 | 预览遮罩 | 只看不存，运行后遮罩显示在节点里，白 = 要重画 | 扩展遮罩 右边 |
 | VAE编码（局部重绘） / 噪波遮罩 | 把原图变成 latent 并带一张“哪里要重画”的噪波遮罩，采样时只在这块加噪；它那一栏 扩展遮罩 默认 6 | 扩展遮罩 下面 |
-| latent_image 口 | 子图里 K采样器 的起点，露到外面；路线 B 接 VAE编码（局部重绘），路线 A 接 空Latent图像 | Anima T2T 顶上 |
-| Painter（画板） | 独立节点，在节点里粗涂，输出“底图加笔迹”的图和遮罩；底图要从 图像 口接进来；笔迹在别处点一下就存进 input 文件夹 | 加载图像 左边 |
+| latent_image 口 | 子图里 K采样器 的 Latent图像，露到外面；路线 B 接 VAE编码（局部重绘），路线 A 接 空Latent图像 | Anima T2T 顶上 |
+| Painter | 独立节点（界面名就是英文），在节点里粗涂，输出“底图加笔迹”的图和遮罩；底图要从 图像 口接进来；笔迹在别处点一下就存进 input 文件夹 | 加载图像 左边 |
 | 空 Latent / 整图重新生成 | 一块纯噪声当起点，整张图都是重新生成的，没涂的地方靠控制图照抄 | 空Latent图像，路线 A 的 latent_image |
 | Turbo 开关 | value 那一栏的开关，开着是 Turbo LoRA、8 步、cfg 1，负向无效 | Anima T2T 上 value 那一栏 |
 | 强度在重绘里 | 1.0 时“把洞补得和周围一致”压过提示词；调到 0.65 提示词才在洞里有话语权 | Anima T2T 最下面一栏 strength |
@@ -940,7 +944,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 | 场景 | 写什么 | 不要写 |
 |---|---|---|
-| 换表情（路线 B） | `smile, open mouth, blush` 加上遮罩里要保留的特征 `amber eyes` | 整张图的描述、人数、背景；眼睛颜色不写就会被重画 |
+| 换表情（路线 B） | `smile, open mouth, blush` 加上遮罩里要保留的特征 `amber eyes` | 遮罩外面的描述、背景；眼睛颜色不写就会被重画 |
 | 加物件（路线 A） | 模板 A 全文加 `, a red paper umbrella` | 只写 `a red paper umbrella`（出不来）；“a girl holding an umbrella”会多画一个人 |
 | 修手 | `detailed hands, own hands together` | `bad hands` 放负向不如正向写清楚 |
 | 修脸 | `detailed face, looking at viewer` | 看不见的东西（面罩后面的眼睛） |
@@ -961,8 +965,8 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 |---|---|---|
 | 起点 | 04-01 存下的 L5，另存为 `L6` | L5 不动；K采样器 种子 42 固定值 |
 | 加载模型补丁 | 名称 `anima-lllite-inpainting-v2.safetensors` | 下拉第三项 |
-| 露口 | 应用 Anima LLLite 的 掩码 拖成 mask 口；K采样器 的 latent_image 拖成 latent_image 口 | 都拖到输入括号最下面的灰点上；接着线的先 Ctrl 加 Alt 点断开 |
-| 底图 | 01-01 出的 `L0_00001_.png`，04-01 复制进 `input\` 的那张 | 不在了从 `output\Anima\` 复制一份（03-01 导语那段） |
+| 露口 | 应用 Anima LLLite 的 掩码 拖成 mask 口；K采样器 的 Latent图像 拖成实例的 latent_image 口 | 都拖到输入括号最下面的灰点上；接着线的先 Ctrl 加 Alt 点断开 |
+| 底图 | 01-01 出的 `L0_00001_.png`，04-01 复制进 `input\` 的那张 | 不在了从 `output\Anima\` 复制一份（03-01「接上图生图」那一节） |
 | 遮罩编辑器 | 厚度 100；脸涂大一圈；保存 | 保存后 加载图像 换成 clipspace-painted-masked- 开头的文件，`input\` 多出 4 个 clipspace 开头的文件 |
 | 扩展遮罩 | 扩展 8 | 默认 0；接缝有残影加到 16 |
 | 预览遮罩 | 不动 | 运行后看范围 |
@@ -982,7 +986,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 ### 路线 C 通用重绘
 
-没有 LLLite 权重、或者想快速试一试时用：加载图像 的 图像 接 VAE编码（局部重绘） 的 像素、遮罩 接 掩码，LATENT 接 K采样器 的起点，不挂模型补丁；或者 加载图像 的 图像 接 VAE编码，再用 设置Latent噪波遮罩 把遮罩贴到 latent 上，denoise 0.85 ~ 1。效果弱于 A 和 B。羽化遮罩 只在这条路线上有意义：噪波遮罩可以是软边，LLLite 的遮罩在 0.5 处二值化，羽化等于没有。
+没有 LLLite 权重、或者想快速试一试时用：加载图像 的 图像 接 VAE编码（局部重绘） 的 像素、遮罩 接 掩码，LATENT 接 Anima T2T 的 latent_image 口（里面是 K采样器 的 Latent图像），不挂模型补丁；或者 加载图像 的 图像 接 VAE编码，再用 设置Latent噪波遮罩 把遮罩贴到 latent 上，denoise 0.85 ~ 1。效果弱于 A 和 B。羽化遮罩 只在这条路线上有意义：噪波遮罩可以是软边，LLLite 的遮罩在 0.5 处二值化，羽化等于没有。
 
 ### 调参顺序
 
@@ -1000,6 +1004,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 | 删完画布上还有 分辨率选择器 或 创建列表 | 框选没圈到。点它的标题栏，按 `Delete` | 第 8 步 |
 | 加载模型补丁 的 名称 下拉里没有 `anima-lllite-inpainting-v2` | 文件没放进 `models\model_patches\`。放好按 `R` 再点开 | 第 10 步 |
 | 拖 K采样器 的 Latent图像 圆点，一点反应都没有 | 这个口接着线，直接拖拖不动。按住 `Ctrl` 和 `Alt` 点一下它把线断开，再拖 | 第 12 步 |
+| Anima T2T 上找不到 latent_image 口 | 还没露出来，或者上一行那条线没断开、没拖到括号的灰点上。进子图：Ctrl 加 Alt 点断开，再把 Latent图像 圆点拖到输入括号最下面的灰点上 | 第 12–13 步 |
 | 子图露完口回不到外面 | 没有叫“返回”的按钮。点顶栏面包屑上的 L6 | 第 14 步 |
 | 加载图像 的右键菜单里找不到「用遮罩编辑器打开」 | 菜单太长，这一项在最下面。鼠标放到菜单上滚轮向下滚一下 | 第 15 步 |
 | 遮罩编辑器里涂不动 | 鼠标要放在图上按住左键拖；画笔默认就是当前工具，不用选 | 第 17 步 |
@@ -1011,6 +1016,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 | 重绘区与周围有接缝、有原图残影 | 遮罩太小：扩展遮罩 从 8 加到 16；VAE编码（局部重绘） 的 扩展遮罩 从 6 加到 12 | 第 22 步 |
 | VAE编码（局部重绘） 的 遮罩 接成了 加载图像 的 遮罩 | 噪波遮罩比控制图的遮罩小一圈，有残影。改接 扩展遮罩 的 掩码 | 第 32 步 |
 | 出来的眼睛颜色变了 | Positive 只写了表情。带上遮罩里要保留的特征（`amber eyes`） | 第 37 步 |
+| 重绘区和周围风格不一致 | 提示词写了和整图冲突的内容；或者 Turbo 的默认风格太强。改提示词；想要成品换回 Base（开关 关）或 Aesthetic | 第 60 步 |
 | 图像对比 左边脸是黑的 | 左边是 加载图像 现在载入的那张（涂过的地方透明）。看没涂的地方就行 | 第 41 步 |
 | 图像对比 里写着「没有可以对比的图像」 | image_a / image_b 没接。这一课它们是删节点时接上和 04-01 留下的；接上以后要点一次「运行」才取图 | 第 41 步 |
 | 一拖 图像对比 的滑块，节点跟着走了 | 滑块不用拖，把鼠标放到图上左右挪它就跟着走。按 `Ctrl+Z` 退回 | 第 41 步 |
