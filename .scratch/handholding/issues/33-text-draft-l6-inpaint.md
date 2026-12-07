@@ -23,7 +23,7 @@
 
 **Blocked by:** 05（顺序表已定；32 已结，`04-01` 全结）
 
-**Status:** ready-for-human（提交 791bcb8，待作者通读；2026-12-07 开工：走无头 Chrome 把五段从头到尾做了一遍、真出图两次（路线 B 30.4 s、路线 A Turbo 6 s），核出的事实和与票面的出入见 Comments「2026-12-07 · 开工前核的事实」「2026-12-07 · 文字稿」，★请作者看的只看顺序 / 口吻 / 有没有跳步；67 步、73 张图（69 张新登记的待补图 + 两张原有的待补图 + 两张有 src 的）；34 / 35 等前置）
+**Status:** ready-for-human（提交 791bcb8 + 两轴评审后的修订 f0d47ee，待作者通读；2026-12-07 开工：走无头 Chrome 把五段从头到尾做了一遍、真出图两次（路线 B 30.4 s、路线 A Turbo 6 s），核出的事实和与票面的出入见 Comments「2026-12-07 · 开工前核的事实」「2026-12-07 · 文字稿」，★请作者看的只看顺序 / 口吻 / 有没有跳步；67 步、73 张图（69 张新登记的待补图 + 两张原有的待补图 + 两张有 src 的）；34 / 35 等前置）
 - [x] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿）
 - [x] lint 全绿；加粗 ≤ 4 处 / 千字
 - [x] 要填的每个值都在正文里：`GrowMask` / `MaskPreview` / `VAEEncodeForInpaint` / `Painter` / `VAELoader` / `EmptyLatentImage` 搜索词、`anima-lllite-inpainting-v2.safetensors`、`qwen_image_vae.safetensors`、扩展 8、像素放大 6、两句提示词全文、strength 0.65、两个前缀（`Anima/L6_face` / `L6_umbrella`）、另存名 `L6`
@@ -128,7 +128,7 @@
 
 **2026-12-07 · 文字稿（代理写，提交 791bcb8，待作者通读）。**
 
-67 步（估 75）、73 张图（69 张 `l6-*` 新登记的待补图 + `l6-a-before` / `l6-a-after` 两张原有的待补图 + `l6-b-before` / `l6-b-after` 两张有 src 的；估 80）、加粗 5 处 / 10,735 字、导语 66 字。段序照票面：另存一份来重绘 8 步 → 换补丁、露两个口 6 步 → 路线 B 换表情 27 步 → 路线 A 加物件 24 步 → 记下来 2 步 → 总结（一段话、名词表 12 个、这一课加的节点 7 个、路线 A 和路线 B 差在哪（配对照表）、重绘的提示词怎么写（四个场景 + 两条路线相反）、强度在重绘里）→ 页尾速查（固定值 17 行、路线 C 一段、调参顺序、常见问题 38 条带「回到」列）。四项检查全过（build 0、check:site 0 待补图 77 张其中 04-02 71 张、astro check 0 errors 0 warnings、npm test 71 pass）。
+67 步（估 75）、73 张图（69 张 `l6-*` 新登记的待补图 + `l6-a-before` / `l6-a-after` 两张原有的待补图 + `l6-b-before` / `l6-b-after` 两张有 src 的；估 80）、加粗 5 处 / 10,735 字、导语 66 字。段序照票面：另存一份来重绘 8 步 → 换补丁、露两个口 6 步 → 路线 B 换表情 27 步 → 路线 A 加物件 24 步 → 记下来 2 步 → 总结（一段话、名词表 12 个、这一课加的节点 7 个、路线 A 和路线 B 差在哪（配对照表）、重绘的提示词怎么写（四个场景 + 两条路线相反）、强度在重绘里）→ 页尾速查（固定值 18 行、路线 C 一段、调参顺序、常见问题 35 条带「回到」列——提交时 33 条，两轴评审后补两行）。四项检查全过（build 0、check:site 0 待补图 77 张其中 04-02 71 张、astro check 0 errors 0 warnings、npm test 71 pass）。
 
 与票面的出入（★请作者看）：
 
@@ -144,7 +144,7 @@
 10. 多加了一张整幅 `l6-canvas-opened`（打开 L5 时的样子）、`l6-box-select-bottom`（第二次框选）、`l6-pile-deleted`（左下一堆删完）、`l6-latent-unplugged`（断开那条线）、`l6-painter-stored`（在空白处点一下）、`l6-image-already`（看一眼 image 口）、`l6-grow-6`（看一眼 6）；四张整幅 `l6-canvas-cleaned` / `l6-canvas-ports` / `l6-canvas-route-b` / `l6-canvas-route-a`、蒙版编辑器三张、画板两张、预览遮罩两张、框选一张照票面的 id。
 11. `l6-b-before` 进第 40 步（运行之后，和 `l6-mask-preview` 一起，不是 预览遮罩 连线那一步——那时还没有图）、`l6-b-after` 第 40 步、`l6-a-before` 第 46 步（涂完）、`l6-a-after` 第 64 步。页尾不留结果图。
 12. 验收清单六条照票面重写（「蒙版编辑器」写成界面名 遮罩编辑器）；`nodes` 7 个照票面；`deliverable` 照票面；`summary` 66 字；`verified` 2026-12-07。
-13. 常见问题 38 条：原有 6 条按这版界面改写（「没涂的地方颜色也变了」指向路线 A、「Painter 涂的 mask 全黑」改成「没点保存 / 没接线」、「路线 A 没出伞」改成配方两条），新加框选拖成挪画布 / 删多了、image 线还在、latent_image 拖不动、菜单找不到、clipspace 文件、Painter 压到 / 画布黑 / 笔迹细 / 工具栏挡圆点、宽度框拖不进去、开关没开跑了半分钟、记录本等。
+13. 常见问题 35 条（提交 791bcb8 时 33 条，两轴评审后补「找不到 latent_image 口」「重绘区和周围风格不一致」两行；提交信息 c130734 里写的「38 条 / 固定值 17 行」写错，实为 33 条 / 18 行）：原有 6 条按这版界面改写（「没涂的地方颜色也变了」指向路线 A、「Painter 涂的 mask 全黑」改成「没点保存 / 没接线」、「路线 A 没出伞」改成配方两条），新加框选拖成挪画布 / 删多了、image 线还在、latent_image 拖不动、菜单找不到、clipspace 文件、Painter 压到 / 画布黑 / 笔迹细 / 工具栏挡圆点、宽度框拖不进去、开关没开跑了半分钟、记录本等。
 14. 节点卡四张照票面改（Painter 的 name_zh 改成界面名 Painter、说明写「笔迹颜色不重要、IMAGE = 底图 + 笔迹、底图必须接、笔迹怎么存」；GrowMask 扩展 0 / 输 8 是 8 / tapered_corners 折起来；MaskPreview 输出 mask / 运行后才出图；VAEEncodeForInpaint 的界面名 扩展遮罩 6 / 口名 像素 vae 遮罩）；方案 §7.1 待补图 8 → 77（04-02 占 71 张）。
 
 留给 34（截图）核的界面事实与摆位（1600 × 1000，56%）：
@@ -159,3 +159,19 @@
 - 核对：history 里 K采样器 的 latent ← `46:<边界输入>` ← VAEEncodeForInpaint（路线 B）/ EmptyLatentImage（路线 A），mask ← GrowMask(expand 8) / Painter，image ← 加载图像 / Painter，model_patch name inpainting-v2，strength 1.0 / 0.65，开关 value 假 / 真，正面 text 两句，grow_mask_by 6，LoadImage 的 image 是 clipspace-painted-masked-*.png；产物 `Anima/L6_face_00001_.png` 张嘴（对 L0 遮罩外均值 1–2、> 16 的 < 1%，`maskdiff33.mjs`，遮罩从 clipspace 的 alpha 转）、`Anima/L6_umbrella_00001_.png` 左上角有红（遮罩外均值约 16）；遮罩像素统计（白像素占比在合理范围）；记录本 19 行 + 4 条基线。
 - 步骤函数 `figures-out/coldrun/l6xx/scripts/steps33.sh`（s1–s85，含 lab_preload33）和驱动 `driver33.mjs` / `cr33.mjs`（`stroke` 画笔、`drag --ctrl` 框选、`click --ctrl --alt` 断线、beforeunload 自动接受）可以抄；坑见上面。
 - 「留给统一冷跑的」：遮罩编辑器的右键菜单在真屏幕上要不要滚、画笔 100 涂的脸像不像、两次出图在作者机器上像不像参照、Painter 放左边顺不顺手。
+
+**2026-12-07 · 两轴评审（父会话起的 Standards / Spec 两个评审子代理并行，固定点 a7fd539，评审了 791bcb8（课文 + 节点卡 + 方案）和 c130734（tracker）两个提交）与处置（父会话定，代理改；修订提交 f0d47ee 课文 + 下一个 tracker 提交）。**
+
+- 评审员没有 shell、看的是 HEAD 现文；Standards 报 6 条（都 P2），Spec 报 7 条（P1 一条、P2 三条、小处三条），有重合，父会话合成 11 条处置，**全部采纳**。四项检查代理在修订后重跑全过（build 0、check:site 0 待补图 77 张不变、astro check 0 errors 0 warnings、npm test 71 pass），check:tracker 0 error。固定值和步骤结构没动，图不用重拍。逐条：
+- (Spec P1 / Standards 2) 第 14 步「你会看到」和 `l6-canvas-ports` 的 caption 写「多了 image、mask、latent_image 三个口」——image 口是 04-01 露的，改成「多了 mask 和 latent_image 两个口，和 image 一起排在 width 上面；image 接着 加载图像，mask 和 latent_image 还空着」；第 36 步「顶上的四个口」只列了三个，课文和 `l6-image-already` 的 caption 都改成「三个口」。
+- (Standards 1 / Spec 2) 数字：这条 Comments 里「固定值 17 行」实为 18 行、「常见问题 38 条」实为 33 条（提交信息 c130734 里的「38 条 / 17 行」写错了，改不了，在这里注明）；两轴评审补两行后是 35 条。05 / spec 里没有这两个数。
+- (Spec 2) 常见问题补两行（都带「回到」列）：「Anima T2T 上找不到 latent_image 口」（回到第 12–13 步：接着线的输入圆点要先 Ctrl 加 Alt 点一下断开，再拖到括号灰点）；「重绘区和周围风格不一致」（原有六条之一、改写时被删了，补回：提示词写了和整图冲突的内容，或 Turbo 的默认风格太强，回到第 60 步换 Base / Aesthetic）。
+- (Standards 4) 第 4 / 6 步两条「不对的话」原来挤在同一段，各成一段（04-01 第 50 步先例）。
+- (Standards 5 / Spec 小处) 第 43 步和名词表里的「Painter（画板）」：界面上没有「画板」二字，改成「Painter 是独立节点（界面上就是这个英文名，搜索时输 `Painter`）」，名词表名字列只写 Painter。
+- (Standards 6 / Spec 小处) 第 59 / 60 / 61 步三处「起草时核过」（全站仅此课有）改成直接陈述：「也听话」「只写 a red paper umbrella 出不来伞」「实测 0.6、0.65、0.7 都出伞」。
+- (Standards 6) 速查：路线 C 的「LATENT 接 K采样器 的起点」改成接 Anima T2T 的 latent_image 口（里面是 K采样器 的 Latent图像）；固定值表「K采样器 的 latent_image 拖成 latent_image 口」改成「K采样器 的 Latent图像 拖成实例的 latent_image 口」（名词表那一行同改）；「03-01 导语那段」改成 03-01「接上图生图」那一节（GLOSSARY：导语 = summary 那一句）。
+- (Spec 3) 第 46 步加半句「画布上看不到原图，按位置涂：左上角大约四分之一的那块」（第 44 步自己写了运行以后才看得到底图）。
+- (Spec 4) 提示词表「换表情」行的「不要写」从「整张图的描述、人数、背景」改成「遮罩外面的描述、背景」（和第 37 步以 `1girl, long black hair` 开头的固定提示词不矛盾）。
+- (Spec 小处) 第 39 步的「不对的话」挪到图前面（其余 13 步都在图前）。
+- (Spec 小处) spec「票与顺序」末条「核出改了票面的五处（★）」实列六条，改成「六处」。
+- ★仍请作者看的：上面「2026-12-07 · 文字稿」里的六处（框选要按住 Ctrl、删节点时线被接起来、露 latent_image 多一步 Ctrl 加 Alt、遮罩编辑器保存后 加载图像 换成 clipspace 文件、Painter 界面名英文 + 放左边 + 底图必须接、grow_mask_by 界面名叫 扩展遮罩），评审没有改这六处的方向。
