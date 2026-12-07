@@ -23,7 +23,7 @@
 
 **Blocked by:** 05（顺序表已定；32 已结，`04-01` 全结）
 
-**Status:** ready-for-human（2026-12-07 起草，待作者定三个问题（路线 A 加物件的配方、底图用哪张、两条路线的遮罩各从哪涂，见 Comments「请作者定的三件事」）；定了转 ready-for-agent，34 / 35 等前置）
+**Status:** ready-for-agent（2026-12-07 起草；作者同日定了三个问题，都按草稿——路线 A 的配方是整图提示词 + strength 0.65 + Turbo、底图 L0、路线 B 蒙版编辑器 / 路线 A 画板，见 Comments「2026-12-07 · 作者定了三件」；34 / 35 等前置）
 - [ ] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿）
 - [ ] lint 全绿；加粗 ≤ 4 处 / 千字
 - [ ] 要填的每个值都在正文里：`GrowMask` / `MaskPreview` / `VAEEncodeForInpaint` / `Painter` / `VAELoader` / `EmptyLatentImage` 搜索词、`anima-lllite-inpainting-v2.safetensors`、`qwen_image_vae.safetensors`、扩展 8、像素放大 6、两句提示词全文、strength 0.65、两个前缀（`Anima/L6_face` / `L6_umbrella`）、另存名 `L6`
@@ -113,3 +113,5 @@
 - 遮罩是手涂的，产物对 34 的参照不逐字节相同是预期的——核对改成：history 里 K采样器 的 latent ← `46:<边界输入>` ← VAEEncodeForInpaint（路线 B）/ EmptyLatentImage（路线 A）、mask ← GrowMask(expand 8) / Painter、image ← 加载图像 / 画板、model_patch name inpainting-v2、strength 1.0 / 0.65、开关 value 假 / 真、正面 text 两句、grow_mask_by 6；产物 `Anima/L6_face_00001_.png` 张嘴、`Anima/L6_umbrella_00001_.png` 左上角有红（看图核，不比字节）；遮罩像素统计（白像素占比在合理范围）。
 - 收场前把这一课存下的 `L6` 存到 `figures-out/coldrun/l6xx/baseline/L6-built-rN.json`（不入库，记 sha256），04-03 要不要从它起、起草时定。
 - 「留给统一冷跑的」：蒙版编辑器 / 画板 在真屏幕上的手感（画笔大小、涂的脸像不像）、两次出图在作者机器上像不像参照。
+
+**2026-12-07 · 作者定了三件（都按草稿）。** 路线 A 加物件：提示词写成「模板 A + `, a red paper umbrella`」、strength 0.65、开关 打开 Turbo，课文把「为什么和路线 B 正好相反」讲清，常见问题加「没出伞」一条；底图：01-01 出的 `Anima/L0_00001_.png`；遮罩：路线 B 用 加载图像 的蒙版编辑器精涂脸，路线 A 用 画板 在左上角粗涂一块。33 转 ready-for-agent，34 / 35 等前置。下一步是 33 开工：先按 comfyui 技能核连通与基线（settings 以开工时快照为准）、把 `L5-built-r4.json` 放进服务端 `workflows/L5.json`、核 `input\L0_00001_.png` 在（不在就复制），走无头 Chrome 把草稿的五段走一遍（**框选的范围、露 latent_image 口、蒙版编辑器、画板**这四样先核），真出图两次，核一遍起草时记下的界面事实，再写文字稿。
