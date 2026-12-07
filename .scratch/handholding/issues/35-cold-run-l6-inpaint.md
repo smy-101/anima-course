@@ -18,7 +18,7 @@
 
 **Blocked by:** 34
 
-**Status:** pending（等 33 的三个问题定了、34 拍完结票再开工；起草 2026-12-07，票面按草稿写——起点 `L5-built-r4.json`（sha256 `c128bb74…`）、输入图由脚本复制、遮罩手涂不逐字节比、路线 A 的配方是整图提示词 + strength 0.65）
+**Status:** ready-for-agent（34 已于 2026-12-07 实现完毕（提交 fb38678），可以开工——对照 `figures-out/coldrun/l6xx/baseline/L6-34.json`（199c47ff…，不入库）、真出图参照 `figures-out/l6-front/l6-running-b` / `l6-running-a`、驱动坑和留给 35 的见 34 Comments「2026-12-07 · 实现完毕」；起草 2026-12-07，票面按草稿写——起点 `L5-built-r4.json`（sha256 `c128bb74…`）、输入图由脚本复制、遮罩手涂不逐字节比、路线 A 的配方是整图提示词 + strength 0.65）
 
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
@@ -32,3 +32,5 @@
 ## Comments
 
 **2026-12-07 起草（代理写，跟着 33 / 34 一起；33 的三个问题定了才有这一票的定稿）。** 起草时核过、给这一票用的事实在 33 Comments「起草时核过的事」：路线 B 的产物对椭圆遮罩那版参照解像素相同（API 直出），但学习者的遮罩是手涂的、产物不会逐字节相同——这一票的通过标准是看图核 + 遮罩外像素统计（`maskdiff33.mjs`），不是逐字节；路线 A 要「整图提示词 + strength 0.65」才出伞；蒙版编辑器 / 画板 存出来的旁车文件在 `input\` 里、收尾要删。33 / 34 开工时核出来的界面事实（框选、露 latent_image 口、两个画布界面的原生输入、strength 口填 0.65）以 33 / 34 Comments 为准，这一票开工前再读一遍。
+
+**2026-12-07 · 34 实现完毕，35 可以开工。** 对照 `baseline/L6-34.json`（`app.graph.serialize()`，sha256 `199c47ff…`：11 节点 / 15 线，子图 14 个输入 / 19 个内层节点 / 36 条内层线；加载图像 的 图像 一栏 `clipspace-painted-masked-1796625532463.png [input]`、Painter 的 mask `painter-100-1796639103944.png [input]`——这两个文件 34 收场时删了，核对按「文件在 input/ 里」核，不按名字；节点 id 96–102、连线 123–141）。真出图参照 `figures-out/l6-front/l6-running-b/L6_face_00002_.png`（路线 B，32.3 s，遮罩外 76.3% 有差 / > 16 的 0.13% / 均值 1.313）、`l6-running-a/L6_umbrella_00001_.png`（路线 A Turbo 7.5 s，97.8% / 42.46% / 17.07），手涂遮罩不逐字节比，遮罩外统计用 `maskdiff33.mjs`。驱动坑：Ctrl + Alt / Ctrl 框选的修饰键要 `rawKeyDown` 真按下；右键菜单要在菜单上滚轮向下滚才点得到「用遮罩编辑器打开」；Painter 两个输出圆点相距 11 px；记录本「生成扫描」前先把页面滚到顶上。开工顺序和要核的基线照 33 / 34 的任务书（`prepare34.sh` → 自己的 35 版），步骤函数 `scripts/steps33.sh` 和 34 的 `l6-stage.mjs` 可以抄。
