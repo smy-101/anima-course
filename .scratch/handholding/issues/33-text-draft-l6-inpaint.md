@@ -23,7 +23,7 @@
 
 **Blocked by:** 05（顺序表已定；32 已结，`04-01` 全结）
 
-**Status:** ready-for-human（提交 791bcb8 + 两轴评审后的修订 f0d47ee，待作者通读；2026-12-07 开工：走无头 Chrome 把五段从头到尾做了一遍、真出图两次（路线 B 30.4 s、路线 A Turbo 6 s），核出的事实和与票面的出入见 Comments「2026-12-07 · 开工前核的事实」「2026-12-07 · 文字稿」，★请作者看的只看顺序 / 口吻 / 有没有跳步；67 步、73 张图（69 张新登记的待补图 + 两张原有的待补图 + 两张有 src 的）；34 / 35 等前置）
+**Status:** done（提交 791bcb8 + 两轴评审后的修订 f0d47ee；2026-12-07 作者通读通过结票——★六处都按课文现状，见 Comments「2026-12-07 · 33 结票」；2026-12-07 开工：走无头 Chrome 把五段从头到尾做了一遍、真出图两次（路线 B 30.4 s、路线 A Turbo 6 s），核出的事实和与票面的出入见 Comments「2026-12-07 · 开工前核的事实」「2026-12-07 · 文字稿」，作者通读只看顺序 / 口吻 / 有没有跳步；67 步、73 张图（69 张新登记的待补图 + 两张原有的待补图 + 两张有 src 的）；34 转 ready-for-agent，35 等 34）
 - [x] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿）
 - [x] lint 全绿；加粗 ≤ 4 处 / 千字
 - [x] 要填的每个值都在正文里：`GrowMask` / `MaskPreview` / `VAEEncodeForInpaint` / `Painter` / `VAELoader` / `EmptyLatentImage` 搜索词、`anima-lllite-inpainting-v2.safetensors`、`qwen_image_vae.safetensors`、扩展 8、像素放大 6、两句提示词全文、strength 0.65、两个前缀（`Anima/L6_face` / `L6_umbrella`）、另存名 `L6`
@@ -32,7 +32,7 @@
 - [x] 验收清单顺序跟新排法；`nodes` 与课文一致
 - [x] 常见问题每条有「回到」列；按这版界面改写
 - [x] 节点卡跟着改（Painter 的说明写「笔迹颜色不重要」、GrowMask / MaskPreview / VAEEncodeForInpaint 的界面名与默认值），方案 §7.1 待补图数跟上
-- [ ] 作者通读的反馈写在下面的 Comments 里
+- [x] 作者通读的反馈写在下面的 Comments 里（2026-12-07「通过」：★六处都按课文现状，见「2026-12-07 · 33 结票」）
 
 ## Comments
 
@@ -175,3 +175,5 @@
 - (Spec 小处) 第 39 步的「不对的话」挪到图前面（其余 13 步都在图前）。
 - (Spec 小处) spec「票与顺序」末条「核出改了票面的五处（★）」实列六条，改成「六处」。
 - ★仍请作者看的：上面「2026-12-07 · 文字稿」里的六处（框选要按住 Ctrl、删节点时线被接起来、露 latent_image 多一步 Ctrl 加 Alt、遮罩编辑器保存后 加载图像 换成 clipspace 文件、Painter 界面名英文 + 放左边 + 底图必须接、grow_mask_by 界面名叫 扩展遮罩），评审没有改这六处的方向。
+
+**2026-12-07 · 33 结票（作者通读「通过」，★六处都按课文现状）。** 课文 791bcb8 + f0d47ee 不动；「与票面的出入」里★六处（框选要按住 Ctrl、删节点时线被接起来、露 latent_image 多一步 Ctrl 加 Alt、遮罩编辑器保存后 加载图像 换成 clipspace 文件、Painter 界面名英文 + 放左边 + 底图必须接、grow_mask_by 叫扩展遮罩）都按课文现状，明细见 Comments「2026-12-07 · 文字稿」；两轴评审处置的 11 条修订都在 f0d47ee 里。34 转 ready-for-agent，35 等 34。下一步是 34 开工：按 comfyui 技能核连通与基线（settings 以开工时快照为准）、把 `L5-built-r4.json` 放进服务端 `workflows/L5.json`、复制输入图，照 `l6-stage.mjs` 定摆位逐张拍 69 张，真出图两次（路线 B / 路线 A）把四张结果图替换 / 登记；收尾要删 `input\clipspace-*.png`（4 个）、`input\painter-*.png`、产物 `Anima/L6_*`，给 35 的对照 `L6-34.json` 收尾前存进 `figures-out/coldrun/l6xx/baseline/`。
