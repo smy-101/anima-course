@@ -20,7 +20,7 @@
 
 **Blocked by:** 33
 
-**Status:** done（实现完毕，待冷跑，票 35；提交 fb38678，2026-12-07——73 张：69 张 `l6-*` 全拍 + 四张结果图替换 / 登记，两次真出图 32.3 s / 7.5 s，课文按界面改五处★请作者看，见 Comments「2026-12-07 · 实现完毕」；开工时 33 已于 2026-12-07 作者通读通过结票，起草 2026-12-07，票面按草稿写——从 L5 另存 `L6`、底图 L0、路线 B 遮罩编辑器 + 路线 A Painter、路线 A 的配方是整图提示词 + strength 0.65；课文和票面不一样的地方以课文 791bcb8 + f0d47ee 为准，见 Comments「2026-12-07 · 跟着 33 变了的事实」）
+**Status:** done（实现完毕，待冷跑，票 35；提交 fb38678 + 两轴评审后的修订 d7d884a，2026-12-07——73 张：69 张 `l6-*` 全拍 + 四张结果图替换 / 登记，两次真出图 32.3 s / 7.5 s，课文按界面改五处★请作者看，见 Comments「2026-12-07 · 实现完毕」；开工时 33 已于 2026-12-07 作者通读通过结票，起草 2026-12-07，票面按草稿写——从 L5 另存 `L6`、底图 L0、路线 B 遮罩编辑器 + 路线 A Painter、路线 A 的配方是整图提示词 + strength 0.65；课文和票面不一样的地方以课文 791bcb8 + f0d47ee 为准，见 Comments「2026-12-07 · 跟着 33 变了的事实」）
 - [x] 33 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-02（`l6-a-before` / `l6-a-after` 真出登记，`l6-b-before` / `l6-b-after` 用学习者的遮罩重出替换）
 - [x] 走真实路径的几张是动作之后的（另存为、框选两次、Delete、进入子图、露两个口、面包屑回外面、蒙版编辑器涂脸 + 保存、画板涂一块、顶掉六条、变输入口、下拉点选、开关、改 text、strength 0.65）
 - [x] 真出图的结果记在 Comments；参照的来历、产物文件名记在 Comments（两张只记不比——遮罩手涂；四张怎么拼、怎么替换）
@@ -61,3 +61,16 @@
 - 「留给统一冷跑的」：遮罩编辑器的右键菜单在真屏幕上要不要滚、画笔 100 涂的脸像不像、两次出图在作者机器上像不像参照、Painter 放左边顺不顺手、第 47 步要不要留。
 
 服务端收场（`restore34.sh`，RESTORED OK）：settings 整份写回 `1cb2b3ba…` 并核；`L5.json` 删前 `c128bb74…` 没变、`L6.json` 没留下；蓝图 `68c229a0…` 没动；`input/` 里 `L0_00001_.png`、12 个 clipspace（三组，`l6-maskeditor-saved` 拍了三次）、1 个 `painter-100-*.png` 已删，29 项与基线一致；`output/Anima/L6_*` 产物 6 张（`L6_face_00001_` / `_00002_`、`L6_umbrella_00001_`、`L6_masktmp_00001_` ×2、`L6_paintertmp_00001_`）已删，作者的 `L4_hires_*` 没动，`output/` 顶层没变；队列空；无头 Chrome / `%TEMP%\anima-course-shots*` / 4322 dev 都清了。comfyui 技能 §6 第 55 条记这次查清的事（不入库）。
+
+**2026-12-07 · 两轴评审（父会话起的 Standards / Spec 两个评审子代理并行，固定点 b6a18bf，评审了 fb38678（步骤图 + 课文 + 节点卡 + 方案 + README）和 ac20814（tracker）两个提交）与处置（父会话定，代理改；修订提交 d7d884a）。**
+
+- 两轴结论都是「OK with notes」：Standards 5 条（都 P2）、Spec 2 条（都 P2），有重合（README「四处」），父会话合成 7 条处置，**采纳 6 条、不采纳 1 条**。四项检查代理在修订后重跑全过（build 0、check:site 0 待补图 6 张不变、astro check 0 errors 0 warnings、npm test 71 pass），check:tracker 0 error 0 warning。逐条：
+- (Standards 1) `l6-maskeditor-open` 的 ③ 框原来画在遮罩编辑器左边**第二格（彩色画笔）**上：五个图标都没有 title，按文字找兜底到了 `tools[1]`，和 caption「最上面带白底的 画笔」不是同一个图标。改成按 Selected / `tools[0]` 取并加断言（第一格、y ≤ 160），重拍这一张（prepare34 → `--only l6-maskeditor-open` → prepare-site 这一张 → restore34；日志核到 ③ 在左边第 1 格、y 99、Selected、中心 (113, 131)，PNG 里粉框 y 190–328 px 只在第一格）。
+- (Standards 2) 没用到的导入 / 导出删了：`screenshots.mjs` 的 `PATCH_ANY_L6` / `W_VALUE` / `W_TEXT` / `W_STRENGTH` / `L6_POS` / `L6_NEW`，`l6-stage.mjs` 的 `L6_NEW`。
+- (Standards 3) 方案 §7.1「814 张界面截图」→ 815（746 旧 + 69 新）；`figures-out/screens/` 里 18:33 的 `maskDiff.png` 是 `l6RunShot` 把 after 钩子返回的统计当 PNG 写出来的残片，删了，`l6RunShot` 改成统计走 `stats`、不进 `extra`。
+- (Standards 4 / Spec 1) README「课文按界面改四处」→ 五处，补上 `l6-a-before` 右半脸白那条（和 Comments / 05 / spec 一致）。
+- (Spec 2) 三处过时注释按事实改：`l6-painter-stored` 条目（点空白不存、看不出变化、点「运行」才存）；`l6-running-b` 条目和 `prepare-site.mjs` MAP 的注释里 `L6_face_00001_` → `_00002_`（_00001_ 是第一次跑断言失败留下的，没进站）。
+- (Standards 5) **不采纳**：04-02 第 15 / 39 步「带蓝框」——运行中截图里 Anima T2T 的边框实为绿色（蓝的是进度条），但 04-01 第 41 步同一措辞、已结课待统一冷跑，两课一起改是跨课改动，留给作者在统一冷跑时定（记进下面「留给统一冷跑的」）。
+- ★仍请作者看的：上面「实现完毕」那条里的五处不变（第 47 步要不要留着请作者定），评审没有改这五处的方向。
+
+「留给统一冷跑的」加一条：运行中 Anima T2T 的边框是绿的、进度条是蓝的，04-01 第 41 步和 04-02 第 15 / 39 步「带蓝框」的措辞两课一起定（改成「绿框」还是都留）。
