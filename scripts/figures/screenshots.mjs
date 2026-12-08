@@ -139,6 +139,7 @@ import { l4Stage, OUTPUTS, OUTER_OUTPUTS, L4_NEW, L4_ID, ROUTE_A, ROUTE_B, ROUTE
 import { l4lStage, PREFIX_2048, PREFIX_NOLORA, PREFIX_SHARPEN, PREFIX_CROP, PREFIX_TILED, HIRES_LORA, DEFAULT_LORA, SG_ID as L4L_SG_ID, RS_ID as L4L_RS_ID, SAVE_ID as L4L_SAVE_ID, UPMODEL_ID, KS_B, LATUP_B, SAVE_B, L4_VIEW, L4L_VIEW, L4L_VIEW_UP, L4_DRAG_DOWN_PX, L4L_ID, L4L_NEW, SECOND_STAGE, POST, TILED } from './l4l-stage.mjs';
 import { l5Stage, PREFIX_CANNY, PREFIX_DEPTH, PREFIX_STRENGTH, PATCH_ANY, PATCH_DEPTH, SG_ID as L5_SG_ID, RS_ID as L5_RS_ID, SAVE_ID as L5_SAVE_ID, IN_KS as L5_IN_KS, IN_SWITCH as L5_IN_SWITCH, IN_APPLY as L5_IN_APPLY, IN_PATCH as L5_IN_PATCH, SG_SLOT_IMAGE, SG_SLOT_STRENGTH, T2T_VIEW as L5_T2T_VIEW, L5_VIEW, L5_ZOOM_AT, L5_IN_VIEW, KS_DRAGGED_POS, BP_UUID, BP_NAME, BP_ID, L5_NEW, L5_ID, CANNY_ROUTE, DEPTH_ROUTE, SCAN } from './l5-stage.mjs';
 import { l6Stage, readSidecar, PREFIX_FACE, PREFIX_UMBRELLA, PATCH_INPAINT, PROMPT_A, PROMPT_B, SG_ID as L6_SG_ID, SAVE_ID as L6_SAVE_ID, LOAD_ID, COMPARE_ID, ROW_DELETED, PILE_DELETED, LIST_ID, IN_KS as L6_IN_KS, IN_APPLY as L6_IN_APPLY, IN_PATCH as L6_IN_PATCH, IN_EMPTY as L6_IN_EMPTY, SG_SLOT_MASK, SG_SLOT_LATENT, SLOT_IMAGE as L6_SLOT_IMAGE_IN, SLOT_STRENGTH as L6_SLOT_STRENGTH_IN, SLOT_MASK as L6_SLOT_MASK_IN, SLOT_LATENT as L6_SLOT_LATENT_IN, L6_VIEW, GROW_ID, MASKPREVIEW_ID, VAEENC_ID, VAELOAD_ID, PAINTER_ID, EMPTY_ID, GETSIZE_ID, l6Pos, ROUTE_B_NEW, ROUTE_A_NEW } from './l6-stage.mjs';
+import { l6oStage, readSidecar as readSidecarO, L6O_VIEW, L6O_POS, TPL_A as TPL_AO, TPL_SCENE as TPL_SCENE_O, TPL_HANDS as TPL_HANDS_O, TPL_CROP as TPL_CROP_O, NEG_TPL as NEG_TPL_O, PREFIX_WIDE as PREFIX_WIDE_O, PREFIX_OUTPAINT as PREFIX_OUTPAINT_O, PREFIX_HANDS as PREFIX_HANDS_O, PREFIX_HAND as PREFIX_HAND_O, PREFIX_FACE as PREFIX_FACE_O, PREFIX_HANDFIX as PREFIX_HANDFIX_O, T2T_ID as O_T2T, SAVE_ID as O_SAVE, LOAD_ID as O_LOAD, COMPARE_ID as O_COMPARE, MASKPREVIEW_ID as O_MASKPREVIEW, VAEENC_IP_ID as O_VAEENC_IP, VAELOAD_ID as O_VAELOAD, BP_ID as O_BP, PAD_ID as O_PAD, CROP_ID as O_CROP, RESIZE_ID as O_RESIZE, VAEENC_ID as O_VAEENC, CROPMASK_ID as O_CROPMASK, RESIZE2_ID as O_RESIZE2, COMP_ID as O_COMP, DET_ID as O_DET, FACEDET_ID as O_FACEDET, UNET_ID as O_UNET, CLIPL_ID as O_CLIPL, CLIP_POS_ID as O_CLIP_POS, CLIP_NEG_ID as O_CLIP_NEG, PREVIEW_ID as O_PREVIEW, DET2_ID as O_DET2, BBOXSEGS_ID as O_BBOXSEGS, DEFOR_ID as O_DEFOR, CLIP_HAND_ID as O_CLIP_HAND, SLOT_IMAGE as O_SLOT_IMAGE, SLOT_MASK as O_SLOT_MASK, SLOT_LATENT as O_SLOT_LATENT, l6oPos } from './l6o-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -6965,6 +6966,1146 @@ const FIGURES = {
     return captureLab(page, 'l6-baseline');
   } },
 
+
+  // ==================== 04-03 的步骤图（l6o-* / l6-crop-*；2026-12-08，票 37） ====================
+  /** 第 1 步：点侧栏「工作流」→ L6（11 个节点、04-02 存下时的 56% 视图；加载图像 的预览「图像加载失败」）。面板和右侧面板都开着（installL6o / removeL6o 管服务端的 L6.json） */
+  'l6o-canvas-opened': { fresh: true, viewport: VP, before: installL6o, after: removeL6o, async run(page) {
+    await openL6FromSidebar(page);
+    const fail = await rects(page, `P.textRect(/图像加载失败/)`);
+    if (!fail) throw new Error('打开 L6 之后加载图像 的预览没有「图像加载失败」');
+    const r = await rects(page, `(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; return { all: P.rectOf(b), row: P.workflowRow('L6'), panel: P.domRect('[data-testid=workflows-sidebar]'), right: P.t2tPanelRect(), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, load: ${N(O_LOAD)} }; })()`);
+    if (!/L6\.json$/.test(r.active || '') || r.nodes !== 11 || !r.row || !r.panel?.w || !r.right) throw new Error(`打开 L6 的状态不对：${JSON.stringify({ active: r.active, nodes: r.nodes, panel: !!r.panel, right: !!r.right })}`);
+    console.log(`\n  打开 L6：11 个节点，视图 ${r.all.scale.toFixed(3)}；加载失败文字在 (${fail.x.toFixed(0)}, ${fail.y.toFixed(0)})`);
+    await page.parkMouse(1500, 960); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.ceil(r.all.y + r.all.h + 80)) }, 'l6o-canvas-opened',
+      [{ kind: 'box', x: fail.x - 5, y: fail.y - 5, w: fail.w + 10, h: fail.h + 10, color: C.amber }]);
+  } },
+  /** 第 2 步：点「工作流」面板右上角的 ×（真实点击），核列表没了、11 个节点整个露出来（右侧面板临时藏掉，照片里才「整个露出来」） */
+  'l6o-panel-closed': { fresh: true, viewport: VP, before: installL6o, after: removeL6o, async run(page) {
+    const { s2 } = await l6oSteps1to3(page, 2);
+    console.log(`\n  收面板：${s2.nodes} 个节点，加载图像 在 x ${s2.load.x.toFixed(0)}`);
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l6o-panel-closed', []);
+  } },
+  /** 第 3 步：在 L6 的标签页上点右键「另存为」、直接输 L6o（输入框预填且已全选，点一下会把全选打掉）、回车（真实对话框；服务端落 workflows/L6o.json，after 删） */
+  'l6o-tab-l6o': { fresh: true, viewport: VP, before: installL6o, after: removeL6o, async run(page) {
+    const { saved } = await l6oSteps1to3(page, 3);
+    const r = saved;
+    console.log(`\n  另存为：标签页 ${r.tabs.map((t) => t.name).join(' + ')}，当前 ${r.active}`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l6o-tab-l6o',
+      [{ kind: 'box', x: r.t6.x - 4, y: r.t6.y - 4, w: r.t6.w + 8, h: r.t6.h + 8, color: C.green }]);
+  } },
+  /** 第 4 步：按住 Ctrl 从 Painter 左上方拖到右下角（真实框选）：Painter 带白边、虚线框上方浮出选区工具栏（框出），右侧面板「选中了 1 个节点」 */
+  'l6o-box-painter': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 3, null, { panel: true }); // 右侧面板照学习者的样子开着（「选中了 1 个节点」写在上面）
+    const { after } = await boxSelectL6(page, { x: 140, y: 290 }, { x: 425, y: 715 }, [100]);
+    await page.parkMouse(1500, 990); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l6o-box-painter', [
+      pin(140, 290, '①', C.amber), pin(425, 715, '②', C.amber),
+      ...(after.tb ? [{ kind: 'box', x: after.tb.x - 4, y: after.tb.y - 4, w: after.tb.w + 8, h: after.tb.h + 8, color: C.green }] : []),
+      ...(after.title ? [{ kind: 'box', x: after.title.el.x - 4, y: after.title.el.y - 4, w: after.title.el.w + 8, h: after.title.el.h + 8, color: C.green }] : []),
+    ]);
+  } },
+  /** 第 5 步：按 Delete（真按键）：Painter 没了；实例的 image 口被接回（加载图像 直连，框出），mask 和 预览遮罩 的线直接消失 */
+  'l6o-painter-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 4, null, { panel: true });
+    await boxSelectL6(page, { x: 140, y: 290 }, { x: 425, y: 715 }, [100]);
+    await deleteSelectionL6(page, [46, 48, 51, 56, 96, 97, 98, 99, 101, 102]);
+    const r = await rects(page, `(() => { const g = app.graph; const from = (id, k) => { const l = g._nodes.find((n) => String(n.id) === String(id)).inputs[k].link; return l == null ? null : String(g.links.get(l).origin_id); }; return { sg: ${N(46)}, load: ${N(51)}, mp: ${N(97)}, image: ${S('46-in-10')}, imageFrom: from(46, 10), maskFrom: from(46, 12), mpFrom: from(97, 0), links: g.links.size }; })()`);
+    if (r.imageFrom !== '51' || r.maskFrom != null || r.mpFrom != null) throw new Error(`删 Painter 之后线不对：image ← ${r.imageFrom}，mask ← ${r.maskFrom}，预览遮罩 ← ${r.mpFrom}`);
+    console.log(`\n  删 Painter：image ← 加载图像（接回），mask / 预览遮罩 的线消失；连线 ${r.links}`);
+    await centerOnG(page, [51, 46, 97], { scale: 0.75, vw: VP, shift: [0, 20] }); await page.call('nextFrame');
+    await page.parkMouse(1500, 990); await page.call('nextFrame');
+    const q = await rects(page, `({ load: ${N(51)}, sg: ${N(46)}, mp: ${N(97)}, image: ${S('46-in-10')} })`);
+    return shot(page, l4lCrop(union(q.load, q.sg, q.mp), { pad: 70, minW: 1000, minH: 650 }, VP), 'l6o-painter-deleted',
+      [{ kind: 'box', x: q.image.x - 8, y: q.image.y - 8, w: q.image.w + 16, h: q.image.h + 16, color: C.green }, pin(q.image.x - 30, q.image.y + 8, '①', C.green)]);
+  } },
+  /** 第 6 步：框选 扩展遮罩、Delete（真实）：加载图像 的 遮罩 直接接到 VAE编码（局部重绘） 的 遮罩 上（框出） */
+  'l6o-growmask-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 5, null, { panel: true });
+    await boxSelectL6(page, { x: 420, y: 515 }, { x: 598, y: 610 }, [96]);
+    await deleteSelectionL6(page, [46, 48, 51, 56, 97, 98, 99, 101, 102]);
+    const r = await rects(page, `(() => { const g = app.graph; const l = g._nodes.find((n) => String(n.id) === '98').inputs[2].link; return { enc: ${N(98)}, load: ${N(51)}, mask: ${S('98-in-2')}, maskFrom: l == null ? null : String(g.links.get(l).origin_id), links: g.links.size }; })()`);
+    if (r.maskFrom !== '51') throw new Error(`删 扩展遮罩 之后 VAE编码（局部重绘） 的 遮罩 来自 ${r.maskFrom}，不是 加载图像`);
+    console.log(`\n  删 扩展遮罩：遮罩 ← 加载图像（接回）；连线 ${r.links}`);
+    await centerOnG(page, [51, 98], { scale: 0.8, vw: VP, shift: [0, 20] }); await page.call('nextFrame');
+    await page.parkMouse(1500, 990); await page.call('nextFrame');
+    const q = await rects(page, `({ load: ${N(51)}, enc: ${N(98)}, mask: ${S('98-in-2')} })`);
+    return shot(page, l4lCrop(union(q.load, q.enc), { pad: 70, minW: 1000, minH: 600 }, VP), 'l6o-growmask-deleted',
+      [{ kind: 'box', x: q.mask.x - 8, y: q.mask.y - 8, w: q.mask.w + 16, h: q.mask.h + 16, color: C.green }, pin(q.mask.x - 30, q.mask.y + 8, '①', C.green)]);
+  } },
+  /** 第 7 步：框选 空Latent图像 + 获取图像尺寸、Delete（真实）：两个没了，latent_image 口空了；画布剩 7 个节点 */
+  'l6o-canvas-cleaned': { fresh: true, viewport: VP, async run(page) {
+    for (const [stepBefore, from, to, ids, rest] of [
+      [4, { x: 140, y: 290 }, { x: 425, y: 715 }, [100], [46, 48, 51, 56, 96, 97, 98, 99, 101, 102]],
+      [5, { x: 420, y: 515 }, { x: 598, y: 610 }, [96], [46, 48, 51, 56, 97, 98, 99, 101, 102]],
+      [6, { x: 596, y: 640 }, { x: 790, y: 800 }, [101, 102], [46, 48, 51, 56, 97, 98, 99]],
+    ]) {
+      await l6oView(page, stepBefore, null, { panel: true });
+      await boxSelectL6(page, from, to, ids);
+      await deleteSelectionL6(page, rest);
+    }
+    const r = await rects(page, `(() => { const g = app.graph; const from = (id, k) => { const l = g._nodes.find((n) => String(n.id) === String(id)).inputs[k].link; return l == null ? null : String(g.links.get(l).origin_id); }; return { ids: g._nodes.map((n) => String(n.id)).sort((a, b) => Number(a) - Number(b)), links: g.links.size, imageFrom: from(46, 10), maskFrom: from(46, 12), latentFrom: from(46, 13), encPixels: from(98, 0), encMask: from(98, 2) }; })()`);
+    if (JSON.stringify(r.ids) !== JSON.stringify(['46', '48', '51', '56', '97', '98', '99']) || r.links !== 7 || r.imageFrom !== '51' || r.maskFrom != null || r.latentFrom != null || r.encPixels !== '51' || r.encMask !== '51') throw new Error(`清场完不对：${JSON.stringify(r)}`);
+    console.log(`\n  清场完：${r.ids.join(', ')}，连线 ${r.links}；image ← 加载图像，mask / latent 空，VAE编码（局部重绘） 的像素 / 遮罩 ← 加载图像`);
+    await page.call('rightPanel', false); await page.parkMouse(VP[0] - 100, VP[1] - 60); await page.call('nextFrame');
+    const { clip } = await wholeClipL6(page);
+    return shot(page, clip, 'l6o-canvas-cleaned', []);
+  } },
+  /** 第 8 步：点侧栏「节点」，在 子图蓝图 → 我的蓝图 → User 里把 Anima T2T 拖到画布右上空白处松手（真实拖动）：多出一个 480×750 的新实例（行名是英文） */
+  'l6o-blueprint-drop': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 7, null, { panel: false });
+    const dropped = await dropBlueprintO(page, [1900, 60]);
+    const r = await rects(page, `(() => { const n = app.graph._nodes.at(-1); return { id: String(n.id), type: String(n.type).slice(0, 8), size: [...n.size], pos: n.pos.map(Math.round), defs: (app.graph.definitions?.subgraphs || []).length, nodes: app.graph._nodes.length }; })()`);
+    if (r.nodes !== 8 || Math.abs(r.size[0] - 480) > 4 || Math.abs(r.size[1] - 750) > 4) throw new Error(`拖放蓝图实例之后不对：${JSON.stringify(r)}`);
+    if (Math.abs(r.pos[0] - 1900) > 60 || Math.abs(r.pos[1] - 60) > 60) {
+      await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${r.id}'); n.pos[0] = 1900; n.pos[1] = 60; app.canvas.setDirty(true, true); return true; })()`);
+      await page.call('nextFrame');
+      console.log(`\n  实例落点 ${JSON.stringify(r.pos)}，挪到 (1900, 60)（摆位要接得上后面的线）`);
+    }
+    console.log(`\n  蓝图实例 ${r.id}（${r.type}…）放下：${r.size.join('×')}，子图定义 ${r.defs} 份`);
+    await page.parkMouse(VP[0] - 100, VP[1] - 60); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.max(760, dropped.inst.y + dropped.inst.h + 40)) }, 'l6o-blueprint-drop',
+      [{ kind: 'box', x: dropped.row.x - 4, y: dropped.row.y - 4, w: dropped.row.w + 8, h: dropped.row.h + 8, color: C.amber },
+       { kind: 'box', x: dropped.inst.x - 3, y: dropped.inst.y - 3, w: dropped.inst.w + 6, h: dropped.inst.h + 6, color: C.green }]);
+  } },
+  /** 第 9 步：点新实例 height 的数字框、Ctrl+A、输 576（真输入） */
+  'l6o-blueprint-576': { fresh: true, viewport: VP, async run(page) {
+    const expr = `({ n: ${N(103)}, h: ${W(103, 'height')}, w: ${W(103, 'width')} })`;
+    const { clip } = await l6oFocus(page, 8, [103], expr, { pad: 60, minW: 900, minH: 700 });
+    await typeWidget(page, 103, 'height', '576');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r2 = await rects(page, expr);
+    if ((await page.evaluate(`window.__shot.widget(103, 'height')`)) !== 576) throw new Error('height 没填成 576');
+    console.log(`\n  height 576（width 保持 ${await page.evaluate(`window.__shot.widget(103, 'width')`)}）`);
+    return shot(page, clip, 'l6o-blueprint-576', rowPin(r2.h, '①', C.green));
+  } },
+  /** 第 10 步：点 seed 的数字框、Ctrl+A、输 42：这一行只有数字框，没有「固定值」下拉 */
+  'l6o-blueprint-seed': { fresh: true, viewport: VP, async run(page) {
+    const expr = `({ n: ${N(103)}, s: ${W(103, 'seed')} })`;
+    const { clip } = await l6oFocus(page, 9, [103], expr, { pad: 60, minW: 900, minH: 650 });
+    await typeWidget(page, 103, 'seed', '42');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r2 = await rects(page, expr);
+    if ((await page.evaluate(`window.__shot.widget(103, 'seed')`)) !== 42) throw new Error('seed 没填成 42');
+    const ctl = await rects(page, `(() => { const el = window.__shot.nodeEl(103)?.querySelector('[data-widget-name="seed"]'); return { hasCtl: !!el.querySelector('button[data-testid=value-control], button[role=combobox]'), dice: !!el.querySelector('button[aria-label*=骰子], .dice, [class*=dice]') }; })()`);
+    console.log(`\n  seed 42；这一行有没有控制下拉 / 骰子：${JSON.stringify(ctl)}`);
+    return shot(page, clip, 'l6o-blueprint-seed', rowPin(r2.s, '①', C.green));
+  } },
+  /** 第 11 步：点 positive_prompt 框、Ctrl+A、输入模板 A 全文（真输入；negative 不动） */
+  'l6o-blueprint-prompt': { fresh: true, viewport: VP, async run(page) {
+    return promptShotL6o(page, 'l6o-blueprint-prompt', 10, 103, 'text', TPL_AO, { negName: 'text_1' });
+  } },
+  /** 第 12 步：把新实例右边的 IMAGE 拖到 保存图像 接着线的 图片 圆点上松手（真实顶掉）：保存图像 的线换成从新实例来 */
+  'l6o-wide-to-save': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-wide-to-save', 12, '103-out-0', '48-in-0', { extraIds: [46], outLinks: 1 });
+    const from = await page.evaluate(`(() => { const l = app.graph._nodes.find((n) => String(n.id) === '48').inputs[0].link; return String(app.graph.links.get(l).origin_id); })()`);
+    if (from !== '103') throw new Error(`保存图像 的图片来源是 ${from}，不是蓝图实例`);
+    console.log(`\n  保存图像 ← 蓝图实例（顶掉了左边实例那条）`);
+    return d.png;
+  } },
+  /** 第 13 步：保存图像 的 文件名前缀 改成 Anima/L6o_wide */
+  'l6o-prefix-wide': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6o-prefix-wide', 13, 48, 'filename_prefix', PREFIX_WIDE_O, { extraIds: [103], expect: PREFIX_WIDE_O });
+  } },
+  /** 第 13 步后：整幅（出横图前接好的样子，56% 的存下视图） */
+  'l6o-canvas-wide': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 13);
+    const { clip, scale } = await wholeClipL6(page);
+    const r = await rects(page, `({ save: ${N(48)}, bp: ${N(103)}, sg: ${N(46)} })`);
+    console.log(`\n  整幅（出横图前）：缩放 ${scale.toFixed(3)}，${await page.evaluate('app.graph._nodes.length')} 个节点`);
+    return shot(page, clip, 'l6o-canvas-wide', []);
+  } },
+  /** 第 14 步：点「运行」（真实出图：先清缓存，1024×576 30 步约十四秒，进度条在蓝图实例上）；产物 Anima/L6o_wide_00001_，拍完复制进 input\（课文第 16 步是学习者用文件管理器做的那步） */
+  'l6o-running-wide': { fresh: true, viewport: VP, async run(page) {
+    return l6oRunShot(page, 'l6o-running-wide', 13, {
+      progressNode: '103:76', minProgress: 0.1, free: true, ids: [103, 48], tag: 'l6o-wide',
+      expect: (api, extra, check) => {
+        const bad = [];
+        const bp = api['103:76']?.inputs || {};
+        if (bp.seed !== 42 || bp.sampler_name !== 'euler' || bp.scheduler !== 'simple' || bp.denoise !== 1) bad.push(`蓝图实例 K采样器 ${JSON.stringify(bp)}`); // 种子走输入口在 API 里解析成值
+        if (api['103:79']?.inputs?.value !== 30 || api['103:86']?.inputs?.value !== 4) bad.push(`蓝图 步数 / cfg ${JSON.stringify({ a: api['103:79']?.inputs, b: api['103:86']?.inputs })}`);
+        const el = api['103:74']?.inputs || {};
+        if (el.width !== 1024 || el.height !== 576 || el.batch_size !== 1) bad.push(`空Latent图像 ${JSON.stringify(el)}`);
+        if ((api['103:77']?.inputs?.text || '').trim() !== TPL_AO) bad.push(`蓝图 Positive ${JSON.stringify((api['103:77']?.inputs?.text || '').slice(0, 60))}`);
+        if (api['103:89']?.inputs?.value !== false) bad.push(`turbo_mode ${JSON.stringify(api['103:89']?.inputs)}`);
+        if (api[String(48)]?.inputs?.filename_prefix !== PREFIX_WIDE_O) bad.push('保存图像 的前缀不是 Anima/L6o_wide');
+        check(/^L6o_wide_\d+_/);
+        return bad;
+      },
+      after: async ({ check }) => {
+        const w = check(/^L6o_wide_\d+_/);
+        await ensureL6oFile(w.file);
+        return { wide: `${w.size.width}×${w.size.height}` };
+      },
+    });
+  } },
+  /** 第 15 步：等 × 变灰：保存图像 里出一张 1024×576 的横图（同一会话里「运行」一次走缓存把图送回来） */
+  'l6o-wide-result': { fresh: true, viewport: VP, async run(page) {
+    await l6oRunShot(page, null, 13, { free: false, fast: true, shot: false, ids: [48] });
+    await centerOnG(page, [48], { scale: 1, vw: VP }); await page.call('nextFrame');
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(48)}, img: P.domRect('[data-node-id="48"] img'), prefix: P.domRect('[data-node-id="48"] [data-widget-name="filename_prefix"]') })`);
+    if (!r.img?.w) throw new Error('保存图像 里没有图（缓存重跑没把图送回来）');
+    console.log(`\n  保存图像 里的横图 ${r.img.w.toFixed(0)}×${r.img.h.toFixed(0)} px`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 500 }, VP), 'l6o-wide-result', []);
+  } },
+  /** 第 16 步：点 加载图像 的 图像 一栏，在选图面板的「已导入」里搜 L6o_wide、点那张（真实点击）：预览换成横图，「图像加载失败」没有了 */
+  'l6o-load-wide': { fresh: true, viewport: VP, before: async () => { await ensureL6oFile('L6o_wide_00001_.png'); }, async run(page) {
+    await l6oView(page, 15, [51], { scale: 1 });
+    await openImagePicker(page, 51);
+    const picked = await pickImage(page, 'L6o_wide', 'L6o_wide_00001_.png');
+    const r = await rects(page, `(() => { const P = window.__shot; return { node: P.nodeRect(51), row: P.domRect('[data-node-id="51"] [data-widget-name="image"]'), value: P.widget(51, 'image'), fail: P.textRect(/图像加载失败/), img: P.domRect('[data-node-id="51"] [data-testid=main-image]') }; })()`);
+    if (r.value !== 'L6o_wide_00001_.png' || r.fail || !r.img?.w) throw new Error(`选完横图之后 加载图像 不对：${JSON.stringify({ value: r.value, fail: !!r.fail, img: !!r.img?.w })}`);
+    console.log(`\n  选图面板：点了「已导入」、搜 L6o_wide、点了 ${picked}；预览换成横图`);
+    await page.parkMouse(r.node.x - 150, r.node.y + 80); await page.call('nextFrame');
+    return shot(page, l4lCrop(r.node, { pad: 80, minW: 900, minH: 520 }, VP), 'l6o-load-wide',
+      [{ kind: 'box', x: r.row.x - 3, y: r.row.y - 3, w: r.row.w + 6, h: r.row.h + 6, color: C.green }, pinBeside(r.row, '①', C.green, 'left')]);
+  } },
+  /** 第 17 步：双击输入 ImagePadForOutpaint（真实搜索框），第一条 外补画板（标着 舒适 图像 / 变换） */
+  'l6o-search-pad': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6o-search-pad', 17, 'ImagePadForOutpaint', /^外补画板/, [1027, 520], { around: [51, 97] });
+  } },
+  /** 第 18 步：把 外补画板 放到 加载图像 右边、预览遮罩 上方（真实加节点）：左 图像 一个输入圆点、四行 左/上/右/下 0、显示高级输入，右 图像 / 遮罩 两个输出圆点 */
+  'l6o-pad-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 18, 'ImagePadForOutpaint', [1027, 520], { around: [51, 97], newSize: [270, 174], wantId: 104 });
+    if (a.id !== 104) throw new Error(`外补画板 的 id 是 ${a.id}，不是 104`);
+    const r = await rects(page, `(() => { const P = window.__shot; return { n: P.nodeRect(104), inn: P.slotRect(104, '104-in-0'), out0: P.slotRect(104, '104-out-0'), out1: P.slotRect(104, '104-out-1'), adv: P.domRect('[data-node-id="104"] [data-testid=advanced-inputs-button]'), text: (P.nodeEl(104)?.innerText || '').replace(/\\s+/g, ' ').slice(0, 200) }; })()`);
+    if (!r.inn || !r.out0 || !r.out1 || !r.adv) throw new Error('外补画板 放下来不对：' + JSON.stringify(r));
+    console.log(`\n  外补画板：${r.text}`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 520 }, VP), 'l6o-pad-placed',
+      [dotPin(r.out0, '①', C.blue), dotPin(r.out1, '②', C.pink), dotPin(r.inn, '③', C.blue, 'left')]);
+  } },
+  /** 第 19 步：加载图像 的 图像 连到 外补画板 的 图像（真实拖线） */
+  'l6o-link-pad-image': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6o-link-pad-image', 19, '51-out-0', '104-in-0', { extraIds: [97] })).png;
+  } },
+  /** 第 20 步：上 和 下 都改成 224（真输入两次）：576 + 224 + 224 = 1024 */
+  'l6o-pad-224': { fresh: true, viewport: VP, async run(page) {
+    const expr = `({ n: ${N(104)}, top: ${W(104, 'top')}, bottom: ${W(104, 'bottom')} })`;
+    const { clip } = await l6oFocus(page, 19, [104], expr, { pad: 60, minW: 900, minH: 520 });
+    await typeWidget(page, 104, 'top', '224');
+    await typeWidget(page, 104, 'bottom', '224');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r2 = await rects(page, expr);
+    const v = await page.evaluate(`({ top: window.__shot.widget(104, 'top'), bottom: window.__shot.widget(104, 'bottom'), left: window.__shot.widget(104, 'left'), right: window.__shot.widget(104, 'right') })`);
+    if (v.top !== 224 || v.bottom !== 224 || v.left !== 0 || v.right !== 0) throw new Error(`外补画板 的四个数不对：${JSON.stringify(v)}`);
+    console.log(`\n  外补画板：上 224 / 下 224 / 左 0 / 右 0`);
+    return shot(page, clip, 'l6o-pad-224', [...rowPin(r2.top, '①', C.green), ...rowPin(r2.bottom, '②', C.green)]);
+  } },
+  /** 第 21 步：外补画板 的 IMAGE 拖到实例接着线的 image 圆点上（真实顶掉）：image 的线换成从 外补画板 来 */
+  'l6o-pad-image-t2t': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-pad-image-t2t', 21, '104-out-0', '46-in-10', { extraIds: [51], outLinks: 1 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '46').inputs[10].link).origin_id)`);
+    if (from !== '104') throw new Error(`image 口的来源是 ${from}，不是 外补画板`);
+    return d.png;
+  } },
+  /** 第 22 步：外补画板 的 遮罩（第二个输出）拖到实例空着的 mask 圆点上（真实拖线） */
+  'l6o-pad-mask-t2t': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-pad-mask-t2t', 22, '104-out-1', '46-in-12', { extraIds: [104] });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '46').inputs[12].link).origin_id)`);
+    if (from !== '104') throw new Error(`mask 口的来源是 ${from}，不是 外补画板`);
+    return d.png;
+  } },
+  /** 第 23 步：外补画板 的 遮罩 再拖一条，连到 预览遮罩 的 遮罩（真实拖线，同一输出第二条） */
+  'l6o-pad-mask-preview': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6o-pad-mask-preview', 23, '104-out-1', '97-in-0', { extraIds: [46], outLinks: 2 })).png;
+  } },
+  /** 第 24 步：外补画板 的 IMAGE 拖到 VAE编码（局部重绘） 接着线的 像素 圆点上（真实顶掉） */
+  'l6o-encode-pixels': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-encode-pixels', 24, '104-out-0', '98-in-0', { extraIds: [51], outLinks: 2 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '98').inputs[0].link).origin_id)`);
+    if (from !== '104') throw new Error(`像素 口的来源是 ${from}，不是 外补画板`);
+    return d.png;
+  } },
+  /** 第 25 步：外补画板 的 遮罩 拖到 VAE编码（局部重绘） 接着线的 遮罩 圆点上（真实顶掉）；扩展遮罩 6 是默认 */
+  'l6o-encode-mask': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-encode-mask', 25, '104-out-1', '98-in-2', { extraIds: [97], outLinks: 3 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '98').inputs[2].link).origin_id)`);
+    if (from !== '104') throw new Error(`遮罩 口的来源是 ${from}，不是 外补画板`);
+    return d.png;
+  } },
+  /** 第 26 步：VAE编码（局部重绘） 的 Latent 连到实例空着的 latent_image（真实拖线）：实例顶上三个口全接着线 */
+  'l6o-encode-latent': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-encode-latent', 26, '98-out-0', '46-in-13', { extraIds: [104] });
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '46'); return { image: n.inputs[10].link != null, mask: n.inputs[12].link != null, latent: n.inputs[13].link != null }; })()`);
+    if (!st.image || !st.mask || !st.latent) throw new Error(`实例三个口没接满：${JSON.stringify(st)}`);
+    console.log(`\n  实例顶上 image / mask / latent_image 全接着线`);
+    return d.png;
+  } },
+  /** 第 27 步：实例 text 换成模板 A 全文加场景句（真输入；扩图的提示词描述整张画面） */
+  'l6o-outpaint-prompt': { fresh: true, viewport: VP, async run(page) {
+    return promptShotL6o(page, 'l6o-outpaint-prompt', 27, 46, 'text', TPL_SCENE_O, { negName: 'text_1' });
+  } },
+  /** 第 28 步：strength 改回 1.00（04-02 留的是 0.65） */
+  'l6o-strength-100': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6o-strength-100', 28, 46, 'strength', '1.00', { expect: 1, pad: 80 });
+  } },
+  /** 第 29 步：把 开关（value）点成关（04-02 课尾是开着的；关是 Base 30 / 4） */
+  'l6o-switch-off': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL6o(page, 'l6o-switch-off', 28, 46, true);
+  } },
+  /** 第 30 步：保存图像 的 图片 改接左边实例的 IMAGE（真实顶掉蓝图实例那条）：扩完图要存的是这一张 */
+  'l6o-save-to-t2t': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-save-to-t2t', 30, '46-out-0', '48-in-0', { extraIds: [103], outLinks: 2 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '48').inputs[0].link).origin_id)`);
+    if (from !== '46') throw new Error(`保存图像 的来源是 ${from}，不是左边实例`);
+    return d.png;
+  } },
+  /** 第 31 步：前缀改成 Anima/L6o_outpaint */
+  'l6o-prefix-outpaint': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6o-prefix-outpaint', 31, 48, 'filename_prefix', PREFIX_OUTPAINT_O, { extraIds: [46], expect: PREFIX_OUTPAINT_O });
+  } },
+  /** 第 31 步后：整幅（扩图接完的样子，56%） */
+  'l6o-canvas-outpaint': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 31);
+    const { clip, scale } = await wholeClipL6(page);
+    const links = await page.evaluate(`app.graph.links.size`);
+    console.log(`\n  整幅（扩图接完）：缩放 ${scale.toFixed(3)}，${await page.evaluate('app.graph._nodes.length')} 个节点 / ${links} 条线`);
+    return shot(page, clip, 'l6o-canvas-outpaint', []);
+  } },
+  /** 第 32 步：点「运行」等 × 变灰（真实出图：清缓存，扩图从头采样约四十来秒）；产物 Anima/L6o_outpaint_00001_ 替换页尾 l6-outpaint-after；
+   *  对横图算原图区域 (0,224,1024,576) 的统计（36 对照：均值 1.41 / >16 的 0.95%） */
+  'l6o-running-outpaint': { fresh: true, viewport: VP, async run(page) {
+    return l6oRunShot(page, 'l6o-running-outpaint', 31, {
+      progressNode: '46:31', minProgress: 0.1, free: true, ids: [46, 48, 97], tag: 'l6o-outpaint',
+      expect: (api, extra, check) => {
+        const bad = [];
+        const pad = api[String(104)]?.inputs || {};
+        if (pad.top !== 224 || pad.bottom !== 224 || pad.left !== 0 || pad.right !== 0 || pad.feathering !== 40) bad.push(`外补画板 ${JSON.stringify(pad)}`);
+        if (apiSrc(api, '46:31', 'latent_image') !== '98' || apiSrc(api, '98', 'pixels') !== '104' || apiSrc(api, '98', 'mask') !== '104') bad.push(`扩图的线 ${JSON.stringify({ latent: apiSrc(api, '46:31', 'latent_image'), pixels: apiSrc(api, '98', 'pixels'), mask: apiSrc(api, '98', 'mask') })}`);
+        const ks = api['46:31']?.inputs || {};
+        if (ks.seed !== 42 || ks.denoise !== 1 || ks.sampler_name !== 'euler' || ks.scheduler !== 'simple') bad.push(`K采样器 ${JSON.stringify(ks)}`);
+        if (api['46:37']?.inputs?.value !== 30 || api['46:39']?.inputs?.value !== 4 || api['46:38']?.inputs?.value !== 8 || api['46:40']?.inputs?.value !== 1) bad.push(`步数 / cfg 的两端 ${JSON.stringify({ a: api['46:37']?.inputs, b: api['46:38']?.inputs, c: api['46:39']?.inputs, d: api['46:40']?.inputs })}`);
+        if (api['46:43']?.inputs?.value !== false) bad.push(`开关 ${JSON.stringify(api['46:43']?.inputs)}`);
+        const ap = api['46:49']?.inputs || {};
+        if (ap.strength !== 1 || apiSrc(api, '46:49', 'image') !== '104' || apiSrc(api, '46:49', 'mask') !== '104') bad.push(`应用 Anima LLLite ${JSON.stringify(ap)}`);
+        if ((api['46:20']?.inputs?.text || '').trim() !== TPL_SCENE_O) bad.push(`Positive ${JSON.stringify((api['46:20']?.inputs?.text || '').slice(-40))}`);
+        if (api[String(48)]?.inputs?.filename_prefix !== PREFIX_OUTPAINT_O) bad.push('前缀不是 Anima/L6o_outpaint');
+        check(/^L6o_outpaint_\d+_/);
+        return bad;
+      },
+      after: async ({ check, secs }) => {
+        const o = check(/^L6o_outpaint_\d+_/);
+        saveResult('l6-outpaint-after', o.buf, { prompt: o.texts.prompt, workflow: o.texts.workflow });
+        const wide = join(INPUT_DIR, 'L6o_wide_00001_.png');
+        if (!existsSync(wide)) throw new Error('input 里没有 L6o_wide_00001_.png（先拍 l6o-running-wide，它的 after 会复制）');
+        const st = await regionDiffO(wide, o.local, { x: 0, y: 224, w: 1024, h: 576 });
+        if (!(st.mean < 4 && st.gt16 < 2.5)) throw new Error(`扩图原图区域统计出格：${JSON.stringify(st)}（36 对照均值 1.41 / >16 的 0.95%）`);
+        console.log(`\n  扩图耗时 ${secs} s；原图区域统计（0,224,1024,576 对横图）：有差 ${st.pct}%、均值 ${st.mean}、>16 的 ${st.gt16}%、最大 ${st.max}`);
+        return { stats: `均值 ${st.mean}、>16 的 ${st.gt16}%` };
+      },
+    });
+  } },
+  /** 第 32 步后：预览遮罩 近景（黑底、上下两条白带；同一会话里「运行」一次走缓存把图送回来） */
+  'l6o-pad-mask': { fresh: true, viewport: VP, async run(page) {
+    // 临时的 保存图像（经 MaskToImage）从 外补画板 的 MASK 存一张黑白图（走缓存几秒），横图 | 补边遮罩 左右拼替换页尾 l6-outpaint-before
+    const m = await saveViaTempL6o(page, 31, 104, 1, 'Anima/L6o_tmp_pad', { viaMask: true });
+    await pairResultL6('l6-outpaint-before', await fsReadBuf(join(INPUT_DIR, 'L6o_wide_00001_.png')), m.buf, { prompt: m.texts.prompt, workflow: JSON.stringify(l6oStage(31)) });
+    // 再走一次缓存把图送回 预览遮罩（上一行重新载入过工作流）
+    await l6oRunShot(page, null, 31, { free: false, fast: true, shot: false, ids: [97] });
+    await centerOnG(page, [97, 104], { scale: 1, vw: VP }); await page.call('nextFrame');
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(97)}, img: P.domRect('[data-node-id="97"] img'), pad: ${N(104)} })`);
+    if (!r.img?.w) throw new Error('预览遮罩 里没有图（缓存重跑没把图送回来）');
+    return shot(page, l4lCrop(union(r.n, r.pad), { pad: 60, minW: 800, minH: 500 }, VP), 'l6o-pad-mask', []);
+  } },
+
+  /** 第 33 步：蓝图实例 positive_prompt 换成 hands 配方整句（真输入） */
+  'l6-crop-hands-prompt': { fresh: true, viewport: VP, async run(page) {
+    return promptShotL6o(page, 'l6-crop-hands-prompt', 33, 103, 'text', TPL_HANDS_O, { negName: 'text_1' });
+  } },
+  /** 第 34 步：seed 改 88、height 改回 1024（真输入两次） */
+  'l6-crop-hands-seed': { fresh: true, viewport: VP, async run(page) {
+    const expr = `({ n: ${N(103)}, s: ${W(103, 'seed')}, h: ${W(103, 'height')} })`;
+    const { clip } = await l6oFocus(page, 33, [103], expr, { pad: 60, minW: 900, minH: 700 });
+    await typeWidget(page, 103, 'seed', '88');
+    await typeWidget(page, 103, 'height', '1024');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r2 = await rects(page, expr);
+    const v = await page.evaluate(`({ seed: window.__shot.widget(103, 'seed'), height: window.__shot.widget(103, 'height') })`);
+    if (v.seed !== 88 || v.height !== 1024) throw new Error(`seed / height 没填对：${JSON.stringify(v)}`);
+    console.log(`\n  蓝图实例：seed 88、height 1024`);
+    return shot(page, clip, 'l6-crop-hands-seed', [...rowPin(r2.s, '①', C.green), ...rowPin(r2.h, '②', C.green)]);
+  } },
+  /** 第 35 步：保存图像 的 图片 改接蓝图实例的 IMAGE（真实顶掉）：这次要出的是 hands 底图 */
+  'l6-crop-save-to-blueprint': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6-crop-save-to-blueprint', 35, '103-out-0', '48-in-0', { extraIds: [46], outLinks: 1 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '48').inputs[0].link).origin_id)`);
+    if (from !== '103') throw new Error(`保存图像 的来源是 ${from}，不是蓝图实例`);
+    return d.png;
+  } },
+  /** 第 36 步：前缀改成 Anima/L6o_hands */
+  'l6-crop-prefix-hands': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6-crop-prefix-hands', 36, 48, 'filename_prefix', PREFIX_HANDS_O, { extraIds: [103], expect: PREFIX_HANDS_O });
+  } },
+  /** 第 37 步：点「运行」等 × 变灰（真实出图：清缓存，1024² 30 步二十五秒上下）；产物 Anima/L6o_hands_00001_，拍完复制进 input\（第 38 步是学习者复制的那步） */
+  'l6-crop-running-hands': { fresh: true, viewport: VP, async run(page) {
+    return l6oRunShot(page, 'l6-crop-running-hands', 36, {
+      progressNode: '103:76', minProgress: 0.1, free: true, ids: [103, 48], tag: 'l6o-hands',
+      expect: (api, extra, check) => {
+        const bad = [];
+        const el = api['103:74']?.inputs || {};
+        if (el.width !== 1024 || el.height !== 1024) bad.push(`空Latent图像 ${JSON.stringify(el)}`);
+        if ((api['103:77']?.inputs?.text || '').trim() !== TPL_HANDS_O) bad.push(`蓝图 Positive ${JSON.stringify((api['103:77']?.inputs?.text || '').slice(0, 60))}`);
+        const seedRow = api['103:76']?.inputs?.seed;
+        if (seedRow !== 88 && seedRow !== '103') bad.push(`seed ${JSON.stringify(seedRow)}`);
+        if (api[String(48)]?.inputs?.filename_prefix !== PREFIX_HANDS_O) bad.push('前缀不是 Anima/L6o_hands');
+        check(/^L6o_hands_\d+_/);
+        return bad;
+      },
+      after: async ({ check }) => {
+        const h = check(/^L6o_hands_\d+_/);
+        await ensureL6oFile(h.file);
+        return { hands: `${h.size.width}×${h.size.height}` };
+      },
+    });
+  } },
+  /** 第 37 步后：保存图像 近景（双手合十、指头糊在一起的那张；缓存重跑把图送回来） */
+  'l6-crop-hands-result': { fresh: true, viewport: VP, async run(page) {
+    await l6oRunShot(page, null, 36, { free: false, fast: true, shot: false, ids: [48] });
+    await centerOnG(page, [48], { scale: 1, vw: VP }); await page.call('nextFrame');
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(48)}, img: P.domRect('[data-node-id="48"] img') })`);
+    if (!r.img?.w) throw new Error('保存图像 里没有图');
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 520 }, VP), 'l6-crop-hands-result', []);
+  } },
+  /** 第 38 步：加载图像 的 图像 一栏选 L6o_hands_00001_.png（真实选图面板） */
+  'l6-crop-load-hands': { fresh: true, viewport: VP, before: async () => { await ensureL6oFile('L6o_hands_00001_.png'); }, async run(page) {
+    await l6oView(page, 37, [51], { scale: 1 });
+    await openImagePicker(page, 51);
+    const picked = await pickImage(page, 'L6o_hands', 'L6o_hands_00001_.png');
+    const r = await rects(page, `(() => { const P = window.__shot; return { node: P.nodeRect(51), row: P.domRect('[data-node-id="51"] [data-widget-name="image"]'), value: P.widget(51, 'image'), img: P.domRect('[data-node-id="51"] [data-testid=main-image]') }; })()`);
+    if (r.value !== 'L6o_hands_00001_.png' || !r.img?.w) throw new Error(`选完 hands 图之后 加载图像 不对：${JSON.stringify({ value: r.value, img: !!r.img?.w })}`);
+    console.log(`\n  选图面板：点了 ${picked}`);
+    await page.parkMouse(r.node.x - 150, r.node.y + 80); await page.call('nextFrame');
+    return shot(page, l4lCrop(r.node, { pad: 80, minW: 900, minH: 520 }, VP), 'l6-crop-load-hands',
+      [{ kind: 'box', x: r.row.x - 3, y: r.row.y - 3, w: r.row.w + 6, h: r.row.h + 6, color: C.green }, pinBeside(r.row, '①', C.green, 'left')]);
+  } },
+  /** 第 39 步：加载图像 右键 → 菜单往下滚 → 「用遮罩编辑器打开」（真实右键）：全屏弹层、画笔默认选中、右上 保存 / 取消 */
+  'l6-crop-maskeditor-open': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 38, [51], { scale: 1 });
+    const m = await openMaskEditorL6(page);
+    console.log(`\n  遮罩编辑器：弹层 ${m.dlg.w.toFixed(0)}×${m.dlg.h.toFixed(0)}，厚度 ${m.thickValue}，工具 ${m.tools.length} 个`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l6-crop-maskeditor-open', []);
+  } },
+  /** 第 40 步：笔刷设置 里 厚度 的数字框改成 100（真输入） */
+  'l6-crop-maskeditor-thickness': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 38, [51], { scale: 1 });
+    const m = await openMaskEditorL6(page);
+    const v = await setThicknessL6(page, 100);
+    const r = await rects(page, `(() => { const D = ${MASKD}; const p = [...D.querySelectorAll('*')].find((e) => /笔刷设置/.test(e.innerText || '') && e.getBoundingClientRect().height > 200 && e.getBoundingClientRect().height < 700); return { panel: p ? P.rect(p) : P.rect(D), thick: P.rect(${MASK_THICK}) }; })()`);
+    return shot(page, l4lCrop(r.panel, { pad: 40, minW: 800, minH: 550 }, VP), 'l6-crop-maskeditor-thickness',
+      [{ kind: 'box', x: r.thick.x - 4, y: r.thick.y - 4, w: r.thick.w + 8, h: r.thick.h + 8, color: C.green }, pin(r.thick.x - 24, r.thick.y + r.thick.h / 2, '①', C.green)]);
+  } },
+  /** 第 41 步：在两只手上按住左键来回涂（CDP 画笔，范围 ≈ 图像 (395–697)×(350–574)，比手大一圈）；涂到的地方盖着暗色，鼠标下面是圆圈 */
+  'l6-crop-maskeditor-painted': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 38, [51], { scale: 1 });
+    const m = await openMaskEditorL6(page);
+    await setThicknessL6(page, 100);
+    const painted = await paintHandsO(page, m);
+    console.log(`\n  涂完：画笔层非零 ${painted.pct}%`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l6-crop-maskeditor-painted', []);
+  } },
+  /** 第 42 步：点「保存」（真实）：加载图像 换成 clipspace 文件、input\ 多 4 个 clipspace 文件；文件名写进 sidecar-37.json（之后各步的 l6oStage 用） */
+  'l6-crop-maskeditor-saved': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 38, [51], { scale: 1 });
+    const m = await openMaskEditorL6(page);
+    await setThicknessL6(page, 100);
+    await paintHandsO(page, m);
+    const saved = await saveMaskL6o(page);
+    const r = await rects(page, `({ node: ${N(51)}, row: P.domRect('[data-node-id="51"] [data-widget-name="image"]'), main: P.domRect('[data-node-id="51"] [data-testid=main-image]') })`);
+    return shot(page, l4lCrop(r.node, { pad: 70, minW: 900, minH: 520 }, VP), 'l6-crop-maskeditor-saved',
+      [{ kind: 'box', x: r.row.x - 3, y: r.row.y - 3, w: r.row.w + 6, h: r.row.h + 6, color: C.green }, pinBeside(r.row, '①', C.green, 'left'), ...(r.main?.w ? [dotPin({ x: r.main.x + r.main.w - 60, y: r.main.y + r.main.h - 30, w: 60, h: 30 }, '②', C.blue)] : [])]);
+  } },
+  /** 第 43 步：双击输入 ImageCropV2（真实搜索框），第一条 图像裁剪、第二条 按遮罩裁剪图像 */
+  'l6-crop-search-crop': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6-crop-search-crop', 43, 'ImageCropV2', /^图像裁剪/, [699, 490], { around: [51], rows: [[1, /按遮罩裁剪图像/]], clickAt: [120, 480] });
+  } },
+  /** 第 43 步后：放到 加载图像 正下方的 图像裁剪（真实加节点）：未连接输入图像、比例 自定义 + X / Y / 宽度 / 高度 四个数字框 */
+  'l6-crop-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 43, 'ImageCropV2', [699, 490], { around: [51], newSize: [300, 450], wantId: 105, clickAt: [420, 700] });
+    if (a.id !== 105) throw new Error(`图像裁剪 的 id 是 ${a.id}，不是 105`);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(105); return { n: P.nodeRect(105), inn: P.slotRect(105, '105-in-0'), out: P.slotRect(105, '105-out-0'), text: (n?.innerText || '').replace(/\\s+/g, ' ').slice(0, 240), nums: [...(n?.querySelectorAll('input') || [])].length }; })()`);
+    if (!/未连接输入图像/.test(r.text) || !/比例/.test(r.text) || r.nums < 4) throw new Error(`图像裁剪 放下来不对：${JSON.stringify(r)}`);
+    console.log(`\n  图像裁剪（105）放在 ${JSON.stringify(a.fin.pos)} ${a.fin.size.join('×')}：${r.text}`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 620 }, VP), 'l6-crop-placed', [dotPin(r.inn, '①', C.blue, 'left'), dotPin(r.out, '②', C.blue)]);
+  } },
+  /** 第 44 步：X 380 / Y 330 / 宽度 330 / 高度 300（真输入四次，别碰 比例） */
+  'l6-crop-box-380330': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 43, [105], { scale: 1, vw: VP, shift: [0, 0] });
+    await typeCropBoxO(page, 105, 380, 330, 330, 300);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(105); const rows = [...n.querySelectorAll('[data-widget-name]')].map((e) => ({ name: e.getAttribute('data-widget-name'), r: P.rect(e) })); return { n: P.nodeRect(105), rows, val: JSON.stringify(P.widget(105, 'crop_region')) }; })()`);
+    if (r.val !== JSON.stringify({ x: 380, y: 330, width: 330, height: 300 })) throw new Error(`crop_region 填完不对：${r.val}`);
+    console.log(`\n  图像裁剪：crop_region ${r.val}`);
+    const crop = r.rows.find((q) => q.name === 'crop_region');
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 620 }, VP), 'l6-crop-box-380330',
+      [{ kind: 'box', x: crop.r.x - 4, y: crop.r.y - 4, w: crop.r.w + 8, h: crop.r.h + 8, color: C.green }]);
+  } },
+  /** 第 45 步：加载图像 的 图像 连到 图像裁剪 的 图像（真实拖线；裁出来的小图运行后才出现） */
+  'l6-crop-link-crop': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6-crop-link-crop', 45, '51-out-0', '105-in-0', { extraIds: [104] })).png;
+  } },
+  /** 第 46 步：双击输入 ResizeImageMaskNode（真实搜索框）：只有一条 调整图像/掩码大小 */
+  'l6-crop-search-resize': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6-crop-search-resize', 46, 'ResizeImageMaskNode', /^调整图像\/掩码大小/, [380, 1120], { around: [105], rows: [[1, null]] });
+  } },
+  /** 第 46 步后：放到 图像裁剪 下面、调整类型真点选 scale total pixels（下拉真点选，选项全英文）、缩放方法 lanczos：下面多出 megapixels 1.00 一行 */
+  'l6-crop-resize-total': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 46, 'ResizeImageMaskNode', [380, 1120], { around: [105], newSize: [270, 130], wantId: 106 });
+    if (a.id !== 106) throw new Error(`调整图像/掩码大小 的 id 是 ${a.id}，不是 106`);
+    const png = await selectComboShotL6o(page, 106, 'resize_type', 'scale total pixels', { shotId: null });
+    await selectCombo(page, 106, 'scale_method', 'lanczos');
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(106); const rows = ['resize_type', 'resize_type.megapixels', 'scale_method'].map((nm) => ({ name: nm, row: P.rect(n.querySelector('[data-widget-name="' + nm + '"]')), ctrl: P.rect(n.querySelector('[data-widget-name="' + nm + '"] input, [data-widget-name="' + nm + '"] button[role=combobox]')) })); return { n: P.nodeRect(106), rows, v: { type: P.widget(106, 'resize_type'), mega: P.widget(106, 'resize_type.megapixels'), method: P.widget(106, 'scale_method') } }; })()`);
+    const meg = r.rows.find((q) => q.name === 'resize_type.megapixels');
+    if (!meg.row?.h) throw new Error(`选完 scale total pixels 之后没有 megapixels 那一行：${JSON.stringify(r.v)}`);
+    if (r.v.type !== 'scale total pixels' || r.v.mega !== 1 || r.v.method !== 'lanczos') throw new Error(`放大 的参数不对：${JSON.stringify(r.v)}`);
+    console.log(`\n  调整图像/掩码大小：${r.v.type} / megapixels ${r.v.mega} / ${r.v.method}`);
+    await page.call('annotate', [
+      { kind: 'box', x: r.rows[0].ctrl.x - 3, y: r.rows[0].ctrl.y - 3, w: r.rows[0].ctrl.w + 6, h: r.rows[0].ctrl.h + 6, color: C.amber },
+      { kind: 'box', x: meg.ctrl.x - 3, y: meg.ctrl.y - 3, w: meg.ctrl.w + 6, h: meg.ctrl.h + 6, color: C.green },
+      { kind: 'box', x: r.rows[2].ctrl.x - 3, y: r.rows[2].ctrl.y - 3, w: r.rows[2].ctrl.w + 6, h: r.rows[2].ctrl.h + 6, color: C.green },
+      pinBeside(r.rows[0].row, '①', C.amber, 'left'), pinBeside(meg.row, '②', C.green, 'left'), pinBeside(r.rows[2].row, '③', C.green, 'left'),
+    ]);
+    await page.call('nextFrame');
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 480 }, VP), 'l6-crop-resize-total', []);
+  } },
+  /** 第 47 步：图像裁剪 的 图像 连到 调整图像/掩码大小 的 输入（真实拖线） */
+  'l6-crop-link-resize': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6-crop-link-resize', 47, '105-out-0', '106-in-0', { extraIds: [51] })).png;
+  } },
+  /** 第 48 步：调整图像/掩码大小 的 已调整大小 拖到实例接着线的 image 圆点上（真实顶掉 外补画板 那条） */
+  'l6-crop-resize-to-t2t': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6-crop-resize-to-t2t', 48, '106-out-0', '46-in-10', { extraIds: [104], outLinks: 1 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '46').inputs[10].link).origin_id)`);
+    if (from !== '106') throw new Error(`image 口的来源是 ${from}，不是 调整图像/掩码大小`);
+    return d.png;
+  } },
+  /** 第 49 步：双击输入 VAEEncode（真实搜索框）：第一条 VAE编码，后面才是 VAE编码（局部重绘） */
+  'l6-crop-search-vaeencode': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6-crop-search-vaeencode', 49, 'VAEEncode', /^VAE编码 舒适/, [380, 1280], { around: [106], rows: [[1, /VAE编码（局部重绘）/], [2, /VAE编码（分块）|VAE编码（音频）/]] });
+  } },
+  /** 第 50 步：VAE编码 接好两条（真实拖两次）：实例的已调整大小 → 像素、加载VAE 的 VAE → vae */
+  'l6-crop-encode2-wires': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 49, 'VAEEncode', [380, 1280], { around: [106, 99], newSize: [140, 46], wantId: 107 });
+    if (a.id !== 107) throw new Error(`VAE编码 的 id 是 ${a.id}，不是 107`);
+    await dragLinkL6o(page, null, 50, '106-out-0', '107-in-0', { pins: false });
+    await dragLinkL6o(page, null, 50, '99-out-0', '107-in-1', { pins: false, noStage: true });
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '107'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); return { pixels: f(0), vae: f(1) }; })()`);
+    if (st.pixels !== '106' || st.vae !== '99') throw new Error(`VAE编码 的线不对：${JSON.stringify(st)}`);
+    const r = await rects(page, `({ n: ${N(107)}, sg: ${N(46)}, resize: ${N(106)}, vae: ${N(99)}, p0: ${S('106-out-0')}, i0: ${S('107-in-0')}, p1: ${S('99-out-0')}, i1: ${S('107-in-1')} })`);
+    console.log(`\n  VAE编码：像素 ← ${st.pixels}，vae ← ${st.vae}`);
+    return shot(page, l4lCrop(union(r.n, r.resize, r.vae), { pad: 80, minW: 1000, minH: 520 }, VP), 'l6-crop-encode2-wires',
+      [dotPin(r.p0, '①', C.blue), dotPin(r.i0, '②', C.blue, 'left'), dotPin(r.p1, '③', C.pink), dotPin(r.i1, '④', C.pink, 'left')]);
+  } },
+  /** 第 51 步：VAE编码 的 Latent 拖到实例接着线的 latent_image 圆点上（真实顶掉 VAE编码（局部重绘） 那条）；实例的 mask 口还接着 外补画板，不用动 */
+  'l6-crop-encode2-latent': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6-crop-encode2-latent', 51, '107-out-0', '46-in-13', { extraIds: [98], outLinks: 1 });
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '46'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); return { latent: f(13), mask: f(12) }; })()`);
+    if (st.latent !== '107' || st.mask !== '104') throw new Error(`latent / mask 口不对：${JSON.stringify(st)}`);
+    console.log(`\n  latent ← VAE编码（顶掉），mask ← 外补画板 那条没动`);
+    return d.png;
+  } },
+  /** 第 52 步：点实例底部的「进入子图」（真实点击）：面包屑 L6o / Anima T2T，里面 19 个节点 */
+  'l6-crop-subgraph-inside': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 51, null, { panel: true });
+    const s = await enterSubgraphL6(page);
+    if (s.nodesN !== 19 || s.inputs.length !== 14) throw new Error(`进了子图应该是 19 个内层节点、括号 14 行：${JSON.stringify({ nodesN: s.nodesN, inputs: s.inputs.length })}`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l6-crop-subgraph-inside', []);
+  } },
+  /** 第 53 步：子图里 K采样器 的 降噪 改成 0.85（真输入） */
+  'l6-crop-denoise-085': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 51, null, { panel: false });
+    await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${O_T2T}'); app.canvas.openSubgraph(n.subgraph); return true; })()`);
+    await sleep(1200); await hideOverlays(page);
+    await centerOnG(page, [31], { scale: 1, vw: VP, g: 'window.__shot.activeGraph()' });
+    await blurWidget(page);
+    await typeWidget(page, 31, 'denoise', '0.85');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r = await rects(page, `({ n: ${N(31)}, d: ${W(31, 'denoise')} })`);
+    if ((await page.evaluate(`window.__shot.widget(31, 'denoise')`)) !== 0.85) throw new Error('降噪 没填成 0.85');
+    console.log(`\n  子图 K采样器：降噪 0.85`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 560 }, VP), 'l6-crop-denoise-085', rowPin(r.d, '①', C.green));
+  } },
+  /** 第 54 步：点面包屑上的 L6o 回到外面（真实点击）：面包屑没了，画布 12 个节点 */
+  'l6-crop-back-outside': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 53, null, { panel: false });
+    await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${O_T2T}'); app.canvas.openSubgraph(n.subgraph); return true; })()`);
+    await sleep(1000);
+    await clickBreadcrumbRoot(page);
+    await hideOverlays(page);
+    const r = await rects(page, `({ sub: app.extensionManager.workflow.isSubgraphActive, crumbs: !!document.querySelector('[data-testid=subgraph-breadcrumb-item-root]')?.getBoundingClientRect().width, nodes: app.graph._nodes.length })`);
+    if (r.sub || r.crumbs || r.nodes !== 12) throw new Error(`回到外面之后不对：${JSON.stringify(r)}`);
+    console.log(`\n  回到外面：${r.nodes} 个节点，面包屑没了`);
+    await page.call('rightPanel', false); await page.parkMouse(VP[0] - 100, VP[1] - 60); await page.call('nextFrame');
+    const { clip } = await wholeClipL6(page);
+    return shot(page, clip, 'l6-crop-back-outside', []);
+  } },
+  /** 第 55 步：实例 text 换成修手的提示词（真输入） */
+  'l6-crop-hand-prompt': { fresh: true, viewport: VP, async run(page) {
+    return promptShotL6o(page, 'l6-crop-hand-prompt', 55, 46, 'text', TPL_CROP_O, { negName: 'text_1' });
+  } },
+  /** 第 56 步：text_1 的句子末尾补上 , bad hands, missing fingers（真输入，接在末尾） */
+  'l6-crop-hand-negative': { fresh: true, viewport: VP, async run(page) {
+    const expr = `({ n: ${N(46)}, neg: ${W(46, 'text_1')} })`;
+    const { clip } = await l6oFocus(page, 55, [46], expr, { pad: 50, minW: 900, minH: 640 });
+    await pasteText(page, 46, NEG_TPL_O + ', bad hands, missing fingers', { selectAll: true, widgetName: 'text_1' });
+    await page.key('Enter'); await sleep(400);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const v = await page.evaluate(`String(window.__shot.widget(46, 'text_1'))`);
+    if (!v.startsWith(NEG_TPL_O) || !v.endsWith('bad hands, missing fingers')) throw new Error(`text_1 补完不对：${JSON.stringify(v.slice(-60))}`);
+    console.log(`\n  text_1 末尾补上 bad hands, missing fingers（整句重贴，视觉同「点末尾补上」）`);
+    const r2 = await rects(page, expr);
+    return shot(page, clip, 'l6-crop-hand-negative', [{ kind: 'box', x: r2.neg.row.x - 2, y: r2.neg.row.y - 2, w: r2.neg.row.w + 4, h: r2.neg.row.h + 4, color: C.green }, pinBeside(r2.neg.row, '①', C.green, 'left')]);
+  } },
+  /** 第 57 步：前缀改成 Anima/L6o_hand */
+  'l6-crop-prefix-hand': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6-crop-prefix-hand', 57, 48, 'filename_prefix', PREFIX_HAND_O, { extraIds: [46], expect: PREFIX_HAND_O });
+  } },
+  /** 第 58 步：双击输入 CropMask（真实搜索框），第一条 裁剪遮罩 */
+  'l6-crop-search-cropmask': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6-crop-search-cropmask', 58, 'CropMask', /^裁剪遮罩/, [699, 1200], { around: [105] });
+  } },
+  /** 第 58 步后：放到 图像裁剪 下面的 裁剪遮罩（真实加节点 + 四个数真输入）：和 图像裁剪 同一组数 */
+  'l6-crop-cropmask-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 58, 'CropMask', [699, 1200], { around: [105], newSize: [270, 130], wantId: 108 });
+    if (a.id !== 108) throw new Error(`裁剪遮罩 的 id 是 ${a.id}，不是 108`);
+    for (const [k, v] of [['x', '380'], ['y', '330'], ['width', '330'], ['height', '300']]) await typeWidget(page, 108, k, v);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(108); const rows = ['x', 'y', 'width', 'height'].map((nm) => P.rect(n.querySelector('[data-widget-name="' + nm + '"]'))); return { n: P.nodeRect(108), rows, vals: ['x', 'y', 'width', 'height'].map((nm) => P.widget(108, nm)) }; })()`);
+    if (JSON.stringify(r.vals) !== JSON.stringify([380, 330, 330, 300])) throw new Error(`裁剪遮罩 的四个数不对：${JSON.stringify(r.vals)}`);
+    console.log(`\n  裁剪遮罩：${r.vals.join(' / ')}`);
+    const b0 = r.rows[0], b3 = r.rows[3];
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 480 }, VP), 'l6-crop-cropmask-placed',
+      [{ kind: 'box', x: b0.x - 4, y: b0.y - 4, w: Math.max(...r.rows.map((q) => q.w)) + 8, h: b3.y + b3.h - b0.y + 8, color: C.green }]);
+  } },
+  /** 第 59 步：加载图像 的 遮罩 连到 裁剪遮罩 的 遮罩（真实拖线，遮罩编辑器涂的那张） */
+  'l6-crop-link-cropmask': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6-crop-link-cropmask', 59, '51-out-1', '108-in-0', { extraIds: [105] })).png;
+  } },
+  /** 第 60 步：再放一个 调整图像/掩码大小（真实搜索框）：还是只有一条 */
+  'l6-crop-search-resize2': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6-crop-search-resize2', 60, 'ResizeImageMaskNode', /^调整图像\/掩码大小/, [380, 1400], { around: [106] });
+  } },
+  /** 第 60 步后：缩回的 调整图像/掩码大小（真实加节点）：scale dimensions 默认、宽度 330 / 高度 300（真输入）、裁剪 真点选 disabled、缩放方法 lanczos */
+  'l6-crop-resize2-dims': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 60, 'ResizeImageMaskNode', [380, 1400], { around: [106], newSize: [270, 154], wantId: 110 });
+    if (a.id !== 110) throw new Error(`缩回 的 id 是 ${a.id}，不是 110`);
+    await selectCombo(page, 110, 'resize_type.crop', 'disabled');
+    await selectCombo(page, 110, 'scale_method', 'lanczos');
+    await typeWidget(page, 110, 'resize_type.width', '330');
+    await typeWidget(page, 110, 'resize_type.height', '300');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(110); const names = [...n.querySelectorAll('[data-widget-name]')].map((e) => e.getAttribute('data-widget-name')); const row = (nm) => ({ row: P.rect(n.querySelector('[data-widget-name="' + nm + '"]')), ctrl: P.rect(n.querySelector('[data-widget-name="' + nm + '"] input, [data-widget-name="' + nm + '"] button[role=combobox]')) }); return { n: P.nodeRect(110), names, type: row('resize_type'), w: row('resize_type.width'), h: row('resize_type.height'), crop: row('resize_type.crop'), method: row('scale_method'), v: { type: P.widget(110, 'resize_type'), w: P.widget(110, 'resize_type.width'), h: P.widget(110, 'resize_type.height'), crop: P.widget(110, 'resize_type.crop'), method: P.widget(110, 'scale_method') } }; })()`);
+    if (r.v.type !== 'scale dimensions' || r.v.w !== 330 || r.v.h !== 300 || r.v.crop !== 'disabled' || r.v.method !== 'lanczos') throw new Error(`缩回 的参数不对：${JSON.stringify(r.v)}`);
+    console.log(`\n  缩回：${r.v.type} / ${r.v.w}×${r.v.h} / 裁剪 ${r.v.crop} / ${r.v.method}`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 560 }, VP), 'l6-crop-resize2-dims',
+      [{ kind: 'box', x: r.w.ctrl.x - 3, y: r.w.ctrl.y - 3, w: Math.max(r.w.ctrl.w, r.h.ctrl.w) + 6, h: r.h.ctrl.y + r.h.ctrl.h - r.w.ctrl.y + 6, color: C.green },
+       { kind: 'box', x: r.crop.ctrl.x - 3, y: r.crop.ctrl.y - 3, w: r.crop.ctrl.w + 6, h: r.crop.ctrl.h + 6, color: C.green },
+       pinBeside(r.w.row, '①', C.green, 'left'), pinBeside(r.crop.row, '②', C.green, 'left')]);
+  } },
+  /** 第 61 步：实例的 IMAGE 连到 缩回 的 输入（真实拖线；实例输出的是重绘过的那一小块） */
+  'l6-crop-link-resize2': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6-crop-link-resize2', 61, '46-out-0', '110-in-0', { extraIds: [48], outLinks: 2 })).png;
+  } },
+  /** 第 62 步：双击输入 ImageCompositeMasked（真实搜索框），第一条 合成图像（遮罩） */
+  'l6-crop-search-composite': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6-crop-search-composite', 62, 'ImageCompositeMasked', /^合成图像（遮罩）/, [700, 1400], { around: [110] });
+  } },
+  /** 第 62 步后：合成图像（遮罩） 放下并接两条（真实加节点 + 拖两次）：加载图像 → 目标图像、缩回 → 来源图像 */
+  'l6-crop-composite-wires': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 62, 'ImageCompositeMasked', [700, 1400], { around: [110, 51], newSize: [270, 146], wantId: 111 });
+    if (a.id !== 111) throw new Error(`合成图像（遮罩） 的 id 是 ${a.id}，不是 111`);
+    await dragLinkL6o(page, null, 62, '51-out-0', '111-in-0', { pins: false, noStage: true });
+    await dragLinkL6o(page, null, 62, '110-out-0', '111-in-1', { pins: false, noStage: true });
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '111'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); return { dest: f(0), src: f(1) }; })()`);
+    if (st.dest !== '51' || st.src !== '110') throw new Error(`合成图像（遮罩） 的线不对：${JSON.stringify(st)}`);
+    const r = await rects(page, `({ n: ${N(111)}, load: ${N(51)}, rz: ${N(110)}, p0: ${S('51-out-0')}, i0: ${S('111-in-0')}, p1: ${S('110-out-0')}, i1: ${S('111-in-1')} })`);
+    console.log(`\n  合成图像（遮罩）：目标图像 ← ${st.dest}，来源图像 ← ${st.src}`);
+    return shot(page, l4lCrop(union(r.n, r.rz), { pad: 80, minW: 1000, minH: 520 }, VP), 'l6-crop-composite-wires',
+      [dotPin(r.p0, '①', C.blue), dotPin(r.i0, '②', C.blue, 'left'), dotPin(r.p1, '③', C.green), dotPin(r.i1, '④', C.green, 'left')]);
+  } },
+  /** 第 63 步：合成图像（遮罩） 的 x 380 / y 330（真输入两次，和裁剪同坐标）；缩放来源图像 保持关 */
+  'l6-crop-composite-xy': { fresh: true, viewport: VP, async run(page) {
+    const expr = `({ n: ${N(111)}, x: ${W(111, 'x')}, y: ${W(111, 'y')} })`;
+    const { clip } = await l6oFocus(page, 62, [111], expr, { pad: 60, minW: 900, minH: 520 });
+    await typeWidget(page, 111, 'x', '380');
+    await typeWidget(page, 111, 'y', '330');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const v = await page.evaluate(`({ x: window.__shot.widget(111, 'x'), y: window.__shot.widget(111, 'y'), rs: window.__shot.widget(111, 'resize_source') })`);
+    if (v.x !== 380 || v.y !== 330 || v.rs !== false) throw new Error(`合成图像（遮罩） 的参数不对：${JSON.stringify(v)}`);
+    console.log(`\n  合成图像（遮罩）：x 380 / y 330，缩放来源图像 关`);
+    const r2 = await rects(page, expr);
+    return shot(page, clip, 'l6-crop-composite-xy', [...rowPin(r2.x, '①', C.green), ...rowPin(r2.y, '②', C.green)]);
+  } },
+  /** 第 64 步：裁剪遮罩 的 遮罩 连到 合成图像（遮罩） 的 遮罩（真实拖线）：贴回只发生在遮罩的白处 */
+  'l6-crop-link-composite-mask': { fresh: true, viewport: VP, async run(page) {
+    return (await dragLinkL6o(page, 'l6-crop-link-composite-mask', 64, '108-out-0', '111-in-2', { extraIds: [110] })).png;
+  } },
+  /** 第 65 步：合成图像（遮罩） 的 IMAGE 拖到 保存图像 接着线的 图片 圆点上（真实顶掉）：这次存的是修好手的整图 */
+  'l6-crop-save-to-composite': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6-crop-save-to-composite', 65, '111-out-0', '48-in-0', { extraIds: [103], outLinks: 1 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '48').inputs[0].link).origin_id)`);
+    if (from !== '111') throw new Error(`保存图像 的来源是 ${from}，不是 合成图像（遮罩）`);
+    return d.png;
+  } },
+  /** 第 65 步后：整幅（裁剪法接完的样子，56%） */
+  'l6o-canvas-crop': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 65);
+    const { clip, scale } = await wholeClipL6(page);
+    const links = await page.evaluate(`app.graph.links.size`);
+    console.log(`\n  整幅（裁剪法接完）：缩放 ${scale.toFixed(3)}，${await page.evaluate('app.graph._nodes.length')} 个节点 / ${links} 条线`);
+    return shot(page, clip, 'l6o-canvas-crop', []);
+  } },
+  /** 第 66 步：点「运行」等 × 变灰（真实出图：清缓存，放大到约 1 MP 重绘三十秒上下）；产物 Anima/L6o_hand_00001_；
+   *  跑完加临时的 保存图像 从实例的 IMAGE 存出放大重绘的那一小块（Anima/L6o_tmp_block，走缓存几秒），
+   *  裁出的小块 | 放大重绘 | 贴回 三联替换页尾 l6-crop-hand；贴回遮罩外统计（遮罩 = clipspace 的 alpha 反相、膨胀 16；36 对照：均值 0.000） */
+  'l6-crop-running-crop': { fresh: true, viewport: VP, async run(page) {
+    return l6oRunShot(page, 'l6-crop-running-crop', 65, {
+      progressNode: '46:31', minProgress: 0.1, free: true, ids: [46, 48, 111], tag: 'l6o-hand',
+      expect: (api, extra, check) => {
+        const bad = [];
+        const cr = api[String(105)]?.inputs || {};
+        if (cr.crop_region?.x !== 380 || cr.crop_region?.y !== 330 || cr.crop_region?.width !== 330 || cr.crop_region?.height !== 300) bad.push(`图像裁剪 ${JSON.stringify(cr)}`);
+        const rz = api[String(106)]?.inputs || {};
+        if (rz.resize_type !== 'scale total pixels' || rz['resize_type.megapixels'] !== 1 || rz.scale_method !== 'lanczos') bad.push(`放大 ${JSON.stringify(rz)}`);
+        const ks = api['46:31']?.inputs || {};
+        if (ks.denoise !== 0.85 || ks.seed !== 42) bad.push(`K采样器 ${JSON.stringify(ks)}`);
+        if (api['46:37']?.inputs?.value !== 30 || api['46:39']?.inputs?.value !== 4) bad.push(`步数 / cfg 的两端 ${JSON.stringify({ a: api['46:37']?.inputs, c: api['46:39']?.inputs })}`);
+        if (apiSrc(api, '46:31', 'latent_image') !== '107' || apiSrc(api, '46:49', 'image') !== '106' || apiSrc(api, '46:49', 'mask') !== '104') bad.push(`实例的口 ${JSON.stringify({ image: apiSrc(api, '46:49', 'image'), mask: apiSrc(api, '46:49', 'mask'), latent: apiSrc(api, '46:31', 'latent_image') })}`);
+        const cp = api[String(108)]?.inputs || {};
+        if (cp.x !== 380 || cp.y !== 330 || cp.width !== 330 || cp.height !== 300 || apiSrc(api, '108', 'mask') !== '51') bad.push(`裁剪遮罩 ${JSON.stringify(cp)}`);
+        const cm = api[String(111)]?.inputs || {};
+        if (cm.x !== 380 || cm.y !== 330 || cm.resize_source !== false || apiSrc(api, '111', 'destination') !== '51' || apiSrc(api, '111', 'source') !== '110' || apiSrc(api, '111', 'mask') !== '108') bad.push(`合成图像（遮罩） ${JSON.stringify(cm)}`);
+        const back = api[String(110)]?.inputs || {};
+        if (back.resize_type !== 'scale dimensions' || back['resize_type.width'] !== 330 || back['resize_type.height'] !== 300 || back['resize_type.crop'] !== 'disabled') bad.push(`缩回 ${JSON.stringify(back)}`);
+        if ((api['46:20']?.inputs?.text || '').trim() !== TPL_CROP_O) bad.push(`Positive ${JSON.stringify((api['46:20']?.inputs?.text || '').slice(0, 50))}`);
+        if (!(api['46:21']?.inputs?.text || '').endsWith('bad hands, missing fingers')) bad.push(`Negative 末尾 ${JSON.stringify((api['46:21']?.inputs?.text || '').slice(-40))}`);
+        if (api[String(48)]?.inputs?.filename_prefix !== PREFIX_HAND_O) bad.push('前缀不是 Anima/L6o_hand');
+        check(/^L6o_hand_\d+_/);
+        return bad;
+      },
+      after: async ({ check, secs, entry }) => {
+        const h = check(/^L6o_hand_\d+_/);
+        // 放大重绘的那一小块：临时 保存图像 接在实例的 IMAGE 上（其余走缓存，几秒）
+        const block = await saveViaTempL6o(page, 65, 46, 0, 'Anima/L6o_tmp_block');
+        // 三联：裁出的小块（input 里 hands 图的 (380,330,330,300)）| 放大重绘 | 贴回
+        const hands = await fsReadBuf(join(INPUT_DIR, 'L6o_hands_00001_.png'));
+        const cropCell = await cropRegionO(hands, { x: 380, y: 330, w: 330, h: 300 });
+        const tri = await stitchRowO([cropCell, block.buf, await fitHeightO(h.buf, 300)], 300);
+        saveResult('l6-crop-hand', tri, { prompt: h.texts.prompt, workflow: h.texts.workflow });
+        console.log(`\n  l6-crop-hand 三联：${pngSize(tri).width}×${pngSize(tri).height}（裁 ${pngSize(cropCell).width}×${pngSize(cropCell).height}，块 ${pngSize(block.buf).width}×${pngSize(block.buf).height}，成图 ${h.size.width}×${h.size.height}）`);
+        // 贴回遮罩外统计：遮罩 = clipspace-painted-masked 的 alpha 反相（白 = 涂过的手）
+        const clipspace = join(INPUT_DIR, (String((await rects(page, `P.widget(51, 'image')`)) || '').replace(/ \[input\]$/, '')));
+        const mask = await alphaMaskO(clipspace, join(L6OXX_DIR, 'mask-hand-37.png'));
+        const diff = maskDiffO(join(INPUT_DIR, 'L6o_hands_00001_.png'), h.local, mask, 16);
+        if (!/均值 ([0-2](\.\d+)?)[，,]/.test(diff)) throw new Error(`贴回遮罩外均值出格（要 < 3）：${diff}`);
+        console.log(`\n  裁剪法耗时 ${secs} s；${diff}`);
+        return { stats: diff };
+      },
+    });
+  } },
+  /** 第 67 步：开关点成开（Turbo 8 步当对照） */
+  'l6-crop-switch-turbo2': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL6o(page, 'l6-crop-switch-turbo2', 66, 46, false);
+  } },
+  /** 第 68 步：再点「运行」（真实出图，约五秒）：输出目录里两张 L6o_hand 并排（Base 30 步 / Turbo 8 步），Turbo 对 Base 整图均值差 ~0.08 */
+  'l6-crop-turbo-compare': { fresh: true, viewport: VP, async run(page) {
+    const out = await l6oRunShot(page, null, 68, {
+      progressNode: '46:31', minProgress: 0.1, free: false, fast: false, shot: false, ids: [46, 48], tag: 'l6o-hand-turbo',
+      expect: (api, extra, check) => {
+        const bad = [];
+        if (api['46:43']?.inputs?.value !== true) bad.push(`开关 ${JSON.stringify(api['46:43']?.inputs)}`);
+        if (api['46:41']?.inputs?.switch !== true && api['46:37']?.inputs == null) bad.push(`步数切换 ${JSON.stringify(api['46:41']?.inputs)}`);
+        check(/^L6o_hand_\d+_/);
+        return bad;
+      },
+      after: async ({ check, secs }) => {
+        const t = check(/^L6o_hand_\d+_/);
+        const base = join(OUTPUT_DIR, 'Anima', 'L6o_hand_00001_.png');
+        if (!existsSync(base)) throw new Error('输出目录里没有 L6o_hand_00001_.png（Base 那张先出）');
+        const st = await regionDiffO(base, t.local, null);
+        console.log(`\n  Turbo 对照耗时 ${secs} s；Turbo 对 Base 整图：有差 ${st.pct}%、均值 ${st.mean}、>16 的 ${st.gt16}%；两张 L6o_hand_00001_.png / ${t.file}`);
+        if (!(st.mean < 0.3)) throw new Error(`Turbo 对 Base 的均值差出格：${st.mean}（36 对照 0.08）`);
+        return { mean: st.mean, turboFile: t.file };
+      },
+    });
+    // 输出目录两张并排（画一页「文件夹」的样子）：Base 那张 + 这次 Turbo 的产物
+    const turboName = String(out.file).split(',').map((x) => x.trim()).find((x) => /^Anima\/L6o_hand_\d+_\.png$/.test(x));
+    if (!turboName) throw new Error('这次没认出 Turbo 的产物：' + out.file);
+    const composed = await composeFolderO(page, 'output ▸ Anima', [
+      { name: 'L6o_hand_00001_.png', buf: await fsReadBuf(join(OUTPUT_DIR, 'Anima', 'L6o_hand_00001_.png')) },
+      { name: turboName.replace(/^Anima\//, ''), buf: await fsReadBuf(join(OUTPUT_DIR, turboName)) },
+    ]);
+    return composed;
+  } },
+  /** 第 69 步：开关点回关（主线用 Base） */
+  'l6-crop-switch-back': { fresh: true, viewport: VP, async run(page) {
+    return toggleBoolL6o(page, 'l6-crop-switch-back', 68, 46, true);
+  } },
+  /** 第 70 步：双击输入 UltralyticsDetectorProvider（真实搜索框），第一条就是它（标着 comfyui-impact-subpack） */
+  'l6o-search-detector': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6o-search-detector', 70, 'UltralyticsDetectorProvider', /^UltralyticsDetectorProvider/, [2560, 1300], { around: [48], rows: [[1, null]] });
+  } },
+  /** 第 70 步后：放下的 UltralyticsDetectorProvider（真实加节点）：界面名就是英文，model_name 默认 bbox/face_yolov8m.pt，底部一行 comfyui-impact-subpack */
+  'l6o-detector-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 70, 'UltralyticsDetectorProvider', [2560, 1300], { around: [48], newSize: [279, 78], wantId: 112 });
+    if (a.id !== 112) throw new Error(`检测器的 id 是 ${a.id}，不是 112`);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(112); return { n: P.nodeRect(112), row: P.rect(n.querySelector('[data-widget-name="model_name"]')), ctrl: P.rect(n.querySelector('[data-widget-name="model_name"] button[role=combobox], [data-widget-name="model_name"] input')), out0: P.slotRect(112, '112-out-0'), out1: P.slotRect(112, '112-out-1'), text: (n?.innerText || '').replace(/\\s+/g, ' ') }; })()`);
+    if (!/bbox\/face_yolov8m\.pt/.test(r.text) || !/comfyui-impact-subpack/.test(r.text)) throw new Error(`UltralyticsDetectorProvider 放下来不对：${r.text}`);
+    console.log(`\n  UltralyticsDetectorProvider（112）：${r.text}`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 380 }, VP), 'l6o-detector-placed',
+      [{ kind: 'box', x: r.ctrl.x - 3, y: r.ctrl.y - 3, w: r.ctrl.w + 6, h: r.ctrl.h + 6, color: C.green }, pinBeside(r.row, '①', C.green, 'left'), dotPin(r.out0, '②', C.blue), dotPin(r.out1, '③', C.blue)]);
+  } },
+  /** 第 71 步：双击输入 FaceDetailer（真实搜索框），第一条 面部细节修复（标着 comfyui-impact-pack） */
+  'l6o-search-facedetailer': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6o-search-facedetailer', 71, 'FaceDetailer', /^面部细节修复/, [2560, 1440], { around: [112], rows: [[1, null]] });
+  } },
+  /** 第 71 步后：放下的 面部细节修复（真实加节点）：输入 图像 / 模型 / clip / vae / 正面条件 / 负面条件 / bbox 检测器（框出必接的七个）、控件从 引导尺寸 到 循环次数 全露 */
+  'l6o-facedetailer-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 71, 'FaceDetailer', [2560, 1440], { around: [112], newSize: [400, 960], wantId: 114 });
+    if (a.id !== 114) throw new Error(`FaceDetailer 的 id 是 ${a.id}，不是 114`);
+    await centerOnG(page, [114], { scale: 0.62, vw: VP }); await page.call('nextFrame');
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `(() => { const P = window.__shot; const el = P.nodeEl(114); const dots = [0, 1, 2, 3, 4, 5, 6].map((k) => P.slotRect(114, '114-in-' + k)); const x0 = Math.min(...dots.map((d) => d.x)), y0 = Math.min(...dots.map((d) => d.y)), x1 = Math.max(...dots.map((d) => d.x + d.w)), y1 = Math.max(...dots.map((d) => d.y + d.h)); return { n: P.nodeRect(114), dots, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, title: (el.querySelector('.node-title, [class*=title]')?.innerText || el.innerText.split('\\n')[0] || '').trim(), text: (el?.innerText || '').replace(/\\s+/g, ' ').slice(0, 260) }; })()`);
+    if (!/面部细节修复/.test(r.title + r.text)) throw new Error(`FaceDetailer 的标题不对：${r.title} / ${r.text}`);
+    console.log(`\n  面部细节修复（114）：${r.text.slice(0, 120)}…`);
+    return shot(page, l4lCrop(r.n, { pad: 40, minW: 760, minH: 900 }, VP), 'l6o-facedetailer-placed',
+      [{ kind: 'box', x: r.box.x - 6, y: r.box.y - 6, w: r.box.w + 12, h: r.box.h + 12, color: C.green }]);
+  } },
+  /** 第 72 步：双击放 UNet加载器（真实加节点）：模型名称 还停在默认的 anima-aesthetic-v1.1（框出），要改选 base */
+  'l6o-unet-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 72, 'UNETLoader', [1620, 1300], { around: [114], newSize: [270, 82], wantId: 115 });
+    if (a.id !== 115) throw new Error(`UNet加载器 的 id 是 ${a.id}，不是 115`);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(115); return { n: P.nodeRect(115), row: P.rect(n.querySelector('[data-widget-name="unet_name"]')), ctrl: P.rect(n.querySelector('[data-widget-name="unet_name"] button[role=combobox], [data-widget-name="unet_name"] input')), value: P.widget(115, 'unet_name') }; })()`);
+    if (r.value !== 'anima-aesthetic-v1.1.safetensors') throw new Error(`UNet加载器 的默认是 ${r.value}，不是 anima-aesthetic-v1.1`);
+    console.log(`\n  UNet加载器（115）默认 ${r.value}（要改选 base——拍的就是这个默认）`);
+    const png = await shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 380 }, VP), 'l6o-unet-placed',
+      [{ kind: 'box', x: r.ctrl.x - 3, y: r.ctrl.y - 3, w: r.ctrl.w + 6, h: r.ctrl.h + 6, color: C.amber }, pinBeside(r.row, '①', C.amber, 'left')]);
+    // 拍完真改选 base（第 72 步的后半下，画面同款；之后各步的状态图里它是 base）
+    await selectCombo(page, 115, 'unet_name', 'anima-base-v1.0.safetensors');
+    const after = await page.evaluate(`window.__shot.widget(115, 'unet_name')`);
+    if (after !== 'anima-base-v1.0.safetensors') throw new Error(`unet_name 改选后是 ${after}`);
+    console.log(`\n  （拍完改选 anima-base-v1.0.safetensors——第 72 步的后半下）`);
+    return png;
+  } },
+  /** 第 73 步：双击放 加载CLIP（真实加节点）：clip_name 已经是 qwen_3_06b_base、类型 stable_diffusion，不用动 */
+  'l6o-clipl-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 73, 'CLIPLoader', [1620, 1440], { around: [115], newSize: [270, 106], wantId: 116 });
+    if (a.id !== 116) throw new Error(`加载CLIP 的 id 是 ${a.id}，不是 116`);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(116); return { n: P.nodeRect(116), text: (n?.innerText || '').replace(/\\s+/g, ' ').slice(0, 160), out: P.slotRect(116, '116-out-0') }; })()`);
+    if (!/qwen_3_06b_base\.safetensors/.test(r.text) || !/stable_diffusion/.test(r.text)) throw new Error(`加载CLIP 放下来不对：${r.text}`);
+    console.log(`\n  加载CLIP（116）：${r.text}`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 420 }, VP), 'l6o-clipl-placed', [dotPin(r.out, '①', C.pink)]);
+  } },
+  /** 第 74 步：双击放 CLIP文本编码（真实加节点），text 输入 detailed face, amber eyes, looking at viewer（真输入） */
+  'l6o-face-pos': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 74, 'CLIPTextEncode', [1620, 1600], { around: [114], newSize: [400, 200], wantId: 117 });
+    if (a.id !== 117) throw new Error(`第一个 CLIP文本编码 的 id 是 ${a.id}，不是 117`);
+    await pasteText(page, 117, 'detailed face, amber eyes, looking at viewer');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(117); return { n: P.nodeRect(117), row: P.rect(n.querySelector('[data-widget-name="text"]')), value: P.widget(117, 'text') }; })()`);
+    if (r.value !== 'detailed face, amber eyes, looking at viewer') throw new Error(`text 是 ${JSON.stringify(r.value)}`);
+    console.log(`\n  修脸例句填好`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 460 }, VP), 'l6o-face-pos',
+      [{ kind: 'box', x: r.row.x - 2, y: r.row.y - 2, w: r.row.w + 4, h: r.row.h + 4, color: C.green }, pinBeside(r.row, '①', C.green, 'left')]);
+  } },
+  /** 第 75 步：再放一个 CLIP文本编码（真实加节点），text 输入负向模板 */
+  'l6o-face-neg': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 75, 'CLIPTextEncode', [2080, 1600], { around: [117], newSize: [400, 200], wantId: 118 });
+    if (a.id !== 118) throw new Error(`第二个 CLIP文本编码 的 id 是 ${a.id}，不是 118`);
+    await pasteText(page, 118, NEG_TPL_O);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(118); return { n: P.nodeRect(118), row: P.rect(n.querySelector('[data-widget-name="text"]')), value: P.widget(118, 'text') }; })()`);
+    if (r.value !== NEG_TPL_O) throw new Error(`负向的 text 是 ${JSON.stringify(r.value.slice(0, 40))}`);
+    console.log(`\n  负向模板填好`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 460 }, VP), 'l6o-face-neg',
+      [{ kind: 'box', x: r.row.x - 2, y: r.row.y - 2, w: r.row.w + 4, h: r.row.h + 4, color: C.green }, pinBeside(r.row, '①', C.green, 'left')]);
+  } },
+  /** 第 76 步：面部细节修复 的控件改成这一课的值（种子 42 固定值 / 步数 30 / CFG 4 / 降噪 0.35；引导尺寸 512、羽化 5、阈值 0.5 默认）——摆位照 l6oStage(76) */
+  'l6o-fd-controls': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 76, [114], { scale: 0.72 });
+    await page.call('nextFrame');
+    await blurWidget(page);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(114); const row = (nm) => ({ row: P.rect(n.querySelector('[data-widget-name="' + nm + '"]')), ctrl: P.rect(n.querySelector('[data-widget-name="' + nm + '"] input')) }); return { n: P.nodeRect(114), seed: row('seed'), steps: row('steps'), cfg: row('cfg'), denoise: row('denoise'), guide: row('guide_size'), feather: row('feather'), thr: row('bbox_threshold'), seedCtl: P.rect(n.querySelector('[data-widget-name="seed"] button[data-testid=value-control], [data-widget-name="seed"] button[role=combobox]')) }; })()`);
+    const v = await page.evaluate(`({ seed: window.__shot.widget(114, 'seed'), steps: window.__shot.widget(114, 'steps'), cfg: window.__shot.widget(114, 'cfg'), denoise: window.__shot.widget(114, 'denoise'), guide: window.__shot.widget(114, 'guide_size'), feather: window.__shot.widget(114, 'feather'), thr: window.__shot.widget(114, 'bbox_threshold') })`);
+    if (v.seed !== 42 || v.steps !== 30 || v.cfg !== 4 || v.denoise !== 0.35 || v.guide !== 512 || v.feather !== 5 || v.thr !== 0.5) throw new Error(`面部细节修复 的控件不对：${JSON.stringify(v)}`);
+    console.log(`\n  面部细节修复：种子 42 / 步数 30 / CFG 4 / 降噪 0.35；引导 512 / 羽化 5 / 阈值 0.5 默认`);
+    return shot(page, l4lCrop(r.n, { pad: 40, minW: 760, minH: 860 }, VP), 'l6o-fd-controls', [
+      { kind: 'box', x: r.seedCtl.x - 3, y: r.seedCtl.y - 3, w: r.seedCtl.w + 6, h: r.seedCtl.h + 6, color: C.green }, pinBeside(r.seed.row, '①', C.green, 'left'),
+      ...rowPin(r.steps, '②', C.green), ...rowPin(r.cfg, '③', C.green), ...rowPin(r.denoise, '④', C.green),
+    ]);
+  } },
+
+  /** 第 77 步：加载图像 的 图像 连到 面部细节修复 的 图像（真实拖线）——l6o-fd-wires 拍的是四条接完的样子（78–80 步复用），这张不单独出 */
+  'l6o-fd-wires': { fresh: true, viewport: VP, async run(page) {
+    // 摆第 80 步（四条线都在），把接线的两头摆进视口：编号 1–4 标在四个输入圆点上
+    await stage(page, l6oStage(80), l6oTab);
+    await hideOverlays(page);
+    const span = await spanScaleG(page, [51, 114, 115, 116, 99], VP);
+    await centerOnG(page, [51, 114, 115, 116, 99], { scale: span, vw: VP, shift: [0, 30] });
+    await blurWidget(page);
+    await page.call('nextFrame');
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '114'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); return { image: f(0), model: f(1), clip: f(2), vae: f(3) }; })()`);
+    if (st.image !== '51' || st.model !== '115' || st.clip !== '116' || st.vae !== '99') throw new Error(`面部细节修复 的四条线不对：${JSON.stringify(st)}`);
+    const r = await rects(page, `(() => { const P = window.__shot; const dots = [0, 1, 2, 3].map((k) => P.slotRect(114, '114-in-' + k)); const ns = [51, 114, 115, 116, 99].map((i) => P.nodeRect(i)); return { dots, ns }; })()`);
+    console.log(`\n  面部细节修复 四条线：图像 ← 51、模型 ← 115、clip ← 116、vae ← 99`);
+    return shot(page, l4lCrop(union(...r.ns), { pad: 70, minW: 1200, minH: 700 }, VP), 'l6o-fd-wires',
+      r.dots.map((d, i) => pinNear(d, i === 0 ? 0 : i * 16 - 8, ['①', '②', '③', '④'][i], [C.blue, C.green, C.pink, C.pink][i], 'left')));
+  } },
+  /** 第 81–83 步：正面 / 负面 / bbox 检测器 三条 + 两个 CLIP文本编码 的 clip 口（84 / 85 步）——拍的是接完的样子（l6o-fd-wires-cond 在 81–85 五步复用） */
+  'l6o-fd-wires-cond': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l6oStage(85), l6oTab);
+    await hideOverlays(page);
+    const span = await spanScaleG(page, [116, 117, 118, 112, 114], VP);
+    await centerOnG(page, [116, 117, 118, 112, 114], { scale: span, vw: VP, shift: [0, 20] });
+    await blurWidget(page);
+    await page.call('nextFrame');
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '114'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); const c = (id) => { const m = app.graph._nodes.find((x) => String(x.id) === String(id)); return m.inputs[0].link == null ? null : String(app.graph.links.get(m.inputs[0].link).origin_id); }; return { pos: f(4), neg: f(5), bbox: f(6), c117: c(117), c118: c(118) }; })()`);
+    if (st.pos !== '117' || st.neg !== '118' || st.bbox !== '112' || st.c117 !== '116' || st.c118 !== '116') throw new Error(`条件三条 + 两个 clip 口不对：${JSON.stringify(st)}`);
+    const r = await rects(page, `(() => { const P = window.__shot; return { pos: P.slotRect(114, '114-in-4'), neg: P.slotRect(114, '114-in-5'), bbox: P.slotRect(114, '114-in-6'), c117: P.slotRect(117, '117-in-0'), c118: P.slotRect(118, '118-in-0'), ns: [116, 117, 118, 112, 114].map((i) => P.nodeRect(i)) }; })()`);
+    console.log(`\n  正面 ← 117、负面 ← 118、bbox 检测器 ← 112；117 / 118 的 clip 口 ← 加载CLIP`);
+    return shot(page, l4lCrop(union(...r.ns), { pad: 70, minW: 1200, minH: 700 }, VP), 'l6o-fd-wires-cond',
+      [pinNear(r.pos, -8, '①', C.green, 'left'), pinNear(r.neg, 8, '②', C.green, 'left'), pinNear(r.bbox, 24, '③', C.amber, 'left'),
+       pinNear(r.c117, 0, '④', C.pink, 'left'), pinNear(r.c118, 0, '⑤', C.pink, 'left')]);
+  } },
+  /** 第 86 步：双击放 预览图像（真实搜索框），第一条 预览图像 */
+  'l6o-search-preview': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6o-search-preview', 86, 'PreviewImage', /^预览图像/, [3000, 1440], { around: [114], rows: [[1, null]] });
+  } },
+  /** 第 86 步后：裁剪增强图像 连到 预览图像 的 图像（真实拖线）：运行以后这里显示抠出来的那张小脸 */
+  'l6o-preview-wired': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 86, 'PreviewImage', [3000, 1440], { around: [114], newSize: [140, 26], wantId: 119 });
+    if (a.id !== 119) throw new Error(`预览图像 的 id 是 ${a.id}，不是 119`);
+    await dragLinkL6o(page, null, 86, '114-out-1', '119-in-0', { pins: false, noStage: true });
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '119'); return n.inputs[0].link == null ? null : String(app.graph.links.get(n.inputs[0].link).origin_id); })()`);
+    if (st !== '114') throw new Error(`预览图像 的来源是 ${st}`);
+    const r = await rects(page, `({ fd: ${N(114)}, pv: ${N(119)}, out: ${S('114-out-1')}, inn: ${S('119-in-0')} })`);
+    return shot(page, l4lCrop(union(r.fd, r.pv), { pad: 70, minW: 1000, minH: 700 }, VP), 'l6o-preview-wired',
+      [dotPin(r.out, '①', C.pink), dotPin(r.inn, '②', C.blue, 'left')]);
+  } },
+  /** 第 87 步：面部细节修复 的 增强图像 拖到 保存图像 接着线的 图片 圆点上（真实顶掉）：保存图像 的线换成从 修脸来 */
+  'l6o-fd-to-save': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-fd-to-save', 87, '114-out-0', '48-in-0', { extraIds: [111], outLinks: 1 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '48').inputs[0].link).origin_id)`);
+    if (from !== '114') throw new Error(`保存图像 的来源是 ${from}，不是 面部细节修复`);
+    return d.png;
+  } },
+  /** 第 88 步：前缀改成 Anima/L6o_face */
+  'l6o-prefix-face': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6o-prefix-face', 88, 48, 'filename_prefix', PREFIX_FACE_O, { extraIds: [114], expect: PREFIX_FACE_O });
+  } },
+  /** 第 89 步：点「运行」等 × 变灰（真实出图：清缓存，检测加抠图重绘半分钟上下）；产物 Anima/L6o_face_00001_；
+   *  脸部近景（左 修之前、右 降噪 0.35）替换页尾 l6o-face-035 引用的画面；l6-detailer（修脸前后局部放大）也在这登记 */
+  'l6o-running-face': { fresh: true, viewport: VP, async run(page) {
+    return l6oRunShot(page, 'l6o-running-face', 88, {
+      progressNode: '114', minProgress: 0.05, free: true, ids: [114, 48], tag: 'l6o-face035',
+      expect: (api, extra, check) => {
+        const bad = [];
+        const f = api[String(114)]?.inputs || {};
+        if (apiSrc(api, '114', 'image') !== '51' || apiSrc(api, '114', 'model') !== '115' || apiSrc(api, '114', 'clip') !== '116' || apiSrc(api, '114', 'vae') !== '99') bad.push(`四条加载线 ${JSON.stringify({ image: apiSrc(api, '114', 'image'), model: apiSrc(api, '114', 'model'), clip: apiSrc(api, '114', 'clip'), vae: apiSrc(api, '114', 'vae') })}`);
+        if (apiSrc(api, '114', 'positive') !== '117' || apiSrc(api, '114', 'negative') !== '118' || apiSrc(api, '114', 'bbox_detector') !== '112') bad.push(`三条条件线 ${JSON.stringify({ pos: apiSrc(api, '114', 'positive'), neg: apiSrc(api, '114', 'negative'), bbox: apiSrc(api, '114', 'bbox_detector') })}`);
+        if (f.seed !== 42 || f.steps !== 30 || f.cfg !== 4 || f.denoise !== 0.35 || f.guide_size !== 512 || f.feather !== 5 || f.bbox_threshold !== 0.5) bad.push(`控件 ${JSON.stringify({ seed: f.seed, steps: f.steps, cfg: f.cfg, denoise: f.denoise })}`);
+        if ((api[String(117)]?.inputs?.text || '') !== 'detailed face, amber eyes, looking at viewer') bad.push(`例句 ${JSON.stringify(api[String(117)]?.inputs?.text)}`);
+        if (api[String(112)]?.inputs?.model_name !== 'bbox/face_yolov8m.pt') bad.push(`检测模型 ${JSON.stringify(api[String(112)]?.inputs)}`);
+        if (apiSrc(api, '117', 'clip') !== '116' || apiSrc(api, '118', 'clip') !== '116') bad.push(`两个 clip 口 ${apiSrc(api, '117', 'clip')} / ${apiSrc(api, '118', 'clip')}`);
+        if (api[String(48)]?.inputs?.filename_prefix !== PREFIX_FACE_O) bad.push('前缀不是 Anima/L6o_face');
+        check(/^L6o_face_\d+_/);
+        return bad;
+      },
+      after: async ({ check, secs }) => {
+        const f = check(/^L6o_face_\d+_/);
+        const before = await fsReadBuf(join(INPUT_DIR, readClipspaceO()));
+        const after = f.buf;
+        // 脸的位置（hands 底图：脸在画面中上）：l6o-face-035 左右各裁同一块
+        const face = { x: 330, y: 120, w: 400, h: 430 };
+        const pair = await stitchRowO([await cropRegionO(before, face), await cropRegionO(after, face)], 430);
+        saveResult('l6o-face-035', pair, { prompt: f.texts.prompt, workflow: f.texts.workflow });
+        // l6-detailer：更紧的局部放大（眼到嘴那一块）
+        const tight = { x: 390, y: 150, w: 300, h: 300 };
+        const zoom = await stitchRowO([await cropRegionO(before, tight), await cropRegionO(after, tight)], 420);
+        saveResult('l6-detailer', zoom, { prompt: f.texts.prompt, workflow: f.texts.workflow });
+        console.log(`\n  修脸耗时 ${secs} s；l6o-face-035 与 l6-detailer 已存（脸部 ${face.w}×${face.h}、局部 ${tight.w}×${tight.h}）`);
+        return { stats: '眼色保住（例句带 amber eyes）' };
+      },
+    });
+  } },
+  /** 第 90 步：降噪 改成 0.45 再点「运行」（真实出图，约半分钟）；脸部近景（左 0.35、右 0.45）就是这张图本身（两张真出图的产物裁脸拼的） */
+  'l6o-face-045': { fresh: true, viewport: VP, async run(page) {
+    const res = await l6oRunShot(page, null, 90, {
+      progressNode: '114', minProgress: 0.05, free: false, ids: [114, 48], tag: 'l6o-face045',
+      expect: (api, extra, check) => {
+        const bad = [];
+        if (api[String(114)]?.inputs?.denoise !== 0.45) bad.push(`降噪 ${JSON.stringify(api[String(114)]?.inputs?.denoise)}`);
+        check(/^L6o_face_\d+_/);
+        return bad;
+      },
+      after: async ({ check, secs }) => {
+        const f45 = check(/^L6o_face_\d+_/);
+        const dir = join(OUTPUT_DIR, 'Anima');
+        const faces = readdirSync(dir).filter((f) => /^L6o_face_\d+_\.png$/.test(f)).sort();
+        if (faces.length < 2) throw new Error(`输出目录里只有 ${faces.length} 张 L6o_face_*，要两张（0.35 / 0.45）`);
+        const f35 = await fsReadBuf(join(dir, faces[0]));
+        const face = { x: 330, y: 120, w: 400, h: 430 };
+        const pair = await stitchRowO([await cropRegionO(f35, face), await cropRegionO(f45.buf, face)], 430);
+        console.log(`\n  0.45 耗时 ${secs} s；脸部近景拼好（左 ${faces[0]}，右 ${f45.file}）`);
+        return { pair, left: faces[0], right: f45.file.filename };
+      },
+    });
+    const pair = res.stats?.pair;
+    if (!pair) throw new Error('0.45 对照没拼出来');
+    return pair;
+  } },
+  /** 第 91 步：再放一个 UltralyticsDetectorProvider（真实加节点），model_name 真点选 bbox/hand_yolov8s.pt */
+  'l6o-detector2-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 91, 'UltralyticsDetectorProvider', [1027, 1250], { around: [48], newSize: [279, 78], wantId: 121 });
+    if (a.id !== 121) throw new Error(`第二个检测器的 id 是 ${a.id}，不是 121`);
+    await selectCombo(page, 121, 'model_name', 'bbox/hand_yolov8s.pt');
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(121); return { n: P.nodeRect(121), row: P.rect(n.querySelector('[data-widget-name="model_name"]')), ctrl: P.rect(n.querySelector('[data-widget-name="model_name"] button[role=combobox], [data-widget-name="model_name"] input')), value: P.widget(121, 'model_name') }; })()`);
+    if (r.value !== 'bbox/hand_yolov8s.pt') throw new Error(`model_name 是 ${r.value}`);
+    console.log(`\n  第二个检测器（121）：${r.value}`);
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 900, minH: 380 }, VP), 'l6o-detector2-placed',
+      [{ kind: 'box', x: r.ctrl.x - 3, y: r.ctrl.y - 3, w: r.ctrl.w + 6, h: r.ctrl.h + 6, color: C.green }, pinBeside(r.row, '①', C.green, 'left')]);
+  } },
+  /** 第 92 步：双击输入 BboxDetectorSEGS（真实搜索框），第一条 BBOX 检测器 (SEGS)（标着 comfyui-impact-pack） */
+  'l6o-search-bboxsegs': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6o-search-bboxsegs', 92, 'BboxDetectorSEGS', /^BBOX 检测器 \(SEGS\)/, [1027, 1400], { around: [121], rows: [[1, null]] });
+  } },
+  /** 第 92 步后：放下的 BBOX 检测器 (SEGS)（真实加节点）：输入 bbox 检测器 / 图像，输出 SEGS；控件 阈值 0.5 / 扩张 10 / 裁剪系数 3 / 最小检测尺寸 10 / 标签 all（框出 标签） */
+  'l6o-bboxsegs-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 92, 'BboxDetectorSEGS', [1027, 1400], { around: [121], newSize: [400, 224], wantId: 122 });
+    if (a.id !== 122) throw new Error(`BBOX 检测器 (SEGS) 的 id 是 ${a.id}，不是 122`);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(122); const row = (nm) => ({ row: P.rect(n.querySelector('[data-widget-name="' + nm + '"]')), ctrl: P.rect(n.querySelector('[data-widget-name="' + nm + '"] input, [data-widget-name="' + nm + '"] button[role=combobox]')) }); return { n: P.nodeRect(122), labels: row('labels'), text: (n?.innerText || '').replace(/\\s+/g, ' ').slice(0, 220), inn: P.slotRect(122, '122-in-0'), img: P.slotRect(122, '122-in-1'), out: P.slotRect(122, '122-out-0'), v: { thr: P.widget(122, 'threshold'), dil: P.widget(122, 'dilation'), crop: P.widget(122, 'crop_factor'), drop: P.widget(122, 'drop_size'), labels: P.widget(122, 'labels') } }; })()`);
+    if (r.v.thr !== 0.5 || r.v.dil !== 10 || r.v.crop !== 3 || r.v.drop !== 10 || r.v.labels !== 'all') throw new Error(`BboxDetectorSEGS 的默认值不对：${JSON.stringify(r.v)}`);
+    console.log(`\n  BBOX 检测器 (SEGS)（122）：阈值 ${r.v.thr} / 扩张 ${r.v.dil} / 裁剪系数 ${r.v.crop} / 最小检测尺寸 ${r.v.drop} / 标签 ${r.v.labels}`);
+    const lblBox = r.labels.ctrl && r.labels.ctrl.w ? r.labels.ctrl : r.labels.row;
+    return shot(page, l4lCrop(r.n, { pad: 60, minW: 1000, minH: 520 }, VP), 'l6o-bboxsegs-placed',
+      [{ kind: 'box', x: lblBox.x - 3, y: lblBox.y - 3, w: lblBox.w + 6, h: lblBox.h + 6, color: C.amber }, pinBeside(r.labels.row, '①', C.amber, 'left'),
+       dotPin(r.out, '②', C.blue)]);
+  } },
+  /** 第 93 步：双击输入 DetailerForEach（真实搜索框），第一条 Detailer (SEGS)，下面是 Detailer 调试 系列 */
+  'l6o-search-deforeach': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL6o(page, 'l6o-search-deforeach', 93, 'DetailerForEach', /^Detailer \(SEGS\)/, [1027, 1700], { around: [122], rows: [[1, /Detailer 调试/]] });
+  } },
+  /** 第 93 步后：放下的 Detailer (SEGS)（真实加节点）：输入 图像 / segs / 模型 / clip / vae / 正面条件 / 负面条件，输出只有 图像 一个圆点 */
+  'l6o-deforeach-placed': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 93, 'DetailerForEach', [1027, 1700], { around: [122], newSize: [400, 680], wantId: 123 });
+    if (a.id !== 123) throw new Error(`Detailer (SEGS) 的 id 是 ${a.id}，不是 123`);
+    const r = await rects(page, `(() => { const P = window.__shot; return { n: P.nodeRect(123), title: (P.nodeEl(123)?.innerText || '').split('\\n')[0].trim(), outs: [0, 1].map((k) => P.slotRect(123, '123-out-' + k)), text: (P.nodeEl(123)?.innerText || '').replace(/\\s+/g, ' ').slice(0, 160) }; })()`);
+    if (!/Detailer \(SEGS\)/.test(r.title)) throw new Error(`标题是「${r.title}」`);
+    if (r.outs[1] && r.outs[1].w > 0) throw new Error('Detailer (SEGS) 不该有第二个输出圆点');
+    console.log(`\n  Detailer (SEGS)（123）：${r.text}`);
+    await centerOnG(page, [123], { scale: 0.8, vw: VP }); await page.call('nextFrame');
+    const q = await rects(page, `({ n: ${N(123)}, out: ${S('123-out-0')} })`);
+    return shot(page, l4lCrop(q.n, { pad: 40, minW: 860, minH: 700 }, VP), 'l6o-deforeach-placed',
+      [{ kind: 'box', x: q.out.x - 6, y: q.out.y - 6, w: q.out.w + 12, h: q.out.h + 12, color: C.green }]);
+  } },
+  /** 第 94 步：Detailer (SEGS) 的控件改成这一课的值（种子 42 固定值 / 步数 30 / CFG 4 / 降噪 0.4；引导尺寸 512 默认） */
+  'l6o-deforeach-controls': { fresh: true, viewport: VP, async run(page) {
+    await l6oView(page, 94, [123], { scale: 0.8 });
+    await page.call('nextFrame');
+    await blurWidget(page);
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(123); const row = (nm) => ({ row: P.rect(n.querySelector('[data-widget-name="' + nm + '"]')), ctrl: P.rect(n.querySelector('[data-widget-name="' + nm + '"] input')) }); return { n: P.nodeRect(123), seed: row('seed'), steps: row('steps'), cfg: row('cfg'), denoise: row('denoise'), guide: row('guide_size'), seedCtl: P.rect(n.querySelector('[data-widget-name="seed"] button[data-testid=value-control], [data-widget-name="seed"] button[role=combobox]')) }; })()`);
+    const v = await page.evaluate(`({ seed: window.__shot.widget(123, 'seed'), steps: window.__shot.widget(123, 'steps'), cfg: window.__shot.widget(123, 'cfg'), denoise: window.__shot.widget(123, 'denoise'), guide: window.__shot.widget(123, 'guide_size') })`);
+    if (v.seed !== 42 || v.steps !== 30 || v.cfg !== 4 || v.denoise !== 0.4 || v.guide !== 512) throw new Error(`Detailer (SEGS) 的控件不对：${JSON.stringify(v)}`);
+    console.log(`\n  Detailer (SEGS)：种子 42 / 步数 30 / CFG 4 / 降噪 0.4；引导 512 默认`);
+    return shot(page, l4lCrop(r.n, { pad: 40, minW: 860, minH: 700 }, VP), 'l6o-deforeach-controls', [
+      { kind: 'box', x: r.seedCtl.x - 3, y: r.seedCtl.y - 3, w: r.seedCtl.w + 6, h: r.seedCtl.h + 6, color: C.green }, pinBeside(r.seed.row, '①', C.green, 'left'),
+      ...rowPin(r.steps, '②', C.green), ...rowPin(r.cfg, '③', C.green), ...rowPin(r.denoise, '④', C.green),
+    ]);
+  } },
+  /** 第 95–101 步：修手链的七条线（l6o-handfix-wires 在这七步复用；摆第 101 步拍接完的样子，编号 1–7） */
+  'l6o-handfix-wires': { fresh: true, viewport: VP, async run(page) {
+    await stage(page, l6oStage(101), l6oTab);
+    await hideOverlays(page);
+    const span = await spanScaleG(page, [121, 122, 123, 51, 115, 116, 99], VP);
+    await centerOnG(page, [121, 122, 123, 51, 115, 116, 99], { scale: span, vw: VP, shift: [0, 20] });
+    await blurWidget(page);
+    await page.call('nextFrame');
+    const st = await page.evaluate(`(() => { const g = app.graph; const f = (id, k) => { const n = g._nodes.find((x) => String(x.id) === String(id)); return n.inputs[k].link == null ? null : String(g.links.get(n.inputs[k].link).origin_id); }; return { bbox: f(122, 0), img122: f(122, 1), segs: f(123, 1), img123: f(123, 0), model: f(123, 2), clip: f(123, 3), vae: f(123, 4) }; })()`);
+    if (st.bbox !== '121' || st.img122 !== '51' || st.segs !== '122' || st.img123 !== '51' || st.model !== '115' || st.clip !== '116' || st.vae !== '99') throw new Error(`修手链的线不对：${JSON.stringify(st)}`);
+    const r = await rects(page, `(() => { const P = window.__shot; return { d1: P.slotRect(122, '122-in-0'), d2: P.slotRect(122, '122-in-1'), d3: P.slotRect(123, '123-in-1'), d4: P.slotRect(123, '123-in-0'), d5: P.slotRect(123, '123-in-2'), d6: P.slotRect(123, '123-in-3'), d7: P.slotRect(123, '123-in-4'), ns: [51, 115, 116, 99, 121, 122, 123].map((i) => P.nodeRect(i)) }; })()`);
+    console.log(`\n  修手链：bbox ← 121、图像 ← 51、segs ← 122、图像 ← 51、模型 / clip / vae ← 115 / 116 / 99`);
+    return shot(page, l4lCrop(union(...r.ns), { pad: 70, minW: 1300, minH: 800 }, VP), 'l6o-handfix-wires',
+      [pinNear(r.d1, -8, '①', C.amber, 'left'), pinNear(r.d2, 8, '②', C.blue, 'left'), pinNear(r.d3, -8, '③', C.pink, 'right'),
+       pinNear(r.d4, 8, '④', C.blue, 'right'), pinNear(r.d5, -8, '⑤', C.green, 'right'), pinNear(r.d6, 8, '⑥', C.pink, 'right'), pinNear(r.d7, 24, '⑦', C.pink, 'right')]);
+  } },
+  /** 第 102–104 步：再放一个 CLIP文本编码（真实加节点）、它的 clip 口接 加载CLIP、条件 接 Detailer (SEGS) 的 正面条件（l6o-hand-pos 在 102–105 四步复用；105 负面那条也在画面上） */
+  'l6o-hand-pos': { fresh: true, viewport: VP, async run(page) {
+    const a = await addNodeL6o(page, 102, 'CLIPTextEncode', [1470, 1400], { around: [116, 123], newSize: [400, 200], wantId: 124 });
+    if (a.id !== 124) throw new Error(`修手的 CLIP文本编码 的 id 是 ${a.id}，不是 124`);
+    await pasteText(page, 124, 'detailed hands, own hands together');
+    await dragLinkL6o(page, null, 103, '116-out-0', '124-in-0', { pins: false });
+    await dragLinkL6o(page, null, 104, '124-out-0', '123-in-5', { pins: false, noStage: true });
+    // 105 的负面那条也接上（状态图拍的是 104 步的样子，105 只在旁边）
+    const st = await page.evaluate(`(() => { const g = app.graph; const f = (id, k) => { const n = g._nodes.find((x) => String(x.id) === String(id)); return n.inputs[k].link == null ? null : String(g.links.get(n.inputs[k].link).origin_id); }; return { clip: f(124, 0), pos: f(123, 5) }; })()`);
+    if (st.clip !== '116' || st.pos !== '124') throw new Error(`修手 CLIP文本编码 的线不对：${JSON.stringify(st)}`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `(() => { const P = window.__shot; const n = P.nodeEl(124); return { n: P.nodeRect(124), row: P.rect(n.querySelector('[data-widget-name="text"]')), clipDot: P.slotRect(124, '124-in-0'), posDot: P.slotRect(123, '123-in-5'), cl: P.slotRect(116, '116-out-0'), text: P.widget(124, 'text') }; })()`);
+    if (r.text !== 'detailed hands, own hands together') throw new Error(`text 是 ${JSON.stringify(r.text)}`);
+    console.log(`\n  修手例句填好；clip ← 加载CLIP，条件 → Detailer (SEGS) 的 正面条件`);
+    return shot(page, l4lCrop(union(r.n, ...flatten({ a: r.clipDot, b: r.posDot, c: r.cl })), { pad: 80, minW: 1000, minH: 560 }, VP), 'l6o-hand-pos',
+      [{ kind: 'box', x: r.row.x - 2, y: r.row.y - 2, w: r.row.w + 4, h: r.row.h + 4, color: C.green }, pinBeside(r.row, '①', C.green, 'left'),
+       dotPin(r.cl, '②', C.pink), dotPin(r.clipDot, '③', C.pink, 'left'), dotPin(r.posDot, '④', C.green, 'right')]);
+  } },
+  /** 第 106 步：Detailer (SEGS) 的 IMAGE 拖到 保存图像 接着线的 图片 圆点上（真实顶掉）：保存图像 的线换成从 修手来 */
+  'l6o-handfix-to-save': { fresh: true, viewport: VP, async run(page) {
+    const d = await dragLinkL6o(page, 'l6o-handfix-to-save', 106, '123-out-0', '48-in-0', { extraIds: [114], outLinks: 1 });
+    const from = await page.evaluate(`String(app.graph.links.get(app.graph._nodes.find((n) => String(n.id) === '48').inputs[0].link).origin_id)`);
+    if (from !== '123') throw new Error(`保存图像 的来源是 ${from}，不是 Detailer (SEGS)`);
+    return d.png;
+  } },
+  /** 第 107 步：前缀改成 Anima/L6o_handfix */
+  'l6o-prefix-handfix': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL6o(page, 'l6o-prefix-handfix', 107, 48, 'filename_prefix', PREFIX_HANDFIX_O, { extraIds: [123], expect: PREFIX_HANDFIX_O });
+  } },
+  /** 第 108 步：点「运行」等 × 变灰（真实出图：清缓存，检测出两只手各抠出来重绘，半分钟上下）；产物 Anima/L6o_handfix_00001_；
+   *  手部近景（左 修之前、右 修完）登记成 l6o-handfix-result；产物对原图有差、集中手部（36 对照：1.73%） */
+  'l6o-running-handfix': { fresh: true, viewport: VP, async run(page) {
+    return l6oRunShot(page, 'l6o-running-handfix', 107, {
+      progressNode: '123', minProgress: 0.05, free: true, ids: [123, 48], tag: 'l6o-handfix',
+      expect: (api, extra, check) => {
+        const bad = [];
+        const b = api[String(122)]?.inputs || {};
+        if (apiSrc(api, '122', 'bbox_detector') !== '121' || apiSrc(api, '122', 'image') !== '51' || b.labels !== 'all') bad.push(`BboxDetectorSEGS ${JSON.stringify({ bbox: apiSrc(api, '122', 'bbox_detector'), image: apiSrc(api, '122', 'image'), labels: b.labels })}`);
+        const d = api[String(123)]?.inputs || {};
+        if (apiSrc(api, '123', 'image') !== '51' || apiSrc(api, '123', 'segs') !== '122' || apiSrc(api, '123', 'model') !== '115' || apiSrc(api, '123', 'clip') !== '116' || apiSrc(api, '123', 'vae') !== '99' || apiSrc(api, '123', 'positive') !== '124' || apiSrc(api, '123', 'negative') !== '118') bad.push(`Detailer (SEGS) 的线 ${JSON.stringify({ image: apiSrc(api, '123', 'image'), segs: apiSrc(api, '123', 'segs'), model: apiSrc(api, '123', 'model'), positive: apiSrc(api, '123', 'positive'), negative: apiSrc(api, '123', 'negative') })}`);
+        if (d.seed !== 42 || d.denoise !== 0.4 || d.steps !== 30 || d.cfg !== 4) bad.push(`控件 ${JSON.stringify({ seed: d.seed, denoise: d.denoise, steps: d.steps, cfg: d.cfg })}`); //（API 无 control_after_generate，控制按钮是 UI 的东西）
+        if ((api[String(124)]?.inputs?.text || '') !== 'detailed hands, own hands together') bad.push(`修手例句 ${JSON.stringify(api[String(124)]?.inputs?.text)}`);
+        if (api[String(121)]?.inputs?.model_name !== 'bbox/hand_yolov8s.pt') bad.push(`检测模型 ${JSON.stringify(api[String(121)]?.inputs)}`);
+        if (api[String(48)]?.inputs?.filename_prefix !== PREFIX_HANDFIX_O) bad.push('前缀不是 Anima/L6o_handfix');
+        check(/^L6o_handfix_\d+_/);
+        return bad;
+      },
+      after: async ({ check, secs }) => {
+        const h = check(/^L6o_handfix_\d+_/);
+        const before = await fsReadBuf(join(INPUT_DIR, readClipspaceO()));
+        // 手在画面中上（hands 底图 (485–594)×(415–519)），近景裁 (430,340)-(660,560)
+        const hand = { x: 430, y: 340, w: 230, h: 220 };
+        const pair = await stitchRowO([await cropRegionO(before, hand), await cropRegionO(h.buf, hand)], 440);
+        saveResult('l6o-handfix-result', pair, { prompt: h.texts.prompt, workflow: h.texts.workflow });
+        const st = await regionDiffO(join(INPUT_DIR, readClipspaceO()), h.local, null);
+        if (!(st.pct > 0.3 && st.pct < 6)) throw new Error(`修手产物对原图有差 ${st.pct}%，不在 0.3–6%（36 对照 1.73%）`);
+        console.log(`\n  修手耗时 ${secs} s；产物对原图 ${st.pct}% 像素有差（均值 ${st.mean}）；l6o-handfix-result 已存（手部 ${hand.w}×${hand.h}）`);
+        return { stats: `${st.pct}% 有差、集中手部` };
+      },
+    });
+  } },
+  /** 第 109 步：实验记录本「生成扫描」五行（站点页面；先补 04-02 的 19 行 + 4 条基线） */
+  'l6o-lab-log': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL6o(page, 109);
+    return captureLab(page, 'l6o-lab-log');
+  } },
+  /** 第 110 步：点「+ 今日基线」，照着改（base-v1.0 / euler simple / 4 / 30 / 1，复盘写这一课的三条链） */
+  'l6o-baseline': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL6o(page, 110);
+    return captureLab(page, 'l6o-baseline');
+  } },
+
 };
 
 // ---------- 01-01 步骤图：弹层、出图、取景用到的辅助函数（上面的 l0-* 条目引用） ----------
@@ -8451,16 +9592,17 @@ async function selectCombo(page, nodeId, widgetName, text) {
   const b = await rects(page, `({ btn: P.center(${JSON.stringify(sel)}), value: P.widget(${nodeId}, ${JSON.stringify(widgetName)}) })`);
   if (!b.btn) throw new Error(`节点 ${nodeId} 上没有「${widgetName}」下拉框`);
   await page.click(b.btn.x, b.btn.y);
-  const pop = await page.call('waitOverlay', 'anima-', 5000);
+  const pop = await page.call('waitOverlay', 'listbox|option|anima-', 5000);
   if (!pop) throw new Error(`点「${widgetName}」下拉框后没有列表：` + JSON.stringify(await page.call('overlays')));
   await page.parkMouse(b.btn.x - 200, b.btn.y + 220);
   const opt = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const el = w ? [...w.querySelectorAll('[role=option]')].find((e) => e.innerText.trim() === ${JSON.stringify(text)}) : null; return el ? P.center(el) : null; })()`);
   if (!opt) throw new Error(`下拉里没有「${text}」`);
   await page.click(opt.x, opt.y);
   await sleep(600);
+  await page.parkMouse(VP[0] - 150, VP[1] - 80); await sleep(600); // 悬停提示散掉
   const value = await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`);
   if (value !== text) throw new Error(`选完之后「${widgetName}」是「${value}」，不是「${text}」`);
-  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text) && !/megapixels|e\.g\.,/.test(o.text));
   if (left.length) throw new Error('选完之后下拉没关：' + JSON.stringify(left));
   await blurWidget(page);
   return value;
@@ -8484,16 +9626,16 @@ async function typeWidget(page, nodeId, widgetName, text, { expect = null } = {}
   return value;
 }
 /** 多行文本框（CLIP文本编码 的「文本」）：点进去、Ctrl+A、粘贴全文，读回核对 */
-async function pasteText(page, nodeId, text, { selectAll = true } = {}) {
-  const r = await rects(page, `P.center('[data-node-id="${nodeId}"] [data-widget-name="text"] textarea, [data-node-id="${nodeId}"] [data-widget-name="text"] input')`);
+async function pasteText(page, nodeId, text, { selectAll = true, widgetName = 'text' } = {}) {
+  const r = await rects(page, `P.center('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] textarea, [data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] input')`);
   if (!r) throw new Error(`节点 ${nodeId} 上没有「文本」框`);
   await page.click(r.x, r.y);
   await sleep(150);
   if (selectAll) { await page.key('a', { ctrl: true }); await sleep(100); }
   await page.insertText(text);
   await sleep(400);
-  const value = await page.evaluate(`String(window.__shot.widget(${nodeId}, 'text'))`);
-  if (value !== text) throw new Error(`节点 ${nodeId} 的「文本」粘完不一样：${JSON.stringify(value.slice(0, 60))}`);
+  const value = await page.evaluate(`String(window.__shot.widget(${nodeId}, '${widgetName}'))`);
+  if (value !== text) throw new Error(`节点 ${nodeId} 的「${widgetName}」粘完不一样：${JSON.stringify(value.slice(0, 60))}`);
   await blurWidget(page);
   return value;
 }
@@ -9770,7 +10912,7 @@ async function addNodeL4(page, step, typeName, dropPos, { around = [], vw = VP, 
   const at = await page.call('toScreen', dropPos[0] + 60, dropPos[1] + 50);
   if (at.x < 70 || at.y < 60 || at.x > vw[0] - 20 || at.y > vw[1] - 20) throw new Error(`双击点 (${at.x.toFixed(0)}, ${at.y.toFixed(0)}) 出视口了`);
   const on = await page.evaluate(`!!document.elementFromPoint(${Math.round(at.x)}, ${Math.round(at.y)})?.closest('[data-node-id], button, [role=dialog]')`);
-  if (on) throw new Error(`(${at.x.toFixed(0)}, ${at.y.toFixed(0)}) 不在空白画布上`);
+  if (on) { const what = await page.evaluate(`(() => { const el = document.elementFromPoint(${Math.round(at.x)}, ${Math.round(at.y)}); if (!el) return 'none'; let e = el; const chain = []; for (; e && chain.length < 5; e = e.parentElement) chain.push(e.tagName + '[' + String(e.className).slice(0, 30) + '] ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + '@' + Math.round(e.getBoundingClientRect().x) + ',' + Math.round(e.getBoundingClientRect().y)); return chain; })()`); throw new Error(`(${at.x.toFixed(0)}, ${at.y.toFixed(0)}) 不在空白画布上：${on} 链 ${JSON.stringify(what)}`); }
   // 双击之前先在空白处单击一下（放下一个节点之后紧接着的双击不开搜索框；节点四角有隐形的拖角，comfyui 技能 §6 第 40 / 41 条）
   await page.click(at.x + 6, at.y + 6); await sleep(400);
   const id = await addViaSearch(page, { x: at.x, y: at.y }, typeName, dropPos);
@@ -11062,7 +12204,7 @@ async function l5RunShot(page, id, step, { progressNode = `${L5_SG_ID}:${L5_IN_K
     if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
     const buf = readFileSync(local);
     const texts = pngTexts(buf);
-    if (texts.prompt) { const p = JSON.parse(texts.prompt); if (!api || Object.keys(p).length > Object.keys(api).length) api = p; }
+    if (texts.prompt) { try { const p = JSON.parse(texts.prompt); if (!api || Object.keys(p).length > Object.keys(api).length) api = p; } catch { /* 嵌的 workflow 可能带 NaN（changeTracker 的时间戳），api 用 history 里那份 */ } }
     if (tag) {
       const dir = join(L5_FRONT_DIR, tag);
       mkdirSync(dir, { recursive: true });
@@ -11586,8 +12728,8 @@ async function widgetInputShotL6(page, id, step, outKey, nodeId, widgetName, slo
 const MASKD = `[...document.querySelectorAll('[role=dialog]')].find((d) => /遮罩编辑器/.test(d.innerText) && d.getBoundingClientRect().height > 500)`;
 const MASK_THICK = `${MASKD}.querySelector('input[type=number][max="250"]')`;
 const MASK_BTN = (t) => `[...(${MASKD}).querySelectorAll('button')].find((b) => b.innerText.trim() === ${JSON.stringify(t)})`;
-/** 第 15 步：在 加载图像 的预览图上点右键，菜单太长就在菜单上滚轮向下滚，点「用遮罩编辑器打开」；返回弹层的量测（工具栏、笔刷设置、图的位置、保存 / 取消） */
-async function openMaskEditorL6(page) {
+/** 右键 加载图像 → 菜单滚到「用遮罩编辑器打开」：返回菜单项矩形（不点）。真实右键 */
+async function openMaskEditorL6Raw(page) {
   const r = await rects(page, `({ n: ${N(LOAD_ID)}, img: P.domRect('[data-node-id="${LOAD_ID}"] [data-testid=main-image]') })`);
   const img = r.img?.w ? r.img : { x: r.n.x + r.n.w / 2, y: r.n.y + 60, w: 0, h: 0 };
   const at = { x: img.x + img.w / 2, y: img.y + img.h / 2 };
@@ -11599,16 +12741,32 @@ async function openMaskEditorL6(page) {
   let it = await rects(page, `({ r: P.rect(${itemSel}), menu: P.domRect('[role=menu]'), items: [...document.querySelectorAll('[role=menu] [role=menuitem]')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.innerText.trim().replace(/\\s+/g, ' ')) })`);
   if (!it.r) throw new Error(`右键菜单里没有「用遮罩编辑器打开」：${JSON.stringify(it.items)}`);
   console.log(`\n  右键菜单 ${it.items.length} 项：「${it.items.join(' / ')}」；「用遮罩编辑器打开」在 y ${it.r.y.toFixed(0)}–${(it.r.y + it.r.h).toFixed(0)}`);
-  if (it.r.y + it.r.h > VP[1] - 8) {
-    const on = { x: it.menu.x + Math.min(60, it.menu.w / 2), y: Math.min(VP[1] - 60, it.menu.y + it.menu.h - 60) };
+  const menuClip = it.menu && it.menu.h > 0 ? it.menu.y + it.menu.h : VP[1] - 8;
+  if (it.r.y + it.r.h > menuClip - 4 || it.r.y < (it.menu?.y ?? 0)) {
+    const on = { x: it.menu.x + Math.min(60, it.menu.w / 2), y: Math.min(menuClip - 40, it.r.y) };
     await page.mouse('mouseMoved', on.x, on.y); await sleep(300);
     for (let i = 0; i < 3; i++) { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(on.x), y: Math.round(on.y), deltaX: 0, deltaY: 120 }); await sleep(250); }
-    it = await rects(page, `({ r: P.rect(${itemSel}), menu: P.domRect('[role=menu]') })`);
-    if (it.r.y + it.r.h > VP[1] - 8) throw new Error(`菜单滚了之后「用遮罩编辑器打开」还在 y ${(it.r.y + it.r.h).toFixed(0)}，点不到`);
+    for (let k = 0; k < 6; k++) { const q = await rects(page, `({ r: P.rect(${itemSel}), menu: P.domRect('[role=menu]') })`); if (q.r.y >= (q.menu?.y ?? 0) && q.r.y + q.r.h <= (q.menu?.y ?? 0) + (q.menu?.h ?? VP[1]) - 4) { it = q; break; } await page.mouse('mouseMoved', on.x, on.y); await sleep(250); for (let i = 0; i < 2; i++) { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(on.x), y: Math.round(on.y), deltaX: 0, deltaY: 120 }); await sleep(200); } }
+    it = it && it.r ? it : await rects(page, `({ r: P.rect(${itemSel}), menu: P.domRect('[role=menu]') })`);
+    if (it.r.y + it.r.h > (it.menu?.y ?? 0) + (it.menu?.h ?? VP[1] - 8)) throw new Error(`菜单滚了之后「用遮罩编辑器打开」还在 y ${(it.r.y + it.r.h).toFixed(0)}，点不到（菜单底 ${((it.menu?.y ?? 0) + (it.menu?.h ?? 0)).toFixed(0)}）`);
     console.log(`\n  菜单太长，在菜单上滚轮向下滚了三下：「用遮罩编辑器打开」挪到 y ${it.r.y.toFixed(0)}–${(it.r.y + it.r.h).toFixed(0)}`);
   }
-  await page.click(it.r.x + it.r.w / 2, it.r.y + it.r.h / 2);
-  const dlg = await page.call('waitOverlay', '遮罩编辑器', 8000);
+  return { it, at };
+}
+async function openMaskEditorL6(page) {
+  let { it } = await openMaskEditorL6Raw(page);
+  let dlg = null;
+  for (let i = 0; i < 3 && !dlg; i++) {
+    await page.click(it.r.x + it.r.w / 2, it.r.y + it.r.h / 2);
+    dlg = await page.call('waitOverlay', '遮罩编辑器', 20000);
+    if (!dlg) {
+      // 菜单还开着就先收掉再重开（1.59.15 上第一次点偶尔不开，36/37 都遇到过）
+      console.log(`\n  第 ${i + 1} 次点「用遮罩编辑器打开」没开（菜单项 y ${it.r.y.toFixed(0)}），重试`);
+      await page.key('Escape'); await sleep(600);
+      const m2 = await openMaskEditorL6Raw(page);
+      it = m2.it;
+    }
+  }
   if (!dlg) throw new Error('点「用遮罩编辑器打开」之后没有遮罩编辑器：' + JSON.stringify(await page.call('overlays')));
   await sleep(1200);
   await page.mouse('mouseMoved', 800, 60); await sleep(300);
@@ -11929,6 +13087,566 @@ async function labL6(page, upto) {
   if (st.rows !== 19 || st.baselines !== (upto >= 67 ? 4 : 3)) throw new Error(`实验记录本的行数不对（${st.rows} 行、${st.baselines} 条基线，应 19 / ${upto >= 67 ? 4 : 3}）`);
   if (upto >= 67 && st.findings.some((f) => /error|warn/.test(f))) throw new Error(`实验记录本写完今日基线还有提醒：${st.findings.join(' | ')}`);
   if (upto >= 66 && upto < 67 && st.findings.some((f) => /error|warn/.test(f) && !/今日基线/.test(f))) throw new Error(`实验记录本写完结论还有提醒：${st.findings.join(' | ')}`);
+  return st;
+}
+
+
+// ---------- 04-03 步骤图的辅助函数（上面的 l6o-* / l6-crop-* 条目引用；各步的工作流状态在 l6o-stage.mjs） ----------
+/** 走真实路径的几张（侧栏「工作流」点 L6、右键「另存为」L6o）：学习者 04-02 课尾存下的 L6-built-r3.json 放进服务端 workflows/（学习者的 L6o.json 是第 3 步另存出来的），
+ *  拍完连另存出来的 L6o.json 一起删（照 34 的 installL6）。文件名已在且 sha256 相同就当是自己的（prepare37.sh 放的），不同就报错不覆盖 */
+const L6_BUILT = join(ROOT, 'figures-out', 'coldrun', 'l6xx', 'baseline', 'L6-built-r3.json');
+const L6_BUILT_SHA = '8dd87b6401bd065327d6d540decd141246beb85e8d22a8ca8bf4df9eca050b97';
+const L6O_SERVER_FILES = ['L6.json', 'L6o.json'];
+const L6OXX_DIR = join(ROOT, 'figures-out', 'coldrun', 'l6oxx');
+const L6O_SIDECAR = join(L6OXX_DIR, 'sidecar-37.json');
+const L6O_FRONT_DIR = join(ROOT, 'figures-out', 'l6o-front');
+const l6oTab = 'L6o';
+const l6oProducts = [], l6oDeferred = [];
+/** 学习者的「从输出目录复制进 input\」那两步（课文第 16 / 38 步）：output/Anima/<name> 复制进 input\（机器替学习者做，收场 restore37.sh 删） */
+async function ensureL6oFile(name) {
+  const dst = join(INPUT_DIR, name), src = join(OUTPUT_DIR, 'Anima', name);
+  if (existsSync(dst)) return dst;
+  if (!existsSync(src)) throw new Error(`input\ 和 output/Anima/ 里都没有 ${name}（先拍真出图那几张）`);
+  copyFileSync(src, dst);
+  console.log(`\n  （${name} 复制进 input\ ——课文里是学习者用文件管理器做的那一步，收场删）`);
+  return dst;
+}
+async function installL6o() {
+  const before = await listWorkflows();
+  const clash = ['L6o.json', 'L5.json', 'T2T.json', 'L4.json'].filter((f) => before.includes(f)); // L6.json 是 prepare37 放的起点文件，在且 sha 对就当是自己的
+  if (clash.length) throw new Error(`workflows/ 里已经有 ${clash.join('、')}，不覆盖用户的文件`);
+  const sha = sha256Sync(L6_BUILT);
+  if (sha !== L6_BUILT_SHA) throw new Error(`${L6_BUILT.replace(ROOT + '/', '')} 的 sha256 是 ${sha.slice(0, 8)}…，不是 8dd87b64…`);
+  workflowsBaseline = before;
+  mkdirSync(join(USER_DIR, 'workflows'), { recursive: true });
+  const dst = join(USER_DIR, 'workflows', 'L6.json');
+  if (existsSync(dst)) { const got = sha256Sync(dst); if (got !== L6_BUILT_SHA) throw new Error(`workflows/L6.json 已在且 sha256 是 ${got.slice(0, 8)}…，不是 8dd87b64…，不覆盖`); }
+  else copyFileSync(L6_BUILT, dst);
+}
+async function removeL6o() {
+  for (const f of L6O_SERVER_FILES) rmSync(join(USER_DIR, 'workflows', f), { force: true });
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline.filter((f) => f !== 'L6.json'))) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+}
+/** 第 1 步：点侧栏「工作流」，再点列表里的 L6（11 个节点、04-02 存下时的 56% 视图），面板和右侧面板都开着 */
+async function openL6FromSidebar(page) {
+  await hideOverlays(page);
+  await page.call('rightPanel', true);
+  await openWorkflowPanel(page);
+  await clickWorkflowRow(page, 'L6', 11);
+  await hideOverlays(page);
+  await page.parkMouse(1500, 900);
+  const r = await rects(page, `(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('L6'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ds: { scale: app.canvas.ds.scale, offset: [...app.canvas.ds.offset] }, zoom: P.textRect(/^\\d+%$/), ov: P.overlays().map((o) => o.text.slice(0, 30)) }; })()`);
+  if (!/L6\.json$/.test(r.active || '') || r.nodes !== 11 || !r.row || !r.panel?.w || r.ov.length) throw new Error(`点列表里的 L6 后画布不是 04-02 存下的 11 个节点：${JSON.stringify({ active: r.active, nodes: r.nodes, ov: r.ov })}`);
+  if (Math.abs(r.ds.scale - L6O_VIEW.scale) > 0.01 || Math.abs(r.ds.offset[0] - L6O_VIEW.offset[0]) > 2 || Math.abs(r.ds.offset[1] - L6O_VIEW.offset[1]) > 2) throw new Error(`打开 L6 时的视图是 ${JSON.stringify(r.ds)}，不是存下时的 ${JSON.stringify(L6O_VIEW)}`);
+  return r;
+}
+/** 第 2 步：点「工作流」面板右上角的 ×（真实点击），核列表没了、节点整个露出来；右侧面板临时藏掉（画面里才是「整个露出来」） */
+async function l6oPanelClosed(page) {
+  await closeSidebarPanel(page);
+  await page.call('rightPanel', false);
+  await page.parkMouse(1500, 950); await sleep(400);
+  await hideOverlays(page);
+  const s = await rects(page, `({ panel: P.domRect('[data-testid=workflows-sidebar]'), load: ${N(51)}, sg: ${N(46)}, save: ${N(48)}, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 30)) })`);
+  if (s.panel || s.nodes !== 11 || s.load.x < 56) throw new Error('点 × 收面板之后不对：' + JSON.stringify(s));
+  return s;
+}
+/** 第 3 步：在 L6 的标签页上点右键「另存为」、直接输 L6o 回车（真实的另存为，写 workflows/L6o.json，after 钩子删）。面板开着就收掉 */
+async function l6oSavedAs(page) {
+  await saveAsTab(page, 'L6', 'L6o');
+  if (await page.evaluate(`!!document.querySelector('[data-testid=workflows-sidebar] li[role=treeitem]')`)) await closeSidebarPanel(page);
+  await hideOverlays(page);
+  await page.parkMouse(1500, 900);
+  const r = await rects(page, `({ tabs: P.tabs(), t6: P.tabRect('L6o'), tL6: P.tabRect('L6'), panel: P.domRect('[data-testid=workflows-sidebar]'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ds: { scale: app.canvas.ds.scale, offset: [...app.canvas.ds.offset] }, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+  if (!/L6o\.json$/.test(r.active || '') || r.nodes !== 11 || !r.t6 || !r.tL6 || r.panel?.w || r.ov.length) throw new Error('另存为 L6o 之后的状态不对：' + JSON.stringify(r));
+  const wf = await listWorkflows();
+  if (!wf.includes('L6o.json') || !wf.includes('L6.json')) throw new Error('另存为后服务端 workflows/ 里没有 L6.json / L6o.json：' + JSON.stringify(wf));
+  return r;
+}
+/** 第 1–3 步真实做一遍。stop：做到第几步就停（1 打开 L6、2 收面板、3 另存为） */
+async function l6oSteps1to3(page, stop = 3) {
+  const open = await openL6FromSidebar(page);
+  if (stop === 1) return { open };
+  const s2 = await l6oPanelClosed(page);
+  if (stop === 2) return { open, s2 };
+  const saved = await l6oSavedAs(page);
+  return { open, s2, saved };
+}
+/** loadGraphData 不重置 id 计数器（前端接着上一张图的号发，36 的对照 JSON 里 last_node_id 128 就是这么来的）：摆完把计数器拨回 stage JSON 的值，这一课新加的节点才拿得到 103–124 的号 */
+async function resetCountersO(page, wf) {
+  await page.evaluate(`(() => { app.graph.last_node_id = ${wf.last_node_id}; app.graph.last_link_id = ${wf.last_link_id}; return true; })()`);
+}
+/** 摆好某一步的 L6o（l6oStage(step)），视图默认 L6O_VIEW（L6 存下时的 56%）；ids 给了就改成把它们摆进视口 */
+async function l6oView(page, step, ids = null, { scale = null, vw = VP, shift = [0, 0], view = L6O_VIEW, panel = false } = {}) {
+  const wf = l6oStage(step);
+  await stage(page, wf, l6oTab, { panel });
+  await resetCountersO(page, wf);
+  if (ids) { const s = scale ?? Math.min(1, await spanScaleG(page, ids, vw)); await centerOnG(page, ids, { scale: s, vw, shift }); }
+  else if (view) await setView(page, view);
+  await blurWidget(page);
+  if (!ids) await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
+  return page.evaluate(`app.canvas.ds.scale`);
+}
+/** 外层的近景：摆好第 step 步，ids 入镜，读矩形、裁剪 */
+async function l6oFocus(page, step, ids, rectExpr, { scale = null, pad = 90, minW = 900, minH = 500, vw = VP, shift = [0, 0], panel = false } = {}) {
+  const s = await l6oView(page, step, ids, { scale, vw, shift, panel });
+  const r = await rects(page, rectExpr);
+  return { r, clip: l4lCrop(union(...l6Rects(r)), { pad, minW, minH }, vw), scale: s };
+}
+/** 第 N 步的搜索框：摆好上一步，相关的节点和落点摆进视口，在落点右下的空白处单击、双击、输类名，第一条框出；Escape 收掉。rows：[[k, re|null]] 要核的其它几行（null = 只要存在） */
+async function searchShotL6o(page, id, step, typeName, firstRe, dropPos, { around = [], vw = VP, rows = [], maxScale = 1, panel = false, newSize = [270, 110], clickAt = null } = {}) {
+  const wf = l6oStage(step - 1);
+  await stage(page, wf, l6oTab, { panel });
+  await resetCountersO(page, wf);
+  await hideOverlays(page);
+  const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
+  await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
+  const { at } = await openSearchAt(page, clickAt || dropPos, vw);
+  await page.insertText(typeName); await sleep(900);
+  const r = await searchRows(page);
+  console.log(`\n  搜「${typeName}」：${r.rows.map((q) => q.t.slice(0, 60)).join(' | ')}`);
+  if (!r.rows.length || !firstRe.test(r.rows[0].t)) throw new Error(`搜「${typeName}」的第一条不对：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  for (const [k, re] of rows) if (re && (!r.rows[k] || !re.test(r.rows[k].t))) throw new Error(`搜「${typeName}」的第 ${k + 1} 条不是 ${re}：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  await page.parkMouse(120, 990); await page.call('nextFrame');
+  const png = await shot(page, searchClip(r.d), id, [{ kind: 'box', x: r.rows[0].r.x - 3, y: r.rows[0].r.y - 3, w: r.rows[0].r.w + 6, h: r.rows[0].r.h + 6, color: C.amber }]);
+  await page.key('Escape'); await sleep(400);
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  if (left.length) throw new Error('Escape 之后搜索框没关：' + JSON.stringify(left));
+  return png;
+}
+/** 第 N 步在 dropPos（图坐标）加一个节点：摆好上一步、落点摆进视口、双击、输类名、回车、挪到位置点一下；核图里最后一个节点的 type 和位置 */
+async function addNodeL6o(page, step, typeName, dropPos, { around = [], vw = VP, maxScale = 1, panel = false, newSize = [270, 110], clickOffset = [60, 50], wantId = null, clickAt = null } = {}) {
+  const wf = l6oStage(step - 1);
+  await stage(page, wf, l6oTab, { panel });
+  await resetCountersO(page, wf);
+  await hideOverlays(page);
+  const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
+  await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
+  const { at } = await openSearchAt(page, clickAt || dropPos, vw);
+  const before = await page.evaluate(`app.graph._nodes.length`);
+  await page.insertText(typeName); await sleep(800);
+  await page.key('Enter'); await sleep(900);
+  const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, pos: [...n.pos], scale: app.canvas.ds.scale }; })())`));
+  if ((await page.evaluate(`app.graph._nodes.length`)) !== before + 1 || n.type !== typeName) throw new Error(`回车后没加上 ${typeName}：${JSON.stringify({ n, before })}`);
+  if ((await page.call('overlays')).length) throw new Error('回车后搜索框没关：' + JSON.stringify(await page.call('overlays')));
+  const dx = (dropPos[0] - n.pos[0]) * n.scale, dy = (dropPos[1] - n.pos[1]) * n.scale;
+  const target = { x: at.x + dx, y: at.y + dy };
+  if (target.x < 60 || target.y < 50 || target.x > vw[0] - 20 || target.y > vw[1] - 70) throw new Error(`放节点的鼠标位置出视口了：${JSON.stringify({ at, n, dropPos, target })}`);
+  await page.mouse('mouseMoved', at.x + dx / 2, at.y + dy / 2); await sleep(200);
+  await page.mouse('mouseMoved', target.x, target.y); await sleep(300);
+  await page.mouse('mouseMoved', target.x + 1, target.y + 1); await sleep(300);
+  await page.click(target.x, target.y); await sleep(500);
+  const fin = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.filter((x) => String(x.id) === '${n.id}').at(-1); return { id: String(n.id), type: n.type, pos: n.pos.map((v) => +v.toFixed(1)), last: String(app.graph._nodes.at(-1).id), count: app.graph._nodes.length, size: [...n.size], widgets: (n.widgets || []).map((w) => w.name + '=' + String(w.value).slice(0, 40)) }; })())`));
+  if (fin.type !== typeName || fin.last !== n.id || Math.abs(fin.pos[0] - dropPos[0]) > 3 || Math.abs(fin.pos[1] - dropPos[1]) > 3) throw new Error(`加 ${typeName} 之后不对：${JSON.stringify({ fin, dropPos })}`);
+  const left = await settleBlank(page, Math.min(vw[0] - 120, Math.max(80, at.x + 160)), Math.min(vw[1] - 70, at.y + 240), vw);
+  if (left.length) throw new Error(`放下 ${typeName} 之后还有弹层：${JSON.stringify(left)}`);
+  console.log(`\n  ${typeName}（${fin.id}）放在 ${JSON.stringify(fin.pos)} ${fin.size.join('×')}：${fin.widgets.join(' | ').slice(0, 200)}`);
+  return { id: Number(fin.id), fin, scale, at };
+}
+/** 摆好第 step - 1 步、把两头（和 extraIds）摆进视口，再真实拖线（dragLinkG）；近景 ① 输出圆点外、② 输入圆点外 */
+async function dragLinkL6o(page, id, step, outKey, inKey, { extraIds = [], outLinks = null, vw = VP, pad = 90, pins = true, shift = [0, 40], scale = null, noStage = false } = {}) {
+  const [o, t] = [outKey.split('-')[0], inKey.split('-')[0]];
+  if (!noStage) {
+    const wf = l6oStage(step - 1);
+    await stage(page, wf, l6oTab);
+    await resetCountersO(page, wf);
+  }
+  const sc = scale ?? await spanScaleG(page, [o, t, ...extraIds], vw);
+  await centerOnG(page, [o, t, ...extraIds], { scale: sc, vw, shift });
+  await blurWidget(page);
+  const d = await dragLinkG(page, outKey, inKey, { outLinks, g: 'app.graph' });
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60);
+  await blurWidget(page);
+  await page.call('nextFrame');
+  if (!id) return { png: null, ...d };
+  const r = await rects(page, `{ a: ${N(o)}, b: ${N(t)}, out: ${S(outKey)}, inn: ${S(inKey)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} }`);
+  const color = await page.call('slotColor', outKey) || C.blue;
+  const ps = !pins ? [] : r.inn.x - (r.out.x + r.out.w) < 160 ? [pin(r.out.x + r.out.w + 20, r.out.y - 18, '①', color), pin(r.inn.x - 20, r.inn.y + r.inn.h + 18, '②', color)] : [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')];
+  const clip = l4lCrop(union(...flatten(r)), { pad, minW: 900, minH: 500 }, vw);
+  return { png: await shot(page, clip, id, ps), r, color, ...d };
+}
+/** 数字框 / 文本框真填（点一下、Ctrl+A、输入、回车），框住那一栏截近景 */
+async function typeWidgetShotL6o(page, id, step, nodeId, widgetName, text, { extraIds = [], vw = VP, pad = 100, expect = null, minW = 900, minH = 500 } = {}) {
+  const expr = `({ n: ${N(nodeId)}, w: ${W(nodeId, widgetName)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} })`;
+  const { clip } = await l6oFocus(page, step, [nodeId, ...extraIds], expr, { vw, pad, minW, minH });
+  await typeWidget(page, nodeId, widgetName, text, { expect });
+  const left = await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
+  if (left.length) throw new Error(`填完「${widgetName}」后还有弹层：${JSON.stringify(left)}`);
+  const r2 = await rects(page, expr);
+  console.log(`\n  「${widgetName}」填成 ${JSON.stringify(await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`))}`);
+  return shot(page, l4lCrop(union(...flatten(r2)), { pad, minW, minH }, vw), id, [...rowPin(r2.w, '①', C.green)]);
+}
+/** 多行文本框（text / positive_prompt）：点进去、Ctrl+A、粘全文、回车；框住那一栏截近景。negName 给了就核它没被动 */
+async function promptShotL6o(page, id, step, nodeId, widgetName, text, { negName = null, vw = VP, pad = 50, minW = 900, minH = 700 } = {}) {
+  const expr = `({ n: ${N(nodeId)}, text: ${W(nodeId, widgetName)}${negName ? `, neg: ${W(nodeId, negName)}` : ''} })`;
+  const { clip } = await l6oFocus(page, step, [nodeId], expr, { pad, minW, minH, vw });
+  const c = await rects(page, `P.center('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] textarea, [data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] input')`);
+  if (!c) throw new Error(`节点 ${nodeId} 上没有 ${widgetName} 框`);
+  await page.click(c.x, c.y); await sleep(150);
+  await page.key('a', { ctrl: true }); await sleep(100);
+  await page.insertText(text); await sleep(150);
+  await page.key('Enter'); await sleep(400);
+  await settleBlank(page, vw[0] - 150, vw[1] - 80);
+  const v = await page.evaluate(`({ text: String(window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)}))${negName ? `, neg: String(window.__shot.widget(${nodeId}, ${JSON.stringify(negName)}))` : ''}, shown: (document.querySelector('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] textarea')?.value ?? document.querySelector('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] input')?.value ?? '') })`);
+  if (v.text.trim() !== text || v.shown.trim() !== text) throw new Error(`${widgetName} 填完不对：${JSON.stringify(v.text.slice(0, 60))}`);
+  if (negName && !/^worst quality/.test(v.neg)) throw new Error(`${negName} 不该动：${JSON.stringify(v.neg.slice(0, 30))}`);
+  console.log(`\n  ${widgetName}「${v.text.slice(0, 56)}${v.text.length > 56 ? '…' : ''}」${v.neg ? `；${negName}「${v.neg.slice(0, 24)}…」` : ''}`);
+  const r2 = await rects(page, expr);
+  return shot(page, clip, id, [{ kind: 'box', x: r2.text.row.x - 2, y: r2.text.row.y - 2, w: r2.text.row.w + 4, h: r2.text.row.h + 4, color: C.green }, pinBeside(r2.text.row, '①', C.green, 'left')]);
+}
+/** 布尔开关（实例的 value 行）：真实点击，from 是点之前的状态；框住那一栏截近景 */
+async function toggleBoolL6o(page, id, step, nodeId, from, { widgetName = 'value', pinText = '①', color = C.green, pad = 110 } = {}) {
+  const expr = `({ node: ${N(nodeId)}, sw: P.domRect('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] button[role=switch]') })`;
+  const { clip } = await l6oFocus(page, step, [nodeId], expr, { pad });
+  const pre = await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`);
+  if (pre !== from) throw new Error(`点之前 开关 是 ${pre}，不是 ${from}`);
+  const r = await rects(page, expr);
+  await page.click(r.sw.x + r.sw.w / 2, r.sw.y + r.sw.h / 2);
+  await sleep(600);
+  const after = await rects(page, `({ value: P.widget(${nodeId}, ${JSON.stringify(widgetName)}), state: document.querySelector('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] button[role=switch]')?.getAttribute('data-state'), sw: P.domRect('[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] button[role=switch]'), node: ${N(nodeId)} })`);
+  if (after.value !== !from) throw new Error(`点开关后是 ${after.value}，不是 ${!from}`);
+  await settleBlank(page, VP[0] - 150, VP[1] - 80);
+  console.log(`\n  开关 ${from} → ${!from}`);
+  const r2 = await rects(page, expr);
+  return shot(page, clip, id, [{ kind: 'box', x: r2.sw.x - 3, y: r2.sw.y - 3, w: r2.sw.w + 6, h: r2.sw.h + 6, color }, pinBeside(r2.sw, pinText, color, 'right')]);
+}
+/** 下拉真点选（lpick 同款：点开下拉、鼠标停到那一项上截一张、点它）。返回悬停那张 PNG（shotId 给了才截） */
+async function selectComboShotL6o(page, nodeId, widgetName, text, { shotId = null, vw = VP } = {}) {
+  const sel = `[data-node-id="${nodeId}"] [data-widget-name="${widgetName}"] button[role=combobox]`;
+  const r = await rects(page, `({ btn: P.center(${JSON.stringify(sel)}), n: ${N(nodeId)} })`);
+  if (!r.btn) throw new Error(`节点 ${nodeId} 上没有「${widgetName}」下拉框`);
+  await page.click(r.btn.x, r.btn.y);
+  const pop = await page.call('waitOverlay', 'listbox|option', 5000);
+  if (!pop) throw new Error(`点「${widgetName}」下拉框后没有列表：` + JSON.stringify(await page.call('overlays')));
+  await sleep(400);
+  const opt = await rects(page, `(() => { const P = window.__shot; const el = [...document.querySelectorAll('[role=option]')].find((e) => e.getBoundingClientRect().height > 0 && e.innerText.trim() === ${JSON.stringify(text)}); if (!el) return null; const lb = el.closest('[role=listbox]') || el.parentElement; return { c: P.center(el), r: P.rect(el), list: P.rect(lb), items: [...lb.querySelectorAll('[role=option]')].map((e) => e.innerText.trim()) }; })()`);
+  if (!opt) throw new Error(`下拉里没有「${text}」：` + JSON.stringify(await page.evaluate(`[...document.querySelectorAll('[role=option]')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.innerText.trim())`)));
+  await page.mouse('mouseMoved', opt.c.x, opt.c.y); await sleep(500);
+  let png = null;
+  if (shotId) png = await shot(page, insideClip({ right: null }, union(r.n, opt.list), { pad: 60, minW: 900, minH: 500, vw }), shotId, [{ kind: 'box', x: opt.r.x - 3, y: opt.r.y - 3, w: opt.r.w + 6, h: opt.r.h + 6, color: C.amber }]);
+  await page.click(opt.c.x, opt.c.y); await sleep(600);
+  await page.mouse('mouseMoved', r.n.x + r.n.w / 2, r.n.y - 15); await sleep(500);
+  await page.parkMouse(VP[0] - 150, VP[1] - 80); await sleep(800); // 悬停提示（Target total megapixels 这种）要等它自己散掉
+  const value = await page.evaluate(`app.graph._nodes.find((n) => String(n.id) === '${nodeId}').widgets.find((w) => w.name === ${JSON.stringify(widgetName)})?.value`);
+  if (value !== text) throw new Error(`选完之后「${widgetName}」是「${value}」，不是「${text}」`);
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text) && !/megapixels|e.g.,/.test(o.text));
+  if (left.length) throw new Error('选完之后下拉没关：' + JSON.stringify(left));
+  await blurWidget(page);
+  console.log(`\n  「${widgetName}」选成 ${value}（列表 ${opt.items.join(' / ').slice(0, 160)}）`);
+  return { value, png };
+}
+/** 图像裁剪 的 crop_region 四个数（真输入四次）：四个 number 输入按 X / Y / 宽度 / 高度 的顺序 */
+async function typeCropBoxO(page, nodeId, x, y, w, h) {
+  const inputs = await rects(page, `(() => { const n = P.nodeEl(${nodeId}); return [...n.querySelectorAll('input')].filter((e) => e.getBoundingClientRect().width > 30).map((e) => P.rect(e)); })()`);
+  if (inputs.length < 4) throw new Error(`图像裁剪 上只找到 ${inputs.length} 个数字框（X / Y / 宽度 / 高度 是 text 输入）`);
+  const vals = [x, y, w, h];
+  for (let i = 0; i < 4; i++) {
+    await page.click(inputs[i].x + inputs[i].w / 2, inputs[i].y + inputs[i].h / 2); await sleep(150);
+    await page.key('a', { ctrl: true }); await sleep(100);
+    await page.insertText(String(vals[i])); await sleep(150);
+    await page.key('Enter'); await sleep(350);
+  }
+  await blurWidget(page);
+  const got = await page.evaluate(`JSON.stringify(window.__shot.widget(${nodeId}, 'crop_region'))`);
+  if (got !== JSON.stringify({ x, y, width: w, height: h })) throw new Error(`crop_region 填完是 ${got}，不是 {x:${x},y:${y},width:${w},height:${h}}`);
+  console.log(`\n  图像裁剪：X ${x} / Y ${y} / 宽度 ${w} / 高度 ${h}（四个数字框按顺序真输）`);
+}
+/** 遮罩编辑器里涂手（CDP 画笔；手在图像坐标约 (485–594)×(415–519)，涂的范围 ≈ (395–697)×(350–574)，比手大一圈）：五行来回 */
+function handStrokeO(m) {
+  const c = m.canvas.at(-1);
+  const sc = c.w / c.r.w;
+  const rows = [[350, 130], [400, 150], [450, 152], [500, 152], [550, 130]];
+  const pts = [];
+  rows.forEach(([y, hw], i) => {
+    const xs = []; for (let x = 546 - hw; x <= 546 + hw; x += 22) xs.push(x);
+    if (i % 2) xs.reverse();
+    for (const x of xs) pts.push([c.r.x + x / sc, c.r.y + y / sc]);
+  });
+  return pts;
+}
+/** 涂手 + 核画布上非零像素占比；鼠标停在最后一点（画笔的圆圈在鼠标下） */
+async function paintHandsO(page, m) {
+  const pts = handStrokeO(m);
+  await page.mouse('mouseMoved', pts[0][0], pts[0][1]); await sleep(300);
+  await page.stroke(pts, { gapMs: 18 }); await sleep(800);
+  const cov = await page.evaluate(`JSON.stringify((() => { const D = ${MASKD}; return [...D.querySelectorAll('canvas')].map((c, i) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let nz = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 0) nz++; return i + ':' + c.width + 'x' + c.height + ' ' + (100 * nz / (d.length / 4)).toFixed(1) + '%'; }); })())`).then(JSON.parse);
+  console.log(`\n  涂完各画布非零占比：${cov.join(' | ')}；鼠标停在 (${pts.at(-1)[0].toFixed(0)}, ${pts.at(-1)[1].toFixed(0)})`);
+  const main = cov.map((s) => { const mm = /^(\d+):(\d+)x(\d+) ([\d.]+)%$/.exec(s); return mm && Number(mm[2]) >= 1024 ? { i: Number(mm[1]), pct: Number(mm[4]) } : null; }).filter((x) => x && x.pct > 0 && x.pct < 40);
+  if (!main.length || main[0].pct < 3 || main[0].pct > 30) throw new Error(`涂完手上非零像素占比不在 3–30%：${cov.join(' | ')}`);
+  return { pts, cov, pct: main[0].pct };
+}
+/** 第 42 步：点「保存」，核弹层关了、加载图像 的 图像 换成 clipspace-painted-masked-<数字>.png、input\ 里多出 4 个 clipspace 文件；文件名写进 sidecar-37.json */
+async function saveMaskL6o(page) {
+  const before = (readdirSync(INPUT_DIR)).filter((f) => /^clipspace-/.test(f)).sort();
+  const b = await rects(page, `(() => { const r = P.rect(${MASK_BTN('保存')}); return r ? { ...r, x: r.x + r.w / 2, y: r.y + r.h / 2 } : null; })()`);
+  if (!b) throw new Error('遮罩编辑器右上没有「保存」');
+  await page.click(b.x, b.y); await sleep(2500);
+  await page.parkMouse(1500, 950); await page.call('nextFrame');
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  if (left.length) throw new Error('点「保存」之后遮罩编辑器没关：' + JSON.stringify(left));
+  const st = await rects(page, `({ value: P.widget(${O_LOAD}, 'image'), shown: document.querySelector('[data-node-id="${O_LOAD}"] [data-widget-name="image"] button[role=combobox]')?.innerText ?? document.querySelector('[data-node-id="${O_LOAD}"] [data-widget-name="image"] input')?.value ?? null })`);
+  const files = (readdirSync(INPUT_DIR)).filter((f) => /^clipspace-/.test(f)).sort();
+  const fresh = files.filter((f) => !before.includes(f));
+  const mm = /^clipspace-painted-masked-(\d+)\.png/.exec(st.value || '');
+  if (!mm || !fresh.includes(mm[0])) throw new Error(`点「保存」之后 加载图像 的 图像 是「${st.value}」，input\ 里新多出的 clipspace 文件 ${JSON.stringify(fresh)}`);
+  for (const k of ['mask', 'paint', 'painted', 'painted-masked']) if (!fresh.includes(`clipspace-${k}-${mm[1]}.png`)) throw new Error(`input\ 里少了 clipspace-${k}-${mm[1]}.png：${JSON.stringify(fresh)}`);
+  mkdirSync(L6OXX_DIR, { recursive: true });
+  writeFileSync(L6O_SIDECAR, JSON.stringify({ clipspace: st.value }, null, 2));
+  console.log(`\n  点「保存」：加载图像 的 图像 一栏「${st.shown}」（模型 ${st.value}）；input\ 里多出 ${fresh.join(', ')}；写进 sidecar-37.json`);
+  return { value: st.value, files: fresh, shown: st.shown };
+}
+/** 当前手里这张整图的文件名（第 42 步之后是 sidecar 里的 clipspace 文件；之前是 hands 图） */
+function readClipspaceO() {
+  if (!existsSync(L6O_SIDECAR)) throw new Error('sidecar-37.json 还没有（先拍遮罩编辑器那段）');
+  const side = JSON.parse(readFileSync(L6O_SIDECAR, 'utf8'));
+  return String(side.clipspace || '').replace(/ \[input\]$/, '');
+}
+/** 蓝图页签把 Anima T2T 拖到画布上松手（真实拖动）：节点库侧栏 → 子图蓝图 → 我的蓝图 → User，鼠标拖放就能加实例（36 走查核的）。
+ *  返回 { row: 库里那一行的矩形（框出用）, inst: 新实例的矩形 } */
+async function dropBlueprintO(page, [gx, gy]) {
+  // （实验）不再在这里跑 hideOverlays——探测里带完整 hideOverlays 的流程面板打不开，先开面板再收拾浮层
+  await hideOverlays(page);
+  await page.call('rightPanel', false);
+  // 节点库面板：程序点击「节点库」按钮打开（探测 13 验证过这条路），循环到「子图蓝图」的容器真的可见
+  for (let i = 0; i < 5; i++) {
+    const vis = await page.evaluate(`(() => { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.nodeValue.trim() === '子图蓝图') { let el = n.parentElement; while (el && el !== document.body) { if (el.getBoundingClientRect().width > 300) return true; el = el.parentElement; } } return false; })()`);
+    if (i >= 0) {
+      // cleanUi 可能 P.hide 过侧栏的共享容器、Vue 也可能把宽度收成 0：把藏过的都恢复、再把侧栏体强制到 380 宽
+      await page.evaluate(`(() => { for (const el of window.__shotHidden || []) el.style.removeProperty('display'); window.__shotHidden = []; const body = document.querySelector('.comfy-vue-side-bar-body'); if (body) { body.style.width = '380px'; body.style.minWidth = '380px'; body.style.maxWidth = '380px'; } const c = document.querySelector('.comfy-vue-side-bar-container'); if (c) { c.style.width = '380px'; c.style.minWidth = '380px'; c.style.maxWidth = '380px'; } return true; })()`);
+      await sleep(400);
+    }
+    if (vis) break;
+    await page.evaluate(`(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') || '').startsWith('节点库')); if (b) b.click(); return true; })()`);
+    await sleep(1800);
+  }
+  // 树的分节是懒渲染的：等「我的蓝图」这一节挂出来再逐层点开
+  let mineVisible = 0;
+  for (let i = 0; i < 8 && !mineVisible; i++) {
+    await sleep(2000);
+    mineVisible = await page.evaluate(`(() => { let n = 0; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let t = tw.nextNode(); t; t = tw.nextNode()) if (t.nodeValue.trim() === '我的蓝图') n++; return n; })()`);
+    if (!mineVisible && i >= 2) {
+      // 滚回树顶再等（分节列表是懒挂载的，别往下滚把它推走）
+      const at = await rects(page, `(() => { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.nodeValue.trim() === '子图蓝图') { let el = n.parentElement; while (el && el.getBoundingClientRect().width < 300) el = el.parentElement; const r = el.getBoundingClientRect(); return { x: r.x + Math.min(120, r.width / 2), y: Math.min(700, r.y + 80) }; } return { x: 200, y: 400 }; })()`);
+      for (let k = 0; k < 3; k++) { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(at.x), y: Math.round(at.y), deltaX: 0, deltaY: -240 }); await sleep(200); }
+    }
+  }
+  if (!mineVisible) throw new Error('节点库树里一直没出现「我的蓝图」这一节');
+  for (const name of ['我的蓝图', 'User']) {
+    await page.evaluate(`(() => { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.nodeValue.trim() === ${JSON.stringify(name)}) { n.parentElement.click(); return true; } return false; })()`);
+    await sleep(900);
+  }
+  const row = await rects(page, `(() => { const P = window.__shot; const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const hits = []; let bp = 0, mine = 0, user = 0; for (let n = tw.nextNode(); n; n = tw.nextNode()) { const t = n.nodeValue.trim(); if (t === '子图蓝图') bp++; if (t === '我的蓝图') mine++; if (t === 'User') user++; if (t !== 'Anima T2T') continue; let el = n.parentElement; while (el && el.getBoundingClientRect().height < 8) el = el.parentElement; const r = el?.getBoundingClientRect(); hits.push({ left: Math.round(r?.left ?? -1), w: Math.round(r?.width ?? 0), h: Math.round(r?.height ?? 0), top: Math.round(r?.top ?? -1) }); } return { hits: hits.slice(0, 5), bp, mine, user }; })()`);
+  console.log(`\n  节点库树：子图蓝图 ×${row.bp}，我的蓝图 ×${row.mine}，User ×${row.user}，Anima T2T 行 ${JSON.stringify(row.hits)}`);
+  const rowHit = (row.hits || []).find((h) => h.left < 620 && h.w > 60 && h.h > 10 && h.h < 60);
+  if (!rowHit) throw new Error(`节点库面板里没找到可以拖的 Anima T2T 行（展开 我的蓝图 → User 之后）：${JSON.stringify(row)}`);
+  const p = await page.call('toScreen', gx, gy);
+  if (p.x < 700 || p.y < 100 || p.x > VP[0] - 30 || p.y > VP[1] - 70) throw new Error(`蓝图实例的落点出视口了：${JSON.stringify(p)}`);
+  const before = await page.evaluate(`({ nodes: app.graph._nodes.length, defs: (app.graph.definitions?.subgraphs || []).length })`);
+  await page.drag({ x: rowHit.left + rowHit.w / 2, y: rowHit.top + rowHit.h / 2 }, { x: p.x, y: p.y }, { steps: 24, hold: 600 });
+  await sleep(900);
+  const after = await page.evaluate(`(() => { const n = app.graph._nodes.at(-1); return { nodes: app.graph._nodes.length, typeLen: String(n.type).length, type: String(n.type).slice(0, 8), size: [...n.size], pos: n.pos.map(Math.round), last: String(n.id) }; })()`);
+  if (after.nodes !== before.nodes + 1 || after.typeLen !== 36) throw new Error(`拖放蓝图之后图没长出实例：${JSON.stringify({ before, after })}`);
+  if (Math.abs(after.size[0] - 480) > 4 || Math.abs(after.size[1] - 750) > 4) throw new Error(`蓝图实例的大小是 ${after.size.join('×')}，不是 480×750`);
+  console.log(`\n  蓝图实例 ${after.last}（${after.type}…）落在 ${JSON.stringify(after.pos)}，${after.size.join('×')}`);
+  const inst = await rects(page, `P.nodeRect(app.graph._nodes.at(-1).id)`);
+  return { row: rowHit, inst };
+}
+// ---- 真出图（04-03）：产物 output/Anima/L6o_*.png（wide / outpaint / hands / hand / face / handfix），整批跑完再删 ----
+/** 摆好某一步的 L6o（l6oStage(step)），点 Run 栏「运行」，等到 progressNode 在跑时截一张；fast 为真时不等进度、不截图。
+ *  ids 是运行时要拍进画面的节点（第一个画绿框）。跑完核产物、核 prompt，产物另存 figures-out/l6o-front/<tag>/。after({ page, entry, outs, extra, api, check, secs }) 在产物删掉之前再做事 */
+async function l6oRunShot(page, id, step, { progressNode = '46:31', minProgress = 0.15, extraIds = [], ids = null, free = false, fast = false, tag = null, expect = null, after = null, vw = VP } = {}) {
+  await assertQueueEmpty({ free });
+  const shotIds = ids || [O_T2T, ...extraIds];
+  await stage(page, l6oStage(step), l6oTab);
+  const sc = await spanScaleG(page, shotIds, vw);
+  await centerOnG(page, shotIds, { scale: Math.min(0.9, sc), vw, shift: [0, 20] });
+  await page.call('nextFrame');
+  await blurWidget(page);
+  await settle(page, vw[0] - 150, vw[1] - 80);
+  await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); }); return true; })()`);
+  const run = await clickRun(page);
+  lastPage = page;
+  const t0 = Date.now();
+  let st = { p: 0, n: null };
+  if (!fast) {
+    while (Date.now() - t0 < 600000) { st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`)); if (st.p >= minProgress && (!progressNode || st.n === String(progressNode.split(':')[0]) || st.n === String(progressNode))) break; await sleep(120); }
+    if (st.n == null) throw new Error(`没等到任何进度（600 秒）`);
+  }
+  const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`);
+  if (!fast && !/^1 个活动任务/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText}」`);
+  if (fast) await page.evaluate(`(() => { document.querySelectorAll('.p-toast').forEach((e) => e.remove()); return true; })()`);
+  else await hideOverlays(page, 1500);
+  await page.call('nextFrame');
+  let png = null;
+  if (id && !fast) {
+    const ui = await rects(page, `(() => { const P = window.__shot; const cancel = document.querySelector('button[aria-label="取消当前任务"]'); return { cancel: P.rect(cancel), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), nodes: [${shotIds.join(', ')}].map((i) => P.nodeRect(i)), cancelOpacity: cancel ? getComputedStyle(cancel).opacity : null, cancelDisabled: cancel?.disabled, p: window.__shotProgress, n: window.__shotProgressNode }; })()`);
+    const red = ui.cancelOpacity === '1' && ui.cancelDisabled === false;
+    console.log(`\n  运行中：进度 ${st.p.toFixed(2)}（节点 ${st.n}），Run 栏「${counterText}」，取消按钮 opacity ${ui.cancelOpacity}`);
+    if (!red) throw new Error('运行中的样子不对（要「1 个活动任务」、× 是红的）：' + JSON.stringify({ counterText, cancelOpacity: ui.cancelOpacity }));
+    const clip = { x: CANVAS_MIN.x, y: 0, width: vw[0] - CANVAS_MIN.x, height: Math.min(vw[1], Math.ceil(Math.max(...ui.nodes.filter(Boolean).map((n) => n.y + n.h)) + 50)) };
+    png = await shot(page, clip, id, [
+      { kind: 'box', x: ui.counter.x - 4, y: ui.counter.y - 4, w: ui.counter.w + 8, h: ui.counter.h + 8, color: C.amber },
+      { kind: 'box', x: ui.nodes[0].x - 3, y: ui.nodes[0].y - 3, w: ui.nodes[0].w + 6, h: ui.nodes[0].h + 6, color: C.green },
+    ]);
+  }
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const outs = outputFiles(entry);
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(`\n  出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
+  let api = Array.isArray(entry.prompt) ? entry.prompt[2] : null;
+  for (const f of outs) {
+    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) { console.log(`\n  ${f.filename} 是预览 / 图像对比 的临时文件，不算产物`); continue; }
+    if (f.subfolder.replace(/\\/g, '/') !== 'Anima' || !/^L6o_\w+_\d+_\.png$/.test(f.filename)) throw new Error(`产物不在 output/Anima/L6o_*.png：${f.subfolder}/${f.filename}`);
+    const local = join(OUTPUT_DIR, 'Anima', f.filename);
+    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
+    const buf = readFileSync(local);
+    const texts = pngTexts(buf);
+    if (texts.prompt) { try { const p = JSON.parse(texts.prompt); if (!api || Object.keys(p).length > Object.keys(api).length) api = p; } catch { /* 嵌的 workflow 可能带 NaN（changeTracker 时间戳），api 用 history 那份 */ } }
+    if (tag) {
+      const dir = join(L6O_FRONT_DIR, tag);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, f.filename), buf);
+      if (texts.prompt) writeFileSync(join(dir, f.filename.replace(/\.png$/, '.api.json')), texts.prompt);
+      if (texts.workflow) writeFileSync(join(dir, f.filename.replace(/\.png$/, '.workflow.json')), texts.workflow);
+    }
+    l6oDeferred.push(local);
+    l6oProducts.push(`Anima/${f.filename}`);
+  }
+  if (tag) console.log(`\n  产物已存 figures-out/l6o-front/${tag}/`);
+  const check = (re) => {
+    const hit = outs.map((f) => ({ f, local: join(OUTPUT_DIR, 'Anima', f.filename) })).filter((q) => re.test(q.f.filename) && existsSync(q.local)).map((q) => ({ ...q, buf: readFileSync(q.local) })).map((q) => ({ ...q, file: q.f.filename, texts: pngTexts(q.buf), size: pngSize(q.buf) }));
+    if (!hit.length) throw new Error(`产物里没有匹配 ${re} 的新文件：${JSON.stringify(outs.map((f) => f.filename))}`);
+    return hit[0];
+  };
+  if (expect) { const bad = expect(api, outs, check); if (bad.length) throw new Error(`的 prompt 不对：${bad.join('；')}`); console.log(`\n  prompt 核过`); }
+  const more = after ? await after({ page, entry, outs, api, check, secs }) : {};
+  return { png, extra: {}, file: outs.map((f) => `${f.subfolder}/${f.filename}`).join(', '), compare: true, stats: more || {} };
+}
+/** 在第 step 步的工作流上加一条临时的 保存图像：fromId 的第 fromSlot 个输出直接存，点「运行」（其余节点走缓存，几秒），拿产物（产出一并进 deferred） */
+async function saveViaTempL6o(page, step, fromId, fromSlot, prefix, { viaMask = false } = {}) {
+  const wf = l6oStage(step);
+  const maskId = 150, tmpId = 151;
+  wf.nodes.push({ id: tmpId, type: 'SaveImage', pos: [2450, 1600], size: [270, 58], flags: {}, mode: 0, inputs: [{ localized_name: '图片', name: 'images', type: 'IMAGE', link: viaMask ? 201 : 199 }, { localized_name: '文件名前缀', name: 'filename_prefix', type: 'STRING', widget: { name: 'filename_prefix' }, link: null }], outputs: [{ localized_name: 'images', name: 'images', type: 'IMAGE', links: null }], properties: {}, widgets_values: [prefix] });
+  if (viaMask) {
+    wf.nodes.push({ id: maskId, type: 'MaskToImage', pos: [2150, 1600], size: [270, 26], flags: {}, mode: 0, inputs: [{ localized_name: '遮罩', name: 'mask', type: 'MASK', link: 199 }], outputs: [{ localized_name: '图像', name: 'IMAGE', type: 'IMAGE', links: null }], properties: { 'Node name for S&R': 'MaskToImage' } });
+    wf.links.push([199, fromId, fromSlot, maskId, 0, 'MASK'], [201, maskId, 0, tmpId, 0, 'IMAGE']);
+  } else wf.links.push([199, fromId, fromSlot, tmpId, 0, 'IMAGE']);
+  wf.last_node_id = tmpId; wf.last_link_id = viaMask ? 201 : 199;
+  await stage(page, wf, l6oTab);
+  await setView(page, L6O_VIEW);
+  await settle(page, VP[0] - 150, VP[1] - 80);
+  const run = await clickRun(page);
+  const entry = await waitHistory(run.before, 5 * 60 * 1000);
+  const re = new RegExp(`^${prefix.split('/').pop()}_\\d+_\\.png$`);
+  const outs = outputFiles(entry).filter((f) => f.subfolder.replace(/\\/g, '/') === 'Anima' && re.test(f.filename));
+  if (outs.length !== 1) throw new Error(`临时 保存图像（${prefix}）应该出一张，history 里是 ${JSON.stringify(outs.map((f) => f.filename))}`);
+  const local = join(OUTPUT_DIR, 'Anima', outs[0].filename);
+  const buf = readFileSync(local);
+  l6oDeferred.push(local); l6oProducts.push(`Anima/${outs[0].filename}`);
+  console.log(`\n  ${outs[0].filename}（${pngSize(buf).width}×${pngSize(buf).height}）来自临时 保存图像（${prefix} ← ${fromId}.${fromSlot}）`);
+  return { buf, texts: pngTexts(buf), file: outs[0].filename, local };
+}
+// ---- 像素统计 / 拼图（sharp）----
+const fsReadBuf = (p) => readFileSync(p);
+/** 两张图在同区域（图坐标 { x, y, w, h }；null = 整图，B 先缩到 A 的尺寸）的像素差：有差占比 / 均值 / >16 占比 / 最大 */
+async function regionDiffO(aPath, bPath, region) {
+  const sharp = (await import('sharp')).default;
+  // region 是 B（大图）里的对比域；A（小图）整张参与（尺寸应与域一致）
+  const load = async (p) => sharp(p).raw().toBuffer({ resolveWithObject: true });
+  const A = await load(aPath);
+  let B = await load(bPath);
+  if (region) {
+    const w = Math.min(region.w, B.info.width - region.x), h = Math.min(region.h, B.info.height - region.y);
+    B = await sharp(bPath).extract({ left: region.x, top: region.y, width: w, height: h }).raw().toBuffer({ resolveWithObject: true });
+  }
+  if (!region && (B.info.width !== A.info.width || B.info.height !== A.info.height)) {
+    B = { info: A.info, data: await sharp(B.data, { raw: B.info }).resize(A.info.width, A.info.height).raw().toBuffer() };
+  }
+  const n = A.info.width * A.info.height;
+  let diff = 0, sum = 0, gt16 = 0, max = 0;
+  for (let i = 0; i < n; i++) {
+    const o = i * A.info.channels, r = i * B.info.channels;
+    let d = 0;
+    for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(A.data[o + c] - B.data[r + c]));
+    if (d) diff++;
+    sum += d;
+    if (d > 16) gt16++;
+    if (d > max) max = d;
+  }
+  return { pct: +(100 * diff / n).toFixed(2), mean: +(sum / n).toFixed(3), gt16: +(100 * gt16 / n).toFixed(2), max };
+}
+/** clipspace-painted-masked 的 alpha 反相当遮罩（白 = 涂过的手），存成 PNG 给 maskdiff33.mjs 用 */
+async function alphaMaskO(src, dst) {
+  const sharp = (await import('sharp')).default;
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(info.width * info.height);
+  for (let i = 0; i < out.length; i++) out[i] = 255 - data[i * info.channels + 3];
+  await sharp(out, { raw: { width: info.width, height: info.height, channels: 1 } }).png().toFile(dst);
+  return dst;
+}
+/** 遮罩外像素差（跑票 33 的 maskdiff33.mjs，返回它打印的那一行） */
+function maskDiffO(orig, res, mask, dil = 16) {
+  const r = spawnSync('node', [join(ROOT, 'figures-out', 'coldrun', 'l6xx', 'maskdiff33.mjs'), orig, res, mask, String(dil)], { encoding: 'utf8', cwd: ROOT });
+  const line = (r.stdout || '').trim().split('\n').at(-1) || '';
+  if (r.status !== 0 || !/遮罩外/.test(line)) throw new Error(`maskdiff33.mjs 没跑成：${r.stderr || line}`);
+  return line;
+}
+/** 裁一块区域（sharp extract） */
+async function cropRegionO(buf, region) {
+  const sharp = (await import('sharp')).default;
+  return sharp(buf).extract({ left: region.x, top: region.y, width: region.w, height: region.h }).png().toBuffer();
+}
+/** 等比缩到目标高 */
+async function fitHeightO(buf, h) {
+  const sharp = (await import('sharp')).default;
+  return sharp(buf).resize({ height: h }).png().toBuffer();
+}
+/** 一排图按同一高度拼（各等比缩到 height，24 px 深色缝） */
+async function stitchRowO(bufs, height, gap = 24) {
+  const sharp = (await import('sharp')).default;
+  const sized = await Promise.all(bufs.map(async (b) => ({ buf: await sharp(b).resize({ height }).png().toBuffer() })));
+  return stitchH(sized.map((s) => s.buf), gap);
+}
+/** 「输出目录」那页（l6-crop-turbo-compare）：标题 + 两张图并排（各带文件名） */
+async function composeFolderO(page, title, items, width = 1500) {
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{${COMPOSE_CSS}}#root{display:inline-block;}.wrap{display:flex;gap:28px;padding:26px;}figure{margin:0;}img{display:block;width:700px;height:auto;border-radius:10px;border:1px solid #333;}figcaption{font-size:20px;color:#d6d6dd;margin:10px 4px;font-family:inherit;}h1{font-size:26px;margin:20px 26px 0;color:#fff;}</style></head><body><div id="root"><h1>${title}</h1><div class="wrap">${items.map((it) => `<figure><figcaption>${it.name}</figcaption><img src="data:image/png;base64,${it.buf.toString('base64')}"></figure>`).join('')}</div></div></body></html>`;
+  return compose(page, html, width);
+}
+// ---- 实验记录本（04-03 的两张：先补 04-02 的 19 行 + 4 条基线（labL6），再「生成扫描」五行 + 结论，再加今日基线）----
+const LAB_FILE_L6O = 'Anima/L6o_wide ~ L6o_handfix';
+const LAB_VALUES_L6O = '扩图 · 上 224 / 下 224 / 羽化 40 · Base 30 / 4\n扩图对照 · Turbo 8 / 1\n裁剪法修手 · (380 · 330 · 330 · 300) → 总像素 1.0 → 0.85 · Base 30 / 4\n裁剪法对照 · Turbo 8 / 1\nDetailer · 脸 0.35 / 0.45 · 手 0.4';
+const LAB_PURPOSES_L6O = ['扩画布', '扩画布对照', '裁剪修手', '裁剪修手对照', 'Detailer'];
+const LAB_RESULTS_L6O = ['上下补出樱花枝和小径，风格一致', '构图几乎一样，快六倍', '指头分开了，姿势没变', '几乎一样，快六倍', '眼色保住，0.45 嘴型略变'];
+async function labL6o(page, upto) {
+  await openSite(page);
+  await labL6(page, 67);
+  const st0 = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length })`);
+  if (st0.rows !== 19 || st0.baselines !== 4) throw new Error(`补完 04-02 记录本应该是 19 行 + 4 条基线：${JSON.stringify(st0)}`);
+  const fill = async (row, { purpose, res, file, conclusion }) => {
+    const tr = `.lab-table tbody tr:nth-child(${row})`;
+    await typeInto(page, `${tr} input[aria-label="目的"]`, purpose);
+    await typeInto(page, `${tr} input[aria-label="分辨率"]`, res);
+    await typeInto(page, `${tr} input[aria-label="文件名或目录"]`, file);
+    if (conclusion != null) await typeInto(page, `${tr} input[aria-label="结论（好 / 坏 / 为什么）"]`, conclusion);
+  };
+  await scrollToToolbar(page);
+  await labScan(page, 'other', LAB_VALUES_L6O);
+  for (let i = 0; i < 5; i++) await fill(20 + i, { purpose: LAB_PURPOSES_L6O[i], res: '1024', file: LAB_FILE_L6O, conclusion: upto >= 109 ? LAB_RESULTS_L6O[i] : null });
+  if (upto >= 110) {
+    await scrollToToolbar(page);
+    const b = await rects(page, `{ btn: P.center(P.byText(/^\\+ 今日基线$/, document.querySelector('.lint-toolbar'), 'button')) }`);
+    if (!b.btn) throw new Error('工具条上没找到「+ 今日基线」');
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(600);
+    const tr = '[aria-labelledby="lab-baseline-h"] tbody tr:nth-child(5)';
+    for (const [label, v] of [['模型 / LoRA', 'base-v1.0'], ['采样器 / 调度器', 'euler / simple'], ['cfg', '4'], ['steps', '30'], ['denoise', '1'], ['复盘', '扩图 外补画板 224 / 羽化 40 → 局部重绘 扩展遮罩 6；裁剪 (380,330,330,300) → 总像素 1.0 → 0.85；FaceDetailer 0.35 / 0.45，修手 0.4']]) await typeInto(page, `${tr} input[aria-label="${label}"]`, v);
+  }
+  await page.evaluate(`document.activeElement?.blur?.(); true`);
+  const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 60)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' '), last: [...document.querySelectorAll('.lab-table tbody tr')].slice(19).map((tr) => [...tr.querySelectorAll('input')].map((i) => i.value).join(' | ')), base: (() => { const trs = document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr'); const last = trs[trs.length - 1]; return last ? [...last.querySelectorAll('input')].map((i) => i.value).join(' | ') : ''; })() })`);
+  console.log(`\n  检查结果：${st.text}${st.findings.length ? '；' + st.findings.join(' | ') : ''}\n  新五行：${st.last.join('\n          ')}\n  今日基线：${st.base}`);
+  if (st.rows !== 24 || st.baselines !== (upto >= 110 ? 5 : 4)) throw new Error(`实验记录本的行数不对（${st.rows} 行、${st.baselines} 条基线，应 24 / ${upto >= 110 ? 5 : 4}）`);
+  if (upto >= 110 && st.findings.some((f) => /error|warn/.test(f))) throw new Error(`实验记录本写完今日基线还有提醒：${st.findings.join(' | ')}`);
   return st;
 }
 

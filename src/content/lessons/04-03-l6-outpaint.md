@@ -33,226 +33,337 @@ acceptance:
   - 能说出为什么要在放大之前修
 figures:
   - id: l6o-canvas-opened
+    src: ../../assets/figures/l6o-canvas-opened.webp
     caption: "整幅画布：从侧栏「工作流」打开的 L6，还是 04-02 存下时的样子（56%）。左边 Painter，中间 加载图像、Anima T2T、保存图像、图像对比，下面 扩展遮罩、预览遮罩、VAE编码（局部重绘）、加载VAE、空Latent图像、获取图像尺寸。加载图像 的预览是灰的「图像加载失败」（框出）。它存的图上一课收场时删了，正常"
   - id: l6o-panel-closed
+    src: ../../assets/figures/l6o-panel-closed.webp
     caption: "「工作流」面板已收起：画布从左边图标栏旁边开始，11 个节点整个露出来"
   - id: l6o-tab-l6o
+    src: ../../assets/figures/l6o-tab-l6o.webp
     caption: "顶栏：多出一个叫 L6o 的标签页（框出），L6 的标签页还在：另存会新开一张标签页，L6 不动"
   - id: l6o-box-painter
+    src: ../../assets/figures/l6o-box-painter.webp
     caption: "按住 Ctrl 从 Painter 左上方拖到它的右下角之后：Painter 带白边，外面一圈虚线框，虚线框上方浮出选区工具栏（框出）；右侧面板写着「选中了 1 个节点」"
   - id: l6o-painter-deleted
+    src: ../../assets/figures/l6o-painter-deleted.webp
     caption: "Painter 删掉之后：Anima T2T 的 image 口换成从 加载图像 直接来的（框出，ComfyUI 把两头的线接回来了）；mask 和 预览遮罩 的线消失：Painter 没有遮罩输入口，接不回来，这一课本来也不用它们"
   - id: l6o-growmask-deleted
+    src: ../../assets/figures/l6o-growmask-deleted.webp
     caption: "扩展遮罩 删掉之后：加载图像 的 遮罩 直接接到 VAE编码（局部重绘） 的 遮罩 上（框出，两头都是遮罩、接得回来）"
   - id: l6o-canvas-cleaned
+    src: ../../assets/figures/l6o-canvas-cleaned.webp
     caption: "整幅画布：三处删完的样子。只剩 加载图像、Anima T2T、保存图像、图像对比、预览遮罩、VAE编码（局部重绘）、加载VAE 七个节点；实例的 mask 和 latent_image 口空着，image 接着 加载图像"
   - id: l6o-blueprint-drop
+    src: ../../assets/figures/l6o-blueprint-drop.webp
     caption: "侧栏「节点」→ 子图蓝图 → 我的蓝图 → User 里的 Anima T2T（框出）拖到画布右上空白处松手之后：多出一个新的 Anima T2T 实例，比左边那个大、控件全露着，行名是英文（positive_prompt、negative_prompt、width、height、seed、turbo_mode、turbo_lora）"
   - id: l6o-blueprint-576
+    src: ../../assets/figures/l6o-blueprint-576.webp
     caption: "新实例近景：height 已改成 576（框出），width 保持 1024"
   - id: l6o-blueprint-seed
+    src: ../../assets/figures/l6o-blueprint-seed.webp
     caption: "新实例近景：seed 已改成 42（框出）。这一行只有数字框，没有「固定值」下拉。种子走输入口时内层的随机控制不起作用，填了就固定"
   - id: l6o-blueprint-prompt
+    src: ../../assets/figures/l6o-blueprint-prompt.webp
     caption: "新实例近景：positive_prompt 框里换成模板 A 全文（框出开头）；negative_prompt 还是负向模板，不动"
   - id: l6o-wide-to-save
+    src: ../../assets/figures/l6o-wide-to-save.webp
     caption: "把新实例右边的 IMAGE 圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从新实例来，左边实例那条没了"
   - id: l6o-prefix-wide
+    src: ../../assets/figures/l6o-prefix-wide.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_wide（框出）"
   - id: l6o-canvas-wide
+    src: ../../assets/figures/l6o-canvas-wide.webp
     caption: "整幅画布：出横图前接好的样子。右上新的 Anima T2T 接 保存图像；左边原来的实例暂时空着 image 以外的口；加载图像 的预览还是「图像加载失败」，不影响出横图"
   - id: l6o-running-wide
+    src: ../../assets/figures/l6o-running-wide.webp
     caption: "运行中：「运行」旁边的 × 变红，「1 个活动任务」；新实例带蓝框、顶上一条细进度条"
   - id: l6o-wide-result
+    src: ../../assets/figures/l6o-wide-result.webp
     caption: "保存图像 近景：出了一张 1024×576 的横图：黑发少女半身、两侧樱花。同提示词同种子但尺寸不同，构图不一样，正常"
   - id: l6o-load-wide
+    src: ../../assets/figures/l6o-load-wide.webp
     caption: "加载图像 近景：图像 一栏换成 L6o_wide_00001_.png（框出），预览显示这张横图，「图像加载失败」没有了"
   - id: l6o-search-pad
+    src: ../../assets/figures/l6o-search-pad.webp
     caption: "加节点搜索框：输入 ImagePadForOutpaint 之后第一条 外补画板（框出，后面标着 舒适 图像 / 变换）"
   - id: l6o-pad-placed
+    src: ../../assets/figures/l6o-pad-placed.webp
     caption: "放到 加载图像 右边空白的 外补画板：左边 图像 一个输入圆点，四行 左 0 / 上 0 / 右 0 / 下 0，下面一行「显示高级输入」（羽化 40 折在里面）；右边 图像、遮罩 两个输出圆点（框出），遮罩是第二个"
   - id: l6o-link-pad-image
+    src: ../../assets/figures/l6o-link-pad-image.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）连到 外补画板 左边的「图像」圆点（编号 2）"
   - id: l6o-pad-224
+    src: ../../assets/figures/l6o-pad-224.webp
     caption: "外补画板 近景：上 和 下 都改成 224（框出），左 和 右 保持 0：576 + 224 + 224 = 1024"
   - id: l6o-pad-image-t2t
+    src: ../../assets/figures/l6o-pad-image-t2t.webp
     caption: "把 外补画板 的「图像」圆点（编号 1）拖到实例顶上接着线的 image 圆点上松手（编号 2）：image 的线换成从 外补画板 来"
   - id: l6o-pad-mask-t2t
+    src: ../../assets/figures/l6o-pad-mask-t2t.webp
     caption: "把 外补画板 的「遮罩」圆点（编号 1）拖到实例顶上空着的 mask 圆点上松手（编号 2）：线连上了"
   - id: l6o-pad-mask-preview
+    src: ../../assets/figures/l6o-pad-mask-preview.webp
     caption: "把 外补画板 的「遮罩」圆点（编号 1）再拖一条，连到 预览遮罩 的「遮罩」圆点上（编号 2）。运行以后 预览遮罩 里才是黑底白带的图"
   - id: l6o-encode-pixels
+    src: ../../assets/figures/l6o-encode-pixels.webp
     caption: "把 外补画板 的「图像」圆点（编号 1）拖到 VAE编码（局部重绘） 接着线的「像素」圆点上松手（编号 2）：像素 的线换成从 外补画板 来，加载图像 那条没了"
   - id: l6o-encode-mask
+    src: ../../assets/figures/l6o-encode-mask.webp
     caption: "把 外补画板 的「遮罩」圆点（编号 1）拖到 VAE编码（局部重绘） 接着线的「遮罩」圆点上松手（编号 2）：遮罩 的线换成从 外补画板 来；它那一栏 扩展遮罩 6 是默认，不动"
   - id: l6o-encode-latent
+    src: ../../assets/figures/l6o-encode-latent.webp
     caption: "VAE编码（局部重绘） 右边的「Latent」圆点（编号 1）连到实例顶上空着的 latent_image 圆点上（编号 2）。实例顶上三个口 image、mask、latent_image 现在全接着线"
   - id: l6o-outpaint-prompt
+    src: ../../assets/figures/l6o-outpaint-prompt.webp
     caption: "左边实例近景：text 框里换成模板 A 全文再加一句 cherry tree branches above, fallen petals on the ground below, detailed background, scenery（框出结尾）。扩图的提示词描述整张画面"
   - id: l6o-strength-100
+    src: ../../assets/figures/l6o-strength-100.webp
     caption: "左边实例近景：strength 已改回 1.00（框出）。04-02 留下的是 0.65"
   - id: l6o-switch-off
+    src: ../../assets/figures/l6o-switch-off.webp
     caption: "左边实例近景：value 那一栏的开关点成了关（框出）。04-02 课尾是开着的；关是 Base 30 步 / cfg 4"
   - id: l6o-save-to-t2t
+    src: ../../assets/figures/l6o-save-to-t2t.webp
     caption: "把左边实例的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从左边实例来，蓝图实例那条没了。扩完图要存的是这一张"
   - id: l6o-prefix-outpaint
+    src: ../../assets/figures/l6o-prefix-outpaint.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_outpaint（框出）"
   - id: l6o-canvas-outpaint
+    src: ../../assets/figures/l6o-canvas-outpaint.webp
     caption: "整幅画布：扩图接完的样子。加载图像 的 图像 分三路（实例的 image、外补画板、VAE编码（局部重绘） 的 像素），外补画板 的 图像 和 遮罩 各分两路，VAE编码（局部重绘） 的 Latent 接实例的 latent_image；保存图像 接左边实例；右上蓝图实例空接着"
   - id: l6o-running-outpaint
+    src: ../../assets/figures/l6o-running-outpaint.webp
     caption: "运行中：× 红色，「1 个活动任务」。扩图这一趟要从头采样，四十来秒"
   - id: l6o-pad-mask
+    src: ../../assets/figures/l6o-pad-mask.webp
     caption: "预览遮罩 近景：运行之后里面是黑底、上下两条白带：白 = 外补画板 补出来的新区域"
   - id: l6-crop-hands-prompt
+    src: ../../assets/figures/l6-crop-hands-prompt.webp
     caption: "蓝图实例近景：positive_prompt 框里换成 hands 配方整句（模板 A 把 standing 换成 cowboy shot、加上 own hands together，框出这两处）"
   - id: l6-crop-hands-seed
+    src: ../../assets/figures/l6-crop-hands-seed.webp
     caption: "蓝图实例近景：seed 已改成 88（框出）、height 改回 1024（框出）"
   - id: l6-crop-save-to-blueprint
+    src: ../../assets/figures/l6-crop-save-to-blueprint.webp
     caption: "把蓝图实例的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从蓝图实例来，这次要出的是 hands 底图"
   - id: l6-crop-prefix-hands
+    src: ../../assets/figures/l6-crop-prefix-hands.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_hands（框出）"
   - id: l6-crop-running-hands
+    src: ../../assets/figures/l6-crop-running-hands.webp
     caption: "运行中：× 红色。hands 底图 1024×1024 30 步，二十五秒上下"
   - id: l6-crop-hands-result
+    src: ../../assets/figures/l6-crop-hands-result.webp
     caption: "保存图像 近景：出了一张双手合十举在胸前的图：指头有点糊在一起，就是要修的手。你的图手的位置不会和这张一模一样，下一步的裁剪框照你自己的手填"
   - id: l6-crop-load-hands
+    src: ../../assets/figures/l6-crop-load-hands.webp
     caption: "加载图像 近景：图像 一栏换成 L6o_hands_00001_.png（框出），预览显示这张 hands 底图"
   - id: l6-crop-maskeditor-open
+    src: ../../assets/figures/l6-crop-maskeditor-open.webp
     caption: "遮罩编辑器：全屏弹层，中间是 hands 底图；右上 保存 / 取消；左边一竖排工具，画笔 默认选中；右边「笔刷设置」。菜单是从 加载图像 的右键菜单最下面进的（要滚一下才看得见）"
   - id: l6-crop-maskeditor-thickness
+    src: ../../assets/figures/l6-crop-maskeditor-thickness.webp
     caption: "笔刷设置 近景：「厚度」的数字框已改成 100（框出），下面的滑块跟着走到右边"
   - id: l6-crop-maskeditor-painted
+    src: ../../assets/figures/l6-crop-maskeditor-painted.webp
     caption: "遮罩编辑器：在两只手上来回涂过之后，涂到的地方盖着一层暗色，比手大一圈（连一点手腕和衣领）；鼠标下面是一个圆圈（画笔的大小）"
   - id: l6-crop-maskeditor-saved
+    src: ../../assets/figures/l6-crop-maskeditor-saved.webp
     caption: "点「保存」之后回到画布：加载图像 的 图像 一栏换成 clipspace 开头的文件名（框出，一栏太窄只露出 clipspace-pa…），预览里涂过的手那块是黑的"
   - id: l6-crop-search-crop
+    src: ../../assets/figures/l6-crop-search-crop.webp
     caption: "加节点搜索框：输入 ImageCropV2 之后第一条 图像裁剪（框出），第二条 按遮罩裁剪图像"
   - id: l6-crop-placed
+    src: ../../assets/figures/l6-crop-placed.webp
     caption: "放到 加载图像 下面的 图像裁剪：面板中间写着「未连接输入图像」，下面 比例 下拉（自定义）加 X / Y / 宽度 / 高度 四个数字框"
   - id: l6-crop-box-380330
+    src: ../../assets/figures/l6-crop-box-380330.webp
     caption: "图像裁剪 近景：X 380 / Y 330 / 宽度 330 / 高度 300（框出）。这组数按手在画面中间偏上给的，你的手不在那儿就改四个数"
   - id: l6-crop-link-crop
+    src: ../../assets/figures/l6-crop-link-crop.webp
     caption: "加载图像 右边的「图像」圆点（编号 1）连到 图像裁剪 左边的「图像」圆点（编号 2）。裁出来的小图要运行以后才出现在节点里"
   - id: l6-crop-search-resize
+    src: ../../assets/figures/l6-crop-search-resize.webp
     caption: "加节点搜索框：输入 ResizeImageMaskNode 之后只有一条 调整图像/掩码大小（框出）"
   - id: l6-crop-resize-total
+    src: ../../assets/figures/l6-crop-resize-total.webp
     caption: "调整图像/掩码大小 近景：调整类型 选了 scale total pixels（框出），下面一行 megapixels 1.00，缩放方法 选了 lanczos（框出）。下拉里的选项是英文的"
   - id: l6-crop-link-resize
+    src: ../../assets/figures/l6-crop-link-resize.webp
     caption: "图像裁剪 右边的「图像」圆点（编号 1）连到 调整图像/掩码大小 左边的「输入」圆点上（编号 2）。这一路把 330×300 放大到约 1074×976"
   - id: l6-crop-resize-to-t2t
+    src: ../../assets/figures/l6-crop-resize-to-t2t.webp
     caption: "把 调整图像/掩码大小 的「已调整大小」圆点（编号 1）拖到实例顶上接着线的 image 圆点上松手（编号 2）：image 的线换成从 放大后的裁剪图 来，外补画板 那条没了"
   - id: l6-crop-search-vaeencode
+    src: ../../assets/figures/l6-crop-search-vaeencode.webp
     caption: "加节点搜索框：输入 VAEEncode 之后第一条 VAE编码（框出），后面才是 VAE编码（局部重绘）、VAE编码（分块），要选第一条"
   - id: l6-crop-encode2-wires
+    src: ../../assets/figures/l6-crop-encode2-wires.webp
     caption: "VAE编码 接好的样子：左边实例的「已调整大小」圆点（编号 1）连到它的「像素」（编号 2），加载VAE 的「VAE」（编号 3）连到「vae」（编号 4）"
   - id: l6-crop-encode2-latent
+    src: ../../assets/figures/l6-crop-encode2-latent.webp
     caption: "把 VAE编码 右边的「Latent」圆点（编号 1）拖到实例顶上接着线的 latent_image 圆点上松手（编号 2）：latent 的线换成从 VAE编码 来，VAE编码（局部重绘） 那条没了"
   - id: l6-crop-subgraph-inside
+    src: ../../assets/figures/l6-crop-subgraph-inside.webp
     caption: "进了左边实例的子图：顶栏面包屑写着 L6o / Anima T2T，里面还是那 19 个节点，K采样器 在右下"
   - id: l6-crop-denoise-085
+    src: ../../assets/figures/l6-crop-denoise-085.webp
     caption: "子图里 K采样器 近景：降噪 已改成 0.85（框出）。只重画八成半，留一成半钉住姿势"
   - id: l6-crop-back-outside
-    caption: "点面包屑上的 L6o 回到外面：面包屑没了，画布还是那 26 个节点"
+    src: ../../assets/figures/l6-crop-back-outside.webp
+    caption: "点面包屑上的 L6o 回到外面：面包屑没了，画布回到那 12 个节点"
   - id: l6-crop-hand-prompt
+    src: ../../assets/figures/l6-crop-hand-prompt.webp
     caption: "左边实例近景：text 框里换成 masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fingers, white sailor dress（框出 own hands together 和 detailed hands）。写遮罩里该有的样子"
   - id: l6-crop-hand-negative
+    src: ../../assets/figures/l6-crop-hand-negative.webp
     caption: "左边实例近景：text_1 框的末尾补上了 bad hands, missing fingers（框出）"
   - id: l6-crop-prefix-hand
+    src: ../../assets/figures/l6-crop-prefix-hand.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_hand（框出）"
   - id: l6-crop-search-cropmask
+    src: ../../assets/figures/l6-crop-search-cropmask.webp
     caption: "加节点搜索框：输入 CropMask 之后第一条 裁剪遮罩（框出）"
   - id: l6-crop-cropmask-placed
+    src: ../../assets/figures/l6-crop-cropmask-placed.webp
     caption: "放到 图像裁剪 下面的 裁剪遮罩：x 380 / y 330 / 宽度 330 / 高度 300（框出），和 图像裁剪 同一组数"
   - id: l6-crop-link-cropmask
+    src: ../../assets/figures/l6-crop-link-cropmask.webp
     caption: "加载图像 右边的「遮罩」圆点（编号 1）连到 裁剪遮罩 左边的「遮罩」圆点（编号 2），遮罩编辑器涂的那张"
   - id: l6-crop-search-resize2
+    src: ../../assets/figures/l6-crop-search-resize2.webp
     caption: "加节点搜索框：输入 ResizeImageMaskNode 之后还是只有 调整图像/掩码大小 一条（框出），这一课放第二个"
   - id: l6-crop-resize2-dims
+    src: ../../assets/figures/l6-crop-resize2-dims.webp
     caption: "第二个 调整图像/掩码大小 近景：调整类型 是 scale dimensions（默认），宽度 330 / 高度 300（框出），裁剪 选了 disabled（框出；默认是 center，要改），缩放方法 lanczos"
   - id: l6-crop-link-resize2
+    src: ../../assets/figures/l6-crop-link-resize2.webp
     caption: "左边实例的「IMAGE」圆点（编号 1）连到 缩回 的「输入」圆点上（编号 2）。实例输出的是重绘过的那一小块（1072×976），把它缩回 330×300"
   - id: l6-crop-search-composite
+    src: ../../assets/figures/l6-crop-search-composite.webp
     caption: "加节点搜索框：输入 ImageCompositeMasked 之后第一条 合成图像（遮罩）（框出）"
   - id: l6-crop-composite-wires
+    src: ../../assets/figures/l6-crop-composite-wires.webp
     caption: "合成图像（遮罩） 接好的两条：加载图像 的「图像」（编号 1）连到「目标图像」（编号 2），缩回 的「已调整大小」（编号 3）连到「来源图像」（编号 4）"
   - id: l6-crop-composite-xy
+    src: ../../assets/figures/l6-crop-composite-xy.webp
     caption: "合成图像（遮罩） 近景：x 380 / y 330（框出，和裁剪时同坐标）；缩放来源图像 保持关不动"
   - id: l6-crop-link-composite-mask
+    src: ../../assets/figures/l6-crop-link-composite-mask.webp
     caption: "裁剪遮罩 右边的「遮罩」圆点（编号 1）连到 合成图像（遮罩） 的「遮罩」圆点上（编号 2），贴回只发生在遮罩的白处"
   - id: l6-crop-save-to-composite
+    src: ../../assets/figures/l6-crop-save-to-composite.webp
     caption: "把 合成图像（遮罩） 的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从 贴回来，这次要存的是修好手的整图"
   - id: l6o-canvas-crop
+    src: ../../assets/figures/l6o-canvas-crop.webp
     caption: "整幅画布：裁剪法接完的样子。图像裁剪 → 调整图像/掩码大小 → 实例（image 和 latent_image 两路），实例的 IMAGE → 缩回 → 合成图像（遮罩） 的 来源图像，加载图像 的 图像 和 遮罩 供给 目标图像 和 裁剪遮罩，保存图像 接 合成图像（遮罩）"
   - id: l6-crop-running-crop
+    src: ../../assets/figures/l6-crop-running-crop.webp
     caption: "运行中：× 红色。裁剪法这一趟放大到约 1 MP 重绘，三十秒上下"
   - id: l6-crop-switch-turbo2
+    src: ../../assets/figures/l6-crop-switch-turbo2.webp
     caption: "左边实例近景：value 那一栏的开关点成了开（框出），Turbo 8 步当对照"
   - id: l6-crop-turbo-compare
+    src: ../../assets/figures/l6-crop-turbo-compare.webp
     caption: "输出目录里两张 L6o_hand 并排：开关关（Base 30 步）和开（Turbo 8 步）的两张几乎一样：带补丁链时步数差得很少，Turbo 快六倍上下"
   - id: l6-crop-switch-back
+    src: ../../assets/figures/l6-crop-switch-back.webp
     caption: "左边实例近景：开关点回关（框出），主线用 Base"
   - id: l6o-search-detector
+    src: ../../assets/figures/l6o-search-detector.webp
     caption: "加节点搜索框：输入 UltralyticsDetectorProvider 之后第一条 UltralyticsDetectorProvider（框出，标着 comfyui-impact-subpack）"
   - id: l6o-detector-placed
+    src: ../../assets/figures/l6o-detector-placed.webp
     caption: "放下的 UltralyticsDetectorProvider：界面名就是英文，控件 model_name 默认就是 bbox/face_yolov8m.pt（框出），右边 BBOX_DETECTOR、SEGM_DETECTOR 两个输出圆点，节点底部一行 comfyui-impact-subpack 小字"
   - id: l6o-search-facedetailer
+    src: ../../assets/figures/l6o-search-facedetailer.webp
     caption: "加节点搜索框：输入 FaceDetailer 之后第一条 面部细节修复（框出，标着 comfyui-impact-pack），界面里叫这个中文名"
   - id: l6o-facedetailer-placed
+    src: ../../assets/figures/l6o-facedetailer-placed.webp
     caption: "放下的 面部细节修复（FaceDetailer）：一个大节点，输入 图像 / 模型 / clip / vae / 正面条件 / 负面条件 / bbox 检测器（框出必接的七个），输出 增强图像、裁剪增强图像 等；控件从 引导尺寸 512 到 循环次数 全露着"
   - id: l6o-unet-placed
+    src: ../../assets/figures/l6o-unet-placed.webp
     caption: "放下的 UNet加载器：模型名称 还停在 anima-aesthetic-v1.1.safetensors（框出），要改选 anima-base-v1.0.safetensors"
   - id: l6o-clipl-placed
+    src: ../../assets/figures/l6o-clipl-placed.webp
     caption: "放下的 加载CLIP：clip_name 已经是 qwen_3_06b_base.safetensors，类型 stable_diffusion，不用动"
   - id: l6o-face-pos
+    src: ../../assets/figures/l6o-face-pos.webp
     caption: "第一个 CLIP文本编码 近景：text 框里是 detailed face, amber eyes, looking at viewer（框出 amber eyes）。带上这张脸要保留的特征，眼色才不变"
   - id: l6o-face-neg
+    src: ../../assets/figures/l6o-face-neg.webp
     caption: "第二个 CLIP文本编码 近景：text 框里是负向模板（框出开头）"
   - id: l6o-fd-controls
+    src: ../../assets/figures/l6o-fd-controls.webp
     caption: "面部细节修复 近景（要动的四处框出）：种子 42（点种子行右边的控制按钮选「固定值」）、步数 30、CFG 4、降噪 0.35；引导尺寸 512、羽化 5、bbox 检测阈值 0.5 都是默认，不动"
   - id: l6o-fd-wires
+    src: ../../assets/figures/l6o-fd-wires.webp
     caption: "面部细节修复 接完线的样子：图像 ← 加载图像、模型 ← UNet加载器、clip ← 加载CLIP、vae ← 加载VAE（编号 1–4 标出）；两个 CLIP文本编码 自己的 clip 口也接在 加载CLIP 上"
   - id: l6o-fd-wires-cond
+    src: ../../assets/figures/l6o-fd-wires-cond.webp
     caption: "面部细节修复 的 正面条件 ← 第一个 CLIP文本编码（编号 1）、负面条件 ← 第二个（编号 2）、bbox 检测器 ← UltralyticsDetectorProvider 的 BBOX_DETECTOR（编号 3）；从 加载CLIP 到两个 CLIP文本编码 的 clip 口的两条（编号 4–5）"
   - id: l6o-search-preview
+    src: ../../assets/figures/l6o-search-preview.webp
     caption: "加节点搜索框：输入 PreviewImage 之后第一条 预览图像（框出）"
   - id: l6o-preview-wired
+    src: ../../assets/figures/l6o-preview-wired.webp
     caption: "把 面部细节修复 的「裁剪增强图像」圆点（编号 1）连到 预览图像 的「图像」圆点上（编号 2），运行以后这里显示抠出来的那张小脸"
   - id: l6o-fd-to-save
+    src: ../../assets/figures/l6o-fd-to-save.webp
     caption: "把 面部细节修复 的「增强图像」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从 修脸来"
   - id: l6o-prefix-face
+    src: ../../assets/figures/l6o-prefix-face.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_face（框出）"
   - id: l6o-running-face
+    src: ../../assets/figures/l6o-running-face.webp
     caption: "运行中：× 红色。修脸这一趟检测加抠图重绘，半分钟上下"
   - id: l6o-face-035
+    src: ../../assets/figures/l6o-face-035.webp
     caption: "脸部近景（左 修之前，右 降噪 0.35）：眼睛还是琥珀色，睫毛和轮廓更清楚：例句里的 amber eyes 把眼色钉住了"
   - id: l6o-face-045
+    src: ../../assets/figures/l6o-face-045.webp
     caption: "脸部近景（左 0.35，右 0.45）：眼色都还在，0.45 的嘴型和表情略有变化：重画得多，就越容易不像本人"
   - id: l6o-detector2-placed
+    src: ../../assets/figures/l6o-detector2-placed.webp
     caption: "第二个 UltralyticsDetectorProvider：model_name 选了 bbox/hand_yolov8s.pt（框出）"
   - id: l6o-search-bboxsegs
+    src: ../../assets/figures/l6o-search-bboxsegs.webp
     caption: "加节点搜索框：输入 BboxDetectorSEGS 之后第一条 BBOX 检测器 (SEGS)（框出，标着 comfyui-impact-pack）"
   - id: l6o-bboxsegs-placed
+    src: ../../assets/figures/l6o-bboxsegs-placed.webp
     caption: "放下的 BBOX 检测器 (SEGS)：输入 bbox 检测器、图像，输出 SEGS；控件 阈值 0.5 / 扩张 10 / 裁剪系数 3 / 最小检测尺寸 10 / 标签 all（框出 标签：保持 all 不动，改了别的词一只手都检不出来）"
   - id: l6o-search-deforeach
+    src: ../../assets/figures/l6o-search-deforeach.webp
     caption: "加节点搜索框：输入 DetailerForEach 之后第一条 Detailer (SEGS)（框出），下面是 Detailer 调试 系列"
   - id: l6o-deforeach-placed
+    src: ../../assets/figures/l6o-deforeach-placed.webp
     caption: "放下的 Detailer (SEGS)：输入 图像 / segs / 模型 / clip / vae / 正面条件 / 负面条件，输出只有 图像 一个圆点（框出）。没有抠图输出，要看单张得用 Detailer 调试 (SEGS)"
   - id: l6o-deforeach-controls
+    src: ../../assets/figures/l6o-deforeach-controls.webp
     caption: "Detailer (SEGS) 近景（要动的四处框出）：种子 42（控制按钮选「固定值」）、步数 30、CFG 4、降噪 0.4；引导尺寸 512 默认不动"
   - id: l6o-handfix-wires
+    src: ../../assets/figures/l6o-handfix-wires.webp
     caption: "修手链接完线的样子：UltralyticsDetectorProvider② 的 BBOX_DETECTOR → BBOX 检测器 (SEGS) 的 bbox 检测器（编号 1），加载图像 的 图像 → 它的 图像（编号 2），它的 SEGS → Detailer (SEGS) 的 segs（编号 3），加载图像 的 图像 → Detailer (SEGS) 的 图像（编号 4）；模型 / clip / vae 同前三个加载器（编号 5–7）"
   - id: l6o-hand-pos
+    src: ../../assets/figures/l6o-hand-pos.webp
     caption: "第三个 CLIP文本编码 近景：text 框里是 detailed hands, own hands together（框出）；它自己的 clip 口接 加载CLIP，输出接 Detailer (SEGS) 的 正面条件"
   - id: l6o-handfix-to-save
+    src: ../../assets/figures/l6o-handfix-to-save.webp
     caption: "把 Detailer (SEGS) 的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从 修手来"
   - id: l6o-prefix-handfix
+    src: ../../assets/figures/l6o-prefix-handfix.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_handfix（框出）"
   - id: l6o-running-handfix
+    src: ../../assets/figures/l6o-running-handfix.webp
     caption: "运行中：× 红色。检测出两只手、各抠出来重绘，半分钟上下"
   - id: l6o-handfix-result
+    src: ../../assets/figures/l6o-handfix-result.webp
     caption: "手部近景（左 修之前，右 Detailer (SEGS) 之后）：指缝更清楚、轮廓更实，手还是那双手，贴回没有缝"
   - id: l6o-lab-log
+    src: ../../assets/figures/l6o-lab-log.webp
     caption: "实验记录本：「生成扫描」其它变量五行（一个实验 ID），目的 写 扩画布 / 裁剪修手 / Detailer，分辨率 1024，文件名或目录 Anima/L6o_wide ~ L6o_handfix，结论 一列手写"
   - id: l6o-baseline
+    src: ../../assets/figures/l6o-baseline.webp
     caption: "实验记录本最下面的「今日基线」表：新的一行 模型 / LoRA base-v1.0、euler / simple、cfg 4、steps 30、denoise 1，复盘 一栏写着这一课的三条链"
   - id: l6-outpaint-before
     src: ../../assets/figures/l6-outpaint-before.webp
@@ -267,6 +378,7 @@ figures:
     caption: "裁剪法修手三联：裁出的小块 | 放大到约 1 MP 重绘 | 贴回整图。重绘只发生在遮罩的白处，贴回坐标用裁剪时的 x / y"
     group: 裁剪法
   - id: l6-detailer
+    src: ../../assets/figures/l6-detailer.webp
     caption: "FaceDetailer 修脸前后（局部放大）：降噪 0.35 起步，例句带 amber eyes 眼色不变"
     group: Detailer
 transfers: true
@@ -1323,7 +1435,7 @@ Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、�
 ```
 扩图 · 上 224 / 下 224 / 羽化 40 · Base 30 / 4
 扩图对照 · Turbo 8 / 1
-裁剪法修手 · (380,330,330,300) → 总像素 1.0 → 0.85 · Base 30 / 4
+裁剪法修手 · (380 · 330 · 330 · 300) → 总像素 1.0 → 0.85 · Base 30 / 4
 裁剪法对照 · Turbo 8 / 1
 Detailer · 脸 0.35 / 0.45 · 手 0.4
 ```
