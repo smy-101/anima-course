@@ -4,7 +4,7 @@ category: 遮罩
 first_level: L6
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_mask.py", note: 参数 }
-verified: 2026-11-24
+verified: 2026-12-08
 inputs:
   - { name: mask, type: MASK, desc: "与原图同尺寸的遮罩" }
 params:

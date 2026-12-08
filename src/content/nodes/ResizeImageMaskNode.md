@@ -3,17 +3,17 @@ name_zh: 调整图像/掩码大小
 category: 图像
 first_level: L3
 sources:
-  - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_post_processing.py", note: "ResizeImageMaskNode：resize_type 的八种模式" }
+  - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_post_processing.py", note: "ResizeImageMaskNode：resize_type 九种模式，下拉选项是英文" }
   - { badge: 官方, url: "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_anima_lllite_depth_control_to_image.json", note: "模板用 scale total pixels / 1 MP / lanczos" }
-verified: 2026-11-24
+verified: 2026-12-08
 inputs:
   - { name: input, type: "IMAGE / MASK", desc: "图像或遮罩都行" }
 params:
-  - { name: resize_type, default: "—", range: "按尺寸 / 按倍率 / 按长边 / 按短边 / 按宽 / 按高 / 按总像素 / 匹配另一张图 / 缩放到某数的倍数", desc: "Anima 常用按总像素（megapixels 1.0）；把过大的输入先缩到约 1 MP" }
+  - { name: resize_type, default: "scale dimensions", range: "scale dimensions / scale by multiplier / scale longer dimension / scale shorter dimension / scale width / scale height / scale total pixels / match size / scale to multiple（下拉显示英文）", desc: "放大用 scale total pixels（选完多出 megapixels 一行），缩回用 scale dimensions" }
   - { name: megapixels, default: "1.0", range: "0.01 ~ 16", desc: "按总像素模式的目标；1.0 ≈ 1024×1024，保持比例" }
   - { name: multiplier, default: "1.0", range: "0.01 ~ 8", desc: "按倍率模式的倍率" }
   - { name: crop, default: "center", range: "disabled / center", desc: "比例不一致时：disabled 拉伸，center 裁剪" }
-  - { name: scale_method, default: "area", range: "nearest-exact / bilinear / area / bicubic / lanczos", desc: "官方建议：缩小用 area，放大用 lanczos，像素风用 nearest-exact" }
+  - { name: scale_method, default: "area", range: "nearest-exact / bilinear / area / bicubic / lanczos", desc: "官方建议：缩小用 area，放大用 lanczos；330×300 放大到 1 MP 实测 1074×976（接 VAE编码 后宽收成 8 的倍数 1072×976）" }
 outputs:
   - { name: resized, type: "同输入", desc: "缩放后的图像或遮罩" }
 ---
