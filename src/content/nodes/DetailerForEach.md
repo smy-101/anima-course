@@ -8,8 +8,8 @@ verified: 2026-12-08
 inputs:
   - { name: image, type: IMAGE, desc: "整图" }
   - { name: segs, type: SEGS, desc: "接 BboxDetectorSEGS 的输出" }
-  - { name: model, type: MODEL, desc: "与 K采样器 相同" }
-  - { name: clip, type: CLIP, desc: "与 K采样器 相同" }
+  - { name: model, type: MODEL, desc: "与 K采样器 相同（实例不露模型口时单独加 UNet加载器）" }
+  - { name: clip, type: CLIP, desc: "与 K采样器 相同（单独加 加载CLIP）" }
   - { name: vae, type: VAE, desc: "与 K采样器 相同" }
   - { name: positive, type: CONDITIONING, desc: "只写这些块该有的样子" }
   - { name: negative, type: CONDITIONING, desc: "同 K采样器" }

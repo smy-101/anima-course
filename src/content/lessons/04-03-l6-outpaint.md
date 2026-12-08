@@ -19,25 +19,29 @@ nodes:
   - BboxDetectorSEGS
   - DetailerForEach
   - PreviewImage
+  - VAEEncode
+  - UNETLoader
+  - CLIPLoader
+  - CLIPTextEncode
 tags: []
 deliverable: "一张横图扩成的方图；一张裁剪法修好的手；一张 FaceDetailer 修脸前后对比；一张 Detailer 修好的手。"
 acceptance:
   - 从节点库的蓝图出一张 1024×576 的横图，用 外补画板 上下各 224 扩成 1024×1024 的方图，新区域与原图风格一致、没有硬边
   - 扩图的提示词描述整张画面，补边后的总尺寸约 1 MP
-  - 用裁剪法重绘过手并贴回：裁剪框、缩回尺寸、贴回坐标是同一组数，遮罩只贴手
+  - 用裁剪法重绘过手并贴回：裁剪框、缩回尺寸、贴回坐标是同一组数（起点 (380, 330, 330, 300)），遮罩只贴手
   - FaceDetailer 用 face_yolov8m.pt 修过脸，做过降噪 0.35 / 0.45 的对照没有修过头，例句带这张脸要保留的特征；再用 BboxDetectorSEGS 加 DetailerForEach 修过手
   - 能说出为什么要在放大之前修
 figures:
   - id: l6o-canvas-opened
-    caption: "整幅画布：从侧栏「工作流」打开的 L6，还是 04-02 存下时的样子（56%）。左边 Painter，中间 加载图像、Anima T2T、保存图像、图像对比，下面 扩展遮罩、预览遮罩、VAE编码（局部重绘）、加载VAE、空Latent图像、获取图像尺寸。加载图像 的预览是灰的「图像加载失败」（框出）——它存的图上一课收场时删了，正常"
+    caption: "整幅画布：从侧栏「工作流」打开的 L6，还是 04-02 存下时的样子（56%）。左边 Painter，中间 加载图像、Anima T2T、保存图像、图像对比，下面 扩展遮罩、预览遮罩、VAE编码（局部重绘）、加载VAE、空Latent图像、获取图像尺寸。加载图像 的预览是灰的「图像加载失败」（框出）。它存的图上一课收场时删了，正常"
   - id: l6o-panel-closed
     caption: "「工作流」面板已收起：画布从左边图标栏旁边开始，11 个节点整个露出来"
   - id: l6o-tab-l6o
-    caption: "顶栏：多出一个叫 L6o 的标签页（框出），L6 的标签页还在——另存会新开一张标签页，L6 不动"
+    caption: "顶栏：多出一个叫 L6o 的标签页（框出），L6 的标签页还在：另存会新开一张标签页，L6 不动"
   - id: l6o-box-painter
     caption: "按住 Ctrl 从 Painter 左上方拖到它的右下角之后：Painter 带白边，外面一圈虚线框，虚线框上方浮出选区工具栏（框出）；右侧面板写着「选中了 1 个节点」"
   - id: l6o-painter-deleted
-    caption: "Painter 删掉之后：Anima T2T 的 image 口换成从 加载图像 直接来的（框出，ComfyUI 把两头的线接回来了）；mask 和 预览遮罩 的线消失——Painter 没有遮罩输入口，接不回来，这一课本来也不用它们"
+    caption: "Painter 删掉之后：Anima T2T 的 image 口换成从 加载图像 直接来的（框出，ComfyUI 把两头的线接回来了）；mask 和 预览遮罩 的线消失：Painter 没有遮罩输入口，接不回来，这一课本来也不用它们"
   - id: l6o-growmask-deleted
     caption: "扩展遮罩 删掉之后：加载图像 的 遮罩 直接接到 VAE编码（局部重绘） 的 遮罩 上（框出，两头都是遮罩、接得回来）"
   - id: l6o-canvas-cleaned
@@ -47,7 +51,7 @@ figures:
   - id: l6o-blueprint-576
     caption: "新实例近景：height 已改成 576（框出），width 保持 1024"
   - id: l6o-blueprint-seed
-    caption: "新实例近景：seed 已改成 42（框出）。这一行只有数字框，没有「固定值」下拉——种子的固定在子图里已经设好，照数字填就行"
+    caption: "新实例近景：seed 已改成 42（框出）。这一行只有数字框，没有「固定值」下拉。种子走输入口时内层的随机控制不起作用，填了就固定"
   - id: l6o-blueprint-prompt
     caption: "新实例近景：positive_prompt 框里换成模板 A 全文（框出开头）；negative_prompt 还是负向模板，不动"
   - id: l6o-wide-to-save
@@ -59,17 +63,17 @@ figures:
   - id: l6o-running-wide
     caption: "运行中：「运行」旁边的 × 变红，「1 个活动任务」；新实例带蓝框、顶上一条细进度条"
   - id: l6o-wide-result
-    caption: "保存图像 近景：出了一张 1024×576 的横图——黑发少女半身、两侧樱花。同提示词同种子但尺寸不同，构图和页尾那张 1344×768 的原图不一样，正常"
+    caption: "保存图像 近景：出了一张 1024×576 的横图：黑发少女半身、两侧樱花。同提示词同种子但尺寸不同，构图不一样，正常"
   - id: l6o-load-wide
     caption: "加载图像 近景：图像 一栏换成 L6o_wide_00001_.png（框出），预览显示这张横图，「图像加载失败」没有了"
   - id: l6o-search-pad
     caption: "加节点搜索框：输入 ImagePadForOutpaint 之后第一条 外补画板（框出，后面标着 舒适 图像 / 变换）"
   - id: l6o-pad-placed
-    caption: "放到 加载图像 右边空白的 外补画板：左边 图像 一个输入圆点，四行 左 0 / 上 0 / 右 0 / 下 0，下面一行「显示高级输入」（羽化 40 折在里面）；右边 图像、遮罩 两个输出圆点（框出）——遮罩是第二个"
+    caption: "放到 加载图像 右边空白的 外补画板：左边 图像 一个输入圆点，四行 左 0 / 上 0 / 右 0 / 下 0，下面一行「显示高级输入」（羽化 40 折在里面）；右边 图像、遮罩 两个输出圆点（框出），遮罩是第二个"
   - id: l6o-link-pad-image
     caption: "加载图像 右边的「图像」圆点（编号 1）连到 外补画板 左边的「图像」圆点（编号 2）"
   - id: l6o-pad-224
-    caption: "外补画板 近景：上 和 下 都改成 224（框出），左 和 右 保持 0——576 + 224 + 224 = 1024"
+    caption: "外补画板 近景：上 和 下 都改成 224（框出），左 和 右 保持 0：576 + 224 + 224 = 1024"
   - id: l6o-pad-image-t2t
     caption: "把 外补画板 的「图像」圆点（编号 1）拖到实例顶上接着线的 image 圆点上松手（编号 2）：image 的线换成从 外补画板 来"
   - id: l6o-pad-mask-t2t
@@ -83,13 +87,13 @@ figures:
   - id: l6o-encode-latent
     caption: "VAE编码（局部重绘） 右边的「Latent」圆点（编号 1）连到实例顶上空着的 latent_image 圆点上（编号 2）。实例顶上三个口 image、mask、latent_image 现在全接着线"
   - id: l6o-outpaint-prompt
-    caption: "左边实例近景：text 框里换成模板 A 全文再加一句 cherry tree branches above, fallen petals on the ground below, detailed background, scenery（框出结尾）——扩图的提示词描述整张画面"
+    caption: "左边实例近景：text 框里换成模板 A 全文再加一句 cherry tree branches above, fallen petals on the ground below, detailed background, scenery（框出结尾）。扩图的提示词描述整张画面"
   - id: l6o-strength-100
-    caption: "左边实例近景：strength 已改回 1.00（框出）——04-02 留下的是 0.65"
+    caption: "左边实例近景：strength 已改回 1.00（框出）。04-02 留下的是 0.65"
   - id: l6o-switch-off
-    caption: "左边实例近景：value 那一栏的开关点成了关（框出）——04-02 课尾是开着的；关是 Base 30 步 / cfg 4"
+    caption: "左边实例近景：value 那一栏的开关点成了关（框出）。04-02 课尾是开着的；关是 Base 30 步 / cfg 4"
   - id: l6o-save-to-t2t
-    caption: "把左边实例的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从左边实例来，蓝图实例那条没了——扩完图要存的是这一张"
+    caption: "把左边实例的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从左边实例来，蓝图实例那条没了。扩完图要存的是这一张"
   - id: l6o-prefix-outpaint
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_outpaint（框出）"
   - id: l6o-canvas-outpaint
@@ -97,109 +101,109 @@ figures:
   - id: l6o-running-outpaint
     caption: "运行中：× 红色，「1 个活动任务」。扩图这一趟要从头采样，四十来秒"
   - id: l6o-pad-mask
-    caption: "预览遮罩 近景：运行之后里面是黑底、上下两条白带——白 = 外补画板 补出来的新区域"
-  - id: l6o-hands-prompt
+    caption: "预览遮罩 近景：运行之后里面是黑底、上下两条白带：白 = 外补画板 补出来的新区域"
+  - id: l6-crop-hands-prompt
     caption: "蓝图实例近景：positive_prompt 框里换成 hands 配方整句（模板 A 把 standing 换成 cowboy shot、加上 own hands together，框出这两处）"
-  - id: l6o-hands-seed
+  - id: l6-crop-hands-seed
     caption: "蓝图实例近景：seed 已改成 88（框出）、height 改回 1024（框出）"
-  - id: l6o-save-to-blueprint
-    caption: "把蓝图实例的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从蓝图实例来——这次要出的是 hands 底图"
-  - id: l6o-prefix-hands
+  - id: l6-crop-save-to-blueprint
+    caption: "把蓝图实例的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从蓝图实例来，这次要出的是 hands 底图"
+  - id: l6-crop-prefix-hands
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_hands（框出）"
-  - id: l6o-running-hands
+  - id: l6-crop-running-hands
     caption: "运行中：× 红色。hands 底图 1024×1024 30 步，二十五秒上下"
-  - id: l6o-hands-result
-    caption: "保存图像 近景：出了一张双手合十举在胸前的图——指头有点糊在一起，就是要修的手。你的图手的位置不会和这张一模一样，下一步的裁剪框照你自己的手填"
-  - id: l6o-load-hands
+  - id: l6-crop-hands-result
+    caption: "保存图像 近景：出了一张双手合十举在胸前的图：指头有点糊在一起，就是要修的手。你的图手的位置不会和这张一模一样，下一步的裁剪框照你自己的手填"
+  - id: l6-crop-load-hands
     caption: "加载图像 近景：图像 一栏换成 L6o_hands_00001_.png（框出），预览显示这张 hands 底图"
-  - id: l6o-maskeditor-open
+  - id: l6-crop-maskeditor-open
     caption: "遮罩编辑器：全屏弹层，中间是 hands 底图；右上 保存 / 取消；左边一竖排工具，画笔 默认选中；右边「笔刷设置」。菜单是从 加载图像 的右键菜单最下面进的（要滚一下才看得见）"
-  - id: l6o-maskeditor-thickness
+  - id: l6-crop-maskeditor-thickness
     caption: "笔刷设置 近景：「厚度」的数字框已改成 100（框出），下面的滑块跟着走到右边"
-  - id: l6o-maskeditor-painted
+  - id: l6-crop-maskeditor-painted
     caption: "遮罩编辑器：在两只手上来回涂过之后，涂到的地方盖着一层暗色，比手大一圈（连一点手腕和衣领）；鼠标下面是一个圆圈（画笔的大小）"
-  - id: l6o-maskeditor-saved
+  - id: l6-crop-maskeditor-saved
     caption: "点「保存」之后回到画布：加载图像 的 图像 一栏换成 clipspace 开头的文件名（框出，一栏太窄只露出 clipspace-pa…），预览里涂过的手那块是黑的"
-  - id: l6o-search-crop
+  - id: l6-crop-search-crop
     caption: "加节点搜索框：输入 ImageCropV2 之后第一条 图像裁剪（框出），第二条 按遮罩裁剪图像"
-  - id: l6o-crop-placed
+  - id: l6-crop-crop-placed
     caption: "放到 加载图像 下面的 图像裁剪：面板中间写着「未连接输入图像」，下面 比例 下拉（自定义）加 X / Y / 宽度 / 高度 四个数字框"
-  - id: l6o-crop-380330
-    caption: "图像裁剪 近景：X 380 / Y 330 / 宽度 330 / 高度 300（框出）——照页尾那张的框，四周留了余量。你的手不在那里就填框住你的手加余量的四个数，记住这组数"
-  - id: l6o-link-crop
+  - id: l6-crop-crop-380330
+    caption: "图像裁剪 近景：X 380 / Y 330 / 宽度 330 / 高度 300（框出）。这组数按手在画面中间偏上给的，你的手不在那儿就改四个数"
+  - id: l6-crop-link-crop
     caption: "加载图像 右边的「图像」圆点（编号 1）连到 图像裁剪 左边的「图像」圆点（编号 2）。裁出来的小图要运行以后才出现在节点里"
-  - id: l6o-search-resize
+  - id: l6-crop-search-resize
     caption: "加节点搜索框：输入 ResizeImageMaskNode 之后只有一条 调整图像/掩码大小（框出）"
-  - id: l6o-resize-total
-    caption: "调整图像/掩码大小 近景：调整类型 选了 scale total pixels（框出），下面一行 megapixels 1.00，缩放方法 选了 lanczos（框出）——下拉里的选项是英文的"
-  - id: l6o-link-resize
+  - id: l6-crop-resize-total
+    caption: "调整图像/掩码大小 近景：调整类型 选了 scale total pixels（框出），下面一行 megapixels 1.00，缩放方法 选了 lanczos（框出）。下拉里的选项是英文的"
+  - id: l6-crop-link-resize
     caption: "图像裁剪 右边的「图像」圆点（编号 1）连到 调整图像/掩码大小 左边的「输入」圆点上（编号 2）。这一路把 330×300 放大到约 1074×976"
-  - id: l6o-resize-to-t2t
+  - id: l6-crop-resize-to-t2t
     caption: "把 调整图像/掩码大小 的「已调整大小」圆点（编号 1）拖到实例顶上接着线的 image 圆点上松手（编号 2）：image 的线换成从 放大后的裁剪图 来，外补画板 那条没了"
-  - id: l6o-search-vaeencode
-    caption: "加节点搜索框：输入 VAEEncode 之后第一条 VAE编码（框出），后面才是 VAE编码（局部重绘）、VAE编码（分块）——要选第一条"
-  - id: l6o-encode2-wires
+  - id: l6-crop-search-vaeencode
+    caption: "加节点搜索框：输入 VAEEncode 之后第一条 VAE编码（框出），后面才是 VAE编码（局部重绘）、VAE编码（分块），要选第一条"
+  - id: l6-crop-encode2-wires
     caption: "VAE编码 接好的样子：左边实例的「已调整大小」圆点（编号 1）连到它的「像素」（编号 2），加载VAE 的「VAE」（编号 3）连到「vae」（编号 4）"
-  - id: l6o-encode2-latent
+  - id: l6-crop-encode2-latent
     caption: "把 VAE编码 右边的「Latent」圆点（编号 1）拖到实例顶上接着线的 latent_image 圆点上松手（编号 2）：latent 的线换成从 VAE编码 来，VAE编码（局部重绘） 那条没了"
-  - id: l6o-subgraph-inside
+  - id: l6-crop-subgraph-inside
     caption: "进了左边实例的子图：顶栏面包屑写着 L6o / Anima T2T，里面还是那 19 个节点，K采样器 在右下"
-  - id: l6o-denoise-085
-    caption: "子图里 K采样器 近景：降噪 已改成 0.85（框出）——只重画八成半，留一成半钉住姿势"
-  - id: l6o-back-outside
+  - id: l6-crop-denoise-085
+    caption: "子图里 K采样器 近景：降噪 已改成 0.85（框出）。只重画八成半，留一成半钉住姿势"
+  - id: l6-crop-back-outside
     caption: "点面包屑上的 L6o 回到外面：面包屑没了，画布还是那 26 个节点"
-  - id: l6o-hand-prompt
-    caption: "左边实例近景：text 框里换成 masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fingers, white sailor dress（框出 own hands together 和 detailed hands）——写遮罩里该有的样子"
-  - id: l6o-hand-negative
+  - id: l6-crop-hand-prompt
+    caption: "左边实例近景：text 框里换成 masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fingers, white sailor dress（框出 own hands together 和 detailed hands）。写遮罩里该有的样子"
+  - id: l6-crop-hand-negative
     caption: "左边实例近景：text_1 框的末尾补上了 bad hands, missing fingers（框出）"
-  - id: l6o-prefix-hand
+  - id: l6-crop-prefix-hand
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_hand（框出）"
-  - id: l6o-search-cropmask
+  - id: l6-crop-search-cropmask
     caption: "加节点搜索框：输入 CropMask 之后第一条 裁剪遮罩（框出）"
-  - id: l6o-cropmask-placed
-    caption: "放到 图像裁剪 下面的 裁剪遮罩：x 380 / y 330 / 宽度 330 / 高度 300（框出）——和 图像裁剪 同一组数"
-  - id: l6o-link-cropmask
-    caption: "加载图像 右边的「遮罩」圆点（编号 1）连到 裁剪遮罩 左边的「遮罩」圆点（编号 2）——遮罩编辑器涂的那张"
-  - id: l6o-search-resize2
-    caption: "加节点搜索框：输入 ResizeImageMaskNode 之后还是只有 调整图像/掩码大小 一条（框出）——这一课放第二个"
-  - id: l6o-resize2-dims
-    caption: "第二个 调整图像/掩码大小 近景：调整类型 是 scale dimensions（默认），宽度 330 / 高度 300（框出），裁剪 选了 disabled（框出——默认是 center，要改），缩放方法 lanczos"
-  - id: l6o-link-resize2
-    caption: "左边实例的「IMAGE」圆点（编号 1）连到 缩回 的「输入」圆点上（编号 2）——实例输出的是重绘过的那一小块（1072×976），把它缩回 330×300"
-  - id: l6o-search-composite
+  - id: l6-crop-cropmask-placed
+    caption: "放到 图像裁剪 下面的 裁剪遮罩：x 380 / y 330 / 宽度 330 / 高度 300（框出），和 图像裁剪 同一组数"
+  - id: l6-crop-link-cropmask
+    caption: "加载图像 右边的「遮罩」圆点（编号 1）连到 裁剪遮罩 左边的「遮罩」圆点（编号 2），遮罩编辑器涂的那张"
+  - id: l6-crop-search-resize2
+    caption: "加节点搜索框：输入 ResizeImageMaskNode 之后还是只有 调整图像/掩码大小 一条（框出），这一课放第二个"
+  - id: l6-crop-resize2-dims
+    caption: "第二个 调整图像/掩码大小 近景：调整类型 是 scale dimensions（默认），宽度 330 / 高度 300（框出），裁剪 选了 disabled（框出；默认是 center，要改），缩放方法 lanczos"
+  - id: l6-crop-link-resize2
+    caption: "左边实例的「IMAGE」圆点（编号 1）连到 缩回 的「输入」圆点上（编号 2）。实例输出的是重绘过的那一小块（1072×976），把它缩回 330×300"
+  - id: l6-crop-search-composite
     caption: "加节点搜索框：输入 ImageCompositeMasked 之后第一条 合成图像（遮罩）（框出）"
-  - id: l6o-composite-wires
+  - id: l6-crop-composite-wires
     caption: "合成图像（遮罩） 接好的两条：加载图像 的「图像」（编号 1）连到「目标图像」（编号 2），缩回 的「已调整大小」（编号 3）连到「来源图像」（编号 4）"
-  - id: l6o-composite-xy
+  - id: l6-crop-composite-xy
     caption: "合成图像（遮罩） 近景：x 380 / y 330（框出，和裁剪时同坐标）；缩放来源图像 保持关不动"
-  - id: l6o-link-composite-mask
-    caption: "裁剪遮罩 右边的「遮罩」圆点（编号 1）连到 合成图像（遮罩） 的「遮罩」圆点上（编号 2）——贴回只发生在遮罩的白处"
-  - id: l6o-save-to-composite
-    caption: "把 合成图像（遮罩） 的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从 贴回来——这次要存的是修好手的整图"
+  - id: l6-crop-link-composite-mask
+    caption: "裁剪遮罩 右边的「遮罩」圆点（编号 1）连到 合成图像（遮罩） 的「遮罩」圆点上（编号 2），贴回只发生在遮罩的白处"
+  - id: l6-crop-save-to-composite
+    caption: "把 合成图像（遮罩） 的「IMAGE」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从 贴回来，这次要存的是修好手的整图"
   - id: l6o-canvas-crop
     caption: "整幅画布：裁剪法接完的样子。图像裁剪 → 调整图像/掩码大小 → 实例（image 和 latent_image 两路），实例的 IMAGE → 缩回 → 合成图像（遮罩） 的 来源图像，加载图像 的 图像 和 遮罩 供给 目标图像 和 裁剪遮罩，保存图像 接 合成图像（遮罩）"
-  - id: l6o-running-crop
+  - id: l6-crop-running-crop
     caption: "运行中：× 红色。裁剪法这一趟放大到约 1 MP 重绘，三十秒上下"
-  - id: l6o-switch-turbo2
-    caption: "左边实例近景：value 那一栏的开关点成了开（框出）——Turbo 8 步，当对照"
-  - id: l6o-turbo-compare
-    caption: "输出目录里两张 L6o_hand 并排：开关关（Base 30 步）和开（Turbo 8 步）的两张几乎一样——带补丁链时步数差得很少，Turbo 快四倍多"
-  - id: l6o-switch-back
-    caption: "左边实例近景：开关点回关（框出）——主线用 Base"
+  - id: l6-crop-switch-turbo2
+    caption: "左边实例近景：value 那一栏的开关点成了开（框出），Turbo 8 步当对照"
+  - id: l6-crop-turbo-compare
+    caption: "输出目录里两张 L6o_hand 并排：开关关（Base 30 步）和开（Turbo 8 步）的两张几乎一样：带补丁链时步数差得很少，Turbo 快六倍上下"
+  - id: l6-crop-switch-back
+    caption: "左边实例近景：开关点回关（框出），主线用 Base"
   - id: l6o-search-detector
     caption: "加节点搜索框：输入 UltralyticsDetectorProvider 之后第一条 UltralyticsDetectorProvider（框出，标着 comfyui-impact-subpack）"
   - id: l6o-detector-placed
     caption: "放下的 UltralyticsDetectorProvider：界面名就是英文，控件 model_name 默认就是 bbox/face_yolov8m.pt（框出），右边 BBOX_DETECTOR、SEGM_DETECTOR 两个输出圆点，节点底部一行 comfyui-impact-subpack 小字"
   - id: l6o-search-facedetailer
-    caption: "加节点搜索框：输入 FaceDetailer 之后第一条 面部细节修复（框出，标着 comfyui-impact-pack）——界面里叫这个中文名"
+    caption: "加节点搜索框：输入 FaceDetailer 之后第一条 面部细节修复（框出，标着 comfyui-impact-pack），界面里叫这个中文名"
   - id: l6o-facedetailer-placed
     caption: "放下的 面部细节修复（FaceDetailer）：一个大节点，输入 图像 / 模型 / clip / vae / 正面条件 / 负面条件 / bbox 检测器（框出必接的七个），输出 增强图像、裁剪增强图像 等；控件从 引导尺寸 512 到 循环次数 全露着"
   - id: l6o-unet-placed
-    caption: "放下的 UNet加载器：模型名称 还停在 anima-aesthetic-v1.1.safetensors（框出）——要改选 anima-base-v1.0.safetensors"
+    caption: "放下的 UNet加载器：模型名称 还停在 anima-aesthetic-v1.1.safetensors（框出），要改选 anima-base-v1.0.safetensors"
   - id: l6o-clipl-placed
-    caption: "放下的 加载CLIP：clip_name 已经是 qwen_3_06b_base.safetensors，类型 stable_diffusion——不用动"
+    caption: "放下的 加载CLIP：clip_name 已经是 qwen_3_06b_base.safetensors，类型 stable_diffusion，不用动"
   - id: l6o-face-pos
-    caption: "第一个 CLIP文本编码 近景：text 框里是 detailed face, amber eyes, looking at viewer（框出 amber eyes）——带上这张脸要保留的特征，眼色才不变"
+    caption: "第一个 CLIP文本编码 近景：text 框里是 detailed face, amber eyes, looking at viewer（框出 amber eyes）。带上这张脸要保留的特征，眼色才不变"
   - id: l6o-face-neg
     caption: "第二个 CLIP文本编码 近景：text 框里是负向模板（框出开头）"
   - id: l6o-fd-controls
@@ -211,7 +215,7 @@ figures:
   - id: l6o-search-preview
     caption: "加节点搜索框：输入 PreviewImage 之后第一条 预览图像（框出）"
   - id: l6o-preview-wired
-    caption: "把 面部细节修复 的「裁剪增强图像」圆点（编号 1）连到 预览图像 的「图像」圆点上（编号 2）——运行以后这里显示抠出来的那张小脸"
+    caption: "把 面部细节修复 的「裁剪增强图像」圆点（编号 1）连到 预览图像 的「图像」圆点上（编号 2），运行以后这里显示抠出来的那张小脸"
   - id: l6o-fd-to-save
     caption: "把 面部细节修复 的「增强图像」圆点（编号 1）拖到 保存图像 接着线的 图片 圆点上松手（编号 2）：保存图像 的线换成从 修脸来"
   - id: l6o-prefix-face
@@ -219,19 +223,19 @@ figures:
   - id: l6o-running-face
     caption: "运行中：× 红色。修脸这一趟检测加抠图重绘，半分钟上下"
   - id: l6o-face-035
-    caption: "脸部近景（左 修之前，右 降噪 0.35）：眼睛还是琥珀色，睫毛和轮廓更清楚——例句里的 amber eyes 把眼色钉住了"
+    caption: "脸部近景（左 修之前，右 降噪 0.35）：眼睛还是琥珀色，睫毛和轮廓更清楚：例句里的 amber eyes 把眼色钉住了"
   - id: l6o-face-045
-    caption: "脸部近景（左 0.35，右 0.45）：眼色都还在，0.45 的嘴型和表情略有变化——重画得多，就越容易不像本人"
+    caption: "脸部近景（左 0.35，右 0.45）：眼色都还在，0.45 的嘴型和表情略有变化：重画得多，就越容易不像本人"
   - id: l6o-detector2-placed
     caption: "第二个 UltralyticsDetectorProvider：model_name 选了 bbox/hand_yolov8s.pt（框出）"
   - id: l6o-search-bboxsegs
     caption: "加节点搜索框：输入 BboxDetectorSEGS 之后第一条 BBOX 检测器 (SEGS)（框出，标着 comfyui-impact-pack）"
   - id: l6o-bboxsegs-placed
-    caption: "放下的 BBOX 检测器 (SEGS)：输入 bbox 检测器、图像，输出 SEGS；控件 阈值 0.5 / 扩张 10 / 裁剪系数 3 / 最小检测尺寸 10 / 标签 all（框出 标签——保持 all 不动，改了别的词一只手都检不出来）"
+    caption: "放下的 BBOX 检测器 (SEGS)：输入 bbox 检测器、图像，输出 SEGS；控件 阈值 0.5 / 扩张 10 / 裁剪系数 3 / 最小检测尺寸 10 / 标签 all（框出 标签：保持 all 不动，改了别的词一只手都检不出来）"
   - id: l6o-search-deforeach
     caption: "加节点搜索框：输入 DetailerForEach 之后第一条 Detailer (SEGS)（框出），下面是 Detailer 调试 系列"
   - id: l6o-deforeach-placed
-    caption: "放下的 Detailer (SEGS)：输入 图像 / segs / 模型 / clip / vae / 正面条件 / 负面条件，输出只有 图像 一个圆点（框出）——没有抠图输出，要看单张得用 Detailer 调试 (SEGS)"
+    caption: "放下的 Detailer (SEGS)：输入 图像 / segs / 模型 / clip / vae / 正面条件 / 负面条件，输出只有 图像 一个圆点（框出）。没有抠图输出，要看单张得用 Detailer 调试 (SEGS)"
   - id: l6o-deforeach-controls
     caption: "Detailer (SEGS) 近景（要动的四处框出）：种子 42（控制按钮选「固定值」）、步数 30、CFG 4、降噪 0.4；引导尺寸 512 默认不动"
   - id: l6o-handfix-wires
@@ -245,7 +249,7 @@ figures:
   - id: l6o-running-handfix
     caption: "运行中：× 红色。检测出两只手、各抠出来重绘，半分钟上下"
   - id: l6o-handfix-result
-    caption: "手部近景（左 修之前，右 Detailer (SEGS) 之后）：指缝更清楚、轮廓更实，手还是那双手——贴回没有缝"
+    caption: "手部近景（左 修之前，右 Detailer (SEGS) 之后）：指缝更清楚、轮廓更实，手还是那双手，贴回没有缝"
   - id: l6o-lab-log
     caption: "实验记录本：「生成扫描」其它变量五行（一个实验 ID），目的 写 扩画布 / 裁剪修手 / Detailer，分辨率 1024，文件名或目录 Anima/L6o_wide ~ L6o_handfix，结论 一列手写"
   - id: l6o-baseline
@@ -314,7 +318,7 @@ verified: 2026-12-08
 
 把鼠标放到顶栏 L6 那张标签页上，点右键，点菜单里的「另存为」。输入框里预填着 L6 且已经全选，直接输入 `L6o`，点「确认」。
 
-你会看到：多出一个叫 L6o 的标签页，L6 的标签页还在——另存是新开一张，L6 原样留着。
+你会看到：多出一个叫 L6o 的标签页，L6 的标签页还在：另存是新开一张，L6 原样留着。
 
 不对的话：输入框里的字变成了 L6L6o 这样的两截。点了一下输入框，把全选打掉了，字接在后面。全选重输：点进框，按 `Ctrl+A`，重新输入 `L6o`。
 
@@ -334,7 +338,7 @@ verified: 2026-12-08
 
 按 `Delete`。
 
-你会看到：Painter 没了。Anima T2T 的 image 口换成从 加载图像 直接来（ComfyUI 把两头的线接回来了，03-04 和 04-02 都见过）；它 mask 口和 预览遮罩 的线直接消失——Painter 没有遮罩输入口，接不回来，这一课也不用它们。
+你会看到：Painter 没了。Anima T2T 的 image 口换成从 加载图像 直接来（ComfyUI 把两头的线接回来了，03-04 和 04-02 都见过）；它 mask 口和 预览遮罩 的线直接消失：Painter 没有遮罩输入口，接不回来，这一课也不用它们。
 
 ![l6o-painter-deleted](figure:l6o-painter-deleted)
 
@@ -342,7 +346,7 @@ verified: 2026-12-08
 
 按住 `Ctrl`，在 扩展遮罩 左上方的空白处按住左键，拖到它的右下角外面松手，按 `Delete`。
 
-你会看到：扩展遮罩 没了。加载图像 的 遮罩 直接接到 VAE编码（局部重绘） 的 遮罩 上——两头都是遮罩，接得回来。
+你会看到：扩展遮罩 没了。加载图像 的 遮罩 直接接到 VAE编码（局部重绘） 的 遮罩 上，两头都是遮罩，接得回来。
 
 ![l6o-growmask-deleted](figure:l6o-growmask-deleted)
 
@@ -380,7 +384,7 @@ verified: 2026-12-08
 
 点新实例 seed 的数字框，`Ctrl+A`，输入 `42`，回车。
 
-你会看到：seed 一栏显示 42。这一行只有数字框，没有「固定值」下拉——种子的固定在蓝图子图里已经设好，照数字填就行。
+你会看到：seed 一栏显示 42。这一行只有数字框，没有「固定值」下拉。种子走输入口时内层的随机控制不起作用，填了就固定。
 
 ![l6o-blueprint-seed](figure:l6o-blueprint-seed)
 
@@ -428,7 +432,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 等「运行」旁边的 × 变回灰色。1024×576 30 步，十几秒。
 
-你会看到：保存图像 里出一张 1024×576 的横图：黑发少女半身，两侧樱花。同提示词同种子但尺寸不同，构图和页尾那张 1344×768 的原图不一样，正常。
+你会看到：保存图像 里出一张 1024×576 的横图：黑发少女半身，两侧樱花。同提示词同种子但尺寸不同，构图不一样，正常。
 
 ![l6o-wide-result](figure:l6o-wide-result)
 
@@ -454,17 +458,17 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 ![l6o-search-pad](figure:l6o-search-pad)
 
-外补画板 给图四周补边：输出补边后的图，和新区域的遮罩（白 = 新补的区域）。放到哪里都行，但别放在 加载图像 的正下方——一会儿会压住 VAE编码（局部重绘） 的圆点，线接不上。
+外补画板 给图四周补边：输出补边后的图，和新区域的遮罩（白 = 新补的区域）。放到哪里都行，但别放在 加载图像 的正下方：一会儿会压住 VAE编码（局部重绘） 的圆点，线接不上。
 
 #### 第 18 步 把 外补画板 放到 加载图像 右边、预览遮罩 上方，点一下
 
 把 外补画板 放到 加载图像 右边、预览遮罩 上方那块空白，点一下。
 
-你会看到：左边 图像 一个输入圆点；四行 左 0 / 上 0 / 右 0 / 下 0；下面一行「显示高级输入」。右边两个输出圆点：图像 和 遮罩——遮罩是第二个。
+你会看到：左边 图像 一个输入圆点；四行 左 0 / 上 0 / 右 0 / 下 0；下面一行「显示高级输入」。右边两个输出圆点：图像 和 遮罩，遮罩是第二个。
 
 ![l6o-pad-placed](figure:l6o-pad-placed)
 
-四行的数字是各边补多少，`feathering` 控制新旧区域的过渡宽度，默认 40，折在「显示高级输入」里，这一课不动。下面这张是页尾的对照：横图和补边后的图（遮罩白 = 新区域）拼在一起的样子。
+四行的数字是各边补多少，`feathering` 控制新旧区域的过渡宽度，默认 40，折在「显示高级输入」里，这一课不动。下面这张对照：横图和补边后的图（遮罩白 = 新区域）拼在一起的样子。
 
 ![l6-outpaint-before](figure:l6-outpaint-before)
 
@@ -612,9 +616,9 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, own hands together, cowboy shot, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field
 ```
 
-你会看到：positive_prompt 框里换成这句——模板 A 把 standing 换成 cowboy shot、加上 own hands together，人物变小、双手进画面。
+你会看到：positive_prompt 框里换成这句：模板 A 把 standing 换成 cowboy shot、加上 own hands together，人物变小、双手进画面。
 
-![l6o-hands-prompt](figure:l6o-hands-prompt)
+![l6-crop-hands-prompt](figure:l6-crop-hands-prompt)
 
 #### 第 34 步 把 seed 改成 88、height 改回 1024
 
@@ -622,15 +626,15 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：seed 88、height 1024。又回到方图。
 
-![l6o-hands-seed](figure:l6o-hands-seed)
+![l6-crop-hands-seed](figure:l6-crop-hands-seed)
 
 #### 第 35 步 把 保存图像 的 图片 改接蓝图实例的 IMAGE
 
 从蓝图实例右边的「IMAGE」圆点按住左键，拖到 保存图像 接着线的「图片」圆点上松手。
 
-你会看到：保存图像 的线换成从蓝图实例来——这次要出的是 hands 底图。
+你会看到：保存图像 的线换成从蓝图实例来，这次要出的是 hands 底图。
 
-![l6o-save-to-blueprint](figure:l6o-save-to-blueprint)
+![l6-crop-save-to-blueprint](figure:l6-crop-save-to-blueprint)
 
 #### 第 36 步 把 前缀改成 `Anima/L6o_hands`
 
@@ -638,19 +642,19 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：框里显示 Anima/L6o_hands。
 
-![l6o-prefix-hands](figure:l6o-prefix-hands)
+![l6-crop-prefix-hands](figure:l6-crop-prefix-hands)
 
 #### 第 37 步 点「运行」，等 × 变回灰色
 
 点顶栏的「运行」，等 × 变回灰色。1024×1024 30 步，二十五秒上下。
 
-你会看到：保存图像 里出一张新图：双手合十举在胸前，指头有点糊在一起——就是要修的手。
+你会看到：保存图像 里出一张新图：双手合十举在胸前，指头有点糊在一起，就是要修的手。
 
 不对的话：出来的还是上一张横图。第 35 步的线没改过来。
 
-![l6o-running-hands](figure:l6o-running-hands)
+![l6-crop-running-hands](figure:l6-crop-running-hands)
 
-![l6o-hands-result](figure:l6o-hands-result)
+![l6-crop-hands-result](figure:l6-crop-hands-result)
 
 你的图里手的位置不会和这张一模一样。记住手在画面中的大概位置，后面裁剪框的四个数照你自己的手填。
 
@@ -662,7 +666,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 不对的话：面板里没有。先到输出目录把它复制进 input 文件夹（第 16 步的做法），关掉面板重开再选。
 
-![l6o-load-hands](figure:l6o-load-hands)
+![l6-crop-load-hands](figure:l6-crop-load-hands)
 
 #### 第 39 步 在 加载图像 上点右键，点「用遮罩编辑器打开」
 
@@ -672,7 +676,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 不对的话：菜单里找不到这一项。它排在最下面，窗口不够高时看不见。鼠标放到菜单上，滚轮向下滚一下再点。
 
-![l6o-maskeditor-open](figure:l6o-maskeditor-open)
+![l6-crop-maskeditor-open](figure:l6-crop-maskeditor-open)
 
 #### 第 40 步 把 厚度 改成 100
 
@@ -680,7 +684,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：厚度 一栏显示 100，下面的滑块走到右边。
 
-![l6o-maskeditor-thickness](figure:l6o-maskeditor-thickness)
+![l6-crop-maskeditor-thickness](figure:l6-crop-maskeditor-thickness)
 
 #### 第 41 步 在手上按住左键来回涂，比手大一圈
 
@@ -690,7 +694,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 不对的话：涂到脸上去了。点顶上的 撤回，或者换 橡皮 擦掉。
 
-![l6o-maskeditor-painted](figure:l6o-maskeditor-painted)
+![l6-crop-maskeditor-painted](figure:l6-crop-maskeditor-painted)
 
 #### 第 42 步 点「保存」
 
@@ -698,7 +702,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：编辑器关了，回到画布。加载图像 的 图像 一栏换成 clipspace 开头的文件名（一栏窄，只露出 clipspace-pa…），预览里涂过的手那块是黑的。input 文件夹里多出四个 clipspace 开头的文件，收尾不用管它们。
 
-![l6o-maskeditor-saved](figure:l6o-maskeditor-saved)
+![l6-crop-maskeditor-saved](figure:l6-crop-maskeditor-saved)
 
 #### 第 43 步 在 加载图像 右边双击，输入 `ImageCropV2`，回车，放到 加载图像 下面
 
@@ -706,9 +710,9 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：面板中间写着「未连接输入图像」，下面是 比例 下拉（自定义）加 X / Y / 宽度 / 高度 四个数字框。
 
-![l6o-search-crop](figure:l6o-search-crop)
+![l6-crop-search-crop](figure:l6-crop-search-crop)
 
-![l6o-crop-placed](figure:l6o-crop-placed)
+![l6-crop-crop-placed](figure:l6-crop-crop-placed)
 
 图像裁剪 把一块区域裁出来单独处理，裁剪法从这里开始：小块放大到整个画布的分辨率去重绘，细节才上得去。四周留一圈余量，模型才有上下文。
 
@@ -716,13 +720,13 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 在 图像裁剪 的四个数字框里分别填 `380` / `330` / `330` / `300`。
 
-你会看到：四个框显示 380 / 330 / 330 / 300。这是页尾那张的框——手在画面中间偏上，四周留了余量。
+你会看到：四个框显示 380 / 330 / 330 / 300。这组数按手在画面中间偏上给的，四周留了余量。
 
 不对的话：还没接图就去碰 比例 下拉，区域会被算成 16 × 16（03-05 记过）。碰了就把 比例 选回 自定义，重新填四个数。
 
-不对的话：你的手不在画面中间。把四个数改成框住你的手加余量的那块，记住这组数——裁剪遮罩 和贴回的 x / y 都用同一组。
+不对的话：你的手不在画面中间。把四个数改成框住你的手加余量的那块，记住这组数：裁剪遮罩 和贴回的 x / y 都用同一组。
 
-![l6o-crop-380330](figure:l6o-crop-380330)
+![l6-crop-crop-380330](figure:l6-crop-crop-380330)
 
 #### 第 45 步 把 加载图像 的 图像 连到 图像裁剪 的 图像
 
@@ -730,7 +734,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：线连上了。裁出来的小图要运行以后才出现在节点里。
 
-![l6o-link-crop](figure:l6o-link-crop)
+![l6-crop-link-crop](figure:l6-crop-link-crop)
 
 #### 第 46 步 在 图像裁剪 下面双击，输入 `ResizeImageMaskNode`，放到它下面
 
@@ -738,13 +742,13 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：调整类型 一行是 scale total pixels，下面一行 megapixels 1.00，缩放方法 lanczos。
 
-不对的话：调整类型的下拉里全是英文。找 scale total pixels——按总像素缩放的那一个；选完节点里才多出 megapixels 那一行。
+不对的话：调整类型的下拉里全是英文。找 scale total pixels，按总像素缩放的那一个；选完节点里才多出 megapixels 那一行。
 
-![l6o-search-resize](figure:l6o-search-resize)
+![l6-crop-search-resize](figure:l6-crop-search-resize)
 
-![l6o-resize-total](figure:l6o-resize-total)
+![l6-crop-resize-total](figure:l6-crop-resize-total)
 
-调整图像/掩码大小 一个口通吃图像和遮罩。04-01 和 04-02 的速查里见过它（“1024² 上是空操作”），那两课都没真用上；03-04 用的 缩放图像（像素）是另一个节点。这次底图是 330×300 的小块，放大到约 1 MP 是实打实的——330×300 会放大成 1074×976。
+调整图像/掩码大小 一个口通吃图像和遮罩。04-01 和 04-02 的速查里见过它（“1024² 上是空操作”），那两课都没真用上；03-04 用的 缩放图像（像素）是另一个节点。这次底图是 330×300 的小块，放大到约 1 MP 是实打实的：330×300 会放大成 1074×976。
 
 #### 第 47 步 把 图像裁剪 的 图像 连到 调整图像/掩码大小 的 输入
 
@@ -752,7 +756,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：线连上了。
 
-![l6o-link-resize](figure:l6o-link-resize)
+![l6-crop-link-resize](figure:l6-crop-link-resize)
 
 #### 第 48 步 把 调整图像/掩码大小 的 已调整大小 连到左边实例的 image 口
 
@@ -760,7 +764,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：image 的线换成从 放大后的裁剪图 来，外补画板 那条没了。
 
-![l6o-resize-to-t2t](figure:l6o-resize-to-t2t)
+![l6-crop-resize-to-t2t](figure:l6-crop-resize-to-t2t)
 
 #### 第 49 步 在 调整图像/掩码大小 下面双击，输入 `VAEEncode`，放到它下面
 
@@ -768,9 +772,9 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 你会看到：搜索框第一条是 VAE编码（后面才是 VAE编码（局部重绘））。节点左边 像素、vae 两个圆点，右边 Latent。
 
-![l6o-search-vaeencode](figure:l6o-search-vaeencode)
+![l6-crop-search-vaeencode](figure:l6-crop-search-vaeencode)
 
-VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带“哪里要重画”遮罩的那种叫 VAE编码（局部重绘），是另一个节点——裁剪法整块重绘，不用遮罩。
+VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带“哪里要重画”遮罩的那种叫 VAE编码（局部重绘），是另一个节点：裁剪法整块重绘，不用遮罩。
 
 #### 第 50 步 把 VAE编码 的两个口接好
 
@@ -778,7 +782,7 @@ VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带
 
 你会看到：两条线都连上了。
 
-![l6o-encode2-wires](figure:l6o-encode2-wires)
+![l6-crop-encode2-wires](figure:l6-crop-encode2-wires)
 
 #### 第 51 步 把 VAE编码 的 Latent 连到实例的 latent_image
 
@@ -786,7 +790,7 @@ VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带
 
 你会看到：latent 的线换成从 VAE编码 来，VAE编码（局部重绘） 那条没了。实例的 mask 口还接着 外补画板 的遮罩，不用动它。
 
-![l6o-encode2-latent](figure:l6o-encode2-latent)
+![l6-crop-encode2-latent](figure:l6-crop-encode2-latent)
 
 #### 第 52 步 点左边实例底部的「进入子图」
 
@@ -794,7 +798,7 @@ VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带
 
 你会看到：顶栏多出一条面包屑，写着 L6o / Anima T2T。里面还是那 19 个节点，K采样器 在右下。
 
-![l6o-subgraph-inside](figure:l6o-subgraph-inside)
+![l6-crop-subgraph-inside](figure:l6-crop-subgraph-inside)
 
 #### 第 53 步 把 K采样器 的 降噪 改成 0.85
 
@@ -802,7 +806,7 @@ VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带
 
 你会看到：降噪 一栏显示 0.85。
 
-![l6o-denoise-085](figure:l6o-denoise-085)
+![l6-crop-denoise-085](figure:l6-crop-denoise-085)
 
 降噪 0.85 是重绘的松紧旋钮：1.00 从头重画（手会换个姿势），0.85 重画八成半、留一成半钉住原来的姿势。裁剪法要的是“修好这只手”，不是“换一只手”。
 
@@ -812,7 +816,7 @@ VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带
 
 你会看到：面包屑没了，画布回到外面的 26 个节点。
 
-![l6o-back-outside](figure:l6o-back-outside)
+![l6-crop-back-outside](figure:l6-crop-back-outside)
 
 #### 第 55 步 点左边实例的 text，`Ctrl+A`，输入修手的提示词
 
@@ -824,7 +828,7 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：text 框里换成这句。
 
-![l6o-hand-prompt](figure:l6o-hand-prompt)
+![l6-crop-hand-prompt](figure:l6-crop-hand-prompt)
 
 重绘的提示词写遮罩里该有的样子：这里就是一双交握的手，own hands together 和 detailed hands 都是给手的。
 
@@ -834,7 +838,7 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：负向的末尾多了两个词。
 
-![l6o-hand-negative](figure:l6o-hand-negative)
+![l6-crop-hand-negative](figure:l6-crop-hand-negative)
 
 #### 第 57 步 把 前缀改成 `Anima/L6o_hand`
 
@@ -842,7 +846,7 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：框里显示 Anima/L6o_hand。
 
-![l6o-prefix-hand](figure:l6o-prefix-hand)
+![l6-crop-prefix-hand](figure:l6-crop-prefix-hand)
 
 #### 第 58 步 在 图像裁剪 下面双击，输入 `CropMask`，放到 调整图像/掩码大小 旁边
 
@@ -850,9 +854,9 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：四个框和 图像裁剪 里的同一组数。
 
-![l6o-search-cropmask](figure:l6o-search-cropmask)
+![l6-crop-search-cropmask](figure:l6-crop-search-cropmask)
 
-![l6o-cropmask-placed](figure:l6o-cropmask-placed)
+![l6-crop-cropmask-placed](figure:l6-crop-cropmask-placed)
 
 裁剪遮罩 用裁剪时的同一组坐标，把整张图的遮罩裁成小块：整图遮罩上你涂的那双手，裁完正好落在这块小图里。
 
@@ -862,7 +866,7 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：线连上了。
 
-![l6o-link-cropmask](figure:l6o-link-cropmask)
+![l6-crop-link-cropmask](figure:l6-crop-link-cropmask)
 
 #### 第 60 步 再放一个 调整图像/掩码大小，缩回用
 
@@ -872,9 +876,9 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 不对的话：裁剪 默认是 center。不改成 disabled，缩回来的图会被裁掉一圈，贴回就错位。
 
-![l6o-search-resize2](figure:l6o-search-resize2)
+![l6-crop-search-resize2](figure:l6-crop-search-resize2)
 
-![l6o-resize2-dims](figure:l6o-resize2-dims)
+![l6-crop-resize2-dims](figure:l6-crop-resize2-dims)
 
 #### 第 61 步 把左边实例的 IMAGE 连到 缩回 的 输入
 
@@ -882,7 +886,7 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：线连上了。实例输出的是重绘过的那一小块（1072×976），把它缩回 330×300。
 
-![l6o-link-resize2](figure:l6o-link-resize2)
+![l6-crop-link-resize2](figure:l6-crop-link-resize2)
 
 #### 第 62 步 双击放 合成图像（遮罩），接上目标图像和来源图像
 
@@ -890,9 +894,9 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：两条线都连上了。
 
-![l6o-search-composite](figure:l6o-search-composite)
+![l6-crop-search-composite](figure:l6-crop-search-composite)
 
-![l6o-composite-wires](figure:l6o-composite-wires)
+![l6-crop-composite-wires](figure:l6-crop-composite-wires)
 
 合成图像（遮罩） 把重绘好的小块贴回原图：destination（目标图像）是底图，source（来源图像）是贴上去的那块。**把这一块裁出来，放大到整张画布去重绘，再缩回贴回，细节远好于在整图上涂一小块**。
 
@@ -900,9 +904,9 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 点 合成图像（遮罩） 的 x 数字框，输入 `380`；y 输入 `330`。缩放来源图像 保持关，不动。
 
-你会看到：x 380 / y 330——和裁剪时的坐标一样，贴回才不错位。
+你会看到：x 380 / y 330，和裁剪时的坐标一样，贴回才不错位。
 
-![l6o-composite-xy](figure:l6o-composite-xy)
+![l6-crop-composite-xy](figure:l6-crop-composite-xy)
 
 #### 第 64 步 把 裁剪遮罩 的 遮罩 连到 合成图像（遮罩） 的 遮罩
 
@@ -910,15 +914,15 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：线连上了。贴回只发生在遮罩的白处（你的手），周围一圈余量不盖。
 
-![l6o-link-composite-mask](figure:l6o-link-composite-mask)
+![l6-crop-link-composite-mask](figure:l6-crop-link-composite-mask)
 
 #### 第 65 步 把 保存图像 的 图片 改接 合成图像（遮罩） 的 IMAGE
 
 从 合成图像（遮罩） 右边的「IMAGE」圆点按住左键，拖到 保存图像 接着线的「图片」圆点上松手。
 
-你会看到：保存图像 的线换成从 贴回来——这次要存的是修好手的整图。
+你会看到：保存图像 的线换成从 贴回来，这次要存的是修好手的整图。
 
-![l6o-save-to-composite](figure:l6o-save-to-composite)
+![l6-crop-save-to-composite](figure:l6-crop-save-to-composite)
 
 现在画布上是这样：
 
@@ -930,11 +934,11 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：保存图像 里出一张 1024×1024 的图：手指分开了，指缝清楚，贴回的地方看不出边。
 
-![l6o-running-crop](figure:l6o-running-crop)
+![l6-crop-running-crop](figure:l6-crop-running-crop)
 
 ![l6-crop-hand](figure:l6-crop-hand)
 
-成图读图：重绘只发生在裁剪遮罩的白处。三件事必须对齐，贴回才不错位——裁剪遮罩 的 x / y / 宽 / 高、贴回的 x / y、缩回的宽 / 高，全是同一组数。
+成图读图：重绘只发生在裁剪遮罩的白处。三件事必须对齐，贴回才不错位：裁剪遮罩 的 x / y / 宽 / 高、贴回的 x / y、缩回的宽 / 高，全是同一组数。
 
 #### 第 67 步 点左边实例的 开关，打开 Turbo
 
@@ -942,15 +946,15 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：开关变成开。Turbo 8 步，出图快。
 
-![l6o-switch-turbo2](figure:l6o-switch-turbo2)
+![l6-crop-switch-turbo2](figure:l6-crop-switch-turbo2)
 
 #### 第 68 步 再点「运行」，把两张图比一比
 
 再点「运行」，等 × 变回灰。输出目录的 Anima 文件夹里现在有两张 L6o_hand 开头的图，打开比一比。
 
-你会看到：第二张和第一张几乎一样——带补丁链的时候 Base 30 步和 Turbo 8 步差得很少，Turbo 快四倍多。想要哪个速度自己定，主线讲的是 Base。
+你会看到：第二张和第一张几乎一样：带补丁链的时候 Base 30 步和 Turbo 8 步差得很少，Turbo 快六倍上下。想要哪个速度自己定，主线讲的是 Base。
 
-![l6o-turbo-compare](figure:l6o-turbo-compare)
+![l6-crop-turbo-compare](figure:l6-crop-turbo-compare)
 
 #### 第 69 步 把 开关 关回
 
@@ -958,11 +962,11 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 你会看到：开关变成关。
 
-![l6o-switch-back](figure:l6o-switch-back)
+![l6-crop-switch-back](figure:l6-crop-switch-back)
 
 ## Detailer 修脸和手
 
-脸和手的位置 predictable——脸总在头上，手合十在胸前——交给检测器自动找。Impact Pack 的 FaceDetailer 把“找脸、裁出来放大重绘、贴回”串成一个节点；修手用 检测器 加 BBOX 检测器 (SEGS) 加 Detailer (SEGS) 三个节点拼出同一条链。
+脸和手的位置好预测：脸总在头上、手合十在胸前，交给检测器自动找。Impact Pack 的 FaceDetailer 把“找脸、裁出来放大重绘、贴回”串成一个节点；修手用 检测器 加 BBOX 检测器 (SEGS) 加 Detailer (SEGS) 三个节点拼出同一条链。
 
 #### 第 70 步 双击放 UltralyticsDetectorProvider，放到画布右下空白处
 
@@ -974,11 +978,11 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 ![l6o-detector-placed](figure:l6o-detector-placed)
 
-加载检测模型 把检测模型文件变成检测器。下拉里的三项都在安装目录的 models\ultralytics\ 文件夹里：bbox 下两个（脸、手），segm 下一个（人）。Desktop 共享模型目录里的同名文件它看不见。
+UltralyticsDetectorProvider 把检测模型文件变成检测器。下拉里的三项都在安装目录的 models\ultralytics\ 文件夹里：bbox 下两个（脸、手），segm 下一个（人）。Desktop 共享模型目录里的同名文件它看不见。
 
-#### 第 71 步 双击放 FaceDetailer，放到 加载检测模型 的旁边
+#### 第 71 步 双击放 FaceDetailer，放到 UltralyticsDetectorProvider 的旁边
 
-在空白处双击，输入 `FaceDetailer`，回车，放到 加载检测模型 的旁边，点一下。
+在空白处双击，输入 `FaceDetailer`，回车，放到 UltralyticsDetectorProvider 的旁边，点一下。
 
 你会看到：一个大节点，标题是 面部细节修复，控件从 引导尺寸 到 循环次数 全露着；输入 图像 / 模型 / clip / vae / 正面条件 / 负面条件 / bbox 检测器，输出 增强图像、裁剪增强图像 等。
 
@@ -986,7 +990,7 @@ masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fing
 
 ![l6o-facedetailer-placed](figure:l6o-facedetailer-placed)
 
-FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸（默认 512），重绘完贴回——它内部就是裁剪法的自动化。脸和手的问题要放在放大之前解决：修的时候接缝小，放大后不显；先放大再修，接缝和风格差会一并放大。
+FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸（默认 512），重绘完贴回，它内部就是裁剪法的自动化。脸和手的问题要放在放大之前解决：修的时候接缝小，放大后不显；先放大再修，接缝和风格差会一并放大。
 
 #### 第 72 步 双击放 UNet加载器，模型选 anima-base-v1.0.safetensors
 
@@ -1002,11 +1006,11 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 在空白处双击，输入 `CLIPLoader`，回车，放到 UNet加载器 的正下方，点一下。
 
-你会看到：clip_name 已经是 qwen_3_06b_base.safetensors，类型 stable_diffusion——不用动。
+你会看到：clip_name 已经是 qwen_3_06b_base.safetensors，类型 stable_diffusion，不用动。
 
 ![l6o-clipl-placed](figure:l6o-clipl-placed)
 
-实例不往外露模型和 CLIP，FaceDetailer 的 模型 和 clip 口要单独喂，所以加这两个加载器；vae 拄已有的 加载VAE。
+实例不往外露模型和 CLIP，FaceDetailer 的 模型 和 clip 口要单独喂，所以加这两个加载器；vae 接已有的 加载VAE。
 
 #### 第 74 步 双击放 CLIP文本编码，text 输入修脸的例句
 
@@ -1016,7 +1020,7 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6o-face-pos](figure:l6o-face-pos)
 
-**Detailer 的提示词要带这张脸要保留的特征**。amber eyes 不写，重画的眼睛就不一定是琥珀色——修脸修成别人比不修还糟。
+**Detailer 的提示词要带这张脸要保留的特征**。amber eyes 不写，重画的眼睛就不一定是琥珀色：修脸修成别人比不修还糟。
 
 #### 第 75 步 再放一个 CLIP文本编码，text 输入负向模板
 
@@ -1034,25 +1038,81 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6o-fd-controls](figure:l6o-fd-controls)
 
-#### 第 77 步 给 FaceDetailer 接上 图像、模型、clip、vae
+#### 第 77 步 把 加载图像 的 图像 连到 FaceDetailer 的 图像
 
-把 加载图像 的「图像」连到 FaceDetailer 的「图像」；UNet加载器 的「模型」连到「模型」；加载CLIP 的「CLIP」连到「clip」；加载VAE 的「VAE」连到「vae」。
+从 加载图像 右边的「图像」圆点按住左键，再拖一条，连到 FaceDetailer 的「图像」圆点上松手。
 
-你会看到：四条线都连上了。
+你会看到：线连上了。
 
 ![l6o-fd-wires](figure:l6o-fd-wires)
 
-#### 第 78 步 给 FaceDetailer 接上 正面条件、负面条件、bbox 检测器
+#### 第 78 步 把 UNet加载器 的 模型 连到 FaceDetailer 的 模型
 
-把第一个 CLIP文本编码 的「条件」连到「正面条件」；第二个的连到「负面条件」；UltralyticsDetectorProvider 的「BBOX_DETECTOR」连到「bbox 检测器」。另外从 加载CLIP 的「CLIP」再拖两条，分别接到两个 CLIP文本编码 的「clip」口。
+从 UNet加载器 右边的「模型」圆点按住左键，拖到 FaceDetailer 的「模型」圆点上松手。
 
-你会看到：五条线都连上了。
+你会看到：线连上了。
 
-不对的话：点了「运行」什么都没存、也没有报错弹层。两个 CLIP文本编码 的 clip 口漏接了——服务端悄悄不执行，接上再运行。
+![l6o-fd-wires](figure:l6o-fd-wires)
+
+#### 第 79 步 把 加载CLIP 的 CLIP 连到 FaceDetailer 的 clip
+
+从 加载CLIP 右边的「CLIP」圆点按住左键，拖到 FaceDetailer 的「clip」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-fd-wires](figure:l6o-fd-wires)
+
+#### 第 80 步 把 加载VAE 的 VAE 连到 FaceDetailer 的 vae
+
+从 加载VAE 右边的「VAE」圆点按住左键，拖到 FaceDetailer 的「vae」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-fd-wires](figure:l6o-fd-wires)
+
+#### 第 81 步 把第一个 CLIP文本编码 的 条件 连到 FaceDetailer 的 正面条件
+
+从第一个 CLIP文本编码 右边的「条件」圆点按住左键，拖到 FaceDetailer 的「正面条件」圆点上松手。
+
+你会看到：线连上了。
 
 ![l6o-fd-wires-cond](figure:l6o-fd-wires-cond)
 
-#### 第 79 步 双击放 预览图像，把 裁剪增强图像 连过去
+#### 第 82 步 把第二个 CLIP文本编码 的 条件 连到 FaceDetailer 的 负面条件
+
+从第二个 CLIP文本编码 右边的「条件」圆点按住左键，拖到 FaceDetailer 的「负面条件」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-fd-wires-cond](figure:l6o-fd-wires-cond)
+
+#### 第 83 步 把 UltralyticsDetectorProvider 的 BBOX_DETECTOR 连到 FaceDetailer 的 bbox 检测器
+
+从 UltralyticsDetectorProvider 右边的「BBOX_DETECTOR」圆点按住左键，拖到 FaceDetailer 的「bbox 检测器」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-fd-wires-cond](figure:l6o-fd-wires-cond)
+
+#### 第 84 步 把 加载CLIP 的 CLIP 连到第一个 CLIP文本编码 的 clip
+
+从 加载CLIP 右边的「CLIP」圆点再拖一条，连到第一个 CLIP文本编码 的「clip」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-fd-wires-cond](figure:l6o-fd-wires-cond)
+
+#### 第 85 步 把 加载CLIP 的 CLIP 再拖一条，连到第二个 CLIP文本编码 的 clip
+
+从 加载CLIP 右边的「CLIP」圆点再拖一条，连到第二个 CLIP文本编码 的「clip」圆点上松手。
+
+你会看到：线连上了。
+
+不对的话：点了「运行」什么都没存、也没有报错弹层。这两个 clip 口漏接了：服务端悄悄不执行，接上再运行。
+
+![l6o-fd-wires-cond](figure:l6o-fd-wires-cond)
+
+#### 第 86 步 双击放 预览图像，把 裁剪增强图像 连过去
 
 在空白处双击，输入 `PreviewImage`，回车，放到 FaceDetailer 的右边。把 FaceDetailer 的「裁剪增强图像」连到 预览图像 的「图像」。
 
@@ -1062,7 +1122,7 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6o-preview-wired](figure:l6o-preview-wired)
 
-#### 第 80 步 把 FaceDetailer 的 增强图像 连到 保存图像 的 图片
+#### 第 87 步 把 FaceDetailer 的 增强图像 连到 保存图像 的 图片
 
 从 FaceDetailer 的「增强图像」圆点按住左键，拖到 保存图像 接着线的「图片」圆点上松手。
 
@@ -1070,7 +1130,7 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6o-fd-to-save](figure:l6o-fd-to-save)
 
-#### 第 81 步 把 前缀改成 `Anima/L6o_face`
+#### 第 88 步 把 前缀改成 `Anima/L6o_face`
 
 点 保存图像 的「文件名前缀」文本框，`Ctrl+A`，输入 `Anima/L6o_face`，回车。
 
@@ -1078,11 +1138,11 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6o-prefix-face](figure:l6o-prefix-face)
 
-#### 第 82 步 点「运行」，等 × 变回灰色
+#### 第 89 步 点「运行」，等 × 变回灰色
 
 点顶栏的「运行」，等 × 变回灰色。修脸这一趟检测加抠图重绘，半分钟上下。
 
-你会看到：预览图像 里出一张竖着的小脸（986 × 978），就是抠出来重画的那张；保存图像 里出修过的整图。脸部近景对比：眼色还是琥珀，睫毛和轮廓更清楚。
+你会看到：预览图像 里出一张小脸（986 × 978），就是抠出来重画的那张；保存图像 里出修过的整图。脸部近景对比：眼色还是琥珀，睫毛和轮廓更清楚。
 
 ![l6o-running-face](figure:l6o-running-face)
 
@@ -1090,15 +1150,15 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6-detailer](figure:l6-detailer)
 
-#### 第 83 步 把 降噪 改成 0.45，再点「运行」
+#### 第 90 步 把 降噪 改成 0.45，再点「运行」
 
 点 FaceDetailer 的 降噪 数字框，`Ctrl+A`，输入 `0.45`，回车，再点一次「运行」。
 
-你会看到：又出一张。两张脸部近景并排比一比：眼色都还在，0.45 的嘴型和表情略有变化——重画得多，就越容易不像本人。修脸从 0.35 起步，不够再升。
+你会看到：又出一张。两张脸部近景并排比一比：眼色都还在，0.45 的嘴型和表情略有变化：重画得多，就越容易不像本人。修脸从 0.35 起步，不够再升。
 
 ![l6o-face-045](figure:l6o-face-045)
 
-#### 第 84 步 再放一个 UltralyticsDetectorProvider，选 hand_yolov8s.pt
+#### 第 91 步 再放一个 UltralyticsDetectorProvider，选 hand_yolov8s.pt
 
 在空白处再放一个 `UltralyticsDetectorProvider`（这一课第二个），放到 修手链要摆的位置。model_name 选 `bbox/hand_yolov8s.pt`。
 
@@ -1106,9 +1166,9 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 ![l6o-detector2-placed](figure:l6o-detector2-placed)
 
-#### 第 85 步 双击放 BBOX 检测器 (SEGS)，放到它下面
+#### 第 92 步 双击放 BBOX 检测器 (SEGS)，放到它下面
 
-在空白处双击，输入 `BboxDetectorSEGS`，回车，放到第二个 加载检测模型 的下面，点一下。
+在空白处双击，输入 `BboxDetectorSEGS`，回车，放到第二个 UltralyticsDetectorProvider 的下面，点一下。
 
 你会看到：输入 bbox 检测器、图像，输出 SEGS；控件 阈值 0.5 / 扩张 10 / 裁剪系数 3 / 最小检测尺寸 10 / 标签 all。
 
@@ -1118,7 +1178,7 @@ FaceDetailer 自动找脸：检测器框出脸，裁出来放大到 引导尺寸
 
 BboxDetectorSEGS 把检测器框出来的东西变成 SEGS（带位置和遮罩的裁剪块）。标签 保持 all 不动：改成了别的词，检出的手会被当成不匹配全过滤掉，后面一节白跑。
 
-#### 第 86 步 双击放 Detailer (SEGS)，放到 BBOX 检测器 (SEGS) 下面
+#### 第 93 步 双击放 Detailer (SEGS)，放到 BBOX 检测器 (SEGS) 下面
 
 在空白处双击，输入 `DetailerForEach`，回车，放到 BBOX 检测器 (SEGS) 的下面，点一下。
 
@@ -1128,9 +1188,9 @@ BboxDetectorSEGS 把检测器框出来的东西变成 SEGS（带位置和遮罩�
 
 ![l6o-deforeach-placed](figure:l6o-deforeach-placed)
 
-Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、贴回”。`HandDetailer` 这个类在 Impact Pack 里不存在，修手用这三个节点拼——检测器找手，BBOX 检测器 (SEGS) 转成 SEGS，Detailer (SEGS) 逐个重绘。
+Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、贴回”。`HandDetailer` 这个类在 Impact Pack 里不存在，修手用这三个节点拼：检测器找手，BBOX 检测器 (SEGS) 转成 SEGS，Detailer (SEGS) 逐个重绘。
 
-#### 第 87 步 把 Detailer (SEGS) 的控件改成这一课的值
+#### 第 94 步 把 Detailer (SEGS) 的控件改成这一课的值
 
 种子 数字框输入 `42`，控制按钮选「固定值」；步数 输入 `30`；CFG 输入 `4`；降噪 输入 `0.4`。
 
@@ -1138,23 +1198,95 @@ Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、�
 
 ![l6o-deforeach-controls](figure:l6o-deforeach-controls)
 
-#### 第 88 步 把修手链接起来
+#### 第 95 步 把第二个 UltralyticsDetectorProvider 的 BBOX_DETECTOR 连到 BBOX 检测器 (SEGS) 的 bbox 检测器
 
-把第二个 加载检测模型 的「BBOX_DETECTOR」连到 BBOX 检测器 (SEGS) 的「bbox 检测器」，加载图像 的「图像」连到它的「图像」，它的「SEGS」连到 Detailer (SEGS) 的「segs」，加载图像 的「图像」再拖一条连到 Detailer (SEGS) 的「图像」，UNet加载器 的「模型」、加载CLIP 的「CLIP」、加载VAE 的「VAE」分别连到 Detailer (SEGS) 的「模型」「clip」「vae」。
+从第二个 UltralyticsDetectorProvider 右边的「BBOX_DETECTOR」圆点按住左键，拖到 BBOX 检测器 (SEGS) 的「bbox 检测器」圆点上松手。
 
-你会看到：七条线都连上了。
+你会看到：线连上了。
 
 ![l6o-handfix-wires](figure:l6o-handfix-wires)
 
-#### 第 89 步 再放一个 CLIP文本编码，接 Detailer (SEGS) 的 正面条件
+#### 第 96 步 把 加载图像 的 图像 连到 BBOX 检测器 (SEGS) 的 图像
 
-再放一个 `CLIPTextEncode`，text 输入 `detailed hands, own hands together`；它自己的「clip」口从 加载CLIP 拖一条过来，输出连到 Detailer (SEGS) 的「正面条件」；再从负面那个 CLIP文本编码 拖一条到「负面条件」。
+从 加载图像 右边的「图像」圆点再拖一条，连到 BBOX 检测器 (SEGS) 的「图像」圆点上松手。
 
-你会看到：三条线都连上了。
+你会看到：线连上了。
+
+![l6o-handfix-wires](figure:l6o-handfix-wires)
+
+#### 第 97 步 把 BBOX 检测器 (SEGS) 的 SEGS 连到 Detailer (SEGS) 的 segs
+
+从 BBOX 检测器 (SEGS) 右边的「SEGS」圆点按住左键，拖到 Detailer (SEGS) 的「segs」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-handfix-wires](figure:l6o-handfix-wires)
+
+#### 第 98 步 把 加载图像 的 图像 再拖一条，连到 Detailer (SEGS) 的 图像
+
+从 加载图像 右边的「图像」圆点再拖一条，连到 Detailer (SEGS) 的「图像」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-handfix-wires](figure:l6o-handfix-wires)
+
+#### 第 99 步 把 UNet加载器 的 模型 连到 Detailer (SEGS) 的 模型
+
+从 UNet加载器 右边的「模型」圆点按住左键，拖到 Detailer (SEGS) 的「模型」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-handfix-wires](figure:l6o-handfix-wires)
+
+#### 第 100 步 把 加载CLIP 的 CLIP 连到 Detailer (SEGS) 的 clip
+
+从 加载CLIP 右边的「CLIP」圆点再拖一条，连到 Detailer (SEGS) 的「clip」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-handfix-wires](figure:l6o-handfix-wires)
+
+#### 第 101 步 把 加载VAE 的 VAE 连到 Detailer (SEGS) 的 vae
+
+从 加载VAE 右边的「VAE」圆点再拖一条，连到 Detailer (SEGS) 的「vae」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-handfix-wires](figure:l6o-handfix-wires)
+
+#### 第 102 步 再放一个 CLIP文本编码，text 输入修手的提示词
+
+在空白处双击，输入 `CLIPTextEncode`，回车，放到 Detailer (SEGS) 的旁边。点它的 text 框，输入 `detailed hands, own hands together`。
+
+你会看到：text 框里是这句。
 
 ![l6o-hand-pos](figure:l6o-hand-pos)
 
-#### 第 90 步 把 Detailer (SEGS) 的 IMAGE 连到 保存图像 的 图片
+#### 第 103 步 把 加载CLIP 的 CLIP 连到它的 clip
+
+从 加载CLIP 右边的「CLIP」圆点再拖一条，连到这个 CLIP文本编码 的「clip」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-hand-pos](figure:l6o-hand-pos)
+
+#### 第 104 步 把它的 条件 连到 Detailer (SEGS) 的 正面条件
+
+从这个 CLIP文本编码 右边的「条件」圆点按住左键，拖到 Detailer (SEGS) 的「正面条件」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-hand-pos](figure:l6o-hand-pos)
+
+#### 第 105 步 把负面那个 CLIP文本编码 的 条件 连到 Detailer (SEGS) 的 负面条件
+
+从负面那个 CLIP文本编码 右边的「条件」圆点按住左键，拖到 Detailer (SEGS) 的「负面条件」圆点上松手。
+
+你会看到：线连上了。
+
+![l6o-hand-pos](figure:l6o-hand-pos)
+
+#### 第 106 步 把 Detailer (SEGS) 的 IMAGE 连到 保存图像 的 图片
 
 从 Detailer (SEGS) 的「IMAGE」圆点按住左键，拖到 保存图像 接着线的「图片」圆点上松手。
 
@@ -1162,7 +1294,7 @@ Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、�
 
 ![l6o-handfix-to-save](figure:l6o-handfix-to-save)
 
-#### 第 91 步 把 前缀改成 `Anima/L6o_handfix`
+#### 第 107 步 把 前缀改成 `Anima/L6o_handfix`
 
 点 保存图像 的「文件名前缀」文本框，`Ctrl+A`，输入 `Anima/L6o_handfix`，回车。
 
@@ -1170,13 +1302,13 @@ Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、�
 
 ![l6o-prefix-handfix](figure:l6o-prefix-handfix)
 
-#### 第 92 步 点「运行」，等 × 变回灰色
+#### 第 108 步 点「运行」，等 × 变回灰色
 
 点顶栏的「运行」，等 × 变回灰色。检测出两只手，各抠出来重绘贴回，半分钟上下。
 
 你会看到：保存图像 里出修过的整图。手部近景对比：指缝更清楚、轮廓更实，手还是那双手，贴回没有缝。
 
-不对的话：保存图像 里出的图和原图一模一样。BBOX 检测器 (SEGS) 的 标签 不是 all——检测出的手全被过滤掉了，改回 all 再运行。
+不对的话：保存图像 里出的图和原图一模一样。BBOX 检测器 (SEGS) 的 标签 不是 all：检测出的手全被过滤掉了，改回 all 再运行。
 
 ![l6o-running-handfix](figure:l6o-running-handfix)
 
@@ -1184,7 +1316,7 @@ Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、�
 
 ## 记下来
 
-#### 第 93 步 回到实验记录本，用「生成扫描」记下这一课的五行
+#### 第 109 步 回到实验记录本，用「生成扫描」记下这一课的五行
 
 回到实验记录本，在「生成扫描」里变量选 其它变量，取值一行一个，填下面五行，点「生成扫描」：
 
@@ -1202,9 +1334,9 @@ Detailer · 脸 0.35 / 0.45 · 手 0.4
 
 ![l6o-lab-log](figure:l6o-lab-log)
 
-#### 第 94 步 点「+ 今日基线」
+#### 第 110 步 点「+ 今日基线」
 
-往下滚到最下面，点「+ 今日基线」。它从最后一行预填，照着改：模型 / LoRA 填 `base-v1.0`（按你自己定的写），采样器 / 调度器 填 `euler / simple`，cfg 填 `4`，steps 填 `30`，denoise 填 `1`。复盘 一栏写 `扩图 pad 224 / 羽化 40 → 局部重绘 grow 6；裁剪 (380,330,330,300) → 总像素 1.0 → 0.85；FaceDetailer 0.35 / 0.45，修手 0.4`。
+往下滚到最下面，点「+ 今日基线」。它从最后一行预填，照着改：模型 / LoRA 填 `base-v1.0`（按你自己定的写），采样器 / 调度器 填 `euler / simple`，cfg 填 `4`，steps 填 `30`，denoise 填 `1`。复盘 一栏写 `扩图 外补画板 224 / 羽化 40 → 局部重绘 扩展遮罩 6；裁剪 (380,330,330,300) → 总像素 1.0 → 0.85；FaceDetailer 0.35 / 0.45，修手 0.4`。
 
 你会看到：「今日基线」表多了一行，检查结果里没有蓝色提醒。
 
@@ -1222,20 +1354,20 @@ Detailer · 脸 0.35 / 0.45 · 手 0.4
 
 | 名字 | 它是什么，起什么作用 | 在哪 |
 |---|---|---|
-| 蓝图实例 | 从节点库子图蓝图放出来的 Anima T2T，自带全套控件（行名是英文）；这一课用它出横图和 hands 底图 | 侧栏「节点」→ 子图蓝图 → 我的蓝图 |
+| 蓝图实例 | 从节点库子图蓝图放出来的 Anima T2T，自带全套控件（行名是英文）；这一课用它出横图和 hands 底图 | 侧栏「节点」、子图蓝图、我的蓝图 |
 | 外补画板 | 给图四周补边，输出补边后的图和新区域的遮罩；上下各补多少照“目标边长 − 原边长”除以二算 | 加载图像 右边 |
 | 新区域 / feathering | 补出来的部分，白 = 新区域；`feathering`（羽化，默认 40）控制新旧区域的过渡宽度 | 外补画板 的 遮罩 口 |
-| 扩图 | 补边后的图走重绘路线：提示词写整张画面，新区域从灰底起稿靠整图提示词长出来 | 加载图像 → 外补画板 → 实例 |
-| 裁剪法 | 把一块裁出来放大重绘再贴回；小区域放大到整个画布的分辨率，细节才上得去 | 图像裁剪 → 调整图像/掩码大小 → 实例 |
+| 扩图 | 补边后的图走重绘路线：提示词写整张画面，新区域从灰底起稿靠整图提示词长出来 | 加载图像、外补画板、实例 |
+| 裁剪法 | 把一块裁出来放大重绘再贴回；小区域放大到整个画布的分辨率，细节才上得去 | 图像裁剪、调整图像/掩码大小、实例 |
 | 余量 | 裁剪框比目标区域大出的一圈，给模型上下文；贴回时用遮罩只贴目标区域 | 图像裁剪 的四个数 |
-| 总像素 / 1 MP | 调整图像/掩码大小 的 scale total pixels 模式，把图缩放到目标总像素；330×300 → 约 1074×976 ≈ 1.05 MP | 调整图像/掩码大小 的 调整类型 |
+| 总像素 / 1 MP | 调整图像/掩码大小 的 scale total pixels 模式，把图缩放到目标总像素；330×300 到 约 1074×976 ≈ 1.05 MP | 调整图像/掩码大小 的 调整类型 |
 | VAE编码 | 把图变成 latent；带“哪里要重画”遮罩的那种叫 VAE编码（局部重绘），是另一个节点 | VAE编码 |
 | 降噪在重绘里 | 0.85 = 重画八成半、留一成半钉住姿势；1.00 从头重画 | 子图里 K采样器 的 降噪 |
 | 裁剪遮罩 | 用裁剪的同一组坐标把整图遮罩裁成小块，贴回时只贴遮罩的白处 | 裁剪遮罩 |
 | 合成图像（遮罩） | destination（目标图像）+ source（来源图像），按遮罩把小块贴回大图；x / y 用裁剪时的坐标 | 合成图像（遮罩） |
-| 检测器 / bbox_detector | 检测模型在图里框出脸或手；UltralyticsDetectorProvider 把模型文件变成检测器，bbox_detector 口喂给 Detailer | 加载检测模型 |
+| 检测器 / bbox_detector | 检测模型在图里框出脸或手；UltralyticsDetectorProvider 把模型文件变成检测器，bbox_detector 口喂给 Detailer | UltralyticsDetectorProvider |
 | FaceDetailer | 自动找脸、裁出放大重绘、贴回；引导尺寸 是抠出来的图放大到多大（默认 512） | FaceDetailer |
-| cropped_refined | FaceDetailer 抠出来的那张小脸，接 预览图像 看效果；Detailer (SEGS) 没有这一路 | FaceDetailer 的 裁剪增强图像 口 |
+| 裁剪增强图像 / cropped_refined | FaceDetailer 抠出来的那张小脸，接 预览图像 看效果；Detailer (SEGS) 没有这一路 | FaceDetailer 的 裁剪增强图像 口 |
 | Detailer (SEGS) | 按 SEGS 逐块重绘贴回；修手 = 检测器 + BBOX 检测器 (SEGS) + 它，三个节点拼出来 | DetailerForEach |
 
 这一课加的节点。界面上显示的是中文名，搜索框里输的是英文类名（UltralyticsDetectorProvider 的界面名就是英文）：
@@ -1253,6 +1385,9 @@ Detailer · 脸 0.35 / 0.45 · 手 0.4
 | [BboxDetectorSEGS](/nodes/BboxDetectorSEGS/)（`BboxDetectorSEGS`） | 阈值 0.5、扩张 10、标签 all（默认） |
 | [DetailerForEach](/nodes/DetailerForEach/)（`DetailerForEach`） | 种子 42 固定值、30 / 4、降噪 0.4，引导尺寸 512 |
 | [预览图像](/nodes/PreviewImage/)（`PreviewImage`） | 接 裁剪增强图像 看单张脸 |
+| [UNet加载器](/nodes/UNETLoader/)（`UNETLoader`），新加的 | 模型名称 anima-base-v1.0.safetensors |
+| [加载CLIP](/nodes/CLIPLoader/)（`CLIPLoader`），新加的 | clip_name qwen_3_06b_base.safetensors、类型 stable_diffusion（默认） |
+| [CLIP文本编码](/nodes/CLIPTextEncode/)（`CLIPTextEncode`），三个 | 修脸例句 detailed face, amber eyes, looking at viewer；负面 负向模板；修手 detailed hands, own hands together |
 
 ### 扩图的提示词怎么写
 
@@ -1290,12 +1425,12 @@ Detailer · 脸 0.35 / 0.45 · 手 0.4
 | 遮罩编辑器 | 厚度 100，手涂大一圈，保存 | 保存后 加载图像 换成 clipspace 开头的文件，`input\` 多 4 个 clipspace 文件 |
 | 裁剪法 | 图像裁剪 380 / 330 / 330 / 300；放大 scale total pixels 1.0 lanczos；子图降噪 0.85；缩回 scale dimensions 330×300 裁剪 disabled lanczos；合成图像（遮罩） x 380 / y 330 | 五处同一组数：裁剪、裁剪遮罩、贴回的 x / y、缩回的宽 / 高 |
 | 裁剪法提示词 | Positive `masterpiece, best quality, safe, 1girl, own hands together, detailed hands, fingers, white sailor dress`，Negative 负向模板 + `, bad hands, missing fingers` | 写遮罩里该有的样子 |
-| 裁剪法采样 | seed 42、开关 关（30 / 4）、strength 1.00，前缀 `Anima/L6o_hand` | 约 30 秒；Turbo 对照约 7 秒、结果几乎一样 |
-| FaceDetailer | 检测 `face_yolov8m.pt`；种子 42 固定值、30 / 4、降噪 0.35 → 0.45 对照；引导尺寸 512、羽化 5、阈值 0.5 默认 | 正面 `detailed face, amber eyes, looking at viewer`；约半分钟 |
-| 修手链 | 检测 `hand_yolov8s.pt` → BboxDetectorSEGS（阈值 0.5、标签 all）→ DetailerForEach；种子 42 固定值、30 / 4、降噪 0.4、引导尺寸 512 | 正面 `detailed hands, own hands together`；约半分钟 |
+| 裁剪法采样 | seed 42、开关 关（30 / 4）、strength 1.00，前缀 `Anima/L6o_hand` | 约 30 秒；Turbo 对照约 5 秒、结果几乎一样 |
+| FaceDetailer | 检测 `face_yolov8m.pt`；种子 42 固定值、30 / 4、降噪 0.35 到 0.45 对照；引导尺寸 512、羽化 5、阈值 0.5 默认 | 正面 `detailed face, amber eyes, looking at viewer`；约半分钟 |
+| 修手链 | 检测 `hand_yolov8s.pt`、BboxDetectorSEGS（阈值 0.5、标签 all）、DetailerForEach；种子 42 固定值、30 / 4、降噪 0.4、引导尺寸 512 | 正面 `detailed hands, own hands together`；约半分钟 |
 | 保存图像 前缀 | `Anima/L6o_wide` / `L6o_outpaint` / `L6o_hands` / `L6o_hand` / `L6o_face` / `L6o_handfix` | 都落在输出目录的 `Anima` 文件夹下 |
 | 今日基线 | `base-v1.0`、euler / simple、4、30、1 | 三条链写在复盘里 |
-| 不加的 | 羽化遮罩（FeatherMask）、按总像素放大图像（ImageScaleToTotalPixels——课文统一用 调整图像/掩码大小）、SetLatentNoiseMask、HandDetailer | HandDetailer 这个类在 Impact Pack 里不存在 |
+| 不加的 | 羽化遮罩（FeatherMask）、按总像素放大图像（ImageScaleToTotalPixels，课文统一用 调整图像/掩码大小）、图像缩放（ImageScale，缩回用 调整图像/掩码大小）、SetLatentNoiseMask、HandDetailer | HandDetailer 这个类在 Impact Pack 里不存在 |
 
 三版本完整基线见[三版本参数基线](/resources/param-baseline/)。
 
@@ -1313,7 +1448,7 @@ Detailer · 脸 0.35 / 0.45 · 手 0.4
 | 另存之后文件名变成两截（如 L6L6o） | 点了输入框把预填的全选打掉了，字接在了后面。点进框按 `Ctrl+A` 重选，重新输入 `L6o` | 第 3 步 |
 | 框选拖完画布动了，节点没带白边 | 没按 `Ctrl`，空白处拖动是挪画布。按住 `Ctrl` 重拖 | 第 4 步 |
 | 框选删多了（加载图像 / 实例 一起没了） | 框碰到它们了。按 `Ctrl+Z` 退回，重框：起点、终点离它们远一点 | 第 4 步 |
-| 蓝图里找不到 Anima T2T | 展开顺序是 子图蓝图 → 我的蓝图 → User。再往下是 Comfy 蓝图，官方示例在那里 | 第 8 步 |
+| 蓝图里找不到 Anima T2T | 展开顺序是 子图蓝图、我的蓝图、User。再往下是 Comfy 蓝图，官方示例在那里 | 第 8 步 |
 | 放下的实例在右侧面板后面 | 收掉右侧面板（右上角「开关属性面板」），或按住画布空白处往左拖 | 第 8 步 |
 | 新实例上找不到 width / height | 行名是英文：positive_prompt、negative_prompt、width、height、seed、turbo_mode、turbo_lora。左边那个旧实例的行名才和上一课一样 | 第 9 步 |
 | 「运行」点了没反应，右上角弹「图像加载失败」 | 加载图像 还指着不存在的那张。先做完第 16 步选上新图 | 第 16 步 |
@@ -1329,12 +1464,14 @@ Detailer · 脸 0.35 / 0.45 · 手 0.4
 | 缩回来的图被裁掉了一圈 | 第二个 调整图像/掩码大小 的 裁剪 还是 center。选成 disabled | 第 60 步 |
 | 遮罩编辑器的菜单里找不到「用遮罩编辑器打开」 | 它排在右键菜单最下面。鼠标放到菜单上，滚轮向下滚一下再点 | 第 39 步 |
 | 预览遮罩 全黑 | 遮罩编辑器涂完没点「保存」，或 加载图像 的 遮罩 没接出去。重新涂一遍并保存 | 第 42 步 |
-| 修脸出来是别人 | 降噪太高（0.45 以上容易换脸），或提示词写了与角色冲突的内容。回 0.35，例句带上要保留的特征 | 第 83 步 |
+| 修脸出来是别人 | 降噪太高（0.45 以上容易换脸），或提示词写了与角色冲突的内容。回 0.35，例句带上要保留的特征 | 第 90 步 |
 | 修脸之后眼色变了 | 例句没带 `amber eyes`。Detailer 的提示词要带这张脸要保留的特征 | 第 74 步 |
-| 点「运行」不报错，但 保存图像 不出图 | Detailer 这条链有输入漏接（常见：两个 CLIP文本编码 的 clip 口、BboxDetectorSEGS 的 图像 口）。服务端会静默跳过，接上再运行 | 第 78 / 88 步 |
-| Detailer (SEGS) 出的图和原图一模一样 | BBOX 检测器 (SEGS) 的 标签 不是 all，检出的手全被过滤了。改回 all 再运行 | 第 85 步 |
+| 点「运行」不报错，但 保存图像 不出图 | Detailer 这条链有输入漏接（常见：两个 CLIP文本编码 的 clip 口、BboxDetectorSEGS 的 图像 口）。服务端会静默跳过，接上再运行 | 第 85 / 96 步 |
+| Detailer (SEGS) 出的图和原图一模一样 | BBOX 检测器 (SEGS) 的 标签 不是 all，检出的手全被过滤了。改回 all 再运行 | 第 92 步 |
 | 找不到 UltralyticsDetectorProvider | Impact Subpack 没装。在 Desktop 的 Manager 里搜 Impact Subpack 安装并重启；检测模型要放在安装目录的 `models\ultralytics\` 文件夹里（共享模型目录里的看不见） | 第 70 步 |
 | 搜不到 FaceDetailer | Impact Pack 没装。在 Desktop 的 Manager 里搜 Impact Pack 安装并重启 | 第 71 步 |
-| 修完再放大，接缝被放大 | 正常。先修后放就是为了这个：修的时候接缝小，放大后不显；反过来则会强调 | 第 92 步 |
+| 修完再放大，接缝被放大 | 正常。先修后放就是为了这个：修的时候接缝小，放大后不显；反过来则会强调 | 第 109 步 |
+| 进了子图改完降噪，回不到外面 | 没有叫「返回」的按钮。点顶栏面包屑上的 L6o | 第 54 步 |
+| 手贴到了别的位置 | 合成图像（遮罩） 的 x 和 y 填反了。x 是横向位置、y 是纵向位置，都用裁剪时的坐标 | 第 63 步 |
 | 「生成扫描」的新行 目的 是上一行的、文件名或目录 是自动编的 | 新行带着上一行的 目的，文件名或目录 自动。照第 93 步逐列改 | 第 93 步 |
 | 「+ 今日基线」点完没看到 | 往下滚，「今日基线」表在实验表下面，不是表尾一行 | 第 94 步 |

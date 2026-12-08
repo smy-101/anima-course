@@ -18,6 +18,7 @@ params:
   - { name: guide_size, default: "512", range: "64 ~ 16384", desc: "检测框放大到多大再重绘" }
   - { name: seed, default: "0", range: "—", desc: "行上控制按钮默认 随机值，要固定就选 固定值" }
   - { name: steps, default: "20", range: "—", desc: "重绘步数" }
+  - { name: cfg, default: "8", range: "—", desc: "与 K采样器 相同" }
   - { name: denoise, default: "0.5", range: "0 ~ 1", desc: "重绘强度。0.35 起步：再高容易换脸" }
   - { name: feather, default: "5", range: "像素", desc: "贴回时的羽化" }
   - { name: bbox_threshold, default: "0.5", range: "0 ~ 1", desc: "检测阈值，漏检就降" }
