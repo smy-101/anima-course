@@ -130,7 +130,7 @@ figures:
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L6o_outpaint（框出）"
   - id: l6o-canvas-outpaint
     src: ../../assets/figures/l6o-canvas-outpaint.webp
-    caption: "整幅画布：扩图接完的样子。加载图像 的 图像 分三路（实例的 image、外补画板、VAE编码（局部重绘） 的 像素），外补画板 的 图像 和 遮罩 各分两路，VAE编码（局部重绘） 的 Latent 接实例的 latent_image；保存图像 接左边实例；右上蓝图实例空接着"
+    caption: "整幅画布：扩图接完的样子。加载图像 的 图像 分两路（外补画板、图像对比），遮罩那条没了；外补画板 的 图像 分两路（实例的 image、VAE编码（局部重绘） 的 像素），遮罩 分三路（实例的 mask、预览遮罩、VAE编码（局部重绘） 的 遮罩）；保存图像 接左边实例；右上蓝图实例空接着"
   - id: l6o-running-outpaint
     src: ../../assets/figures/l6o-running-outpaint.webp
     caption: "运行中：× 红色，「1 个活动任务」。扩图这一趟要从头采样，四十来秒"
@@ -926,7 +926,7 @@ VAE编码 和 03-01 的 VAE编码 是同一个节点，把图变成 latent。带
 
 点顶栏面包屑上的 L6o。
 
-你会看到：面包屑没了，画布回到外面的 26 个节点。
+你会看到：面包屑没了，画布回到外面的 12 个节点。
 
 ![l6-crop-back-outside](figure:l6-crop-back-outside)
 

@@ -139,7 +139,7 @@ import { l4Stage, OUTPUTS, OUTER_OUTPUTS, L4_NEW, L4_ID, ROUTE_A, ROUTE_B, ROUTE
 import { l4lStage, PREFIX_2048, PREFIX_NOLORA, PREFIX_SHARPEN, PREFIX_CROP, PREFIX_TILED, HIRES_LORA, DEFAULT_LORA, SG_ID as L4L_SG_ID, RS_ID as L4L_RS_ID, SAVE_ID as L4L_SAVE_ID, UPMODEL_ID, KS_B, LATUP_B, SAVE_B, L4_VIEW, L4L_VIEW, L4L_VIEW_UP, L4_DRAG_DOWN_PX, L4L_ID, L4L_NEW, SECOND_STAGE, POST, TILED } from './l4l-stage.mjs';
 import { l5Stage, PREFIX_CANNY, PREFIX_DEPTH, PREFIX_STRENGTH, PATCH_ANY, PATCH_DEPTH, SG_ID as L5_SG_ID, RS_ID as L5_RS_ID, SAVE_ID as L5_SAVE_ID, IN_KS as L5_IN_KS, IN_SWITCH as L5_IN_SWITCH, IN_APPLY as L5_IN_APPLY, IN_PATCH as L5_IN_PATCH, SG_SLOT_IMAGE, SG_SLOT_STRENGTH, T2T_VIEW as L5_T2T_VIEW, L5_VIEW, L5_ZOOM_AT, L5_IN_VIEW, KS_DRAGGED_POS, BP_UUID, BP_NAME, BP_ID, L5_NEW, L5_ID, CANNY_ROUTE, DEPTH_ROUTE, SCAN } from './l5-stage.mjs';
 import { l6Stage, readSidecar, PREFIX_FACE, PREFIX_UMBRELLA, PATCH_INPAINT, PROMPT_A, PROMPT_B, SG_ID as L6_SG_ID, SAVE_ID as L6_SAVE_ID, LOAD_ID, COMPARE_ID, ROW_DELETED, PILE_DELETED, LIST_ID, IN_KS as L6_IN_KS, IN_APPLY as L6_IN_APPLY, IN_PATCH as L6_IN_PATCH, IN_EMPTY as L6_IN_EMPTY, SG_SLOT_MASK, SG_SLOT_LATENT, SLOT_IMAGE as L6_SLOT_IMAGE_IN, SLOT_STRENGTH as L6_SLOT_STRENGTH_IN, SLOT_MASK as L6_SLOT_MASK_IN, SLOT_LATENT as L6_SLOT_LATENT_IN, L6_VIEW, GROW_ID, MASKPREVIEW_ID, VAEENC_ID, VAELOAD_ID, PAINTER_ID, EMPTY_ID, GETSIZE_ID, l6Pos, ROUTE_B_NEW, ROUTE_A_NEW } from './l6-stage.mjs';
-import { l6oStage, readSidecar as readSidecarO, L6O_VIEW, L6O_POS, TPL_A as TPL_AO, TPL_SCENE as TPL_SCENE_O, TPL_HANDS as TPL_HANDS_O, TPL_CROP as TPL_CROP_O, NEG_TPL as NEG_TPL_O, PREFIX_WIDE as PREFIX_WIDE_O, PREFIX_OUTPAINT as PREFIX_OUTPAINT_O, PREFIX_HANDS as PREFIX_HANDS_O, PREFIX_HAND as PREFIX_HAND_O, PREFIX_FACE as PREFIX_FACE_O, PREFIX_HANDFIX as PREFIX_HANDFIX_O, T2T_ID as O_T2T, SAVE_ID as O_SAVE, LOAD_ID as O_LOAD, COMPARE_ID as O_COMPARE, MASKPREVIEW_ID as O_MASKPREVIEW, VAEENC_IP_ID as O_VAEENC_IP, VAELOAD_ID as O_VAELOAD, BP_ID as O_BP, PAD_ID as O_PAD, CROP_ID as O_CROP, RESIZE_ID as O_RESIZE, VAEENC_ID as O_VAEENC, CROPMASK_ID as O_CROPMASK, RESIZE2_ID as O_RESIZE2, COMP_ID as O_COMP, DET_ID as O_DET, FACEDET_ID as O_FACEDET, UNET_ID as O_UNET, CLIPL_ID as O_CLIPL, CLIP_POS_ID as O_CLIP_POS, CLIP_NEG_ID as O_CLIP_NEG, PREVIEW_ID as O_PREVIEW, DET2_ID as O_DET2, BBOXSEGS_ID as O_BBOXSEGS, DEFOR_ID as O_DEFOR, CLIP_HAND_ID as O_CLIP_HAND, SLOT_IMAGE as O_SLOT_IMAGE, SLOT_MASK as O_SLOT_MASK, SLOT_LATENT as O_SLOT_LATENT, l6oPos } from './l6o-stage.mjs';
+import { l6oStage, L6O_VIEW, TPL_A as TPL_AO, TPL_SCENE as TPL_SCENE_O, TPL_HANDS as TPL_HANDS_O, TPL_CROP as TPL_CROP_O, NEG_TPL as NEG_TPL_O, PREFIX_WIDE as PREFIX_WIDE_O, PREFIX_OUTPAINT as PREFIX_OUTPAINT_O, PREFIX_HANDS as PREFIX_HANDS_O, PREFIX_HAND as PREFIX_HAND_O, PREFIX_FACE as PREFIX_FACE_O, PREFIX_HANDFIX as PREFIX_HANDFIX_O, T2T_ID as O_T2T, LOAD_ID as O_LOAD } from './l6o-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -7849,8 +7849,9 @@ const FIGURES = {
     await centerOnG(page, [51, 114, 115, 116, 99], { scale: span, vw: VP, shift: [0, 30] });
     await blurWidget(page);
     await page.call('nextFrame');
-    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '114'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); return { image: f(0), model: f(1), clip: f(2), vae: f(3) }; })()`);
+    const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '114'); const f = (k) => n.inputs[k].link == null ? null : String(app.graph.links.get(n.inputs[k].link).origin_id); return { image: f(0), model: f(1), clip: f(2), vae: f(3), steps: n.widgets.find((w) => w.name === 'steps')?.value, cfg: n.widgets.find((w) => w.name === 'cfg')?.value, denoise: n.widgets.find((w) => w.name === 'denoise')?.value }; })()`);
     if (st.image !== '51' || st.model !== '115' || st.clip !== '116' || st.vae !== '99') throw new Error(`面部细节修复 的四条线不对：${JSON.stringify(st)}`);
+    if (st.steps !== 30 || st.cfg !== 4 || st.denoise !== 0.35) throw new Error(`面部细节修复 的控件漂了（steps ${st.steps} / cfg ${st.cfg} / denoise ${st.denoise}，应 30 / 4 / 0.35）`);
     const r = await rects(page, `(() => { const P = window.__shot; const dots = [0, 1, 2, 3].map((k) => P.slotRect(114, '114-in-' + k)); const ns = [51, 114, 115, 116, 99].map((i) => P.nodeRect(i)); return { dots, ns }; })()`);
     console.log(`\n  面部细节修复 四条线：图像 ← 51、模型 ← 115、clip ← 116、vae ← 99`);
     return shot(page, l4lCrop(union(...r.ns), { pad: 70, minW: 1200, minH: 700 }, VP), 'l6o-fd-wires',
@@ -7884,6 +7885,9 @@ const FIGURES = {
     await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
     const st = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '119'); return n.inputs[0].link == null ? null : String(app.graph.links.get(n.inputs[0].link).origin_id); })()`);
     if (st !== '114') throw new Error(`预览图像 的来源是 ${st}`);
+    // 114 的控件值防回归（ FaceDetailer 的 widgets_values 错位会在这里显形）
+    const ctl = await rects(page, `({ seed: P.widget(114, 'seed'), steps: P.widget(114, 'steps'), cfg: P.widget(114, 'cfg'), denoise: P.widget(114, 'denoise') })`);
+    if (ctl.seed !== 42 || ctl.steps !== 30 || ctl.cfg !== 4 || ctl.denoise !== 0.35) throw new Error(`面部细节修复 的控件漂了：${JSON.stringify(ctl)}（应 42 / 30 / 4 / 0.35）`);
     const r = await rects(page, `({ fd: ${N(114)}, pv: ${N(119)}, out: ${S('114-out-1')}, inn: ${S('119-in-0')} })`);
     return shot(page, l4lCrop(union(r.fd, r.pv), { pad: 70, minW: 1000, minH: 700 }, VP), 'l6o-preview-wired',
       [dotPin(r.out, '①', C.pink), dotPin(r.inn, '②', C.blue, 'left')]);
@@ -7919,7 +7923,7 @@ const FIGURES = {
       },
       after: async ({ check, secs }) => {
         const f = check(/^L6o_face_\d+_/);
-        const before = await fsReadBuf(join(INPUT_DIR, readClipspaceO()));
+        const before = await fsReadBuf(join(ROOT, 'figures-out', 'l6o-front', 'l6o-hands', 'L6o_hands_00001_.png')); // hands 底图：模型看到的 RGB 就是它（涂区只置 alpha、RGB 原样）——clipspace-painted 的涂区 alpha=0 会拼成黑
         const after = f.buf;
         // 脸的位置（hands 底图：脸在画面中上）：l6o-face-035 左右各裁同一块
         const face = { x: 330, y: 120, w: 400, h: 430 };
@@ -8031,8 +8035,13 @@ const FIGURES = {
     const r = await rects(page, `(() => { const P = window.__shot; return { d1: P.slotRect(122, '122-in-0'), d2: P.slotRect(122, '122-in-1'), d3: P.slotRect(123, '123-in-1'), d4: P.slotRect(123, '123-in-0'), d5: P.slotRect(123, '123-in-2'), d6: P.slotRect(123, '123-in-3'), d7: P.slotRect(123, '123-in-4'), ns: [51, 115, 116, 99, 121, 122, 123].map((i) => P.nodeRect(i)) }; })()`);
     console.log(`\n  修手链：bbox ← 121、图像 ← 51、segs ← 122、图像 ← 51、模型 / clip / vae ← 115 / 116 / 99`);
     return shot(page, l4lCrop(union(...r.ns), { pad: 70, minW: 1300, minH: 800 }, VP), 'l6o-handfix-wires',
-      [pinNear(r.d1, -8, '①', C.amber, 'left'), pinNear(r.d2, 8, '②', C.blue, 'left'), pinNear(r.d3, -8, '③', C.pink, 'right'),
-       pinNear(r.d4, 8, '④', C.blue, 'right'), pinNear(r.d5, -8, '⑤', C.green, 'right'), pinNear(r.d6, 8, '⑥', C.pink, 'right'), pinNear(r.d7, 24, '⑦', C.pink, 'right')]);
+      [pinNear(r.d1, -8, '①', C.amber, 'left'), pinNear(r.d2, 8, '②', C.blue, 'left'),
+       // ③–⑦ 横向错开（左远/左近交替），圈不叠、不盖输入标签、不被面板标题裁掉
+       pin(r.d3.x - 58, r.d3.y + r.d3.h / 2, '③', C.pink),
+       pin(r.d4.x - 34, r.d4.y + r.d4.h / 2, '④', C.blue),
+       pin(r.d5.x - 58, r.d5.y + r.d5.h / 2, '⑤', C.green),
+       pin(r.d6.x - 34, r.d6.y + r.d6.h / 2, '⑥', C.pink),
+       pin(r.d7.x - 58, r.d7.y + r.d7.h / 2, '⑦', C.pink)]);
   } },
   /** 第 102–104 步：再放一个 CLIP文本编码（真实加节点）、它的 clip 口接 加载CLIP、条件 接 Detailer (SEGS) 的 正面条件（l6o-hand-pos 在 102–105 四步复用；105 负面那条也在画面上） */
   'l6o-hand-pos': { fresh: true, viewport: VP, async run(page) {
@@ -8083,12 +8092,12 @@ const FIGURES = {
       },
       after: async ({ check, secs }) => {
         const h = check(/^L6o_handfix_\d+_/);
-        const before = await fsReadBuf(join(INPUT_DIR, readClipspaceO()));
+        const before = await fsReadBuf(join(ROOT, 'figures-out', 'l6o-front', 'l6o-hands', 'L6o_hands_00001_.png')); // 同上：hands 底图，不用 clipspace-painted（涂区 alpha=0 拼成黑）
         // 手在画面中上（hands 底图 (485–594)×(415–519)），近景裁 (430,340)-(660,560)
         const hand = { x: 430, y: 340, w: 230, h: 220 };
         const pair = await stitchRowO([await cropRegionO(before, hand), await cropRegionO(h.buf, hand)], 440);
         saveResult('l6o-handfix-result', pair, { prompt: h.texts.prompt, workflow: h.texts.workflow });
-        const st = await regionDiffO(join(INPUT_DIR, readClipspaceO()), h.local, null);
+        const st = await regionDiffO(join(ROOT, 'figures-out', 'l6o-front', 'l6o-hands', 'L6o_hands_00001_.png'), h.local, null);
         if (!(st.pct > 0.3 && st.pct < 6)) throw new Error(`修手产物对原图有差 ${st.pct}%，不在 0.3–6%（36 对照 1.73%）`);
         console.log(`\n  修手耗时 ${secs} s；产物对原图 ${st.pct}% 像素有差（均值 ${st.mean}）；l6o-handfix-result 已存（手部 ${hand.w}×${hand.h}）`);
         return { stats: `${st.pct}% 有差、集中手部` };
