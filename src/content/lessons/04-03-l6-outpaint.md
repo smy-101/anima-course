@@ -126,9 +126,9 @@ figures:
     caption: "点「保存」之后回到画布：加载图像 的 图像 一栏换成 clipspace 开头的文件名（框出，一栏太窄只露出 clipspace-pa…），预览里涂过的手那块是黑的"
   - id: l6-crop-search-crop
     caption: "加节点搜索框：输入 ImageCropV2 之后第一条 图像裁剪（框出），第二条 按遮罩裁剪图像"
-  - id: l6-crop-crop-placed
+  - id: l6-crop-placed
     caption: "放到 加载图像 下面的 图像裁剪：面板中间写着「未连接输入图像」，下面 比例 下拉（自定义）加 X / Y / 宽度 / 高度 四个数字框"
-  - id: l6-crop-crop-380330
+  - id: l6-crop-box-380330
     caption: "图像裁剪 近景：X 380 / Y 330 / 宽度 330 / 高度 300（框出）。这组数按手在画面中间偏上给的，你的手不在那儿就改四个数"
   - id: l6-crop-link-crop
     caption: "加载图像 右边的「图像」圆点（编号 1）连到 图像裁剪 左边的「图像」圆点（编号 2）。裁出来的小图要运行以后才出现在节点里"
@@ -712,7 +712,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 ![l6-crop-search-crop](figure:l6-crop-search-crop)
 
-![l6-crop-crop-placed](figure:l6-crop-crop-placed)
+![l6-crop-placed](figure:l6-crop-placed)
 
 图像裁剪 把一块区域裁出来单独处理，裁剪法从这里开始：小块放大到整个画布的分辨率去重绘，细节才上得去。四周留一圈余量，模型才有上下文。
 
@@ -726,7 +726,7 @@ masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long bla
 
 不对的话：你的手不在画面中间。把四个数改成框住你的手加余量的那块，记住这组数：裁剪遮罩 和贴回的 x / y 都用同一组。
 
-![l6-crop-crop-380330](figure:l6-crop-crop-380330)
+![l6-crop-box-380330](figure:l6-crop-box-380330)
 
 #### 第 45 步 把 加载图像 的 图像 连到 图像裁剪 的 图像
 
