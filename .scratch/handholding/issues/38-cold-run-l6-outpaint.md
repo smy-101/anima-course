@@ -18,7 +18,7 @@
 
 **Blocked by:** 37
 
-**Status:** pending（等 37；2026-12-07 起草，跟着 36 / 37 一起）
+**Status:** ready-for-agent（2026-12-08 37 结票转来；37 拍完全部 115 张图、四项检查全过，Comments「跟着 37 变了的事实」有新对照与驱动坑）
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
 - [ ] 最后一次完整冷跑零记录；产物看图核 + 像素统计 + history 解参数都有结论（扩图原图区域统计、裁剪法贴回遮罩外统计与坐标、Detailer 前后对比 + 眼色）
@@ -31,3 +31,11 @@
 ## Comments
 
 **2026-12-07 起草（代理写，跟着 36 / 37 一起；36 的三个问题定了才有这一票的定稿）。** 起草时核过、给这一票用的事实在 36 Comments「起草时核过的事」：扩图 1344² 学习者路径 58 s、原图区域均值 1.59 / 255；草稿选的 1024² 这组只有 b5 含出横图共 45 s、原图区域均值 1.47 / 255、> 16 的 0.96%——「没涂的地方原样」的统计口径已经跑过一遍，38 的机器判据照 b5 的 1024² 口径定准数、开跑时存盘成脚本（照 `umbrella35.mjs` 因判据没存盘被评审抓过的教训）；裁剪法复现 0 / 864,000 字节差（28 s）、贴回遮罩外均值 < 1 的口径来自 c1、坐标 (380, 330) 从 `l6-crop-hand.api.json` 可解——草稿接法的 Base 版补测 c2-base-p 31.3 s（Base 与 Turbo 结果几乎一样、strength 0.65 / 0.5 无差别，server-facts §5 补测）；实例 image 必填（不接 400）——冷跑里实例 image 空着点「运行」会报缺输入，「不对的话」要写；Detailer 段能不能跑取决于 Q1（Subpack），没装时这段的断言按 Q1 的定论删。37 拍完留下的对照 `L6o-37.json` 在 `figures-out/coldrun/l6oxx/baseline/`（收尾存，`app.graph.serialize()`）。驱动坑照 35 Comments：修饰键要 rawKeyDown 真按下、右键菜单要在菜单上滚轮向下滚、记录本下拉不要 CDP 点、text 末尾 `\n` trim、`compare35.mjs` 的归一口径照抄。
+
+**2026-12-08 · 跟着 37 变了的事实（37 结票时写；开跑前先读 37 Comments「2026-12-08 · 实现完毕」全文）。**
+
+- **对照换了**：`baseline/L6o-37.json`（65864 字节，sha256 **8e308c8bd8366c5646a1017a2fc5d1954d4d4e5192200ccd7f675106816a05a9**，26 节点 / 40 线 / 2 defs）——与 36 的 probe 归一后结构全同；控件以 37 为准的三处：51 的 clipspace 时间戳（1796712538054 一组，不比名字）、123 seed 42 fixed（36 走查是 43 手滑）、103 seed 88（36 终态是内层 randomize 写回的随机数——37 三次真出 history 核过 seed=88 生效，冷跑照 88）。`sidecar-37.json` = clipspace-painted-masked-1796712538054.png [input]。
+- **节点号口径**：103–124 里跳过 109（36 走查的号）；l6oStage 每步把 last_node_id / last_link_id 预拨到 nextId−1——冷跑如果自己摆图，注意 loadGraphData 不重置计数器。
+- **驱动坑（37 新增，开跑前读 facts.md「37 拍图批次记录」）**：节点库面板懒挂载（面板关着时文字在 DOM 里但宽 0，开面板判定用容器宽 > 300，等「我的蓝图」挂出来再展开）；FaceDetailer / DetailerForEach 的 widgets_values 里 control_after_generate 占一格且没有输入口（按输入数下标写会错位一格，服务器报 scheduler=0.45 即此）；ImageCropV2 的四个数是 text 输入、crop_region 是一个控件带五值 [obj, x, y, w, h]；实验记录本「其它变量」按半角逗号拆值（课文已改用间隔点）；遮罩编辑器右键菜单项会被菜单容器自身裁掉（滚动条件对菜单盒子）；text_1 末尾补字在无头里不稳（整句重贴）；真出图嵌 PNG 的 workflow 带 NaN（api 用 history 的 entry.prompt[2]）；app.graph.definitions 活图上取不到（拖放蓝图后别核 defs 数量）。
+- **真出图对照换成 37 的数**：横图 16.7 s；扩图 Base 31.4 s、原图区域均值 2.22 / >16 的 1.41%（判据口径不变：mean<4、gt16<2.5）；hands 59.1 s（含 /free 模型加载；热机约 26 s）；裁剪 Base 31.6 s、贴回遮罩外均值 0.000；Turbo 6.2 s、对 Base 均值差 0.208（判据 <0.3）；修脸 0.35 / 0.45 约 27 s 眼色保住；修手 87.3 s（含模型加载；热机约 28 s）、对原图 1.7% 有差（判据 0.3–6%）。
+- **旁车口径**：37 拍图期间的旁车（横图 ×2、hands ×2、clipspace ×4、output/Anima 的 L6o_* ×40 与 L6o_tmp_pad / L6o_tmp_block）由 37 的 restore37 删；冷跑自己再产生的一轮照票面删。名字少 o 的 `L6_hands_00005_.png` 是 37 复制进 input 时的笔误，已随 restore 删——冷跑复制时别再写错。

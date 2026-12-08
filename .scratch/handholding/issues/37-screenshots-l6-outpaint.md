@@ -19,13 +19,13 @@
 
 **Blocked by:** 36
 
-**Status:** ready-for-agent（2026-12-08 36 结票转来；课文 e0b9c25 + e5f7121 / 1a49480，110 步、115 张图；票面里几处过期的事实——`SEGSDetectorForEach`、VAE解码、外补画板 摆位、图 id 前缀、步数——以 36 Comments「2026-12-08 · 36 结票，37 可以开工」为准）
-- [ ] 36 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-03（按占位实例计：全站 133 → 5 张；04-03 的 128 个占位 = 115 个唯一 id，拍一张填掉同 id 的全部占位）
-- [ ] 走真实路径的几张是动作之后的（另存 `L6o`、清残留、放蓝图实例、外补画板 参数与三条顶掉、图像裁剪 的框、调整图像/掩码大小 两次、进子图改降噪、遮罩编辑器涂手 + 保存、裁剪遮罩、合成图像（遮罩）、加载检测模型 下拉、FaceDetailer 连线）
-- [ ] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（扩图原图区域统计、贴回遮罩外统计、Detailer 前后看图；三张替换一张登记）
-- [ ] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L6o.json` 已删、横图 / hands 图 / clipspace 旁车已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
-- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
-- [ ] 节点卡、方案 §7.1、README 跟着改
+**Status:** done（待冷跑，票 38；2026-12-08 实现完毕：109 张界面步骤图 + 7 张结果 / 对照图全部落盘，check:site 待补图 133 → 5、04-03 清零，四项检查全过；给 38 的对照 `L6o-37.json` 8e308c8b…（65864 字节）与 `sidecar-37.json` 已存，见 Comments「2026-12-08 · 实现完毕」）
+- [x] 36 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-03（按占位实例计：全站 133 → 5 张；04-03 的 128 个占位 = 115 个唯一 id，拍一张填掉同 id 的全部占位）
+- [x] 走真实路径的几张是动作之后的（另存 `L6o`、清残留、放蓝图实例、外补画板 参数与三条顶掉、图像裁剪 的框、调整图像/掩码大小 两次、进子图改降噪、遮罩编辑器涂手 + 保存、裁剪遮罩、合成图像（遮罩）、加载检测模型 下拉、FaceDetailer 连线）
+- [x] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（扩图原图区域统计、贴回遮罩外统计、Detailer 前后看图；三张替换一张登记）
+- [x] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L6o.json` 已删、横图 / hands 图 / clipspace 旁车已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
+- [x] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
+- [x] 节点卡、方案 §7.1、README 跟着改
 
 ## Comments
 
@@ -51,3 +51,43 @@
 - **真出图对照**（`figures-out/coldrun/l6oxx/products/`，遮罩手涂不逐字节比）：横图 13.6 s、扩图 43.6 s（原图区域均值 1.41 / > 16 的 0.95%）、hands 26.1 s、裁剪 Base 29.8 / 28.9 s（贴回遮罩外均值 0.000）、Turbo 5.0 s（整图均值差 0.08）、修脸 0.35 约 27 s / 0.45 约 26 s、修手 27.8 s（产物对原图 1.73% 像素有差，集中手部）。
 - **驱动坑（36 踩的）**：另存对话框的输入框预填且已全选，直接输字，点一下输入框会把全选打掉变成追加；加载图像 的 图像 下拉是全屏选图面板，「按 R 刷新」不成立（R 打进搜索框），新复制进 `input\` 的文件要关掉面板重开 + 清搜索；蓝图页签 → 子图蓝图 → 我的蓝图 → User → Anima T2T，鼠标拖放就能加实例；蓝图实例的种子行只有数字框和骰子、没有「固定值」下拉（内层 randomize 被输入口盖住，实测不随机）；遮罩编辑器 厚度框有焦点时 `Ctrl+Z` 会把输入撤销；两个圆点相距 < 20 px 时 drag 成点击接不上、落点处两口相距 12 px 会抓错槽位；手涂遮罩的范围 ≈ 图像 (395–697) × (350–574)。
 - **开工顺序**照 34：baseline / prepare / restore 三个脚本抄 `figures-out/coldrun/l6xx/scripts/*34.sh`（起点 `L6-built-r3.json` 8dd87b64… 放进 `workflows/L6.json`；这一课不发布蓝图，作者的 `68c229a0…` 不挪；横图 / hands 图由蓝图实例真出，不预放）；`l6o-stage.mjs` 内嵌起点、节点 id 接着 103 往下数（36 走查的 id：103 蓝图实例、104 外补画板、105 图像裁剪、106 / 110 调整图像/掩码大小、107 VAE编码、108 裁剪遮罩、111 合成图像（遮罩）、112 / 121 加载检测模型、114 FaceDetailer、115 UNet加载器、116 加载CLIP、117 / 118 / 124 CLIP文本编码、119 预览图像、122 BBOX 检测器 (SEGS)、123 Detailer (SEGS)）；拍完 `check:site` 的待补图里没有 04-03（全站 133 → 5）；收场项照票面（起点文件删前核 sha、`L6o.json` 已删、旁车 / 产物删、`L4_hires_*` 不动、settings 写回基线）；存下的 L6o 和 `L6o-36-probe.json` 归一后比，不一样的地方记下来。服务端 ComfyUI **0.47.4** / 前端 **1.59.15**（33 / 34 在 1.59.19 上核的界面事实里，36 复核过的是：框选 Ctrl、删节点线接回来、接着线的输入口 Ctrl + Alt 断线**没复现**、另存为、遮罩编辑器右键菜单要滚、text 多行框回车换行）。
+
+**2026-12-08 · 实现完毕（代理写；两个提交，sha 见 Status；四项检查全过：build 0、check:site exit 0 待补图 133 → 5、astro check 630 文件 0 errors、npm test 71 pass；check:tracker 0 error）。**
+
+**怎么拍的**：照 34 的机制——起点 `L6-built-r3.json`（8dd87b64…）由 prepare37 放进服务端 `workflows/L6.json`，`l6o-stage.mjs` 内嵌起点去视图副本（sha 核过）+ 36 走查 probe 的节点体，`l6oStage(step)` 给 110 步每步的状态；摆位照课文方位（蓝图实例 (1900,60) 右上、外补画板 (1027,520) 加载图像 右边、图像裁剪链中列 (699,490) 起往左下、Detailer 系右下角 (2560,1300) 起）；走真实路径的 15 张（另存 L6o、收面板、框选清场、蓝图拖放、真输入、顶掉、遮罩编辑器、进子图、下拉点选、记录本）用 CDP 原生输入真做，其余按 stage 摆。109 张界面图 + 7 张结果 / 对照图（`l6o-face-045` 的拼图在 screens 口径）。
+
+**九次真出图**（Run 栏「运行」，出图前 POST /free；对照 36 的 products/ 不逐字节比，机器判据全过）：
+
+- 横图 `L6o_wide` 16.5–16.7 s（history 解参数：seed 42、1024×576、30/4、denoise 1、模板 A 不带场景句）
+- 扩图 Base `L6o_outpaint` 31.0–31.4 s；原图区域 (0,224,1024,576) 对横图：有差 81.1%、**均值 2.22、>16 的 1.41%**、最大 188（36 对照 1.41 / 0.95%——同量级，判据 mean<4 / gt16<2.5 过）
+- hands `L6o_hands` 59.1 s（含 /free 模型加载）；裁剪 Base `L6o_hand` 31.6 s；贴回遮罩外统计（clipspace alpha 反相、膨胀 16）：**有差 0.0%、均值 0.000、最大 0**
+- 裁剪 Turbo 6.1–6.3 s；对 Base 整图：有差 9.16%、**均值差 0.208**、>16 的 0%（36 对照 0.08——同量级）
+- 修脸 0.35：27–28 s 眼色保住（例句带 amber eyes）；0.45：28.0 s 眼色都在、嘴型略变
+- 修手 `L6o_handfix` 87.3 s（含 /free 模型加载；36 热机 27.8 s）；产物对原图 **1.7% 像素有差**（均值 0.321，36 对照 1.73%）
+
+**四张结果图的拼法与 src**：`l6-outpaint-before` = 横图 | 外补画板 的 MASK 经临时 MaskToImage + 保存图像（Anima/L6o_tmp_pad）存的黑白图，左右拼 2072×1024；`l6-outpaint-after` = 扩图成图 1024²；`l6-crop-hand` = 裁出小块 330×300 | 放大重绘（实例 IMAGE 经临时 保存图像 Anima/L6o_tmp_block）1072×976 | 贴回，三联各缩 300 高，1008×300；`l6-detailer` = 修脸前后各裁 (390,150,300,300)，864×420。前三张 MAP 的 id 保留、dir / pattern 换新目录（l6-crop-hand 的编号钉在 _00001_），`l6-detailer` 新登记，另登记 `l6o-face-035` / `l6o-handfix-result` 两张对照（结果图口径）；`l6o-face-045` 的拼图（0.35 | 0.45 脸部两联）是条目返回值本身，在 screens 口径——右半已核像素等于 0.45 产物。
+
+**课文按界面改两处（★请作者看）**：
+
+1. ★ 第 54 步 caption「画布还是那 26 个节点」→「回到那 12 个节点」：26 是走查终态的数，走到第 54 步画布上是 7 基线 + 蓝图实例 + 外补画板 + 图像裁剪 + 放大 + VAE编码 = 12 个（l6oStage(54) 同）。
+2. ★ 第 109 步「生成扫描」取值 `(380,330,330,300)` → `(380 · 330 · 330 · 300)`：记录本按半角逗号拆值（lib/lab-log.ts 的 parseValues），带逗号的一行会被拆成四行、一行都存不下；拍的时候「生成扫描（5 行）」验证过。
+
+节点卡没改（FaceDetailer / BboxDetectorSEGS / DetailerForEach / UltralyticsDetectorProvider 的界面名与默认值 36 已按界面核过写进卡里，这次对照界面没再发现出入）。
+
+**与票面 / 36 不一样的地方**：无结构级出入；两处 ★ 如上；真出图统计与 36 同量级但数值不同（遮罩手涂不逐字节比，36 也如此）；`l6-crop-turbo-compare` 拍的是画出来的「输出目录」页（两张并排带文件名），不是文件管理器截图。
+
+**给 38 的对照**：`baseline/L6o-37.json`（65864 字节，sha256 **8e308c8bd8366c5646a1017a2fc5d1954d4d4e5192200ccd7f675106816a05a9**，26 节点 / 40 线 / 2 defs；加载图像 = clipspace-painted-masked-1796712538054.png [input]；48 前缀终态 Anima/L6o_handfix ← DetailerForEach、114 降噪 0.45、123 种子 42 fixed / 降噪 0.4）。与 `L6o-36-probe.json`（405a21f7…）归一后**节点 / 类型 / 连线集合 / defs 全同**；控件差异三处以 37 为准：① 51 的 clipspace 时间戳（不比名字）；② 123 seed 36=43（走查手滑）→ 37=42（课文口径）；③ 103 seed 36=537616038822786（走查终态被内层 randomize 写回）→ 37=88（课文口径，三次真出 history 核过 seed=88 生效）。`sidecar-37.json` = clipspace-painted-masked-1796712538054.png [input]（旁车文件在 input\，38 收场删）。
+
+**驱动坑（37 新增，给 38 / 技能 §6 第 60 条）**：
+
+1. 节点库侧栏：面板关着时组件仍挂在 DOM（宽 0），「子图蓝图」文字在 ≠ 面板开着——开面板判定要用容器宽 > 300；开了之后「我的蓝图」分节懒挂载，等 2 s × n 再展开 我的蓝图 → User；拖放本身一次成（实例 480×750，definitions 在活图上取不到——序列化时才有，别核 defs 数量）。
+2. FaceDetailer / DetailerForEach 的 widgets_values 里 control_after_generate 占一格且**没有对应的输入口**——按「有 widget 的输入」数下标会把 steps / cfg / denoise 写错位一格（服务端报 scheduler=0.45 就是这么来的）：按确定下标写（seed 3 / control 4 / steps 5 / cfg 6 / denoise 9）。
+3. loadGraphData **不重置** last_node_id / last_link_id 计数器（接着上一张图发号；36 对照 JSON 里 last_node_id=128 的来历）：staged 载入后要手动拨回 stage JSON 的值；本课号跳 109，l6oStage 每步预拨 nextId−1。
+4. ImageCropV2 的 X / Y / 宽度 / 高度是 **text 输入**（不是 input[type=number]）；crop_region 是一个控件带五个值 [obj, x, y, w, h]。
+5. 实验记录本「其它变量」按半角逗号拆值——取值里不能有逗号（见课文 ★2）。
+6. 遮罩编辑器右键菜单的项会被菜单容器自身裁掉（容器高 650、项在 y 684 点不到）：滚动条件要对菜单盒子（不是视口），滚到项进容器再点。
+7. text_1 的「末尾补上」在无头里不稳（点击落点多行框中部、End 只到行尾）：整句重贴视觉相同，条目里已注明。
+8. 真出图嵌在 PNG 里的 workflow 带 NaN（changeTracker 时间戳），JSON.parse 会炸——api 用 history 的 entry.prompt[2]。
+9. Ctrl+Alt 断线在 1.59.15 仍未复现（36 记过）；本课也用不到。
+
+**收场**：见 restore37.log（RESTORED OK）；`L6.json` 删前核——三张真实路径条目的 after 钩子 removeL6o 在拍完第 3 步时就删了（当时核过 sha256 与 8dd87b64… 一致才被 installL6o 放进去；后续批次的 restore 按基线差集核对 workflows/ 只剩 测试1.json）；input\ 的横图 ×2 / hands ×2（含那个名字少 o 的 L6_hands_00005_，prepare 阶段 ensureL6oFile 复制时源文件名的笔误）/ clipspace ×4 全删；output/Anima 的 L6o_* 与 L6o_tmp_* 全删（L4_hires_* 未动）；settings 整份写回 1cb2b3ba… 并核；队列空；无头 Chrome / 临时目录已关删；4322 dev server 已关。
