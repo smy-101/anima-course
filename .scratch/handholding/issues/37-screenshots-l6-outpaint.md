@@ -19,7 +19,7 @@
 
 **Blocked by:** 36
 
-**Status:** done（待冷跑，票 38；2026-12-08 实现完毕：109 张界面步骤图 + 7 张结果 / 对照图全部落盘，check:site 待补图 133 → 5、04-03 清零，四项检查全过；给 38 的对照 `L6o-37.json` 8e308c8b…（65864 字节）与 `sidecar-37.json` 已存，见 Comments「2026-12-08 · 实现完毕」）
+**Status:** done（待冷跑，票 38；提交 3cdd4fd + 48605ef + 两轴评审后的修订 dcea0d6；2026-12-08 实现完毕：109 张界面步骤图（含 `l6o-face-045` 拼图）+ 6 张结果图登记 = 115 张全部落盘，check:site 待补图 133 → 5、04-03 清零，四项检查全过；给 38 的对照 `L6o-37.json` 8e308c8b…（65864 字节）与 `sidecar-37.json` 已存，见 Comments「2026-12-08 · 实现完毕」）
 - [x] 36 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-03（按占位实例计：全站 133 → 5 张；04-03 的 128 个占位 = 115 个唯一 id，拍一张填掉同 id 的全部占位）
 - [x] 走真实路径的几张是动作之后的（另存 `L6o`、清残留、放蓝图实例、外补画板 参数与三条顶掉、图像裁剪 的框、调整图像/掩码大小 两次、进子图改降噪、遮罩编辑器涂手 + 保存、裁剪遮罩、合成图像（遮罩）、加载检测模型 下拉、FaceDetailer 连线）
 - [x] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（扩图原图区域统计、贴回遮罩外统计、Detailer 前后看图；三张替换一张登记）
@@ -91,3 +91,18 @@
 9. Ctrl+Alt 断线在 1.59.15 仍未复现（36 记过）；本课也用不到。
 
 **收场**：见 restore37.log（RESTORED OK）；`L6.json` 删前核——三张真实路径条目的 after 钩子 removeL6o 在拍完第 3 步时就删了（当时核过 sha256 与 8dd87b64… 一致才被 installL6o 放进去；后续批次的 restore 按基线差集核对 workflows/ 只剩 测试1.json）；input\ 的横图 ×2 / hands ×2（含那个名字少 o 的 L6_hands_00005_，prepare 阶段 ensureL6oFile 复制时源文件名的笔误）/ clipspace ×4 全删；output/Anima 的 L6o_* 与 L6o_tmp_* 全删（L4_hires_* 未动）；settings 整份写回 1cb2b3ba… 并核；队列空；无头 Chrome / 临时目录已关删；4322 dev server 已关。
+
+**2026-12-08 · 两轴评审（父会话起的规范 / 票面与事实两个评审子代理并行，固定点 b5793ff，评审 3cdd4fd + 48605ef；票面轴 30 分钟超时被切断，父会话读转录后 `resume` 补查三件）与处置（父会话定，代理改；修订提交 dcea0d6：`screenshots.mjs` + 课文两行 + 12 张 WebP 重出；tracker 由父会话写）。**
+
+- 两轴 verdict 都是 BLOCK，但修法都是秒级的：Standards 报 P1 两条 + P2 七条，Spec 报 P1 两条 + P2 六条，有重合，父会话合成 **17 条处置：采纳 15、记一笔 2**。修订后四项检查全过（build 0、check:site 0 待补图 5、astro check 630 文件 0 errors、npm test 71 pass），check:tracker 0 error；收场 `restore37b.log` 全过（settings `1cb2b3ba…`、workflows 只剩 `测试1.json`、蓝图 `68c229a0…`、input / output 回到基线、`L4_hires_*` 在、队列空、Chrome / 临时目录 / 端口全清）。逐条：
+- (Spec P1-1) **三张对比图的「前」半是黑的**——`l6o-handfix-result` 左半 100% 黑、`l6o-face-035` 71.7%、`l6-detailer` 70.0%：`l6o-running-face` / `l6o-running-handfix` 两个条目的 after 里「修之前」是从遮罩编辑器存出的 clipspace-painted 文件裁的，涂过的区域 alpha = 0 拼出来是黑；改成读 hands 底图 `figures-out/l6o-front/l6o-hands/L6o_hands_00001_.png`（涂区只置 alpha、RGB 原样——模型实际看到的就是它），裁剪坐标不动，`regionDiffO` 同步换源（仍 1.70% / 0.321）；重拼后左半深色 1.4% / 1.4% / 0.0%。04-02 当年同款现象（`l6-a-before` 右半脸白）是写进 caption 了事，这次按换源做。
+- (Spec P1-2) **五张步骤图里 FaceDetailer 面板控件错位**——`l6o-fd-wires` / `l6o-fd-wires-cond` / `l6o-preview-wired` / `l6o-fd-to-save` / `l6o-prefix-face` 显示 步数 4 / 调度器 0.35 / 降噪 0.45：b13 批次（15:36–15:38）在 stage 修复 `control_after_generate` 占格之前拍的，之后没重跑（断言只核连线来源不核控件值，png 在断言前落盘）。重拍成 种子 42 / 步数 30 / CFG 4 / euler / simple / 降噪 0.35 / 羽化 5，`l6o-preview-wired` / `l6o-fd-wires` 的 expect 补 114 的 steps / cfg / denoise 断言防回归；重拍前先走真实路径重涂一次（`l6-crop-maskeditor-saved`，新 sidecar `clipspace-painted-masked-1796729505527.png [input]`）。
+- (Standards P1-1) 第 54 步正文「画布回到外面的 26 个节点」→ 12（caption 已改、正文没跟上；`l6oStage(54)` = 12 个节点有断言）。
+- (Standards P1-2) `l6o-canvas-outpaint` 的 caption 写的是改线前的接线，图是第 31 步状态：改成「加载图像 的 图像 分两路（外补画板、图像对比），遮罩那条没了；外补画板 的 图像 分两路（实例的 image、VAE编码（局部重绘） 的 像素），遮罩 分三路（实例的 mask、预览遮罩、VAE编码（局部重绘） 的 遮罩）」，照第 21 / 24 / 25 步「你会看到」的口径。
+- (Standards P2-3) `l6-crop-handfix-wires`（修手链七条线）编号 ③④ 被别的圈叠住、最上面一个被节点标题裁掉：③–⑦ 横向偏移错开（−58 / −34 交替），重拍后五个编号都能认。
+- (Standards P2-7) `screenshots.mjs` 行 142 的 import 45 个名字收窄到 15 个（30 个 O_* / O_SLOT_* / l6oPos 等没用的删掉）。
+- (Standards P2-8) 技能 §6 第 60 条补「text_1 末尾补字在无头里不稳 → 整句重贴」；状态行的「109 + 7」口径同改。
+- (Standards P2-9 / Spec P2) `facts.md` / `PROGRESS-37.md` 里 L6o-37.json 的字节 64456 → 65864（sha 不变）；`facts.md` 补两段统计复算的命令：扩图原图区域用 `regionDiffO` 约定（逐像素最大通道差、(0,224,1024,576) 对横图 → pct 81.1 / mean 2.22 / gt16 1.41 / max 188；36 的 1.41 / 0.95% 是 pixeldiff36 的均值口径——产物逐字节相同，36 与 37 的扩图是同一张）、贴回遮罩外用 `maskdiff33`（遮罩外 851,808 px 有差 0、均值 0.000）。
+- (Standards P2-4 / P2-5 / P2-6、Spec P2) **记一笔**（父会话在 tracker 改）：Status 补两个提交 sha；「109 张界面步骤图 + 7 张结果 / 对照图」口径在 37 / 05 / spec 三处改成「109 张（含 `l6o-face-045` 拼图）+ 6 张结果图登记 = 115」；提交信息 3cdd4fd 的「l6o-* 67 + l6-crop-* 42」实为 66 + 43（总数 109 不变）；14 张图的成图来自无日志的补拍（109 个条目最后一版日志 95 ✅ / 14 ❌，断言数值评审独立复核为真）；修脸 0.35 的「27–28 s」两次实跑是 57.9 / 57.8 s（含 /free 模型加载；28.0 s 是 0.45 那次），扩图 31.1 s 只测了一次；38 Comments 补两个口径数（全站待补图 5、04-03 110 步）。
+- **课文两处 ★ 的追认**（两轴都核过证据）：第 54 步 26 → 12（`l6oStage(54)` 12 个节点：7 基线 + 蓝图实例 + 外补画板 + 图像裁剪 + 放大 + VAE编码；26 是走查终态）；第 109 步记录本取值 `(380 · 330 · 330 · 300)`（`src/lib/lab-log.ts` 的 `parseValues` 按 `[\n,，;；]` 拆，带逗号会拆成四行；今日基线复盘列是自由文本、验收③ / 速查是散文坐标，都不用改）。结构级偏离：无。
+- **仍请作者看的**：「2026-12-08 · 实现完毕」里的★两处就是上面这两处（已追认），没有别的。
