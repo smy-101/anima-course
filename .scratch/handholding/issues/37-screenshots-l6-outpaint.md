@@ -19,8 +19,8 @@
 
 **Blocked by:** 36
 
-**Status:** pending（等 36；2026-12-07 起草，跟着 36 一起，36 的三个问题定了才有定稿）
-- [ ] 36 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-03（全站 6 → 5 张）
+**Status:** ready-for-agent（2026-12-08 36 结票转来；课文 e0b9c25 + e5f7121 / 1a49480，110 步、115 张图；票面里几处过期的事实——`SEGSDetectorForEach`、VAE解码、外补画板 摆位、图 id 前缀、步数——以 36 Comments「2026-12-08 · 36 结票，37 可以开工」为准）
+- [ ] 36 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 04-03（按占位实例计：全站 133 → 5 张；04-03 的 128 个占位 = 115 个唯一 id，拍一张填掉同 id 的全部占位）
 - [ ] 走真实路径的几张是动作之后的（另存 `L6o`、清残留、放蓝图实例、外补画板 参数与三条顶掉、图像裁剪 的框、调整图像/掩码大小 两次、进子图改降噪、遮罩编辑器涂手 + 保存、裁剪遮罩、合成图像（遮罩）、加载检测模型 下拉、FaceDetailer 连线）
 - [ ] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（扩图原图区域统计、贴回遮罩外统计、Detailer 前后看图；三张替换一张登记）
 - [ ] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L6o.json` 已删、横图 / hands 图 / clipspace 旁车已删、作者蓝图 68c229a0… 没动、产物已删、作者的 `L4_hires_*` 没动）
@@ -37,3 +37,17 @@
 - 真出图对照：扩图对 `probe36/b5`（原图区域统计均值 ~1.5、> 16 约 1%）、裁剪法对 `probe36/c2bp`（贴回遮罩外均值 < 1）、Detailer 前后看图 + 眼色没变——横图 / hands 图 / 遮罩是这条链现出的，不逐字节比。
 - 驱动坑照 34 / 35：修饰键要 rawKeyDown 真按下、右键菜单要在菜单上滚轮向下滚、记录本下拉 JS 给焦点、`settleBlank` 落点避开画布；蓝图页签拖放的事件序列开工前核（37 拍真实路径时记下来带给 38）。
 - 37 开工时核出的界面事实（外补画板 / 调整图像/掩码大小 / FaceDetailer 系的控件名）以 37 Comments 为准，38 开工前再读一遍；收场项（起点文件、`L6o.json`、旁车、产物、作者的 `L4_hires_*`）照票面「固定值与对照」那段。
+
+**2026-12-08 · 36 结票，37 可以开工（父会话写）。跟着 36 变了的事实（票面里的对应说法过期，以这里和 36 Comments「留给 37」为准）：**
+
+- **修手链的节点名**：票面写的 `SEGSDetectorForEach`（「What to build」、先读、决定 A 各一处）**不是节点类**——修手链是 `UltralyticsDetectorProvider`（`bbox/hand_yolov8s.pt`）→ **`BboxDetectorSEGS`**（界面名 BBOX 检测器 (SEGS)，控件 阈值 0.5 / 扩张 10 / 裁剪系数 3 / 最小检测尺寸 10 / 标签 all；输入 bbox 检测器 / 图像——**图像 口必接**，漏了服务端静默跳过）→ **`DetailerForEach`**（界面名 Detailer (SEGS)，必填 image / segs / model / clip / vae / positive / negative，输出只有 IMAGE、没有 cropped_refined）。`加载检测模型` 也不是界面名，节点叫 `UltralyticsDetectorProvider`（下拉三项 `bbox/face_yolov8m.pt` / `bbox/hand_yolov8s.pt` / `segm/person_yolov8m-seg.pt`，输出 BBOX_DETECTOR / SEGM_DETECTOR）；FaceDetailer 的界面名是 **面部细节修复**、全中文控件（图像 / 模型 / clip / vae / 正面条件 / 负面条件 / bbox 检测器；引导尺寸 512 / 步数 20 / CFG 8 / 降噪 0.5 / 羽化 5 / bbox 检测阈值 0.5；种子行有控制按钮，默认随机值、点开选固定值），节点 400 × 960。
+- **裁剪法段删了 VAE解码**：实例（Anima T2T 子图）的输出是 IMAGE、内部已含解码，VAE解码 的 samples 要 LATENT、类型不符拖不上线——课文是 实例的 图像 直连 缩回的 调整图像/掩码大小。票面「裁剪 | 放大重绘 | 贴回 三联」照旧拼。
+- **扩图段多一步「保存图像 改接左边实例」**（第 30 步）：不改接存出的是横图；Detailer 段还有两次 保存图像 改接（修脸 → `Anima/L6o_face`、修手 → `Anima/L6o_handfix`）。保存图像 出图后长高，上面留够。
+- **预览遮罩 留着**（改接 外补画板 的 遮罩 看白带）；裁剪段实例的 mask 口**不拔**（Ctrl+Alt 断线在 1.59.15 没复现，带着 外补画板 那条线实测跑通、贴回遮罩外逐像素原样）。04-03 没有断线操作。
+- **图 id**：裁剪法段（第 33–69 步）全部 `l6-crop-<描述>`（44 张，含原有 `l6-crop-hand`），扩图 / Detailer 段 `l6o-<描述>`（71 张）；整幅三张 `l6o-canvas-wide` / `l6o-canvas-outpaint` / `l6o-canvas-crop`，票面的第四张 `l6o-canvas-detailer` 课文没排（Detailer 段节点全在右下，近景 `l6o-fd-wires` / `l6o-handfix-wires` 已覆盖），拍的时候要不要补由你定；115 个唯一 id 对应 128 个占位实例（拆线后 16 张图在多步复用，拍一张填掉同 id 的全部占位）。三张有 src 的 + `l6-detailer` 照票面真出替换 / 登记。
+- **步数 110**（出一张横图 16 / 扩图 16 / 裁剪法修手 37 / Detailer 修脸和手 39 / 记下来 2），连线一线一步；全站待补图按占位实例计 133、04-03 占 128。
+- **摆位事实**（36 Comments「留给 37」+ `figures-out/coldrun/l6oxx/facts.md` 批 2 / 8）：外补画板 放 加载图像 **右边**、预览遮罩 上方那块空白（图坐标约 (1027,520)）——正下方会压住 VAE编码（局部重绘） 的 像素 / 遮罩 圆点；Painter 清场框选范围 (140,290)-(425,715) @56%；Detailer 三节点摆画布右下；蓝图实例放下后 480 × 750、控件全露（positive_prompt / negative_prompt / width / height / seed / turbo_mode / turbo_lora）；外补画板 的 羽化 在「显示高级输入」里；调整图像/掩码大小 的 调整类型 下拉九项全英文（scale dimensions 默认 → scale total pixels）；缩回的 裁剪 默认 center 要改 disabled；UNet加载器 放下来默认 anima-aesthetic-v1.1 要改选 base；三个 CLIP文本编码 自己的 clip 口也要接 加载CLIP（漏了前端不拦、服务端静默「Output will be ignored」）。
+- **走查终态**：对照 `figures-out/coldrun/l6oxx/baseline/L6o-36-probe.json`（66356 字节，sha256 `405a21f7d3edc59a843d0539ca28a1aaacbba704d8f5b7fd3b33231dab41e02a`，26 节点 / 40 线 / 2 个子图定义；节点 id 清单在 facts.md 批 8）；走查中外补画板与 Detailer 系挪过位，37 按课文步骤重摆、不必复刻临时位置。走查的 clipspace 旁车收场删了，加载图像 重涂后把新文件名记进 `sidecar-37.json`（34 的办法）。
+- **真出图对照**（`figures-out/coldrun/l6oxx/products/`，遮罩手涂不逐字节比）：横图 13.6 s、扩图 43.6 s（原图区域均值 1.41 / > 16 的 0.95%）、hands 26.1 s、裁剪 Base 29.8 / 28.9 s（贴回遮罩外均值 0.000）、Turbo 5.0 s（整图均值差 0.08）、修脸 0.35 约 27 s / 0.45 约 26 s、修手 27.8 s（产物对原图 1.73% 像素有差，集中手部）。
+- **驱动坑（36 踩的）**：另存对话框的输入框预填且已全选，直接输字，点一下输入框会把全选打掉变成追加；加载图像 的 图像 下拉是全屏选图面板，「按 R 刷新」不成立（R 打进搜索框），新复制进 `input\` 的文件要关掉面板重开 + 清搜索；蓝图页签 → 子图蓝图 → 我的蓝图 → User → Anima T2T，鼠标拖放就能加实例；蓝图实例的种子行只有数字框和骰子、没有「固定值」下拉（内层 randomize 被输入口盖住，实测不随机）；遮罩编辑器 厚度框有焦点时 `Ctrl+Z` 会把输入撤销；两个圆点相距 < 20 px 时 drag 成点击接不上、落点处两口相距 12 px 会抓错槽位；手涂遮罩的范围 ≈ 图像 (395–697) × (350–574)。
+- **开工顺序**照 34：baseline / prepare / restore 三个脚本抄 `figures-out/coldrun/l6xx/scripts/*34.sh`（起点 `L6-built-r3.json` 8dd87b64… 放进 `workflows/L6.json`；这一课不发布蓝图，作者的 `68c229a0…` 不挪；横图 / hands 图由蓝图实例真出，不预放）；`l6o-stage.mjs` 内嵌起点、节点 id 接着 103 往下数（36 走查的 id：103 蓝图实例、104 外补画板、105 图像裁剪、106 / 110 调整图像/掩码大小、107 VAE编码、108 裁剪遮罩、111 合成图像（遮罩）、112 / 121 加载检测模型、114 FaceDetailer、115 UNet加载器、116 加载CLIP、117 / 118 / 124 CLIP文本编码、119 预览图像、122 BBOX 检测器 (SEGS)、123 Detailer (SEGS)）；拍完 `check:site` 的待补图里没有 04-03（全站 133 → 5）；收场项照票面（起点文件删前核 sha、`L6o.json` 已删、旁车 / 产物删、`L4_hires_*` 不动、settings 写回基线）；存下的 L6o 和 `L6o-36-probe.json` 归一后比，不一样的地方记下来。服务端 ComfyUI **0.47.4** / 前端 **1.59.15**（33 / 34 在 1.59.19 上核的界面事实里，36 复核过的是：框选 Ctrl、删节点线接回来、接着线的输入口 Ctrl + Alt 断线**没复现**、另存为、遮罩编辑器右键菜单要滚、text 多行框回车换行）。

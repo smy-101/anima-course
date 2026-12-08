@@ -23,7 +23,7 @@
 
 **Blocked by:** 05（顺序表已定；35 已结，`04-02` 全结）
 
-**Status:** ready-for-human（2026-12-08 文字稿提交 e0b9c25 + 两轴评审后的修订 e5f7121 / 1a49480，110 步，待作者通读；同日开工：走无头 Chrome + CDP 从 0.47.4 / 1.59.15 像学习者一样把草稿几段从头到尾做了一遍、真出图 8 次（横图 13.6 s、扩图 43.6 s、hands 26.1 s、裁剪 Base 29.8 s / Turbo 5.0 s、修脸 0.35 / 0.45、修手 27.8 s + API 同参数对照 29.2 s），0.47.4 像素核对过（T2T 底图对 L0_00001_ 解像素 0/3,145,728——起草时的逐像素结论照旧），核出改了票面的十二处（含走查核出的八处，★见 Comments「2026-12-08 · 文字稿」；两轴评审 20 条处置采纳 18，结构级偏离父会话追认，见 Comments「2026-12-08 · 两轴评审处置」）；作者通读只看顺序 / 口吻 / 有没有跳步；37 等 36 结票，38 等 37）
+**Status:** done（课文 e0b9c25 + 两轴评审后的修订 e5f7121 / 1a49480；2026-12-08 作者通读通过结票——★十二处都按课文现状；同日开工：走无头 Chrome + CDP 从 0.47.4 / 1.59.15 像学习者一样把草稿几段从头到尾做了一遍、真出图 8 次（横图 13.6 s、扩图 43.6 s、hands 26.1 s、裁剪 Base 29.8 s / Turbo 5.0 s、修脸 0.35 / 0.45、修手 27.8 s + API 同参数对照 29.2 s），0.47.4 像素核对过（T2T 底图对 L0_00001_ 解像素 0/3,145,728——起草时的逐像素结论照旧），核出改了票面的十二处（含走查核出的八处，★见 Comments「2026-12-08 · 文字稿」；两轴评审 20 条处置采纳 18，结构级偏离父会话追认，见 Comments「2026-12-08 · 两轴评审处置」）；37 转 ready-for-agent、38 等 37，见 Comments「2026-12-08 · 36 结票」）
 - [x] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿；94 步）
 - [x] lint 全绿；加粗 3 处 / 11,668 字（0.26 / 千字）
 - [x] 要填的每个值都在正文里：新节点的搜索词（`ImagePadForOutpaint` / `ImageCropV2` / `CropMask` / `ImageCompositeMasked` / `ResizeImageMaskNode` / `UltralyticsDetectorProvider` / `FaceDetailer` / `BboxDetectorSEGS` / `DetailerForEach`）、外补画板 五个数、裁剪框 (380, 330, 330, 300)、总像素 1.0、缩回 330×300、降噪 0.85、三句提示词全文加 hands 底图的配方整句（模板 A 换 cowboy shot、加 own hands together——自拼已核）、strength 1.00、种子 42 / 88、六个前缀（`Anima/L6o_wide` 等）、另存名 `L6o`
@@ -32,7 +32,7 @@
 - [x] 验收清单顺序跟新排法；`nodes` 与课文一致（`SEGSDetectorForEach` 换 `BboxDetectorSEGS`、无 `HandDetailer`——卡已删）
 - [x] 常见问题每条有「回到」列；按这版界面改写（30 条）
 - [x] 节点卡跟着改（外补画板 的「路线 A / B」旧指向改成本课接法、`HandDetailer.md` 删除、新建 `BboxDetectorSEGS.md` / `DetailerForEach.md`、`FaceDetailer` / `UltralyticsDetectorProvider` / `ResizeImageMaskNode` / `CropMask` / `ImageCompositeMasked` 界面名与默认值核过更新），方案 §7.1 待补图 6 → 117、行 128「4 张等插件」过期话改成现状（Pack / Subpack 已装）
-- [ ] 作者通读的反馈写在下面的 Comments 里
+- [x] 作者通读的反馈写在下面的 Comments 里
 
 ## Comments
 
@@ -186,3 +186,5 @@
 - **只记一笔、不改**：`resources/links.md:32`、`resources/model-files.md:40`、`05-04-l8-pipeline.md:60,68` 的 HandDetailer 旧提法（不在本票权限，05-04 等铺开票重写，请作者定）；facts.md 批 3 与批 4 的手部坐标口径（批 4 行扫描精测为准，facts.md 里已注明）；37 / 38 票面的同步（`SEGSDetectorForEach` → `BboxDetectorSEGS`、裁剪法删 VAE解码、外补画板 摆 加载图像 右边、裁剪法段图 id 前缀 `l6-crop-*`、整幅第四张、步数 110、「回到」步号）36 结票转 37 时父会话做。
 - **结构级偏离的追认**（Spec 逐条评估过证据，父会话定）：★1 扩图段加「保存图像 改接左边实例」（facts 批 2：不改接存出的是横图）、★2 裁剪法删 VAE解码（facts 批 5：实例输出 IMAGE、类型不符四次拖不上线）、★3 FaceDetailer 图像输入改接 加载图像（facts 批 7：走到这段实例输出裁剪块无脸）、★5 预览遮罩 留着 + 裁剪段 mask 口不拔（facts 批 8 Ctrl+Alt 断线 1.59.15 未复现，批 6 带线跑通、贴回遮罩外均值 0.000）、★7 步数（粒度更细不是更粗）——**全部同意保留**；任务书「步骤结构要改先停下问」这条，下次照做。
 - ★仍请作者看的：「2026-12-08 · 开工前核的事实」末尾的十二处——评审没有改这十二处的方向，只改了写法。
+
+**2026-12-08 · 36 结票（作者通读「通过」，★十二处都按课文现状）。** 课文 e0b9c25 + 两轴评审后的修订 e5f7121 / 1a49480 不动；「与票面不同的地方」里★十二处（① 扩图段加「保存图像 改接左边实例」一步、② 裁剪法删 VAE解码、③ FaceDetailer 图像输入改接 加载图像、④ FaceDetailer 界面全中文、⑤ 预览遮罩 留着 + 裁剪段 mask 口不拔、⑥ 节点卡新建两张 / 更新六张 / `HandDetailer.md` 删除、⑦ 步数、⑧ 图登记、⑨ 横图提示词不带场景句、⑩ hands 配方自拼、⑪ frontmatter、⑫ 两处种子行的说明）都按课文现状，明细见 Comments「2026-12-08 · 开工前核的事实」「2026-12-08 · 文字稿」；两轴评审处置的 18 条修订都在 e5f7121 / 1a49480 里。`resources/links.md` / `resources/model-files.md` / `05-04-l8-pipeline.md` 里 HandDetailer 的三处旧提法通读没提，留到各自的铺开票。37 转 ready-for-agent，38 等 37。下一步是 37 开工：先读 36 Comments「留给 37」和它自己的 Comments「2026-12-08 · 36 结票，37 可以开工」，按 comfyui 技能核连通与基线（settings 以开工时快照为准）、把 `L6-built-r3.json`（8dd87b64…）放进服务端 `workflows/L6.json`（照 34 的 `installL6o`）、重涂后把旁车文件名记进 `sidecar-37.json`，按课文的 110 步重摆逐张拍 115 张（128 个占位实例），真出图八次把四张结果图替换 / 登记（横图 / 扩图 Base 与 Turbo / 裁剪 Base 与 Turbo / Detailer 0.35 / 0.45 / 修手，对照在 `figures-out/coldrun/l6oxx/products/`），存下的 L6o 和 `L6o-36-probe.json`（405a21f7…）比；收尾删 `workflows/L6.json` `L6o.json`、`input\` 的横图 / hands 图 / clipspace / painter 旁车、`output/Anima/L6o_*`（`L4_hires_*` 不动）。
