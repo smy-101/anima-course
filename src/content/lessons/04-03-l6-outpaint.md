@@ -43,7 +43,7 @@ figures:
     caption: "顶栏：多出一个叫 L6o 的标签页（框出），L6 的标签页还在：另存会新开一张标签页，L6 不动"
   - id: l6o-box-painter
     src: ../../assets/figures/l6o-box-painter.webp
-    caption: "按住 Ctrl 从 Painter 左上方拖到它的右下角之后：Painter 带白边，外面一圈虚线框，虚线框上方浮出选区工具栏（框出）；右侧面板写着「选中了 1 个节点」"
+    caption: "按住 Ctrl 从 Painter 左上方拖到它的右下角之后：Painter 带白边，外面一圈虚线框，虚线框上方浮出选区工具栏（框出）；右侧面板的标题换成了 Painter"
   - id: l6o-painter-deleted
     src: ../../assets/figures/l6o-painter-deleted.webp
     caption: "Painter 删掉之后：Anima T2T 的 image 口换成从 加载图像 直接来的（框出，ComfyUI 把两头的线接回来了）；mask 和 预览遮罩 的线消失：Painter 没有遮罩输入口，接不回来，这一课本来也不用它们"
@@ -440,7 +440,7 @@ verified: 2026-12-08
 
 按住 `Ctrl`，在 Painter 左上方的空白处按住左键，拖到 Painter 的右下角外面松手。
 
-你会看到：Painter 带白边，外面一圈虚线框，虚线框上方浮出一条工具栏；右侧面板写着「选中了 1 个节点」。
+你会看到：Painter 带白边，外面一圈虚线框，虚线框上方浮出一条工具栏；右侧面板的标题换成了 Painter。
 
 不对的话：画布动了，节点没带白边。没按 `Ctrl`，空白处拖动是挪画布（01-02 记过）。按 `Ctrl+Z` 退回，按住 `Ctrl` 重拖。
 
@@ -1440,7 +1440,7 @@ Detailer (SEGS) 把 SEGS 里的每一块逐个“裁出来、放大、重绘、�
 Detailer · 脸 0.35 / 0.45 · 手 0.4
 ```
 
-新行带着上一行的 目的，文件名或目录 是记录本自动编的，都要改。五行改成一个实验 ID，目的 分别写 `扩画布` / `扩画布对照` / `裁剪修手` / `裁剪修手对照` / `Detailer`，分辨率 都填 `1024`，文件名或目录 写 `Anima/L6o_wide ~ L6o_handfix`。结论 一列等看过图再手写。
+新行带着上一行的 目的，文件名或目录 是记录本自动编的，都要改。五行改成一个实验 ID，目的 分别写 `扩画布` / `扩画布对照` / `裁剪修手` / `裁剪修手对照` / `Detailer`，分辨率 都填 `1024`，文件名或目录 写 `Anima/L6o_wide ~ L6o_handfix`。结论 一列照看过的图写：扩图 上下补出花枝小径、没涂的看不出变化；扩图对照 这次没跑；裁剪 手指分开了、贴回看不出边；裁剪对照 和 Base 几乎一样；Detailer 眼色没变、指缝更清楚。
 
 你会看到：表里多了五行，一个实验 ID，只有 其它变量 一列不同。
 
