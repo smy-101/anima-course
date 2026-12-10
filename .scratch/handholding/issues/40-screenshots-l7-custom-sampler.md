@@ -19,7 +19,7 @@
 
 **Blocked by:** 39
 
-**Status:** done（2026-12-10 实现：106 张 `l7a-*` 全落盘、待补图 138 → 5、六次真出图逐像素全过、四项检查全过；四个提交：fix(figures) 1ed978c + docs(handholding) + 修订 fix(figures) 6cb6132 + docs(handholding)（本条）；课文按 1.61.16 界面改八处（★清单在 Comments）；服务端收场 RESTORED OK、对照 `L7-40.json` 已存并与 39 probe 归一全同；41 转 ready-for-agent）
+**Status:** done（2026-12-10 实现：106 张 `l7a-*` 全落盘、待补图 138 → 5、六次真出图逐像素全过、四项检查全过；六个提交：fix(figures) 1ed978c + docs(handholding) 51783d4 + 两轴评审后的修订 fix(figures) 6cb6132 + docs(handholding) 4e115b4 + 父会话抽查后的补丁 fix(figures) dcc90e9 + docs(handholding) 4eac12f；课文按 1.61.16 界面改八处（★清单在 Comments）；服务端收场 RESTORED OK、对照 `L7-40.json` 已存并与 39 probe 归一全同；41 转 ready-for-agent）
 - [x] 39 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-01（按占位实例计：全站 138 → 5 张；05-01 的 133 个占位 = 106 个唯一 id，拍一张填掉同 id 的全部占位）
 - [x] 走真实路径的几张是动作之后的（另存 `L7`、进子图、五次拖到灰点、五次改显示名、面包屑回外面、K采样器 与零件搜放与参数、「显示高级输入」与四个下拉、CFG 覆盖、复制放下、三条顶掉、两个 VAE解码 改接、K采样器 cfg 改 4、分离Sigma 段接线、前缀）
 - [x] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（两张对参照两半 0 差、两段对页尾参照 0 差、切点 9 / 21 对探针 0 差、单段 Base 对 L0 0 差、分离Sigma 对两段 0 差）
@@ -64,3 +64,4 @@
 - **P1（两轴共有）露口段头两张不是学习者态**：l7a-subgraph-inside 读数 40%、左面板开着；bracket-shifted 读数 32%、左右面板都开着——课文写 45%「紧挨面板」。原因：l7aSavedAs 在另存后 openWorkflowPanel 把面板重新打开（1.59 需要，1.61.16 不需要），子图段面板开着、适应视图被压缩。**修法：重拍**，不走只改文——l7aSavedAs 删 openWorkflowPanel（学习者另存不改面板），重拍露口段 14 张（subgraph-inside / bracket-shifted / drop ×5 / bracket-zoomed / rename ×5 / node-outputs），重拍后读数 0.451（45%）与课文一致，面板状态对。八处★里课文 45% 的写法不用改；两处「无 OK」的说法再修正：OK 元素在 DOM 里但被右侧面板盖住（括号紧挨面板、小框右半在面板下面），学习者看不到也点不到；★数仍八处（④⑤改成「OK 被面板挡住」）。
 - **P2 × 7**：prepare-site MAP 注释「种子回随机值」→「种子保持原值」；RandomNoise.md 括注改两版事实；l7a-stage.mjs previewExposures 注释写实话（单 $ vs 基线双 $）；spec「票与顺序」40 实现完毕挪到最后；断言补位两处（enterSubgraphL7a 缩放 ±0.015 throw、renameSlotL7a OK 存在 throw）；票 41 第 14 行「回随机值」改两版事实；票 40 Comments 耗时口径改实话（切点沿用 39 探针热身值）。
 - **记一笔**：restore40.sh 的 ROUND 默认 x 覆盖了 39 的 T2T-leftover-x.json（同 sha 无害），修订这轮用 ROUND=revision；评审没重跑 build / astro（沿用 run40-astro.log），修订后四项全重跑全过（build 0 / check:site 5 / astro 0 errors 0 warnings / npm test 71 pass / check:tracker 0 error）。
+- **补丁（父会话抽查重拍图后，提交 dcc90e9 + 4eac12f）**：`l7a-rename-dialog.png` 里输入框右边没有 OK——带 `SHOT_DEBUG=1` 重拍整屏图核出：OK 的 DOM 矩形（x 1417–1480）落在右侧面板（左缘 1290）**下面**，学习者看不到也点不到；修订里把第 12 步回退成「右边一个 OK」是回退错了（DOM 里有 ≠ 看得见，A-0「没看到 OK」的结论是对的、原因是被面板挡住）。改：第 12 步「你会看到」与 l7a-rename-dialog caption 写「OK 被面板挡住看不见，直接输名字按回车」并重拍这一张（图与 caption 一致）；`renameSlotL7a` 的「OK 存在」断言撤掉、只断言回车路径，注释写实话；★ 仍八处（④⑤「OK 被面板挡住」）；40 / 41 Comments、facts.md、技能 §6 第 65 条同步。父会话单跑那一个条目留在服务端的 `workflows/T2T.json` 与 settings 的 `Comfy.Release.*` 三个键（作者设置下点「Later」会记 seen）由 restore40（ROUND=parent）复原；四项检查全重跑全过，restore40（ROUND=fixed-ok）RESTORED OK。
