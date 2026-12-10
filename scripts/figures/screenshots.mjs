@@ -14789,7 +14789,7 @@ async function l7aZoomedSix(page) {
 /** 改名小框（画布上的 div.graphdialog）：矩形、输入框、值、是否全选、OK */
 const l7aDialog = (page) => page.evaluate(`JSON.stringify((() => { const P = window.__shot; const d = document.querySelector('.graphdialog'); if (!d || !d.getBoundingClientRect().width) return null; const i = d.querySelector('input'); const ok = [...d.querySelectorAll('button, .button, div')].find((e) => /^OK$/.test((e.innerText || '').trim())); return { rect: P.rect(d), text: d.innerText.replace(/\\s+/g, ' '), input: P.rect(i), value: i?.value, selected: i ? i.selectionStart === 0 && i.selectionEnd === i.value.length : null, ok: ok ? P.rect(ok) : null }; })())`).then(JSON.parse);
 /** 第 12–16 步：双击括号右边第 idx 行的名字 → 小框里原名全选 → Ctrl+A 输名字回车。核 label 变、name 不变、小框没了。
- *  断言 1.61.16 的 Slot name 小框没有 OK 按钮（39 的 1.59 有，这版没了——只有回车确认）。
+ *  断言只走回车路径：Slot name 小框的 OK 元素在 DOM 里但被右侧面板盖住（括号紧挨面板、小框右半在面板下面），学习者看不到也点不到。
  *  dialogShot：小框开着时先截一张（第 12 步）。返回 { before, dialog, after, png } */
 async function renameSlotL7a(page, idx, to, { dialogShot = null } = {}) {
   const before = await l7aInside(page);
@@ -14798,7 +14798,7 @@ async function renameSlotL7a(page, idx, to, { dialogShot = null } = {}) {
   await page.doubleClick(row.screen.x + 24, row.screen.y); await sleep(800);
   const d = await l7aDialog(page);
   if (!d || !/^Slot name/.test(d.text) || d.value !== row.name || !d.selected) { if (d) await page.key('Escape'); throw new Error(`双击「${row.name}」之后小框不对（要标题 Slot name、原名全选）：${JSON.stringify(d)}`); }
-  if (!d.ok) throw new Error(`Slot name 小框右侧应有 OK 按钮（1.61.16 实测有，回车和 OK 都能确认），但没找到`);
+  // OK 元素在 DOM 里但被面板盖住，不断言可见性；回车确认在下面断言
   await page.parkMouse(1500, 950); await page.call('nextFrame');
   let png = null;
   if (dialogShot) {
