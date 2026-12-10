@@ -8475,7 +8475,7 @@ const FIGURES = {
   /** 第 53 步：点「运行」（真出图 1：拆开两张，各约 15 秒；判据在 after——两张互比 0 差、各对参照两半 0 差）；
    *  第 54 步的结果图在 extra 里拍（两个 保存图像 带预览、前缀框出） */
   'l7a-running-1': { fresh: true, viewport: VP_WIDE, async run(page) {
-    const out = await l7aRunShot(page, 'l7a-running-1', 52, { ids: [L7A_KS, L7A_SAVE1, L7A_SAVE2], minProgress: 0.08 });
+    const out = await l7aRunShot(page, 'l7a-running-1', 52, { ids: [L7A_KS, L7A_SAVE1, L7A_SAVE2], minProgress: 0.08, waitNode: L7A_KS });
     const saveIds = await nodeIdsByTypeL7a(page, 'SaveImage');
     if (saveIds.length !== 2) throw new Error(`画布上应有两个 保存图像：${JSON.stringify(saveIds)}`);
     await page.call('nextFrame');
@@ -8499,21 +8499,41 @@ const FIGURES = {
     return shot(page, cropAround(r.n, { pad: 90, minW: 900, minH: 600 }, VP), 'l7a-compare-placed',
       [{ kind: 'box', x: r.n.x - 3, y: r.n.y - 3, w: r.n.w + 6, h: r.n.h + 6, color: C.green }]);
   } },
-  /** 第 56–57 步：两个 保存图像 的 图片 连到 image_a / image_b（真实拖，编号 ①–④） */
+  /** 第 56–57 步：两个 保存图像 的 图片 连到 image_a / image_b（真实拖，编号 ①–④）。
+   *  41 冷跑记录 ③（2026-12-10）：学习者的真实顺序是先真出图（第 53–54 步，两个 保存图像 里各有一张）、再加 图像对比 接线——接上线它就把上游已有的图显示出来
+   *  （1.59 是接上线不出图、运行后才出，39 走查记的是那样；40 这张原先纯摆位拍，保存图像 里没有图，占位文字还在）。所以照学习者态拍：摆到第 54 步 → 真运行一次 →
+   *  真搜放 图像对比（不重摆）→ 真拖两条线 → 截 */
   'l7a-compare-wires': { fresh: true, viewport: VP, async run(page) {
-    const wf = l7aStage(55);
+    const wf = l7aStage(54);
     await stage(page, wf, l7aTab); await resetCountersA(page, wf);
-    const sc = await spanScaleG(page, [L7A_SAVE1, L7A_SAVE2, L7A_CMP], VP);
-    await centerOnG(page, [L7A_SAVE1, L7A_SAVE2, L7A_CMP], { scale: Math.min(0.85, sc), vw: VP, shift: [0, 20] });
-    await blurWidget(page);
+    await l7aRealRun(page, { free: true });
+    // 这一张把 图像对比 放得比课文方位再靠右 240（2200, 720）：接上线之后 保存图像 里已有图、图像对比 有内容，两头圆点之间要留出编号 ①② 的位置
+    const { id } = await addNodeL7a(page, 55, 'ImageCompare', [2200, 720], { around: [L7A_SAVE1], newSize: [400, 350], noStage: true });
+    if (String(id) !== String(L7A_CMP)) throw new Error(`图像对比 的节点号不是 ${L7A_CMP}：${id}`);
+    // 真出图之后两个 保存图像 长高了约 320（预览），模型 size 没变：按 DOM 量，三个节点一摆不进 1000 高就先缩到 0.6、以 保存图像①② 的中点为中心
+    await page.call('place', 0.6, [1900, 1150], [Math.round((56 + VP[0]) / 2), 500]);
+    await sleep(500);
+    for (let i = 0; i < 4; i++) {
+      const g = await rects(page, `(() => { const P = window.__shot; const r2 = P.nodeRect(String(${L7A_SAVE2})), r1 = P.nodeRect(String(${L7A_SAVE1})), rc = P.nodeRect(String(${L7A_CMP})); return { b2: r2 ? r2.y + r2.h : 0, t1: r1 ? r1.y : 0, bc: rc ? rc.y + rc.h : 0 }; })()`);
+      const need = Math.max(g.b2, g.bc) - 930;
+      if (need <= 0) break;
+      const at = await rects(page, `(() => { for (let y = 940; y >= 120; y -= 20) for (let x = 1240; x >= 70; x -= 40) { const el = document.elementFromPoint(x, y); if (el && el.tagName === 'CANVAS' && el.getBoundingClientRect().width > 1000 && !(x > 1010 && y > 720)) return { x, y }; } return null; })()`);
+      if (!at) throw new Error('找不到空白画布往上拖：' + JSON.stringify(g));
+      await page.drag({ x: at.x, y: at.y }, { x: at.x, y: at.y - Math.min(500, Math.ceil(need) + 20) }, { steps: 12 }); await sleep(600);
+    }
+    await page.parkMouse(Math.round(VP[0] / 2), VP[1] - 60); await blurWidget(page); await page.call('nextFrame');
     const ka = await liveInKey(page, L7A_CMP, 'image_a'), kb = await liveInKey(page, L7A_CMP, 'image_b');
     await dragLinkG(page, `${L7A_SAVE1}-out-0`, ka, { g: 'app.graph' });
     await dragLinkG(page, `${L7A_SAVE2}-out-0`, kb, { g: 'app.graph' });
     await page.parkMouse(Math.round(VP[0] / 2), VP[1] - 60); await blurWidget(page); await page.call('nextFrame');
+    const cmp = await rects(page, `(() => { const el = document.querySelector('[data-node-id="${L7A_CMP}"]'); return { text: (el?.innerText || '').replace(/\\s+/g, ' ').trim(), imgs: el?.querySelectorAll('img').length }; })()`);
+    if (/没有可以对比的图像/.test(cmp.text) || cmp.imgs < 1) throw new Error(`接上线之后 图像对比 里没有显示上游的图（学习者态不对）：${JSON.stringify(cmp)}`);
+    console.log(`\n  接上线之后 图像对比 里已经有图（img ${cmp.imgs} 张，占位文字没了）`);
     const r = await rects(page, `{ a: ${N(L7A_SAVE1)}, b: ${N(L7A_SAVE2)}, c: ${N(L7A_CMP)}, o1: ${S(`${L7A_SAVE1}-out-0`)}, ia: ${S(ka)}, o2: ${S(`${L7A_SAVE2}-out-0`)}, ib: ${S(kb)} }`);
+    // image_a / image_b 两个圆点上下只隔 30 px：编号同侧上下错开（pinNear），别让 ② ④ 叠在一起分不清哪个是哪个
     return shot(page, l4lCrop(union(r.a, r.b, r.c), { pad: 90, minW: 1000, minH: 700 }, VP), 'l7a-compare-wires', [
-      dotPin(r.o1, '①', C.blue), dotPin(r.ia, '②', C.blue, 'left'),
-      dotPin(r.o2, '③', C.green, 'right'), dotPin(r.ib, '④', C.green, 'left'),
+      dotPin(r.o1, '①', C.blue, 'right'), pinNear(r.ia, -16, '②', C.blue, 'left'),
+      dotPin(r.o2, '③', C.green, 'right'), pinNear(r.ib, 16, '④', C.green, 'left'),
     ]);
   } },
   /** 第 58 步：再点一次「运行」（全缓存几秒），抓运行中的样子；图像对比 的滑块近景在 extra 里（第 59 步） */
@@ -14883,10 +14903,12 @@ async function searchShotL7a(page, id, step, typeName, firstRe, dropPos, { aroun
   return png;
 }
 /** 第 N 步在 dropPos（图坐标）加一个节点：摆好上一步、落点摆进视口、双击、输类名、回车、挪到位置点一下；核最后一个节点的 type 和位置 */
-async function addNodeL7a(page, step, typeName, dropPos, { around = [], vw = VP, maxScale = 1, panel = false, newSize = [270, 110], clickOffset = [60, 50] } = {}) {
-  const wf = l7aStage(step - 1);
-  await stage(page, wf, l7aTab, { panel });
-  await resetCountersA(page, wf);
+async function addNodeL7a(page, step, typeName, dropPos, { around = [], vw = VP, maxScale = 1, panel = false, newSize = [270, 110], clickOffset = [60, 50], noStage = false } = {}) {
+  if (!noStage) {
+    const wf = l7aStage(step - 1);
+    await stage(page, wf, l7aTab, { panel });
+    await resetCountersA(page, wf);
+  }
   await hideOverlays(page);
   const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
   await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
@@ -15066,7 +15088,29 @@ async function l7aCanvas(page, step, rectExpr, { vw = VP_L7A, maxScale = 0.85, a
 // ---- 真出图（05-01）：产物 output/Anima/L7_*.png，六次真出图只比不换，产物整批跑完再删 ----
 /** 摆好某一步的 L7（l7aStage(step)），点 Run 栏「运行」，进度条出来时截一张；fast 为真时抓到什么算什么（图像对比 那次全缓存几秒）。
  *  framed 是运行时要拍进画面的节点（第一个框绿框）。跑完核产物（output/Anima/L7_*），另进 deferred；after({ check, secs, outs }) 在比对 / 拍结果图时用 */
-async function l7aRunShot(page, id, step, { minProgress = 0.1, framed = null, ids = null, free = true, fast = false, after = null, vw = VP } = {}) {
+/** 在当前摆好的 L7 画面上真运行一次（Run 栏「运行」→ 等 history），产物登记进 l7aDeferred / l7aProducts（收场删）。返回 { outs, secs }（41 冷跑记录 ③：l7a-compare-wires 要先真出图再接线） */
+async function l7aRealRun(page, { free = true } = {}) {
+  await assertQueueEmpty({ free });
+  await hideOverlays(page);
+  const run = await clickRun(page);
+  const t0 = Date.now();
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const outs = outputFiles(entry);
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(`\n  真出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
+  for (const f of outs) {
+    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) continue;
+    if (f.subfolder.replace(/\\/g, '/') !== 'Anima' || !/^L7_\w+_\d+_\.png$/.test(f.filename)) throw new Error(`产物不在 output/Anima/L7_*.png：${f.subfolder}/${f.filename}`);
+    const local = join(OUTPUT_DIR, 'Anima', f.filename);
+    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
+    l7aDeferred.push(local);
+    l7aProducts.push(`Anima/${f.filename}`);
+  }
+  await hideOverlays(page, 1500);
+  await page.call('nextFrame');
+  return { outs, secs };
+}
+async function l7aRunShot(page, id, step, { minProgress = 0.1, framed = null, ids = null, free = true, fast = false, after = null, vw = VP, waitNode = null } = {}) {
   await assertQueueEmpty({ free });
   const shotIds = ids || [L7A_SG];
   const wf = l7aStage(step);
@@ -15082,7 +15126,9 @@ async function l7aRunShot(page, id, step, { minProgress = 0.1, framed = null, id
   const t0 = Date.now();
   let st = { p: 0, n: null };
   if (!fast) {
-    while (Date.now() - t0 < 600000) { st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`)); if (st.p >= minProgress) break; await sleep(120); }
+    // waitNode：等到这个节点开始报进度再截（41 冷跑：拆开那趟先跑 自定义采样器（高级）、后跑 K采样器，在跑的节点带蓝框 + 标题下一道细进度条；
+    // 原先只等总进度 ≥ 8%，截到的是没在跑的 K采样器，框是 hideOverlays 点画布时选中的绿框）
+    while (Date.now() - t0 < 600000) { st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`)); if (st.p >= minProgress && (waitNode == null || String(st.n) === String(waitNode))) break; await sleep(120); }
     if (st.n == null) throw new Error(`没等到任何进度（600 秒）`);
   } else {
     await sleep(500);
@@ -15091,9 +15137,11 @@ async function l7aRunShot(page, id, step, { minProgress = 0.1, framed = null, id
   const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`);
   if (!fast && !/1 个活动任务|1 运行中/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText}」`);
   await hideOverlays(page, 1200);
-  await page.call('nextFrame');
+  // 截之前取消选中（在跑的节点带蓝框 border-primary + 标题下的细进度条；图上的绿框是标注层的「框出」，不是界面——41 冷跑核过 DOM：node-state-outline-overlay = border-3 border-primary）
+  await page.call('deselect'); await page.call('nextFrame');
   let png = null;
   if (id) {
+
     const ui = await rects(page, `(() => { const P = window.__shot; const cancel = document.querySelector('button[aria-label="取消当前任务"]'); return { cancel: P.rect(cancel), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), nodes: [${shotIds.join(', ')}].map((i) => P.nodeRect(i)), cancelOpacity: cancel ? getComputedStyle(cancel).opacity : null, cancelDisabled: cancel?.disabled, p: window.__shotProgress, n: window.__shotProgressNode }; })()`);
     const red = ui.cancelOpacity === '1' && ui.cancelDisabled === false;
     console.log(`\n  运行中：进度 ${st.p.toFixed(2)}（节点 ${st.n}），Run 栏「${counterText}」，取消按钮 opacity ${ui.cancelOpacity}`);
