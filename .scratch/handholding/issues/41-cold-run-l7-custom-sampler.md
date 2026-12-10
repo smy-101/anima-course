@@ -18,7 +18,7 @@
 
 **Blocked by:** 40
 
-**Status:** pending（等 40；39 已于 2026-12-10 作者通读通过结票——课文定稿 4232867 + 两轴评审后的修订 e555745，117 步，本票的旧控件名与两条已被取代的卡点已按 39 开工核出的事实改，见 39 Comments「两轴评审（实现）」与「留给 40 / 41 的」）
+**Status:** ready-for-agent（2026-12-10 40 实现完毕转来；课文定稿 4232867 + e555745，117 步；40 的对照 L7-40.json c506ff8a…、驱动坑与 1.61.16 界面事实见 40 Comments「实现完毕」，开工顺序照 37 / 40）
 - [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
 - [ ] 每条记录都已修订，或写明为什么不改
 - [ ] 最后一次完整冷跑零记录；五条逐像素判据（两张 Base 图互相并对参照两半、两段对参照、切点 9 / 21 对探针、单段 Base 对 L0、分离Sigma 对两段）都有结论，判据存了盘
@@ -33,3 +33,11 @@
 **2026-12-09 起草（代理写，跟着 39 / 40 一起；39 的三个问题定了才有这一票的定稿）。** 起草时核过、给这一票用的判据口径在 39 Comments「起草时核过的事」：拆开与 K采样器 cfg 1 两张 Base 图逐像素相同、各约 15 s，就是页尾 `l7-basic-guider` 的左右两半（探针 g1 对 `figures-out/l7-guider/` 的两张参照各 0 差）；两段对页尾参照 `l7b-two-stage_00001_` 逐像素相同（g3a）、切点 9 / 21 两张在 `draft39/probe39/g3/cut-9` / `cut-21`；分离Sigma 的写法与两段逐像素相同（g3f）；单段 Base = `L0_00001_`（0.47.4 上 36 开工核过 0 / 3,145,728）。耗时参照：15 / 15 s、两段 22.1 s、切点 9 25.1 s / 21 20.0 s、单段 Base 约 28 s、分离Sigma 22.2 s。这一课没有文件管理器步骤、不往 `input\` 放东西，「这台机器复现不了的事」比 35–38 少。
 
 **2026-12-09 · 跟着作者的决定变了的事实（39 Comments「作者定了三件」）。** 基本引导器那段照参照图写 Base cfg 1 / 30 步——判据 ① 多了「两张各对参照两半 0 差」，value 开关这课不碰；两段第一段挂 CFG 覆盖（resolve41 多解 cfg / start_percent / end_percent）；多出第五段（分离Sigma），判据 ⑤ `L7_split` 对 `L7_two` 0 差、resolve41 多解 step 15 与 CFG引导器 cfg 4；全课 117 步（39 定稿），核对项数会比 38 的 260 多。
+
+**2026-12-10 · 跟着 40 变了的事实（40 实现完毕，提交 fix(figures) 1ed978c + docs(handholding) 本条）。**
+
+- **对照文件**：`figures-out/coldrun/l7xx/baseline/L7-40.json`（sha256 c506ff8a8e4eac072b922413a4058d42e1be425d60231d39380f1cb9e7263307，23 节点 / 47 线，last 70 / 97；l7aStage(117) 在 1.61.16 上 loadGraphData 后 app.graph.serialize() 存的）。与 39 的 L7-39-probe.json 归一后全同——**归一按「源口名→目标口名」**：1.61.16 载入后前端把带控件的输入重排（KSampler 的 positive / negative / latent_image 在下标 6 / 7 / 8，KSamplerAdvanced 的在 7 / 8 / 9，KSamplerAdvanced 还有 10–12 的三个高级控件），旧下标对不上。终态：保存图像① Anima/L7_base、② Anima/L7_split、VAE解码② ← 自定义采样器（高级）②；K采样器（高级）① [enable, 42, fixed, 30, 1, euler, simple, 0, 15, enable]、② [disable, 42, fixed, 30, 4, euler, simple, 15, 30, disable]。
+- **驱动坑（照 40 的修法抄）**：① 载入后前端按 /object_info 顺序重排带控件的输入且连线不重映射——冷跑脚本的工作流 JSON 也要先把 inputs 排成新顺序、target_slot 重映射（l7a-stage.mjs 的 toLiveOrder 抄去）；按下 / 断言的下标按输入口名字查实时下标（screenshots.mjs 的 liveInKey 抄去）。② 页面拖线 mousePressed 必须带 buttons:1。③ getConnectionPos 对刚放下的节点 / 子图实例口偶有偏差——LG 点失败重测一次再退 DOM 圆点中心；拖线前把两头的节点都摆进视口。④ 贴出的节点落在 (0,0)——拖到目标前先把「当前节点与目标的中点」摆回视口中部。⑤ 记录本的原生 select 这版键盘就能选（39 的 value setter 坑不复现）。
+- **1.61.16 的界面事实（ Cold run 的断言照这个写）**：进子图 45%（括号不在面板后面，第 5 步拖 100 px 即可，别用 03-04 的 262–300）；Slot name 小框无 OK（回车确认）；「显示高级输入」真点能翻；贴出的 KSamplerAdvanced 保持「固定值」42；缺输入横幅多「询问智能助手」按钮；全新会话有「认识 Comfy Agent」引导框（暂时跳过）与左下「新增开源模型支持」面板（Later，InstalledVersion 写 1.61.16 也挡不住——它跟 installed ≠ required 的 mismatch）；Run 栏计数「1 个活动任务」不变；界面无常驻耗时读数（照 39 的口径以 × 变灰为准）。
+- **六次真出图的耗时参照（40 实测，冷跑判据同）**：拆开两张 27.6 s（首跑含加载；热身约 15 s）、两段 36.7 s（热身约 22 s）、Base 49.4 s、切点 9 / 21 50.0 / 46.6 s、分离Sigma 48.8 s——每次出图前 /free，一次提交里没被缓存命中的支路一并重跑，产物编号会顺延（40 实际拿到 L7_two_00001_～_00004_、L7_base_00001_～_00003_）；判据全部逐像素 0 差（对照见 40 Comments）。两段的对照存档在 figures-out/coldrun/l7xx/baseline/L7-two-ref.png（40 存的，分离Sigma 那趟对它比）。
+- **开工顺序**照 37 / 40：baseline40 / prepare40 / restore40 / state40 可直接抄（figures-out/coldrun/l7xx/scripts/，restore 会把 settings 写回 1cb2b3ba…、删 T2T.json / L7.json / output 的 L7_*，跑过 prepare 必须 restore）；l7a-stage.mjs 直接复用（l7aStage(step) 就是冷跑的每步状态）；先读 40 Comments「实现完毕」与 comfyui 技能 §6 第 65 条。

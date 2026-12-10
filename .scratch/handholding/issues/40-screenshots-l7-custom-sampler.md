@@ -19,13 +19,13 @@
 
 **Blocked by:** 39
 
-**Status:** ready-for-agent（2026-12-10 39 结票转来；课文 4232867 + 两轴评审后的修订 e555745，117 步、106 张图 id / 133 个占位实例；票面里的口径——节点 id、步号、前缀终态、`L7-40.json` 存哪版、真出图判据——以 39 Comments「留给 40 / 41 的」和本票 Comments「2026-12-10 · 39 结票，40 可以开工」为准）
-- [ ] 39 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-01（按占位实例计：全站 138 → 5 张；05-01 的 133 个占位 = 106 个唯一 id，拍一张填掉同 id 的全部占位）
-- [ ] 走真实路径的几张是动作之后的（另存 `L7`、进子图、五次拖到灰点、五次改显示名、面包屑回外面、K采样器 与零件搜放与参数、「显示高级输入」与四个下拉、CFG 覆盖、复制放下、三条顶掉、两个 VAE解码 改接、K采样器 cfg 改 4、分离Sigma 段接线、前缀）
-- [ ] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（两张对参照两半 0 差、两段对页尾参照 0 差、切点 9 / 21 对探针 0 差、单段 Base 对 L0 0 差、分离Sigma 对两段 0 差）
-- [ ] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L7.json` 已删、作者蓝图 68c229a0… 没动、产物已删、作者的别的产物没动）
-- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
-- [ ] 节点卡、方案 §7.1、README 跟着改
+**Status:** done（2026-12-10 实现：106 张 `l7a-*` 全落盘、待补图 138 → 5、六次真出图逐像素全过、四项检查全过；两个提交：fix(figures) 1ed978c + docs(handholding)（本条）；课文按 1.61.16 界面改八处（★清单在 Comments）；服务端收场 RESTORED OK、对照 `L7-40.json` 已存并与 39 probe 归一全同；41 转 ready-for-agent）
+- [x] 39 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-01（按占位实例计：全站 138 → 5 张；05-01 的 133 个占位 = 106 个唯一 id，拍一张填掉同 id 的全部占位）
+- [x] 走真实路径的几张是动作之后的（另存 `L7`、进子图、五次拖到灰点、五次改显示名、面包屑回外面、K采样器 与零件搜放与参数、「显示高级输入」与四个下拉、CFG 覆盖、复制放下、三条顶掉、两个 VAE解码 改接、K采样器 cfg 改 4、分离Sigma 段接线、前缀）
+- [x] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（两张对参照两半 0 差、两段对页尾参照 0 差、切点 9 / 21 对探针 0 差、单段 Base 对 L0 0 差、分离Sigma 对两段 0 差）
+- [x] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L7.json` 已删、作者蓝图 68c229a0… 没动、产物已删、作者的别的产物没动）
+- [x] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
+- [x] 节点卡、方案 §7.1、README 跟着改
 
 ## Comments
 
@@ -45,3 +45,16 @@
 - **开工顺序**照 37：baseline / prepare / restore 三个脚本可以直接抄 39 走查的 `figures-out/coldrun/l7xx/scripts/`（`baseline39.sh` / `prepare39.sh` / `restore39.sh`——起点文件、settings 基线、收场清单都是这一课的，restore 跑通过：T2T.json 删前 sha 仍是 d35d4b59…、蓝图 68c229a0… 20815 字节没动、workflows 只剩 `测试1.json`）；起点 `T2T-built-r3b.json` 放进 `workflows/T2T.json`，拍完删；这一课不发布蓝图，作者的 `subgraphs/Anima T2T.json` 不挪；`l7a-stage.mjs` 内嵌起点，露口段要同时改定义里的 outputs 和实例的 outputs（25 的写法）；拍完 `check:site` 的待补图里没有 05-01（全站 138 → 5）；收场项照票面（起点文件删前核 sha256、`L7.json` 已删、`output/Anima/L7_*` 删、`Anima/T2T_*` 若有也删、`input\` 没多东西、settings 写回 `1cb2b3ba…`）；照 37 的先例，存下的 L7 和 `L7-39-probe.json` 归一后比，不一样的地方记下来。服务端 ComfyUI **0.47.4** / 前端 **1.59.15**。
 
 **2026-12-10 · 开工前（父会话写）：服务端版本变了，作者定了就在新版本上拍。** Desktop 今早 08:24 重启后是 ComfyUI **0.48.0** / 前端 **1.61.16**（票 39 是 0.47.4 / 1.59.15；四个自定义节点正常加载、`/object_info` 1335 类；settings `1cb2b3ba…` / 蓝图 `68c229a0…` / workflows / input / output 与基线一致，队列空，healthcheck 六层 OK）。**像素核过不变**（API 直出，`figures-out/coldrun/l7xx/pixel048.py`，不入库，产物已删）：L0 对 `output/Anima/L0_00001_` 0 差（29.1 s 含模型加载）；拆开两张对 `figures-out/l7-guider/` 两半 0 差、互比 0 差（各 15.0 s）；两段对 `l7b-two-stage` 与探针 g3a 0 差（22.0 s）；分离Sigma 对探针 g3f 与两段 0 差（22.0 s）——五条判据与耗时照旧。1.61.16 的界面（只看了一眼）：全新配置目录下多出「认识 Comfy Agent」引导框（暂时跳过 / 同意并继续登录）、Comfy Agent 面板自动开，`Comfy.InstalledVersion` 还是旧值时左下弹「COMFYUI v0.48.0 新增开源模型支持」面板；布局没变。39 核的十八条界面事实由 40 开工时在 1.61.16 上逐条再核，变了按界面拍、课文标 ★。整票交 worker 子代理（截图 6 小时上限、checkpoint 10 分钟），任务书 `figures-out/coldrun/l7xx/TASK-40.md`（不入库）。
+
+**2026-12-10 · 实现完毕（提交 fix(figures) 1ed978c + docs(handholding) 本条；106 张图全落盘、六次真出图逐像素全过、待补图 138 → 5、四项检查全过）。**
+
+- **怎么拍的**：`l7a-stage.mjs`（新，117 步状态机）：内嵌 T2T-built-r3b 去视图副本 + 39 走查终态 L7-39-probe.json 的节点体；节点 id 接 39 走查口径（49–70，50 / 53 跳过），连线 id 也按 39 终态那套（被顶掉的线用走查里被顶掉那次的号），定义里的五个新口用走查生成的 uuid 与内层线 39–43（31 → 36）；计数器每步预拨；摆位照课文方位（拆开链一排在实例右下、两段下面、分离Sigma 再往下、图像对比 在 保存图像① 右边；没有任何一排在 y ≥ 2560）。真实路径的：另存 L7、进子图、五次拖灰点、Slot name 改名 ×4、面包屑回外面、K采样器与十个新节点的搜放（真双击搜索框真回车）、参数与前缀真输入、「显示高级输入」真点、四个下拉真点选、复制贴出（真 Ctrl+C / Ctrl+Shift+V，核带线 / 展开 / 种子控制）、三条顶掉与两个 VAE解码 改接（核连线数不变来源换了）、切点 9 / 21 真改、图像对比接线、五张运行中、记录本两张（先补到 04-03 课尾 24 行 + 5 基线再扫描）、Ctrl+S。1.61.16 的新弹层（认识 Comfy Agent 引导框点「暂时跳过」、左下「新增开源模型支持」面板点「Later」、Comfy Agent 面板点关闭）在 fresh() 里照学习者关掉。五张整幅用 2300 × 1400 的视口。
+- **1.61.16 相对 1.59.15 的界面变化（★ 课文改八处都在这）**：① 进子图适应视图 45%（39 是 56%）且括号不在右侧面板后面（紧挨着、整个露着）——第 4 步正文与 l7a-subgraph-inside caption 改；② 第 5 步不再「从面板后面拖出来」，改成「拖到括号和面板之间空出约一个节点宽」（03-04 的 262–300 px 量法在这版会把 加载VAE 拖进图标栏，实拖 100 px 合适）；③ Slot name 小框**没有 OK 按钮**，回车确认——第 12 步与 l7a-rename-dialog caption 改；④ 复制贴出的 K采样器（高级）**保持「固定值」42**（39 的「回随机值」没再发生；源是 randomize 时贴出仍 randomize 且数值重摇）——第 74 步「不对的话」、l7a-paste2-noise caption、FAQ 行改；⑤ 缺输入横幅多一个「询问智能助手」按钮（课文没数过按钮，不用改）；⑥ 全新会话多「认识 Comfy Agent」引导框（暂时跳过）与左下「新增开源模型支持」面板（Later）——**学习者第一次打开会看到这两个，都点一下就关，不再回来**（给 00-01 与统一冷跑的提醒）；⑦「显示高级输入」CDP 真点能翻（39 记的「真点不翻」在这版不复现，当时多半是按钮出了视口）；⑧ 画布左下角多了 LiteGraph 的 N / V / FPS 调试行（截图里都有，属界面现状）。 learner 设置的 InstalledVersion 写 1.61.16 也挡不住「新增开源模型支持」面板（它跟的是 installed 1.61.16 ≠ required 1.61.13 的 mismatch，不是 InstalledVersion）。
+- **驱动坑（都修在代码里，细节见 facts.md「批 B」）**：① 载入后前端按 /object_info 顺序重排带控件的输入且**连线不重映射**——基线内层定义按旧下标接的线会接错槽（Positive 的 clip 接到 text、实例种子接到 sampler_name，run 1 被 /prompt 400 拒）：l7a-stage.mjs 把内层 inputs 排成新顺序、内层线 target_slot 重映射；拖线目标下标用 liveInKey 按名字查实时下标；对照归一按「口名→口名」。② 拖线 mousePressed 必须带 buttons:1（槽点 DOM 按它区分拖线与悬停）。③ getConnectionPos 对刚放下的节点 / 子图实例口偶有偏差——dragLinkG 三段重试（LG 点 → 重测 → DOM 圆点中心），拖线前把两头的节点都摆进视口。④ 贴出的节点落在图坐标 (0,0)——dragNodeToL7a 拖移量出视口就先把中点摆回视口中部（缩放按跨度 ≤0.42）再拖，偏了自动补拖。⑤ 左侧栏容器在面板关掉后仍是 312 px 空壳（画面看不出）；右侧面板的 style 藏 / 恢复在 Vue 重渲染后失效——l7aPanelClosed 不再藏它。
+- **六次真出图（Run 栏，出图前 POST /free；pixeldiff39.mjs 解 RGBA，全部 0 / 3,145,728）**：① 拆开两张 `L7_ksampler_00001_` / `L7_guider_00001_` 互比 0、各对参照两半 0（27.6 s，首跑含模型加载；热身约 15 s）；② 图像对比刷新 2.1 s（全缓存）；③ 两段 `L7_two_00001_` 对 `l7b/l7b-two-stage_00001_` 0（36.7 s，热身约 22 s）；④ 单段 Base `L7_base_00001_` 对 `output/Anima/L0_00001_` 0（49.4 s，同趟把拆开链一并重出）；⑤ 切点 9 / 9 → `L7_two_00003_` 对探针 g3/cut-9 0、21 / 21 → `L7_two_00004_` 对 g3/cut-21 0（50.0 / 46.6 s）；⑥ 分离Sigma `L7_split_00001_` 对两段那趟的存档（baseline/L7-two-ref.png）0（48.8 s）。产物编号因 /free 重跑顺延（Base 到 _00003_、two 到 _00004_），产物已按前缀删净。课文里的耗时（15 / 22 / 25 / 20 / 28 s）是热身值，与 pixel048 的热身实测一致，不用改。
+- **对照给 41**：`baseline/L7-40.json`（sha256 c506ff8a8e4eac072b922413a4058d42e1be425d60231d39380f1cb9e7263307，23 节点 / 47 线，last 70 / 97）与 39 probe **归一后全同**（节点集合 / 类型 / 控件值 / 连线 / 六口 / 内层线；差异只有 pos / 视图 / 带控件输入的下标顺序——1.61.16 重排，归一按口名）。终态：保存图像① Anima/L7_base、② Anima/L7_split、VAE解码② ← 自定义采样器（高级）②（= 39 走查终态）。六口 name/label = IMAGE/、MODEL/turbo、MODEL_1/base、CONDITIONING/positive、CONDITIONING_1/negative、VAE/；五个前缀按课文各段重设过。
+- **与票面 / 39 不一样的地方**：票面 C 的三张并排拼图（l7a-guider-pair / l7a-two-vs-base / l7a-split-equals-two）课文没登记，**没拍**（票面这句过期）；节点 id 接 39 走查口径、连线 id 也按走查终态那套（被顶掉的线复用走查里被顶掉的号）；六次真出图（票面 D 是六次 + 图像对比刷新一次，合计七次提交）。
+- **四项检查**：build 0、check:site 待补图 5（01-03 1、02-02 2、05-04 2；05-01 清零）死链 0、astro check 0 errors 0 warnings（2444 hints 是 dist 旧 bundle 与既有的 SAVE_SHIFT 未用提示）、npm test 71 pass；check:tracker 0 error。manifest 前端 1.61.16。
+- **★ 课文按界面改的八处**：① 第 4 步正文（56% → 45%、括号紧挨面板）② l7a-subgraph-inside caption ③ 第 5 步正文（不再「从面板后面拖出来」）④ 第 12 步「你会看到」（无 OK、回车确认）⑤ l7a-rename-dialog caption ⑥ 第 74 步「不对的话」（贴出保持固定值）⑦ l7a-paste2-noise caption ⑧ FAQ 行（贴出来的种子控制）。节点卡十张 verified → 2026-12-10（界面名 / 默认值复核无出入）；方案 §7.1（924 → 1030、138 → 5）；README（05-01 行已补、示例图剩 5 张）。
+- **服务端收场**：restore40.sh 全过（settings 写回 1cb2b3ba…、T2T.json 删前 sha 仍是 d35d4b59…、L7.json 删、蓝图 68c229a0… 未动、workflows / subgraphs / input 与基线一致、output 的 L7_* 删净、队列空、Chrome / 临时目录 / 9496 / 9497 / dev 4322 清），state40 与开工一致。
+- **下一步**：41 转 ready-for-agent（对照与坑见上与本票 Comments「留给 40 / 41 的」）；统一冷跑仍由作者安排。
