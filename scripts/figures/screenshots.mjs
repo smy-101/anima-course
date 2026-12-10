@@ -14660,10 +14660,9 @@ async function l7aPanelClosed(page) {
   if (!s.right || s.right.x < 1200) throw new Error('右侧属性面板不在（1.61.16 上它应该开着）：' + JSON.stringify(s.right));
   return s;
 }
-/** 第 3 步：在 T2T 的标签页上点右键「另存为」、直接输 L7 回车（真实的另存为，写 workflows/L7.json，after 钩子删） */
+/** 第 3 步：在 T2T 的标签页上点右键「另存为」、直接输 L7 回车（真实的另存为，写 workflows/L7.json，after 钩子删）。面板在收掉状态，另存不改面板 */
 async function l7aSavedAs(page) {
   await saveAsTab(page, 'T2T', 'L7');
-  if (!(await page.evaluate(`!!document.querySelector('[data-testid=workflows-sidebar] li[role=treeitem]')`))) await openWorkflowPanel(page);
   await hideOverlays(page);
   await page.parkMouse(1500, 900);
   const r = await rects(page, `({ tabs: P.tabs(), t7: P.tabRect('L7'), t2t: P.tabRect('T2T'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
@@ -14694,7 +14693,9 @@ async function enterSubgraphL7a(page) {
   await sleep(300);
   const s = await l7aInside(page);
   if (!s.isSub || !s.empty || s.outputs.length !== 1) throw new Error('进子图之后的量测不对：' + JSON.stringify(s));
-  console.log(`\n  进子图：${s.scale.toFixed(3)}（1.61.16 的适应视图，39 是 0.56）；括号 1 行 图像 + 灰点 (${s.empty.screen.x.toFixed(0)}, ${s.empty.screen.y.toFixed(0)})`);
+  // 断言：适应视图的缩放要和课文写的一致（1.61.16 上面板收着时 0.45；否则课文要跟着改）
+  if (Math.abs(s.scale - 0.45) > 0.015) throw new Error(`进子图后的缩放是 ${s.scale.toFixed(3)}，课文写的 45% 对不上——重拍后按图改课文或查面板状态`);
+  console.log(`\n  进子图：${s.scale.toFixed(3)}（适应视图）；括号 1 行 图像 + 灰点 (${s.empty.screen.x.toFixed(0)}, ${s.empty.screen.y.toFixed(0)})`);
   return s;
 }
 /** 第 5 步：在画布下方的空白处按住左键往左拖 dx（真实拖动；1.61.16 进子图 45%、括号本来就在面板左边，03-04 的 262–300 会把 加载VAE 拖进图标栏——这版 100：括号右边空出约一个节点半宽，VAE 圆点还在图标栏右边）。核 offset 挪对了、没拖成框选 */
@@ -14788,6 +14789,7 @@ async function l7aZoomedSix(page) {
 /** 改名小框（画布上的 div.graphdialog）：矩形、输入框、值、是否全选、OK */
 const l7aDialog = (page) => page.evaluate(`JSON.stringify((() => { const P = window.__shot; const d = document.querySelector('.graphdialog'); if (!d || !d.getBoundingClientRect().width) return null; const i = d.querySelector('input'); const ok = [...d.querySelectorAll('button, .button, div')].find((e) => /^OK$/.test((e.innerText || '').trim())); return { rect: P.rect(d), text: d.innerText.replace(/\\s+/g, ' '), input: P.rect(i), value: i?.value, selected: i ? i.selectionStart === 0 && i.selectionEnd === i.value.length : null, ok: ok ? P.rect(ok) : null }; })())`).then(JSON.parse);
 /** 第 12–16 步：双击括号右边第 idx 行的名字 → 小框里原名全选 → Ctrl+A 输名字回车。核 label 变、name 不变、小框没了。
+ *  断言 1.61.16 的 Slot name 小框没有 OK 按钮（39 的 1.59 有，这版没了——只有回车确认）。
  *  dialogShot：小框开着时先截一张（第 12 步）。返回 { before, dialog, after, png } */
 async function renameSlotL7a(page, idx, to, { dialogShot = null } = {}) {
   const before = await l7aInside(page);
@@ -14796,6 +14798,7 @@ async function renameSlotL7a(page, idx, to, { dialogShot = null } = {}) {
   await page.doubleClick(row.screen.x + 24, row.screen.y); await sleep(800);
   const d = await l7aDialog(page);
   if (!d || !/^Slot name/.test(d.text) || d.value !== row.name || !d.selected) { if (d) await page.key('Escape'); throw new Error(`双击「${row.name}」之后小框不对（要标题 Slot name、原名全选）：${JSON.stringify(d)}`); }
+  if (!d.ok) throw new Error(`Slot name 小框右侧应有 OK 按钮（1.61.16 实测有，回车和 OK 都能确认），但没找到`);
   await page.parkMouse(1500, 950); await page.call('nextFrame');
   let png = null;
   if (dialogShot) {

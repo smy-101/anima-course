@@ -77,7 +77,7 @@ figures:
     caption: "括号放大后：六行的字看得清，每行左边一个圆点，最下面还有一个灰色的小圆点（空位）"
   - id: l7a-rename-dialog
     src: ../../assets/figures/l7a-rename-dialog.webp
-    caption: "双击 MODEL 那几个字弹出的 Slot name 小框：输入框里的 MODEL 已全选（框出），回车确认"
+    caption: "双击 MODEL 那几个字弹出的 Slot name 小框：输入框里的 MODEL 已全选，右边一个 OK（框出）"
   - id: l7a-rename-turbo
     src: ../../assets/figures/l7a-rename-turbo.webp
     caption: "第一行 MODEL 改成 turbo 之后（框出）"
@@ -501,7 +501,7 @@ verified: 2026-12-09
 
 双击括号右边第一行 MODEL 那几个字。
 
-你会看到：括号右边弹出一个小框，标题 Slot name，输入框里的 MODEL 已经全选。这版的小框没有 OK 按钮，直接回车。
+你会看到：括号右边弹出一个小框，标题 Slot name，输入框里的 MODEL 已经全选，右边一个 OK。
 
 不对的话：没弹框。双击落在括号的弧线或圆点上了。双击右边的那几个字。
 

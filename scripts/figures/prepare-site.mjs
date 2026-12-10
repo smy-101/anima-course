@@ -359,7 +359,7 @@ const MAP = {
   ].map((id) => [id, { lesson: '04-03-l6-outpaint', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
   // 05-01 的步骤图（screenshots.mjs 里的 l7a-*，2026-12-10 票 40：露口十八张（打开 / 收面板 / 另存 / 进子图 / 拖画布 / 五次拖灰点 / 放大 / Slot name 框 / 改名 ×4 / 面包屑）、
   //  拆开与七个零件的搜索框 / 真实搜放 / 接线（含 保存图像① 顶掉实例 IMAGE）、前缀、运行中两张、两个 保存图像 带预览的结果图、图像对比 接线与滑块、
-  //  K采样器（高级） 的「显示高级输入」与四个折叠控件、CFG 覆盖、复制贴出（带线 / 保持展开 / 种子回随机值）、三条顶掉、两个 VAE解码 改接、切点 9 / 21、
+  //  K采样器（高级） 的「显示高级输入」与四个折叠控件、CFG 覆盖、复制贴出（带线 / 保持展开 / 种子保持原值）、三条顶掉、两个 VAE解码 改接、切点 9 / 21、
   //  分离Sigma 段的搜索框 / 真实搜放 / 接线、运行中、整幅四张、记录本两张、Ctrl+S。三张有 src 的参照（l7-basic-guider / l7-two-stage / l7-vs-oneshot）只比不换、不登记）：按 2 倍分辨率存
   ...Object.fromEntries([
     'l7a-canvas-opened', 'l7a-panel-closed', 'l7a-tab-l7', 'l7a-subgraph-inside',
