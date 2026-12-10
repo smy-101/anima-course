@@ -15089,6 +15089,19 @@ async function l7aCanvas(page, step, rectExpr, { vw = VP_L7A, maxScale = 0.85, a
 /** 摆好某一步的 L7（l7aStage(step)），点 Run 栏「运行」，进度条出来时截一张；fast 为真时抓到什么算什么（图像对比 那次全缓存几秒）。
  *  framed 是运行时要拍进画面的节点（第一个框绿框）。跑完核产物（output/Anima/L7_*），另进 deferred；after({ check, secs, outs }) 在比对 / 拍结果图时用 */
 /** 在当前摆好的 L7 画面上真运行一次（Run 栏「运行」→ 等 history），产物登记进 l7aDeferred / l7aProducts（收场删）。返回 { outs, secs }（41 冷跑记录 ③：l7a-compare-wires 要先真出图再接线） */
+/** 一趟 history 的产物登记（l7aRunShot 和 l7aRealRun 共用）：预览 / 图像对比 的临时文件跳过，不在 output/Anima/L7_*.png 的报错，缓存命中没落新文件的只说一声，其余进 l7aDeferred（收场删）/ l7aProducts */
+function collectL7aOutputs(outs, secs) {
+  console.log(`\n  出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
+  for (const f of outs) {
+    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) { console.log(`\n  ${f.filename} 是预览 / 图像对比 的临时文件，不算产物`); continue; }
+    if (f.subfolder.replace(/\\/g, '/') !== 'Anima' || !/^L7_\w+_\d+_\.png$/.test(f.filename)) throw new Error(`产物不在 output/Anima/L7_*.png：${f.subfolder}/${f.filename}`);
+    const local = join(OUTPUT_DIR, 'Anima', f.filename);
+    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
+    l7aDeferred.push(local);
+    l7aProducts.push(`Anima/${f.filename}`);
+  }
+}
+/** 在当前摆好的 L7 画面上真运行一次（Run 栏「运行」→ 等 history），产物登记进 l7aDeferred / l7aProducts（收场删）。返回 { outs, secs }（41 冷跑记录 ③：l7a-compare-wires 要先真出图再接线） */
 async function l7aRealRun(page, { free = true } = {}) {
   await assertQueueEmpty({ free });
   await hideOverlays(page);
@@ -15097,15 +15110,7 @@ async function l7aRealRun(page, { free = true } = {}) {
   const entry = await waitHistory(run.before, 15 * 60 * 1000);
   const outs = outputFiles(entry);
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`\n  真出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
-  for (const f of outs) {
-    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) continue;
-    if (f.subfolder.replace(/\\/g, '/') !== 'Anima' || !/^L7_\w+_\d+_\.png$/.test(f.filename)) throw new Error(`产物不在 output/Anima/L7_*.png：${f.subfolder}/${f.filename}`);
-    const local = join(OUTPUT_DIR, 'Anima', f.filename);
-    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
-    l7aDeferred.push(local);
-    l7aProducts.push(`Anima/${f.filename}`);
-  }
+  collectL7aOutputs(outs, secs);
   await hideOverlays(page, 1500);
   await page.call('nextFrame');
   return { outs, secs };
@@ -15141,7 +15146,6 @@ async function l7aRunShot(page, id, step, { minProgress = 0.1, framed = null, id
   await page.call('deselect'); await page.call('nextFrame');
   let png = null;
   if (id) {
-
     const ui = await rects(page, `(() => { const P = window.__shot; const cancel = document.querySelector('button[aria-label="取消当前任务"]'); return { cancel: P.rect(cancel), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), nodes: [${shotIds.join(', ')}].map((i) => P.nodeRect(i)), cancelOpacity: cancel ? getComputedStyle(cancel).opacity : null, cancelDisabled: cancel?.disabled, p: window.__shotProgress, n: window.__shotProgressNode }; })()`);
     const red = ui.cancelOpacity === '1' && ui.cancelDisabled === false;
     console.log(`\n  运行中：进度 ${st.p.toFixed(2)}（节点 ${st.n}），Run 栏「${counterText}」，取消按钮 opacity ${ui.cancelOpacity}`);
@@ -15156,15 +15160,7 @@ async function l7aRunShot(page, id, step, { minProgress = 0.1, framed = null, id
   const entry = await waitHistory(run.before, 15 * 60 * 1000);
   const outs = outputFiles(entry);
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`\n  出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
-  for (const f of outs) {
-    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) { console.log(`\n  ${f.filename} 是预览 / 图像对比 的临时文件，不算产物`); continue; }
-    if (f.subfolder.replace(/\\/g, '/') !== 'Anima' || !/^L7_\w+_\d+_\.png$/.test(f.filename)) throw new Error(`产物不在 output/Anima/L7_*.png：${f.subfolder}/${f.filename}`);
-    const local = join(OUTPUT_DIR, 'Anima', f.filename);
-    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
-    l7aDeferred.push(local);
-    l7aProducts.push(`Anima/${f.filename}`);
-  }
+  collectL7aOutputs(outs, secs);
   const check = (re) => {
     const hit = outs.map((f) => ({ f, local: join(OUTPUT_DIR, 'Anima', f.filename) })).filter((q) => re.test(q.f.filename) && existsSync(q.local)).map((q) => ({ ...q, file: q.f.filename }));
     if (!hit.length) throw new Error(`产物里没有匹配 ${re} 的新文件：${JSON.stringify(outs.map((f) => f.filename))}`);
