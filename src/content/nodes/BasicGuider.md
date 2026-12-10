@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "只有一路 conditioning，等效 CFG 1" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs:
   - { name: model, type: MODEL, desc: "接模型线" }
   - { name: conditioning, type: CONDITIONING, desc: "只接正向；负向不起作用" }

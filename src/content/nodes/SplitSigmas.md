@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "按 step 切两段" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs:
   - { name: sigmas, type: SIGMAS, desc: "接 基本调度器" }
 params:

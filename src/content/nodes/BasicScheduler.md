@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "denoise 与 K采样器 同一逻辑：不减步数" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs:
   - { name: model（界面：模型）, type: MODEL, desc: "接模型线（决定了噪声范围）" }
 params:

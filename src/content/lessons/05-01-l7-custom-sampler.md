@@ -43,216 +43,322 @@ figures:
     caption: "两段采样 vs 单段 Base 30 步（同 seed）"
     group: 两段采样
   - id: l7a-canvas-opened
+    src: ../../assets/figures/l7a-canvas-opened.webp
     caption: "打开的 T2T：82%，左「工作流」面板开着，画布从面板右边开始；分辨率选择器、Anima T2T、保存图像 三个节点整个露着（框出）"
   - id: l7a-panel-closed
+    src: ../../assets/figures/l7a-panel-closed.webp
     caption: "「工作流」面板收起后：画布从左边图标栏旁边开始，三个节点整个露出来"
   - id: l7a-tab-l7
+    src: ../../assets/figures/l7a-tab-l7.webp
     caption: "顶栏多出一个叫 L7 的标签页（框出），T2T 的标签页还在：另存会新开一张标签页，T2T 不动"
   - id: l7a-subgraph-inside
-    caption: "子图里面：顶栏面包屑写着 L7 / Anima T2T，17 个节点缩到 56%；最右边的输出括号藏在右侧面板后面（框出面板左缘和括号的位置）"
+    src: ../../assets/figures/l7a-subgraph-inside.webp
+    caption: "子图里面：顶栏面包屑写着 L7 / Anima T2T，17 个节点缩到 45%；最右边的输出括号整个露着，紧挨右侧面板（框出面板左缘和括号的位置）"
   - id: l7a-bracket-shifted
+    src: ../../assets/figures/l7a-bracket-shifted.webp
     caption: "画布往左拖之后：输出括号整个露在右侧面板左边，括号右边空出一个节点宽（框出）；最左边 加载VAE 的 VAE 圆点还在图标栏右边"
   - id: l7a-drop-lora
+    src: ../../assets/figures/l7a-drop-lora.webp
     caption: "LoRA加载器（仅模型） 右边的「模型」圆点（编号 1）拖到括号最下面的灰点上（编号 2）松手：括号里多一行 MODEL，一条紫色的线从 LoRA加载器 过来"
   - id: l7a-drop-unet
+    src: ../../assets/figures/l7a-drop-unet.webp
     caption: "UNet加载器 右边的「模型」圆点（编号 1）拖到灰点上松手：括号里又多一行 MODEL_1；两条都叫 MODEL，分不清哪个是 Turbo，下面改名"
   - id: l7a-drop-positive
+    src: ../../assets/figures/l7a-drop-positive.webp
     caption: "Positive 右边的「条件」圆点（编号 1）拖到灰点上松手：括号里又多一行 CONDITIONING"
   - id: l7a-drop-negative
+    src: ../../assets/figures/l7a-drop-negative.webp
     caption: "Negative 右边的「条件」圆点（编号 1）拖到灰点上松手：又多一行 CONDITIONING_1；两条都叫 CONDITIONING，下面改名"
   - id: l7a-drop-vae
+    src: ../../assets/figures/l7a-drop-vae.webp
     caption: "最左边 加载VAE 右边的「VAE」圆点（编号 1）拖到灰点上松手：又多一行 VAE；六行从上到下是 图像、MODEL、MODEL_1、CONDITIONING、CONDITIONING_1、VAE"
   - id: l7a-bracket-zoomed
+    src: ../../assets/figures/l7a-bracket-zoomed.webp
     caption: "括号放大后：六行的字看得清，每行左边一个圆点，最下面还有一个灰色的小圆点（空位）"
   - id: l7a-rename-dialog
-    caption: "双击 MODEL 那几个字弹出的 Slot name 小框：输入框里的 MODEL 已全选，右边一个 OK（框出）"
+    src: ../../assets/figures/l7a-rename-dialog.webp
+    caption: "双击 MODEL 那几个字弹出的 Slot name 小框：输入框里的 MODEL 已全选（框出），回车确认"
   - id: l7a-rename-turbo
+    src: ../../assets/figures/l7a-rename-turbo.webp
     caption: "第一行 MODEL 改成 turbo 之后（框出）"
   - id: l7a-rename-base
+    src: ../../assets/figures/l7a-rename-base.webp
     caption: "第二行 MODEL_1 改成 base 之后（框出）"
   - id: l7a-rename-positive
+    src: ../../assets/figures/l7a-rename-positive.webp
     caption: "第四行 CONDITIONING 改成 positive 之后（框出）"
   - id: l7a-rename-negative
+    src: ../../assets/figures/l7a-rename-negative.webp
     caption: "第五行 CONDITIONING_1 改成 negative 之后：六行从上到下是 图像、turbo、base、positive、negative、VAE"
   - id: l7a-node-outputs
+    src: ../../assets/figures/l7a-node-outputs.webp
     caption: "点面包屑上的 L7 回到外面：Anima T2T 右边从上到下多了五个圆点 turbo、base、positive、negative、VAE（框出），方块长高了一截"
   - id: l7a-canvas-ports
+    src: ../../assets/figures/l7a-canvas-ports.webp
     caption: "整幅画布：露口之后的样子。三个节点：分辨率选择器、Anima T2T（右边六个口）、保存图像"
   - id: l7a-search-ksampler
+    src: ../../assets/figures/l7a-search-ksampler.webp
     caption: "加节点搜索框：输入 KSampler 之后第一条 K采样器（框出），后面是 K采样器（高级）、K采样器选择"
   - id: l7a-ksampler-placed
+    src: ../../assets/figures/l7a-ksampler-placed.webp
     caption: "放下的 K采样器：左边 模型、正面条件、负面条件、Latent图像 四个输入圆点，右边 Latent 一个输出圆点（框出）；控件从 种子 到 降噪"
   - id: l7a-ksampler-wires
+    src: ../../assets/figures/l7a-ksampler-wires.webp
     caption: "K采样器 接好的三条线：实例的 base → 模型（编号 1）、positive → 正面条件（编号 2）、negative → 负面条件（编号 3）"
   - id: l7a-ksampler-controls
+    src: ../../assets/figures/l7a-ksampler-controls.webp
     caption: "K采样器 近景（要动的三处框出）：种子 42（点种子行右边的控制按钮选「固定值」）、步数 30、cfg 1；采样器名称 euler、调度器 simple、降噪 1 都是默认，不动"
   - id: l7a-search-latent
+    src: ../../assets/figures/l7a-search-latent.webp
     caption: "加节点搜索框：输入 EmptyLatentImage 之后第一条 空Latent图像（框出）"
   - id: l7a-latent-wire
+    src: ../../assets/figures/l7a-latent-wire.webp
     caption: "空Latent图像 右边的「Latent」圆点（编号 1）连到 K采样器 左边的「Latent图像」圆点上（编号 2）"
   - id: l7a-search-vaedecode
+    src: ../../assets/figures/l7a-search-vaedecode.webp
     caption: "加节点搜索框：输入 VAEDecode 之后第一条 VAE解码（框出），后面是 VAE解码（分块）"
   - id: l7a-decode1-wires
+    src: ../../assets/figures/l7a-decode1-wires.webp
     caption: "VAE解码 接好的两条：K采样器 的「Latent」（编号 1）连到它的「Latent」（编号 2），实例的「VAE」（编号 3）连到它的「vae」（编号 4）"
   - id: l7a-save1-rewired
+    src: ../../assets/figures/l7a-save1-rewired.webp
     caption: "把 VAE解码 的「图像」圆点（编号 1）拖到 保存图像 接着线的「图片」圆点上松手（编号 2）：保存图像 的线换成从 VAE解码 来，实例那条没了"
   - id: l7a-prefix-ksampler
+    src: ../../assets/figures/l7a-prefix-ksampler.webp
     caption: "保存图像 近景：文件名前缀 已改成 Anima/L7_ksampler（框出）"
   - id: l7a-search-select
+    src: ../../assets/figures/l7a-search-select.webp
     caption: "加节点搜索框：输入 KSamplerSelect 之后第一条 K采样器选择（框出）"
   - id: l7a-select-placed
+    src: ../../assets/figures/l7a-select-placed.webp
     caption: "放下的 K采样器选择：控件 采样器名称 默认就是 euler，右边一个 采样器 输出圆点（框出），不用动"
   - id: l7a-search-scheduler
+    src: ../../assets/figures/l7a-search-scheduler.webp
     caption: "加节点搜索框：输入 BasicScheduler 之后第一条 基本调度器（框出）"
   - id: l7a-scheduler-wire
+    src: ../../assets/figures/l7a-scheduler-wire.webp
     caption: "实例的「base」圆点（编号 1）连到 基本调度器 左边的「模型」圆点上（编号 2）"
   - id: l7a-scheduler-steps
+    src: ../../assets/figures/l7a-scheduler-steps.webp
     caption: "基本调度器 近景：步数 已改成 30（框出）；调度器 simple、降噪 1 是默认，不动"
   - id: l7a-search-noise
+    src: ../../assets/figures/l7a-search-noise.webp
     caption: "加节点搜索框：输入 RandomNoise 之后第一条 随机噪波（框出）"
   - id: l7a-noise-fixed
+    src: ../../assets/figures/l7a-noise-fixed.webp
     caption: "随机噪波 近景：噪波随机种 42（点种子行右边的控制按钮选「固定值」，框出）"
   - id: l7a-search-guider
+    src: ../../assets/figures/l7a-search-guider.webp
     caption: "加节点搜索框：输入 BasicGuider 之后第一条 基本引导器（框出）"
   - id: l7a-guider-wires
+    src: ../../assets/figures/l7a-guider-wires.webp
     caption: "基本引导器 接好的两条线：实例的 base → 模型（编号 1）、positive → 条件（编号 2）"
   - id: l7a-search-sca
+    src: ../../assets/figures/l7a-search-sca.webp
     caption: "加节点搜索框：输入 SamplerCustomAdvanced 之后第一条 自定义采样器（高级）（框出）"
   - id: l7a-sca-wires
+    src: ../../assets/figures/l7a-sca-wires.webp
     caption: "自定义采样器（高级） 接好的五条线：随机噪波 → 噪波（编号 1）、基本引导器 → 引导器（编号 2）、K采样器选择 → 采样器（编号 3）、基本调度器 → 西格玛（编号 4）、空Latent图像 → Latent图像（编号 5）"
   - id: l7a-search-decode2
+    src: ../../assets/figures/l7a-search-decode2.webp
     caption: "加节点搜索框：输入 VAEDecode 之后还是 VAE解码 一条（框出），这一课放第二个"
   - id: l7a-decode2-wires
+    src: ../../assets/figures/l7a-decode2-wires.webp
     caption: "第二个 VAE解码 接好的两条：自定义采样器（高级） 的「Latent」（编号 1）连到它的「Latent」（编号 2），实例的「VAE」（编号 3）连到「vae」（编号 4）"
   - id: l7a-search-save2
+    src: ../../assets/figures/l7a-search-save2.webp
     caption: "加节点搜索框：输入 SaveImage 之后第一条 保存图像（框出）"
   - id: l7a-save2-wire
+    src: ../../assets/figures/l7a-save2-wire.webp
     caption: "第二个 VAE解码 右边的「图像」圆点（编号 1）连到新 保存图像 左边的「图片」圆点上（编号 2）"
   - id: l7a-prefix-guider
+    src: ../../assets/figures/l7a-prefix-guider.webp
     caption: "新 保存图像 近景：文件名前缀 已改成 Anima/L7_guider（框出）"
   - id: l7a-canvas-parts
+    src: ../../assets/figures/l7a-canvas-parts.webp
     caption: "整幅画布：拆开段接完的样子。实例给五路：base 分给 K采样器、基本调度器、基本引导器，positive 分给 K采样器、基本引导器，negative 给 K采样器，VAE 分给两个 VAE解码；零件链从 随机噪波、基本引导器、K采样器选择、基本调度器、空Latent图像 汇进 自定义采样器（高级）"
   - id: l7a-running-1
+    src: ../../assets/figures/l7a-running-1.webp
     caption: "运行中：「运行」旁边的 × 变红，「1 个活动任务」；K采样器 带蓝框、顶上一条细进度条"
   - id: l7a-ksampler-result
+    src: ../../assets/figures/l7a-ksampler-result.webp
     caption: "两个 保存图像 里各出一张 1024×1024 的图（框出前缀），两张一模一样：发灰、对比低。cfg 1 就是这个样子：只喂正向、不推离负向"
   - id: l7a-search-compare
+    src: ../../assets/figures/l7a-search-compare.webp
     caption: "加节点搜索框：输入 ImageCompare 之后第一条 图像对比（框出）"
   - id: l7a-compare-placed
+    src: ../../assets/figures/l7a-compare-placed.webp
     caption: "放下的 图像对比：一个 400 × 350 的大节点，左边 image_a、image_b 两个圆点，右边没有输出口，里面写着「没有可以对比的图像」"
   - id: l7a-compare-wires
+    src: ../../assets/figures/l7a-compare-wires.webp
     caption: "图像对比 接好的两条：第一个 保存图像 的「图片」（编号 1）连到 image_a（编号 2），第二个 保存图像 的「图片」（编号 3）连到 image_b（编号 4）"
   - id: l7a-running-2
+    src: ../../assets/figures/l7a-running-2.webp
     caption: "再点一次「运行」之后：几秒就完，上一张还在缓存里，这次只让 图像对比 取两张图"
   - id: l7a-compare-hover
+    src: ../../assets/figures/l7a-compare-hover.webp
     caption: "鼠标放在 图像对比 的图上：两张叠着，中间一条细竖线跟着鼠标走，左边线左是 K采样器 的图，线右是基本引导器的图，画面不变"
   - id: l7a-search-ksadv
+    src: ../../assets/figures/l7a-search-ksadv.webp
     caption: "加节点搜索框：输入 KSamplerAdvanced 之后第一条 K采样器（高级）（框出）"
   - id: l7a-ksadv-placed
+    src: ../../assets/figures/l7a-ksadv-placed.webp
     caption: "放下的 K采样器（高级）：控件到 调度器 为止，底部一行「显示高级输入」（框出），添加噪波、开始步数、结束步数、返回剩余噪波 折在里面"
   - id: l7a-ksadv-advanced
+    src: ../../assets/figures/l7a-ksadv-advanced.webp
     caption: "点开「显示高级输入」之后：恰好多出 添加噪波 enable / 开始步数 0 / 结束步数 10000 / 返回剩余噪波 disable 四行（框出），按钮变成「隐藏高级输入」"
   - id: l7a-search-cfo
+    src: ../../assets/figures/l7a-search-cfo.webp
     caption: "加节点搜索框：输入 CFGOverride 之后第一条 CFG 覆盖（框出）"
   - id: l7a-cfo-wires
+    src: ../../assets/figures/l7a-cfo-wires.webp
     caption: "CFG 覆盖 串进模型线：实例的「turbo」（编号 1）连到它的「模型」（编号 2），它右边的「模型」（编号 3）连到 K采样器（高级） 的「模型」（编号 4）"
   - id: l7a-cfo-values
+    src: ../../assets/figures/l7a-cfo-values.webp
     caption: "CFG 覆盖 近景：cfg 1 / 起始百分比 0 是默认，结束百分比 改成 0.5（框出）"
   - id: l7a-ksadv-controls
+    src: ../../assets/figures/l7a-ksadv-controls.webp
     caption: "K采样器（高级） 近景（要动的四处框出）：随机种 42（控制按钮选「固定值」）、步数 30、cfg 1、结束步数 15（默认是 10000）；添加噪波 enable / 开始步数 0 / euler / simple 都是默认"
   - id: l7a-ksadv-conds
+    src: ../../assets/figures/l7a-ksadv-conds.webp
     caption: "K采样器（高级） 的条件两条：实例的 positive → 正面条件（编号 1）、negative → 负面条件（编号 2）"
   - id: l7a-ksadv-latent
+    src: ../../assets/figures/l7a-ksadv-latent.webp
     caption: "空Latent图像 右边的「Latent」圆点再拖一条（编号 1），连到 K采样器（高级） 的「Latent图像」上（编号 2）"
   - id: l7a-ksadv-steps
+    src: ../../assets/figures/l7a-ksadv-steps.webp
     caption: "开始步数 0 / 结束步数 15 近景（框出 结束步数）：0–15 步是第一段"
   - id: l7a-ksadv-return
+    src: ../../assets/figures/l7a-ksadv-return.webp
     caption: "返回剩余噪波 的下拉：选成 enable（框出）；第一段到第 15 步停下，把还带着噪声的 Latent 原样交给第二段"
   - id: l7a-canvas-two
+    src: ../../assets/figures/l7a-canvas-two.webp
     caption: "整幅画布：两段接完的样子。CFG 覆盖 串在 turbo 和 K采样器（高级）① 的模型线之间；① 的 Latent 给 ②；VAE解码② 改吃 ②"
   - id: l7a-paste
+    src: ../../assets/figures/l7a-paste.webp
     caption: "Ctrl+Shift+V 贴出来的第二个 K采样器（高级）（框出）：四条输入线跟着贴了出来，「显示高级输入」也保持展开"
   - id: l7a-paste2-placed
+    src: ../../assets/figures/l7a-paste2-placed.webp
     caption: "贴出来的第二个挪到 ① 的下面放下"
   - id: l7a-paste2-model
+    src: ../../assets/figures/l7a-paste2-model.webp
     caption: "把实例的「base」圆点（编号 1）拖到第二个 K采样器（高级） 接着线的「模型」圆点上松手（编号 2）：模型 的线换成从 base 来，CFG 覆盖 那条没了"
   - id: l7a-paste2-noise
-    caption: "第二个 K采样器（高级） 近景（框出两处）：添加噪波 选成 disable；随机种 点控制按钮选「固定值」、填 42（贴出来的种子控制是「随机值」，要手动改回固定）"
+    src: ../../assets/figures/l7a-paste2-noise.webp
+    caption: "第二个 K采样器（高级） 近景（框出两处）：添加噪波 选成 disable；随机种 已是「固定值」42（这一版贴出来保持原样，看一眼确认）"
   - id: l7a-paste2-latent
+    src: ../../assets/figures/l7a-paste2-latent.webp
     caption: "把 K采样器（高级）① 右边的「Latent」圆点（编号 1）拖到 ② 接着线的「Latent图像」圆点上松手（编号 2）：Latent图像 的线换成从 ① 来，空Latent图像 那条没了"
   - id: l7a-paste2-values
+    src: ../../assets/figures/l7a-paste2-values.webp
     caption: "第二个 K采样器（高级） 近景（要动的三处框出）：cfg 4、开始步数 15、结束步数 30；返回剩余噪波 选成 disable；步数 30 不动"
   - id: l7a-two-to-decode
+    src: ../../assets/figures/l7a-two-to-decode.webp
     caption: "把 K采样器（高级）② 右边的「Latent」圆点（编号 1）拖到 VAE解码② 接着线的「Latent」圆点上松手（编号 2）：Latent 的线换成从 ② 来"
   - id: l7a-prefix-two
+    src: ../../assets/figures/l7a-prefix-two.webp
     caption: "保存图像② 近景：文件名前缀 已改成 Anima/L7_two（框出）"
   - id: l7a-running-3
+    src: ../../assets/figures/l7a-running-3.webp
     caption: "运行中：× 红色。两段那一趟 22 秒上下"
   - id: l7a-two-result
+    src: ../../assets/figures/l7a-two-result.webp
     caption: "保存图像② 里出了一张藏青领结、脸更圆、背景柔和、细节不少的图（框出）"
   - id: l7a-base-controls
+    src: ../../assets/figures/l7a-base-controls.webp
     caption: "单段 Base 对照（要动的两处框出）：K采样器 的 cfg 改回 4，第一个 保存图像 的前缀改成 Anima/L7_base"
   - id: l7a-running-4
+    src: ../../assets/figures/l7a-running-4.webp
     caption: "运行中：× 红色。单段 Base 30 步 cfg 4，28 秒上下"
   - id: l7a-base-result
+    src: ../../assets/figures/l7a-base-result.webp
     caption: "保存图像① 里出了一张红领结、眼睛更大的图（框出），和 01-01 的 L0 是同一张"
   - id: l7a-compare-two
+    src: ../../assets/figures/l7a-compare-two.webp
     caption: "图像对比 里现在是 L7_base | L7_two：左边红领结、右边藏青领结，构图和风格都是右边的（前段）定的"
   - id: l7a-cut-9
+    src: ../../assets/figures/l7a-cut-9.webp
     caption: "切点练习（框出两处）：K采样器（高级）① 的 结束步数 改成 9，② 的 开始步数 改成 9"
   - id: l7a-cut-9-result
+    src: ../../assets/figures/l7a-cut-9-result.webp
     caption: "切点 9 的产物（框出）：领结已经是 Turbo 的藏青，构图和切点 15 那张不同"
   - id: l7a-cut-21
+    src: ../../assets/figures/l7a-cut-21.webp
     caption: "再改成 21 / 21（框出两处）"
   - id: l7a-cut-21-result
+    src: ../../assets/figures/l7a-cut-21-result.webp
     caption: "切点 21 的产物（框出）：cfg 4 的那一段更长，细节更多、也更慢"
   - id: l7a-search-split
+    src: ../../assets/figures/l7a-search-split.webp
     caption: "加节点搜索框：输入 SplitSigmas 之后第一条 分离Sigma（框出）"
   - id: l7a-split-placed
+    src: ../../assets/figures/l7a-split-placed.webp
     caption: "放下的 分离Sigma：左边「Sigmas」一个输入圆点，右边就有「高Sigmas」「低Sigmas」两个输出圆点（框出），控件 步数 默认 0"
   - id: l7a-split-wire
+    src: ../../assets/figures/l7a-split-wire.webp
     caption: "基本调度器 右边的「Sigmas」圆点（编号 1）连到 分离Sigma 左边的「Sigmas」圆点上（编号 2），30 步那张表复用"
   - id: l7a-split-step
+    src: ../../assets/figures/l7a-split-step.webp
     caption: "分离Sigma 近景：步数 已改成 15（框出），表从第 15 步切成两段"
   - id: l7a-search-guider2
+    src: ../../assets/figures/l7a-search-guider2.webp
     caption: "加节点搜索框：输入 BasicGuider 还是 基本引导器 一条（框出），这一课放第二个"
   - id: l7a-guider2-wires
+    src: ../../assets/figures/l7a-guider2-wires.webp
     caption: "第二个 基本引导器 接好的两条线：实例的 turbo → 模型（编号 1）、positive → 条件（编号 2）"
   - id: l7a-search-sca2
+    src: ../../assets/figures/l7a-search-sca2.webp
     caption: "加节点搜索框：输入 SamplerCustomAdvanced 还是 自定义采样器（高级） 一条（框出），这一课放第二个"
   - id: l7a-sca1-wires
+    src: ../../assets/figures/l7a-sca1-wires.webp
     caption: "第二个 自定义采样器（高级） 接好的五条线：随机噪波 → 噪波（编号 1）、基本引导器② → 引导器（编号 2）、K采样器选择 → 采样器（编号 3）、分离Sigma 的「高Sigmas」→ 西格玛（编号 4）、空Latent图像 → Latent图像（编号 5）"
   - id: l7a-search-disable
+    src: ../../assets/figures/l7a-search-disable.webp
     caption: "加节点搜索框：输入 DisableNoise 之后第一条 禁用噪波（框出）"
   - id: l7a-disable-placed
+    src: ../../assets/figures/l7a-disable-placed.webp
     caption: "放下的 禁用噪波：一个小节点，没有输入圆点，右边一个「噪波」输出圆点（框出）"
   - id: l7a-search-cfgguider
+    src: ../../assets/figures/l7a-search-cfgguider.webp
     caption: "加节点搜索框：输入 CFGGuider 之后第一条 CFG引导器（框出）"
   - id: l7a-cfgguider-placed
+    src: ../../assets/figures/l7a-cfgguider-placed.webp
     caption: "放下的 CFG引导器：左边 模型、正面条件、负面条件 三个输入圆点，控件 CFG 默认 8，右边一个 引导器 输出圆点（框出）"
   - id: l7a-cfgguider-wires
+    src: ../../assets/figures/l7a-cfgguider-wires.webp
     caption: "CFG引导器 接好的三条线：实例的 base → 模型（编号 1）、positive → 正面条件（编号 2）、negative → 负面条件（编号 3）"
   - id: l7a-cfgguider-cfg
+    src: ../../assets/figures/l7a-cfgguider-cfg.webp
     caption: "CFG引导器 近景：CFG 已改成 4（框出）"
   - id: l7a-search-sca3
+    src: ../../assets/figures/l7a-search-sca3.webp
     caption: "加节点搜索框：输入 SamplerCustomAdvanced 还是 自定义采样器（高级） 一条（框出），这一课放第三个"
   - id: l7a-sca2-wires
+    src: ../../assets/figures/l7a-sca2-wires.webp
     caption: "第三个 自定义采样器（高级） 接好的五条线：禁用噪波 → 噪波（编号 1）、CFG引导器 → 引导器（编号 2）、K采样器选择 → 采样器（编号 3）、分离Sigma 的「低Sigmas」→ 西格玛（编号 4）、第二个 自定义采样器（高级） 的「Latent」→ Latent图像（编号 5）"
   - id: l7a-split-to-decode
+    src: ../../assets/figures/l7a-split-to-decode.webp
     caption: "把第三个 自定义采样器（高级） 右边的「Latent」圆点（编号 1）拖到 VAE解码② 接着线的「Latent」圆点上松手（编号 2）：Latent 的线换成从它来，K采样器（高级）② 那条没了"
   - id: l7a-prefix-split
+    src: ../../assets/figures/l7a-prefix-split.webp
     caption: "保存图像② 近景：文件名前缀 已改成 Anima/L7_split（框出）"
   - id: l7a-running-split
+    src: ../../assets/figures/l7a-running-split.webp
     caption: "运行中：× 红色。分离Sigma 这一趟 22 秒上下"
   - id: l7a-split-result
+    src: ../../assets/figures/l7a-split-result.webp
     caption: "保存图像② 里出的 Anima/L7_split 和上一趟的 Anima/L7_two 长得一模一样（框出两张的前缀）：两种写法算的是同一条路"
   - id: l7a-canvas-split
+    src: ../../assets/figures/l7a-canvas-split.webp
     caption: "整幅画布：分离Sigma 段接完的样子。分离Sigma 把 30 步那张表切成 高Sigmas / 低Sigmas 两段，各喂一个 自定义采样器（高级）；Latent 从 空Latent图像 进 ①、从 ① 的 Latent 进 ②"
   - id: l7a-lab-log
+    src: ../../assets/figures/l7a-lab-log.webp
     caption: "实验记录本：「生成扫描」其它变量六行（一个实验 ID），目的 写 拆开 / 拆开对照 / 两段 / 切点 9 / 切点 21 / 分离Sigma，分辨率 1024，文件名或目录 Anima/L7_ksampler ~ L7_split，结论 一列手写"
   - id: l7a-baseline
+    src: ../../assets/figures/l7a-baseline.webp
     caption: "实验记录本最下面的「今日基线」表：新的一行 模型 / LoRA base-v1.0、euler / simple、cfg 4、steps 30、denoise 1，复盘 一栏写着这一课的五段链"
   - id: l7a-saved
+    src: ../../assets/figures/l7a-saved.webp
     caption: "按 Ctrl+S 存了之后：顶栏 L7 标签页上没有星号（框出）"
 transfers: true
 sources:
@@ -313,7 +419,7 @@ verified: 2026-12-09
 
 点 Anima T2T 最底下那栏的「进入子图」。
 
-你会看到：顶栏多出一条面包屑，写着 L7 / Anima T2T。画布上是子图里面：17 个节点缩到一半多一点（56%），分成几组。最左边一列是 UNet加载器、加载CLIP、加载VAE；中间是 Positive、Negative、几个 切换 和 K采样器；K采样器 右边是 VAE解码。最右边的输出括号藏在右侧面板后面，还看不到。
+你会看到：顶栏多出一条面包屑，写着 L7 / Anima T2T。画布上是子图里面：17 个节点缩到一半不到（45%），分成几组。最左边一列是 UNet加载器、加载CLIP、加载VAE；中间是 Positive、Negative、几个 切换 和 K采样器；K采样器 右边是 VAE解码。最右边的输出括号紧挨着右侧面板，整个露着。
 
 不对的话：双击了方块，弹出了改名框。按 `Esc`。双击进不去子图，要点「进入子图」。
 
@@ -323,7 +429,7 @@ verified: 2026-12-09
 
 #### 第 5 步 在画布下方的空白处按住左键，往左拖一下画布
 
-在画布下方的空白处按住左键，往左拖。拖到最右边的输出括号整个从右侧面板后面露出来，括号右边离面板还空着大约一个节点宽，再松手。
+在画布下方的空白处按住左键，往左拖一下。括号本来就在面板左边，拖到它和面板之间空出大约一个节点宽，再松手。
 
 你会看到：17 个节点整体往左挪，输出括号露在右侧面板左边；最左边 加载VAE 的 VAE 圆点还在左边图标栏的右边。
 
@@ -395,7 +501,7 @@ verified: 2026-12-09
 
 双击括号右边第一行 MODEL 那几个字。
 
-你会看到：括号右边弹出一个小框，标题 Slot name，输入框里的 MODEL 已经全选，右边一个 OK。
+你会看到：括号右边弹出一个小框，标题 Slot name，输入框里的 MODEL 已经全选。这版的小框没有 OK 按钮，直接回车。
 
 不对的话：没弹框。双击落在括号的弧线或圆点上了。双击右边的那几个字。
 
@@ -960,7 +1066,7 @@ K采样器 里“采样方法”那一个下拉，单独拿出来就是这个节
 
 你会看到：添加噪波 disable，随机种 42（固定值）。
 
-不对的话：随机种的控制按钮显示「随机值」。贴出来的节点会把种子控制带回随机值，每次运行自己换数。手动选回「固定值」，不然缓存每轮都失效。
+不对的话：随机种的控制按钮显示「随机值」。这一版贴出来保持「固定值」42，不用改；要是显示「随机值」，点控制按钮选回「固定值」，不然每次运行自己换数、缓存每轮都失效。
 
 ![l7a-paste2-noise](figure:l7a-paste2-noise)
 
@@ -1467,7 +1573,7 @@ K采样器 在 cfg 等于 1 的时候本来就只算正向那一路，负向那�
 | K采样器（高级） 里找不到那四个开关 | 折在「显示高级输入」里。点底部那行，按钮会变成「隐藏高级输入」 | 第 61 步 |
 | CFG 覆盖 接在了 base 后面 | 它要串在 turbo 和 ① 的模型线之间。接成 base，前段就成了 Base。拔掉重接 | 第 63 步 |
 | 贴出来的 K采样器（高级） 没有线 | 复制时没选中节点。点一下 ① 的标题栏再 `Ctrl+C`、`Ctrl+Shift+V` | 第 72 步 |
-| 贴出来的节点种子控制是「随机值」 | 复制不带“固定值”。手动选回「固定值」并填 42，不然每次运行它自己换数、缓存全失效 | 第 74 步 |
+| 贴出来的节点种子控制不是「固定值」 | 现在这一版贴出来保持「固定值」42，不用改；要是显示「随机值」，点控制按钮选回「固定值」，不然缓存每轮失效 | 第 74 步 |
 | 第二段出图是纯噪声 | ② 的 添加噪波 忘了 disable，或 ① 的 返回剩余噪波 没 enable | 第 74 / 71 步 |
 | 两段的步数填成了 15 / 15 | 开始 / 结束是全表索引：15 步的表切 15，第二段没剩几步。两张步数都留在 30，切点管分段 | 第 77 步 |
 | 两段出的图和单段 Base 一样 | 保存图像② 接的还是 K采样器 那一路。第 79 步把 VAE解码② 的 Latent 改接 ② | 第 79 步 |

@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "五个输入全必填；输出 output / denoised_output" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs:
   - { name: noise（界面：噪波）, type: NOISE, desc: "随机噪波 或 禁用噪波" }
   - { name: guider（界面：引导器）, type: GUIDER, desc: "基本引导器 或 CFG引导器" }

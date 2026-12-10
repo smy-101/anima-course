@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "cfg 范围 0 ~ 100" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs:
   - { name: model, type: MODEL, desc: "接模型线" }
   - { name: positive, type: CONDITIONING, desc: "正向" }

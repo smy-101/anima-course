@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: "add_noise / start_at_step / end_at_step / return_with_leftover_noise" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs:
   - { name: model, type: MODEL, desc: "同 K采样器" }
   - { name: positive, type: CONDITIONING, desc: "同 K采样器" }

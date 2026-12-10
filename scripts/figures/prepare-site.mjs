@@ -357,6 +357,39 @@ const MAP = {
   ...Object.fromEntries([
     'l6-crop-back-outside', 'l6-crop-box-380330', 'l6-crop-composite-xy', 'l6-crop-composite-wires', 'l6-crop-encode2-latent', 'l6-crop-encode2-wires', 'l6-crop-hands-prompt', 'l6-crop-hands-result', 'l6-crop-hands-seed', 'l6-crop-hand-negative', 'l6-crop-hand-prompt', 'l6-crop-link-composite-mask', 'l6-crop-link-crop', 'l6-crop-link-cropmask', 'l6-crop-link-resize', 'l6-crop-link-resize2', 'l6-crop-load-hands', 'l6-crop-maskeditor-open', 'l6-crop-maskeditor-painted', 'l6-crop-maskeditor-saved', 'l6-crop-maskeditor-thickness', 'l6-crop-cropmask-placed', 'l6-crop-placed', 'l6-crop-prefix-hand', 'l6-crop-prefix-hands', 'l6-crop-resize-total', 'l6-crop-resize-to-t2t', 'l6-crop-resize2-dims', 'l6-crop-running-crop', 'l6-crop-running-hands', 'l6-crop-save-to-blueprint', 'l6-crop-save-to-composite', 'l6-crop-search-composite', 'l6-crop-search-crop', 'l6-crop-denoise-085', 'l6-crop-search-cropmask', 'l6-crop-search-resize', 'l6-crop-search-resize2', 'l6-crop-search-vaeencode', 'l6-crop-subgraph-inside', 'l6-crop-switch-back', 'l6-crop-switch-turbo2', 'l6-crop-turbo-compare', 'l6o-baseline', 'l6o-bboxsegs-placed', 'l6o-blueprint-576', 'l6o-blueprint-drop', 'l6o-blueprint-prompt', 'l6o-blueprint-seed', 'l6o-box-painter', 'l6o-canvas-cleaned', 'l6o-canvas-crop', 'l6o-canvas-opened', 'l6o-canvas-outpaint', 'l6o-canvas-wide', 'l6o-clipl-placed', 'l6o-deforeach-controls', 'l6o-deforeach-placed', 'l6o-detector-placed', 'l6o-detector2-placed', 'l6o-encode-latent', 'l6o-encode-mask', 'l6o-encode-pixels', 'l6o-face-045', 'l6o-face-neg', 'l6o-face-pos', 'l6o-facedetailer-placed', 'l6o-fd-controls', 'l6o-fd-to-save', 'l6o-fd-wires', 'l6o-fd-wires-cond', 'l6o-growmask-deleted', 'l6o-hand-pos', 'l6o-handfix-to-save', 'l6o-handfix-wires', 'l6o-lab-log', 'l6o-link-pad-image', 'l6o-load-wide', 'l6o-outpaint-prompt', 'l6o-panel-closed', 'l6o-pad-224', 'l6o-pad-image-t2t', 'l6o-pad-mask', 'l6o-pad-mask-preview', 'l6o-pad-mask-t2t', 'l6o-pad-placed', 'l6o-painter-deleted', 'l6o-prefix-face', 'l6o-prefix-handfix', 'l6o-prefix-outpaint', 'l6o-prefix-wide', 'l6o-preview-wired', 'l6o-running-face', 'l6o-running-handfix', 'l6o-running-outpaint', 'l6o-running-wide', 'l6o-save-to-t2t', 'l6o-search-bboxsegs', 'l6o-search-deforeach', 'l6o-search-facedetailer', 'l6o-search-pad', 'l6o-search-preview', 'l6o-search-detector', 'l6o-strength-100', 'l6o-switch-off', 'l6o-tab-l6o', 'l6o-unet-placed', 'l6o-wide-result', 'l6o-wide-to-save'
   ].map((id) => [id, { lesson: '04-03-l6-outpaint', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+  // 05-01 的步骤图（screenshots.mjs 里的 l7a-*，2026-12-10 票 40：露口十八张（打开 / 收面板 / 另存 / 进子图 / 拖画布 / 五次拖灰点 / 放大 / Slot name 框 / 改名 ×4 / 面包屑）、
+  //  拆开与七个零件的搜索框 / 真实搜放 / 接线（含 保存图像① 顶掉实例 IMAGE）、前缀、运行中两张、两个 保存图像 带预览的结果图、图像对比 接线与滑块、
+  //  K采样器（高级） 的「显示高级输入」与四个折叠控件、CFG 覆盖、复制贴出（带线 / 保持展开 / 种子回随机值）、三条顶掉、两个 VAE解码 改接、切点 9 / 21、
+  //  分离Sigma 段的搜索框 / 真实搜放 / 接线、运行中、整幅四张、记录本两张、Ctrl+S。三张有 src 的参照（l7-basic-guider / l7-two-stage / l7-vs-oneshot）只比不换、不登记）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l7a-canvas-opened', 'l7a-panel-closed', 'l7a-tab-l7', 'l7a-subgraph-inside',
+    'l7a-bracket-shifted', 'l7a-drop-lora', 'l7a-drop-unet', 'l7a-drop-positive',
+    'l7a-drop-negative', 'l7a-drop-vae', 'l7a-bracket-zoomed', 'l7a-rename-dialog',
+    'l7a-rename-turbo', 'l7a-rename-base', 'l7a-rename-positive', 'l7a-rename-negative',
+    'l7a-node-outputs', 'l7a-canvas-ports', 'l7a-search-ksampler', 'l7a-ksampler-placed',
+    'l7a-ksampler-wires', 'l7a-ksampler-controls', 'l7a-search-latent', 'l7a-latent-wire',
+    'l7a-search-vaedecode', 'l7a-decode1-wires', 'l7a-save1-rewired', 'l7a-prefix-ksampler',
+    'l7a-search-select', 'l7a-select-placed', 'l7a-search-scheduler', 'l7a-scheduler-wire',
+    'l7a-scheduler-steps', 'l7a-search-noise', 'l7a-noise-fixed', 'l7a-search-guider',
+    'l7a-guider-wires', 'l7a-search-sca', 'l7a-sca-wires', 'l7a-search-decode2',
+    'l7a-decode2-wires', 'l7a-search-save2', 'l7a-save2-wire', 'l7a-prefix-guider',
+    'l7a-canvas-parts', 'l7a-running-1', 'l7a-ksampler-result', 'l7a-search-compare',
+    'l7a-compare-placed', 'l7a-compare-wires', 'l7a-running-2', 'l7a-compare-hover',
+    'l7a-search-ksadv', 'l7a-ksadv-placed', 'l7a-ksadv-advanced', 'l7a-search-cfo',
+    'l7a-cfo-wires', 'l7a-cfo-values', 'l7a-ksadv-controls', 'l7a-ksadv-conds',
+    'l7a-ksadv-latent', 'l7a-ksadv-steps', 'l7a-ksadv-return', 'l7a-canvas-two',
+    'l7a-paste', 'l7a-paste2-placed', 'l7a-paste2-model', 'l7a-paste2-noise',
+    'l7a-paste2-latent', 'l7a-paste2-values', 'l7a-two-to-decode', 'l7a-prefix-two',
+    'l7a-running-3', 'l7a-two-result', 'l7a-base-controls', 'l7a-running-4',
+    'l7a-base-result', 'l7a-compare-two', 'l7a-cut-9', 'l7a-cut-9-result',
+    'l7a-cut-21', 'l7a-cut-21-result', 'l7a-search-split', 'l7a-split-placed',
+    'l7a-split-wire', 'l7a-split-step', 'l7a-search-guider2', 'l7a-guider2-wires',
+    'l7a-search-sca2', 'l7a-sca1-wires', 'l7a-search-disable', 'l7a-disable-placed',
+    'l7a-search-cfgguider', 'l7a-cfgguider-placed', 'l7a-cfgguider-wires', 'l7a-cfgguider-cfg',
+    'l7a-search-sca3', 'l7a-sca2-wires', 'l7a-split-to-decode', 'l7a-prefix-split',
+    'l7a-running-split', 'l7a-split-result', 'l7a-canvas-split', 'l7a-lab-log',
+    'l7a-baseline', 'l7a-saved',
+  ].map((id) => [id, { lesson: '05-01-l7-custom-sampler', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   // 04-02 的步骤图（screenshots.mjs 里的 l6-*：侧栏「工作流」点 L5 / 另存为 L6 / 收面板的整幅、按住 Ctrl 框选两次 + Delete 三次（线被接回来）、进子图 / 下拉选 inpainting-v2 / 露 mask 和 latent_image 口（Ctrl + Alt 点断开）/ 面包屑回外面的整幅、
   //  遮罩编辑器四张（右键菜单滚到最下「用遮罩编辑器打开」/ 厚度 100 / CDP 画笔涂脸 / 保存后 加载图像 换成 clipspace 文件）、路线 B 和路线 A 各步的搜索框 / 放置 / 连线（含顶掉）/ 拖成输入口 / 数字框 / 提示词 / 前缀的近景、三张整幅、运行中两张、

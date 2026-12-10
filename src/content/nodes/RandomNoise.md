@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "noise_seed 带生成后控制" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs: []
 params:
   - { name: noise_seed（界面：噪波随机种）, default: "0", range: "整数", desc: "起始噪声的种子；种子行右侧控制按钮选「固定值」才能复现（贴出来的节点会回到随机值）" }

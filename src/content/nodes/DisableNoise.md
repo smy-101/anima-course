@@ -4,7 +4,7 @@ category: 采样
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "不产生噪声" }
-verified: 2026-12-09
+verified: 2026-12-10
 inputs: []
 params: []
 outputs:
