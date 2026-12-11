@@ -390,7 +390,7 @@ const MAP = {
     'l7a-running-split', 'l7a-split-result', 'l7a-canvas-split', 'l7a-lab-log',
     'l7a-baseline', 'l7a-saved',
   ].map((id) => [id, { lesson: '05-01-l7-custom-sampler', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
-  // 05-02 的步骤图（screenshots.mjs 里的 l7g-*，2026-12-11 票 43：86 步 76 条目 + 9 张 extra；真实路径的（另存 / Ctrl+B / 搜放 / 拖线 / 数字框变输入口 / 多选删 / 展开大框 / 五次运行中 / Ctrl+S）与摆位近景；
+  // 05-02 的步骤图（screenshots.mjs 里的 l7g-*，2026-12-11 票 43：74 条目 + 9 张 extra + 4 张 saveResult = 87；真实路径的（另存 / Ctrl+B / 搜放 / 拖线 / 数字框变输入口 / 多选删 / 展开大框 / 五次运行中 / Ctrl+S）与摆位近景；
   //  四张有 src 的参照（l7-shift-3/5/7 / l7-apg）只比不换、不登记；结果图 l7g-shift-1536 / l7g-apg-pair / l7g-cfg6-pair / l7g-nag-triplet 在下面按 <id> 登记）：按 2 倍分辨率存
   ...Object.fromEntries([
     'l7g-canvas-opened', 'l7g-panel-closed', 'l7g-pan-down', 'l7g-tab-l7b',
