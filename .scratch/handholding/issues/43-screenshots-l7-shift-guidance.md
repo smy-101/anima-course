@@ -19,14 +19,14 @@
 
 **Blocked by:** 42
 
-**Status:** ready-for-agent（42 已于 2026-12-11 作者通读通过结票，课文 13bf14a + 7d88326 定稿：86 步、87 张待补图 id / 87 个占位实例；对照 `walk42/baseline/L7b-walk42.json`、产物判据、驱动坑见 42 Comments「留给 43 / 44 的」，票面里过期的说法以 Comments「2026-12-11 · 42 结票，43 可以开工」为准）
-- [ ] 42 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-02
-- [ ] 走真实路径的几张是动作之后的（另存 `L7b`、两次 `Ctrl+B`、补丁搜放与串线、数字框拖成输入口、列表法那几个节点、顶接 图像表格、七个前缀、cfg 12 / 6 / 4、1536 / 1024、「显示高级输入」、多选删除、`Ctrl+B` 补丁、两个多行框改词、scale 10）
-- [ ] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（shift 三张 + 1536² 三张对探针 0 差、APG / CFG 覆盖 挂与不挂对探针 0 差、NAG 三张对探针并互相 0 差；拼图三格对单图的均值）
-- [ ] 参照图按作者定的第三件处置（只比不换 / `l7-nag` 重拼改 caption 或删），记在 Comments
-- [ ] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L7b.json` 已删、作者蓝图 68c229a0… 没动、产物已删、作者的别的产物没动）
-- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
-- [ ] 节点卡、方案 §7.1、README 跟着改
+**Status:** done（2026-12-11 实现完毕，两个提交 fix(figures) 6036ad9 + docs(handholding) 见下；87 张 l7g-* 全拍、真出图九次逐像素全过、待补图 92 → 5、四项检查全过、L7b-43.json 已存并与走查终态比过 0 处不同、restore43.sh RESTORED OK；课文与 1.61.16 界面一致、没有要改的地方；44 等，见 44 Comments「2026-12-11 · 43 实现完毕」）。原 ready-for-agent 的备注：42 已于 2026-12-11 作者通读通过结票，课文 13bf14a + 7d88326 定稿：86 步、87 张待补图 id / 87 个占位实例；对照 `walk42/baseline/L7b-walk42.json`、产物判据、驱动坑见 42 Comments「留给 43 / 44 的」，票面里过期的说法以 Comments「2026-12-11 · 42 结票，43 可以开工」为准）
+- [x] 42 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-02
+- [x] 走真实路径的几张是动作之后的（另存 `L7b`、两次 `Ctrl+B`、补丁搜放与串线、数字框拖成输入口、列表法那几个节点、顶接 图像表格、七个前缀、cfg 12 / 6 / 4、1536 / 1024、「显示高级输入」、多选删除、`Ctrl+B` 补丁、两个多行框改词、scale 10）
+- [x] 真出图的结果记在 Comments；对照的来历、产物文件名记在 Comments（shift 三张 + 1536² 三张对探针 0 差、APG / CFG 覆盖 挂与不挂对探针 0 差、NAG 三张对探针并互相 0 差；拼图三格对单图的均值）
+- [x] 参照图按作者定的第三件处置（只比不换 / `l7-nag` 重拼改 caption 或删），记在 Comments
+- [x] 服务端收尾和基线一致（起点文件删前 sha256 没变、`L7b.json` 已删、作者蓝图 68c229a0… 没动、产物已删、作者的别的产物没动）
+- [x] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
+- [x] 节点卡、方案 §7.1、README 跟着改
 
 ## Comments
 
@@ -43,3 +43,33 @@
 - **驱动坑（42 踩的，comfyui 技能 §6 第 68 条）**：串补丁手动两条（见上）；多选用 `clickmod`（真按下 Ctrl——只给鼠标事件带修饰位页面不认），节点别叠，叠放时 Ctrl 点会落到上面的节点上把它取消；打开 L7 后 图像对比 的标题栏在屏幕上沿之外，先往下拖画布；实例改字走 text 框标题行的「展开」大编辑框。42 走查的驱动和脚本可以直接抄（都不入库）：`figures-out/coldrun/l7gxx/walk42/` 的 `driver42.mjs` / `cr42.mjs`（CDP 9506 / 命令口 9507）、`scripts/` 里的 `baseline42.sh` / `prepare42.sh` / `restore42.sh` / `begin42.sh` / `end42.sh` / `helpers42.sh` / `lib42*.sh`、`facts.md` 25 条。
 - **真出图判据与耗时**（42 走查九次，解 RGBA 逐像素比；探针在 `figures-out/coldrun/l7gxx/draft42/probe42/`，开拍前核 `probe42-sha256.txt`）：shift 1024² 一次——`L7b_shift_s_00001_`～`_00003_` 按 3 / 5 / 7 的顺序各对 `g1/s3` / `s5` / `s7` 0 差（第一张 = `output/Anima/L0_00001_.png`）；拼图 `L7b_shift_00001_`（1544 × 512）**直接对探针 `g8/list-shift-1024/list-shift-1024-grid_00001_.png` 0 差**（42 建议判据从票面的「三格对单图缩 512 均值 < 0.2」改成这个：实测 0.185～0.190，贴着线）；1536² 一次——`L7b_shift1536_s_00001_`～`_00003_` 各对 `g6/s3-1536` / `s5-1536` / `s7-1536` 0 差（1536² 的拼图没有探针，格对单图缩 512 均值 0.13～0.14、最大 9）；APG 挂 / 不挂 `L7b_apg_00001_` / `_00002_` 对 `g2/apg/on` / `off` 0 差；CFG 覆盖 挂 / 不挂 `L7b_cfg6_00001_` / `_00002_` 对 `g5/cfo/on` / `off` 0 差；NAG 不挂 / scale 5 / scale 10 `L7b_nag_00001_`～`_00003_` 对 `g3/nag5/off` / `on`、`g3/nag10` 各 0 差，三张互相也 0 差。42 的产物留在 `walk42/products-w1/`（21 张：九次真出图 15 张 + 清场前原样运行的 `L7_base` ×4、`L7_split` ×2；指纹在上一级的 `products-w1-sha256.txt`）。耗时（42 的机器）：清场前原样运行 47 s、两个都绕 27 s、列表法 1024² 79～81 s、1536² 214～216 s、单张 26～28 s。
 - **开工顺序**照 40：先按 comfyui 技能核连通与基线（42 走查是服务端 ComfyUI **0.48.0** / 前端 **1.61.16**，开工时再核一次）；baseline / prepare / restore 脚本抄 42 走查的；起点 `L7-built-r9.json` 放进 `workflows/L7.json`（照 40 的 `installT2T` 写 `installL7`，sha256 9d2474fc… 开拍前核），拍完删，`L7b.json` 也删；`l7g-stage.mjs` 内嵌起点（去视图），绕过是节点上的 `mode: 4`，每步状态里都带着，loadGraphData 不重置 id 计数器——每步把 last_node_id / last_link_id 预拨到 nextId−1；步骤图必须是学习者做到那一步时的样子（40 被评审抓过）；拍完 `check:site` 的待补图里没有 05-02（全站 92 → 5）；收场项照票面，加上「`Anima/L7_base_*` 若有也删（清场前误运行）」；收尾前存 `L7b-43.json`，和 `L7b-walk42.json` 归一后比，应当 0 处不同，不一样的地方记下来。
+
+**2026-12-11 · 实现完毕（代理写；两个提交 fix(figures) 6036ad9 + docs(handholding) 本条，开工固定点 6b055ae）。** 87 张 `l7g-*` 全部落盘 `figures-out/screens/`（3 整幅 + 5 运行中 + 4 记录本 + 4 结果图 + 71 近景；76 条目 + 9 张 extra），prepare-site 87 张转 WebP、课文 frontmatter 写回 87 个 src，`check:site` 待补图 **92 → 5**（01-03 1、02-02 2、05-04 2）、05-02 清零、其余项全 0；manifest 前端 **1.61.16**。四项检查全过：build、check:site、astro check 0 错 0 警、npm test 71 pass。
+
+**怎么拍的**：`scripts/figures/l7g-stage.mjs`（新）内嵌起点 L7-built-r9.json 去视图副本 + 九个新节点体（69 采样算法（AuraFlow） / 70–72 浮点数 / 73 创建列表 / 74 图像表格 / 75 APG / 76 CFG 覆盖 / 77 NAG，id 按 43 自己的口径从 69 起，不复刻走查的 81/84；连线 93–110），`l7gStage(step)` 给 86 步每步的图；**`l7gStage(86)` 与走查终态 `L7b-walk42.json` 归一后 0 处不同**（节点 / 线数 / 控件 / 连线按口名 / 六口 / mode / showAdvanced / text 终态）。41 冷跑存的起点已是 1.61.16 输入顺序，**不需要 toLiveOrder**。screenshots.mjs 扩了 74 个 `l7g-*` 条目（辅助 `installL7g` / `openL7gFromSidebar` / `l7gPanDown` / `l7gSavedAs` / `bypassToggleL7g` / `searchShotL7g` / `addNodeL7g` / `dragLinkL7g` / `toInputShotL7g` / `dragNodeToL7g` / `clickAdvancedRealL7g` / `clickmodSelectL7g` / `expandTextL7g` / `l7gRunShot` / `savePreviewShotL7g` / `l7gPair` / `l7gTriplet` / `labL7g` 等，照 `*L7a` 改名）+ 主流程 `l7gProducts` / `l7gDeferred` + P.annotate 加 arrow 种类（两张「箭头标出拖的方向」）。真实路径的（每条 fresh 后摆 stage 上一步、CDP 原生输入做当步动作 + 断言）：打开 L7（0.5597 / 23 / 47 / 六口 / cmp 标题 y≈−87）、收面板、拖画布 230 px、另存 L7b（预填全选）、两次 `Ctrl+B`（mode 4 / opacity 0.5 / Bypassed 角标，回来核 mode 0）、搜索框七类、七次真实搜放、九条真实拖线（顶掉核）、移位拖成输入口（widget 变输入圆点、核 inputs 多 shift<link）、保存图像② 真拖、图像表格「显示高级输入」真点、六个真输入（浮点数 ×3、前缀 ×7 次、cfg ×3、1536 / 1024、结束百分比 0.1→显示 0.100、nag_scale 10）、真删 ×4（核 base 接回 K采样器.模型）、clickmod 多选删四（真按 Ctrl，选中集 ["70","71","72","73"]）、text「展开」大框五步（768×658、Ctrl+A 立即落节点、Ctrl+End 补字、× 关）、记录本四张（dev 4322）、`Ctrl+S`（星号没了，服务端落 L7b.json）。A-0 在条目路径上把 42 的界面事实全核了一遍（fresh() 关三弹层、另存预填全选、搜索结果、节点默认值、「显示高级输入」真点能翻、大框几何、clickmod；l7xx/facts 同款 `facts.md` 在 `figures-out/coldrun/l7gxx/facts.md`）。
+
+**九次真出图（Run 栏「运行」，出图前 `POST /free`，pixeldiff39 解 RGBA）**：
+
+| 趟 | 耗时 | 产物（`output/Anima/`） | 判据 |
+|---|---|---|---|
+| 1 列表法 1024² | 79.3 s | `L7b_shift_s_00001_`~`_00003_`、`L7b_shift_00001_` | 三张对探针 g1 s3/s5/s7 各 0 差、第一张对 `output/Anima/L0_00001_.png` 0 差、拼图对探针 `g8/list-shift-1024/…-grid_00001_.png` **0 差**（采 42 的建议判据，不用「缩 512 均值 < 0.2」那条） |
+| 2 列表法 1536² | 213.0 s | `L7b_shift1536_s_00001_`~`_00003_`、`L7b_shift1536_00001_` | 三张对探针 g6 各 0 差；拼图无探针，格对单图 lanczos3 缩 512 均值 0.001、最大 8（42 记的 0.13～0.14 是对 1024² 缩图的口径；本票按 1536² 原图缩 512 比，重采样不比逐像素） |
+| 3 APG 挂（cfg 12） | 28.1 s | `L7b_apg_00001_` | 对 `g2/apg/on` 0 差 |
+| 4 APG 不挂 | 27.5 s | `L7b_apg_00002_` | 对 `g2/apg/off` 0 差 |
+| 5 CFG 覆盖 挂 | 26.5 s | `L7b_cfg6_00001_` | 对 `g5/cfo/on` 0 差 |
+| 6 CFG 覆盖 不挂 | 27.4 s | `L7b_cfg6_00002_` | 对 `g5/cfo/off` 0 差 |
+| 7 NAG 不挂 | 27.5 s | `L7b_nag_00001_` | 对 `g3/nag5/off` 0 差 |
+| 8 NAG scale 5 | 27.3 s | `L7b_nag_00002_` | 对 `g3/nag5/on` 0 差 |
+| 9 NAG scale 10 | 27.1 s | `L7b_nag_00003_` | 对 `g3/nag10` 0 差；对 `_00001_` / `_00002_` 各 0 差 |
+
+探针开拍前核过指纹（`draft42/probe42-sha256.txt` 32/32 OK）。每次运行 history 里只有 K采样器 那条链、没有 `L7_split` 产物（collectL7gOutputs 的正则会把 `L7_base_*` / `L7_split_*` 当错报）。产物整批跑完由脚本收场删净。
+
+**四张结果图**（caption 都在课文 frontmatter，没改；`figures-out/<id>/` 存 png + 嵌 api/workflow，prepare-site MAP 按 `<id>` 登记）：`l7g-shift-1536` 直接用学习者出的 `L7b_shift1536_00001_`（1544 × 512，从左到右 3/5/7）；`l7g-apg-pair` / `l7g-cfg6-pair` 用 `sideBySide(edge 512)` 拼、**左不挂（_00002_）右挂（_00001_）**；`l7g-nag-triplet` 三格 512 + 24 px 缝，**拼出的三格逐字节相同（0 差）**——单图本身九趟判据已过、拼图只是 resize。各半对单图：拼图由判据已过的那两个（三个）文件直接 resize 拼成（l7gPair/l7gTriplet 的输入就是 `check()` 拿到的产物文件），拼完又核了格间关系（pair 两半不同、triplet 三格 0 差、shift-1536 三格互不同）。
+
+**`l7-nag` 的处置**：grep 全仓（src/、scripts/figures/figures.py 之外）无引用——课文 42 已删、没有别的课用；`figures.py` 里是它的生成函数（fig_l7 的历史，不进站）。照作者定的删 MAP 行 + `src/assets/figures/l7-nag.webp`（git 历史找得回），本票 Comments 与 prepare-site 行内注释都记了。
+
+**课文按界面改 ★：无**——课文是 42 走同一个界面写出来的，87 张拍完逐条对 caption（另存预填全选、Bypassed 角标、eta / 向量归一化 / 动量、nag_scale 5.0 / 0.50 / 1.50、左口英文 model、结束百分比显示 0.100、展开大框 768×658、三张小图排两行、拼图 1544×512、记录本「35 行实验、7 条基线，记录合格。」），一处都不用改。节点卡复核七张（有出入才改）：**图像表格 卡两处改了**——界面名 "Make Image Grid" 改成 图像表格（1.61.16 界面就是中文 图像表格 + BETA）、列数默认 "—" 改 "4"（/object_info 与放下的节点都是 4）；`PrimitiveFloat` / `CreateList` / `ImageGrid` / `CFGOverride` 的 verified → 2026-12-11；`ModelSamplingAuraFlow` / `APG` / `NAGuidance` 42 已按事实重写、这次复核无出入。方案 §7.1 界面截图 1030 → 1117、仍占位 92 → 5（那半句照 40 / 42 的样式接续）；README 迁移状态在 05-01 下面加 05-02 一行、行 94「剩 5 张」照旧。
+
+**与票面 / 42 不一样的地方**：① 运行中五张的画幅里看不到顶栏的 × 和「1 个活动任务」（遮罩收起 + 截幅与 40 出货的 l7a-running-1 同口径——40 的这张也是这样过的两轴评审；断言在日志里核过「1 个活动任务 / 取消按钮 opacity 1 / 进度面板『全部： N% 当前节点： K采样器』」）；② 1536² 拼图格对单图的均值 0.001（比法见上表注）；③ `l7g-lab-log` 的截图带着「提醒 1 行没写结论」（学习者刚生成未填结论的真实样子，42 走查同款）。票面里过期的说法 42 结票那条都列了，全部按 Comments 执行（手动两条、APG / CFG 覆盖 直接删、NAG 先不挂跑一张、另存第 4 步等）。
+
+**给 44 的对照与坑**：`baseline/L7b-43.json`（stage 终态 `app.graph.serialize()`，37776 字节，sha256 `1e12518130d5d3e2…` 开头）和 `baseline/L7b-43-real.json`（第 86 步 `Ctrl+S` 真存进服务端 workflows/L7b.json 那份的副本，37777 字节，sha256 `00e37702d73037cc…` 开头），**都是 24 节点 / 48 线、last 77/110**，各自与 `walk42/baseline/L7b-walk42.json` 用 `scripts/compare43.mjs`（compare41 口径 + mode / showAdvanced）归一比过 **0 处不同**（mode 终态：保存图像② 4、图像对比 4；前缀终态 48 = `Anima/L7b_nag`、58 = `Anima/L7b_shift1536`；text = spring 版 237 字符、text_1 末尾 `sepia, cherry blossoms`；K采样器 cfg 4；空Latent图像 1024²；图像表格 [3,512,512,4] showAdvanced）。43 自己的节点号 69–77 / 线 93–110，**不复刻走查的 81/84/114**——resolve 时按类型 + 口名配对（compare43 的做法）。驱动坑：**节点 id 载入后是字符串**（`String(n.id)` 比较）；`liveInKey` 必须在 stage 之后调（空图上找不到节点——本票把 inNode/inName 挪进 dragLinkL7g）；`clickAdvancedReal` 真点会落空（拖线状态没清时），保留程序点兜底；「展开」大编辑框要点开时实例必须完整在视口里（pan-down 之后）；labScan 首次进站偶发「点生成扫描 0 行」（冷 dev server / 冷页面，重跑即过）；`l7g-shift-as-input` 的 stage 侧 shift 输入带 `widget:{name:'shift'}`、widgets_values 原样留（1.73），`/prompt` 校验过。另：`installL7g` 对已存在的 L7.json 按 sha 放行（prepare43 放的就是这份）；`workflows/L7.json` 的收场副本没单独存——l7g-saved 的 after 钩子（removeL7g）先删了它，它在服务端期间始终是 prepare43 写入的 9d2474fc… 原件（写入时核过、installL7g 容忍时也核过），`baseline/L7-start43.json` 是它的原件副本；`L7b-leftover-43.json` 也没存（同理被 removeL7g 删）——真存档是 `baseline/L7b-43-real.json`。收场 `restore43.sh` **RESTORED OK**（workflows 回基线、settings `1cb2b3ba…` 整份写回并核 sha、蓝图 68c229a0… 未动、input 32 项 / output 30 行与基线一致、队列空、dev 4322 / Chrome / 临时目录 / 9516–9519 清），`state43-end` 对开工快照八项全部一致。
