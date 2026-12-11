@@ -12,6 +12,10 @@ nodes:
   - ModelSamplingAuraFlow
   - APG
   - NAGuidance
+  - PrimitiveFloat
+  - CreateList
+  - ImageGrid
+  - CFGOverride
 tags:
   - twins
 deliverable: 一张 shift 3 / 5 / 7 的 1536² 对照图；APG、CFG 覆盖各一张“挂 vs 不挂”的对照；能说出 NAG 在 Anima 上为什么不起作用。
@@ -50,6 +54,8 @@ figures:
     caption: "点 保存图像② 的标题栏按 Ctrl+B：它暗了一半，标题右边多出 Bypassed 角标"
   - id: l7g-bypass-compare
     caption: "图像对比 也暗了，带 Bypassed 角标；两个绕过的节点一上一下排在右边"
+  - id: l7g-canvas-cleared
+    caption: "两个都绕过之后的整幅画布：保存图像②、图像对比 都暗着、带 Bypassed 角标，其余节点原样，Anima T2T 下面 K采样器 那一条是这一课要用的"
   - id: l7g-search-shift
     caption: "在 分辨率选择器 和 空Latent图像 之间的空当里双击，搜索框里输 ModelSamplingAuraFlow，第一条是「采样算法（AuraFlow）」"
   - id: l7g-shift-placed
@@ -139,7 +145,7 @@ figures:
   - id: l7g-apg-off
     caption: "绕过后再出的那张：脸上一块块橙红高光，衣服发蓝，领结深得发黑"
   - id: l7g-apg-pair
-    caption: "学习者出的两张并排：左 L7b_apg_00001_（挂 APG），右 _00002_（不挂）"
+    caption: "学习者出的两张并排，和 l7-apg 左右同序：左 L7b_apg_00002_（不挂），右 _00001_（挂 APG）"
   - id: l7g-apg-deleted
     caption: "删掉 自适应投影引导 之后：base 自己接回 K采样器 的 模型"
   - id: l7g-cfg6
@@ -163,7 +169,7 @@ figures:
   - id: l7g-cfg6-off
     caption: "绕过后再出的那张：颜色很艳，领结深蓝"
   - id: l7g-cfg6-pair
-    caption: "学习者出的两张并排：左 L7b_cfg6_00001_（挂），右 _00002_（不挂）"
+    caption: "学习者出的两张并排：左 L7b_cfg6_00002_（不挂），右 _00001_（挂）"
   - id: l7g-cfo-deleted
     caption: "删掉 CFG 覆盖 之后：base 自己接回 K采样器 的 模型"
   - id: l7g-cfg4
@@ -295,7 +301,7 @@ verified: 2026-12-11
 
 ![l7g-bypass-save2](figure:l7g-bypass-save2)
 
-绕过 03-02 用过：被绕过的节点这一趟不执行，进来的数据原样出去。保存图像② 不执行，它上游那串分离Sigma 就没有输出节点要图，服务端干脆不跑那一串。
+这就是 03-02 里的「忽略」：被绕过的节点这一趟不执行，进来的数据原样出去。保存图像② 不执行，它上游那串分离Sigma 就没有输出节点要图，服务端干脆不跑那一串。
 
 #### 第 6 步 点 图像对比 的标题栏，按 `Ctrl+B`
 
@@ -307,6 +313,10 @@ verified: 2026-12-11
 
 图像对比 接着 保存图像② 的输出，两个都要绕。只绕 保存图像②，图像对比 还要上游的图，那串照样跑；只绕 图像对比，保存图像② 照样存盘。两个都绕过，每趟才只剩 K采样器 这一条，半分钟上下。
 
+两个都绕过之后，整张画布是这样：
+
+![l7g-canvas-cleared](figure:l7g-canvas-cleared)
+
 ## 调 shift
 
 采样是 30 步，从纯噪声一步步去到成图。每一步处在多大的噪声上，由时间表定。shift 是时间表上的一个数，L7 里没有露出它，要串一个补丁节点把它露出来，再用 L2 的列表法一次出 3、5、7 三张对照。
@@ -317,7 +327,7 @@ verified: 2026-12-11
 
 你会看到：搜索框里第一条是「采样算法（AuraFlow）」。回车后一个 采样算法（AuraFlow） 节点出现在双击的地方：左边一个「模型」圆点，右边一个「模型」圆点，中间一栏 移位 1.73，底下一行「显示高级输入」。
 
-不对的话：第一条不是它，是「采样算法（Flux）」之类。看输入的类名有没有拼错。
+不对的话：第一条不是它，是「采样算法（Flux）」之类。看输入的类名有没有拼错。搜索框里还有一条「采样算法（SD3）」，别选它：它在 Anima 上出的是纯噪点。
 
 ![l7g-search-shift](figure:l7g-search-shift)
 
@@ -825,7 +835,7 @@ APG 能解决“高 cfg 烧图”这一个问题。平时 cfg 4 不烧，用不�
 
 在输出目录的 `Anima` 文件夹里把 `L7b_cfg6_00001_.png`（挂）和 `L7b_cfg6_00002_.png`（不挂）并排看。
 
-你会看到：不挂的那张颜色很艳；挂上的那张构图变了。
+你会看到：不挂的那张颜色很艳；挂上的那张构图变了。下面这张是两张并排，左不挂、右挂。
 
 ![l7g-cfg6-pair](figure:l7g-cfg6-pair)
 
@@ -1069,15 +1079,17 @@ NAG · cfg 4 · 不挂 / scale 5 / scale 10
 | 注意力层输出的补丁口 | NAG 挂的位置；Anima 的图像 DiT 没留这个口，所以它不起作用 | 归一化注意力引导 |
 | 展开 | 多行文字框标题行右边的图标，弹出大编辑框，长提示词在这里改 | 实例的 text、text_1 框右上角 |
 
-这一课加的节点。界面上显示的是中文名，搜索框里输的是英文类名（归一化注意力引导 左边的输入口显示的是英文 model）：
+这一课加的节点。界面上显示的是中文名，搜索框里输的是英文类名（归一化注意力引导 左边的输入口显示的是英文 model）。前三个是第一次加；后四个 02-01、05-01 加过，这一课又加了一遍：
 
 | 节点（搜索用的类名） | 值 |
 |---|---|
 | [采样算法（AuraFlow）](/nodes/ModelSamplingAuraFlow/)（`ModelSamplingAuraFlow`） | 移位 改接 创建列表（浮点数 3 / 5 / 7）；不扫时填 3 |
 | [自适应投影引导](/nodes/APG/)（`APG`） | eta 1、向量归一化 5、动量 0（默认，在「显示高级输入」里） |
 | [归一化注意力引导](/nodes/NAGuidance/)（`NAGuidance`） | nag_scale 5.0（再试 10）、nag_alpha 0.50、nag_tau 1.50；在 Anima 上不起作用 |
-
-浮点数、创建列表、图像表格、CFG 覆盖 这一课又加了一遍，做法和 02-01、05-01 里一样，值在页尾速查里。
+| [浮点数](/nodes/PrimitiveFloat/)（`PrimitiveFloat`），三个 | 值 3、5、7 |
+| [创建列表](/nodes/CreateList/)（`CreateList`） | 三个 浮点数 接 input0、input1、input2；「列表」接 采样算法（AuraFlow） 的 移位 |
+| [图像表格](/nodes/ImageGrid/)（`ImageGrid`） | 列数 3、单元格宽度 512、单元格高度 512、间距 4；接在 VAE解码① 和 保存图像② 之间 |
+| [CFG 覆盖](/nodes/CFGOverride/) | cfg 1、起始百分比 0、结束百分比 0.1；串在 `base` 和 K采样器 之间 |
 
 补丁清单上还有几个这一课没加的。[采样算法（SD3）](/nodes/ModelSamplingSD3/) 和 采样算法（AuraFlow） 是同一个补丁，差别在倍率：它写死 1000，Anima 是 1.0，挂在 Anima 上出纯噪点。[CFG 归一化](/nodes/CFGNorm/)、[TCFG](/nodes/TCFG/)、[扰动注意力引导](/nodes/PerturbedAttentionGuidance/)、[自注意力引导](/nodes/SelfAttentionGuidance/) 是另外几种引导增强，和 NAG 一样没有 Anima 的专项数据，想试就用第 49 到 51 步的办法各出一张对照。[手写Sigmas](/nodes/ManualSigmas/)、[Karras调度器](/nodes/KarrasScheduler/) 是自己写时间表的节点，shift 熟了再碰。
 
@@ -1115,7 +1127,7 @@ NAG 的做法是在注意力层算完之后，把负向那一路的注意力输�
 | CFG 覆盖 | cfg 6；cfg 1 / 起始百分比 0 / 结束百分比 0.1；前缀 `Anima/L7b_cfg6` | `_00001_` 挂、`_00002_` 不挂 |
 | NAG | cfg 4；实例 text 里 `cherry blossoms` 换成 `spring`，text_1 末尾加 `, cherry blossoms`；nag_scale 5（alpha 0.5、tau 1.5），再试 10；前缀 `Anima/L7b_nag` | `_00001_` 不挂、`_00002_` scale 5、`_00003_` scale 10，三张逐像素相同 |
 | 今日基线 | `base-v1.0`、euler / simple、4、30、1 | 复盘写五段 |
-| 不加的 | 采样算法（SD3）（挂错出噪点）、CFGNorm、TCFG、PerturbedAttentionGuidance、SelfAttentionGuidance、ManualSigmas、KarrasScheduler | 研究用，见总结 |
+| 不加的 | 采样算法（SD3）（挂错出噪点）、CFG 归一化、TCFG、扰动注意力引导、自注意力引导、手写Sigmas、Karras调度器 | 研究用，见总结 |
 
 三版本完整基线见[三版本参数基线](/resources/param-baseline/)。
 
