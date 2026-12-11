@@ -4,7 +4,7 @@ category: 工具与逻辑
 first_level: L2
 sources:
   - { badge: 源码, url: https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_toolkit.py, note: "列表输入 → 下游对每一项各跑一次" }
-verified: 2026-11-24
+verified: 2026-12-11
 inputs:
   - { name: "（若干同类型输入）", type: "INT / FLOAT / STRING …", desc: "把要扫的值逐个接入" }
 params: []

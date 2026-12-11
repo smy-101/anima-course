@@ -4,7 +4,7 @@ category: 模型补丁
 first_level: L7
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_custom_sampler.py", note: "在 [start, end] 的 sigma 区间把 cfg 强制成固定值；多个叠加时离采样器最近的生效" }
-verified: 2026-12-10
+verified: 2026-12-11
 inputs:
   - { name: model, type: MODEL, desc: "接模型线" }
 params:

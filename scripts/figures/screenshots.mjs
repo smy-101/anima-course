@@ -140,6 +140,7 @@ import { l4lStage, PREFIX_2048, PREFIX_NOLORA, PREFIX_SHARPEN, PREFIX_CROP, PREF
 import { l5Stage, PREFIX_CANNY, PREFIX_DEPTH, PREFIX_STRENGTH, PATCH_ANY, PATCH_DEPTH, SG_ID as L5_SG_ID, RS_ID as L5_RS_ID, SAVE_ID as L5_SAVE_ID, IN_KS as L5_IN_KS, IN_SWITCH as L5_IN_SWITCH, IN_APPLY as L5_IN_APPLY, IN_PATCH as L5_IN_PATCH, SG_SLOT_IMAGE, SG_SLOT_STRENGTH, T2T_VIEW as L5_T2T_VIEW, L5_VIEW, L5_ZOOM_AT, L5_IN_VIEW, KS_DRAGGED_POS, BP_UUID, BP_NAME, BP_ID, L5_NEW, L5_ID, CANNY_ROUTE, DEPTH_ROUTE, SCAN } from './l5-stage.mjs';
 import { l6Stage, readSidecar, PREFIX_FACE, PREFIX_UMBRELLA, PATCH_INPAINT, PROMPT_A, PROMPT_B, SG_ID as L6_SG_ID, SAVE_ID as L6_SAVE_ID, LOAD_ID, COMPARE_ID, ROW_DELETED, PILE_DELETED, LIST_ID, IN_KS as L6_IN_KS, IN_APPLY as L6_IN_APPLY, IN_PATCH as L6_IN_PATCH, IN_EMPTY as L6_IN_EMPTY, SG_SLOT_MASK, SG_SLOT_LATENT, SLOT_IMAGE as L6_SLOT_IMAGE_IN, SLOT_STRENGTH as L6_SLOT_STRENGTH_IN, SLOT_MASK as L6_SLOT_MASK_IN, SLOT_LATENT as L6_SLOT_LATENT_IN, L6_VIEW, GROW_ID, MASKPREVIEW_ID, VAEENC_ID, VAELOAD_ID, PAINTER_ID, EMPTY_ID, GETSIZE_ID, l6Pos, ROUTE_B_NEW, ROUTE_A_NEW } from './l6-stage.mjs';
 import { l6oStage, L6O_VIEW, TPL_A as TPL_AO, TPL_SCENE as TPL_SCENE_O, TPL_HANDS as TPL_HANDS_O, TPL_CROP as TPL_CROP_O, NEG_TPL as NEG_TPL_O, PREFIX_WIDE as PREFIX_WIDE_O, PREFIX_OUTPAINT as PREFIX_OUTPAINT_O, PREFIX_HANDS as PREFIX_HANDS_O, PREFIX_HAND as PREFIX_HAND_O, PREFIX_FACE as PREFIX_FACE_O, PREFIX_HANDFIX as PREFIX_HANDFIX_O, T2T_ID as O_T2T, LOAD_ID as O_LOAD } from './l6o-stage.mjs';
+import { l7gStage, L7G_VIEW, L7G_POS, PREFIX_SHIFT_S, PREFIX_SHIFT, PREFIX_SHIFT1536_S, PREFIX_SHIFT1536, PREFIX_APG as L7G_PREFIX_APG, PREFIX_CFG6 as L7G_PREFIX_CFG6, PREFIX_NAG, TEXT_SPRING, TEXT1_TAIL, SG_ID as L7G_SG, RS_ID as L7G_RS, SAVE1_ID as L7G_SAVE1, KS_ID as L7G_KS, EMPTY_ID as L7G_EMPTY, DEC1_ID as L7G_DEC1, DEC2_ID as L7G_DEC2, SAVE2_ID as L7G_SAVE2, CMP_ID as L7G_CMP, AF_ID as L7G_AF, FLOAT3_ID as L7G_FLOAT3, FLOAT5_ID as L7G_FLOAT5, FLOAT7_ID as L7G_FLOAT7, LIST_ID as L7G_LIST, GRID_ID as L7G_GRID, APG_ID as L7G_APG, CFO_ID as L7G_CFO, NAG_ID as L7G_NAG } from './l7g-stage.mjs';
 import { l7aStage, L7A_VIEW, L7A_POS, PORTS as L7A_PORTS, OUTER_OUTPUTS as L7A_OUTER_OUTPUTS, PREFIX_KSAMPLER, PREFIX_GUIDER, PREFIX_TWO, PREFIX_BASE, PREFIX_SPLIT, SG_ID as L7A_SG, RS_ID as L7A_RS, SAVE1_ID as L7A_SAVE1, KS_ID as L7A_KS, EMPTY_ID as L7A_EMPTY, DEC1_ID as L7A_DEC1, SEL_ID as L7A_SEL, SCHED_ID as L7A_SCHED, NOISE_ID as L7A_NOISE, GUIDER1_ID as L7A_GUIDER1, SCA0_ID as L7A_SCA0, DEC2_ID as L7A_DEC2, SAVE2_ID as L7A_SAVE2, CMP_ID as L7A_CMP, KSA1_ID as L7A_KSA1, CFO_ID as L7A_CFO, KSA2_ID as L7A_KSA2, SPLIT_ID as L7A_SPLIT, GUIDER2_ID as L7A_GUIDER2, SCA1_ID as L7A_SCA1, DISNOISE_ID as L7A_DISNOISE, CFGG_ID as L7A_CFGG, SCA2_ID as L7A_SCA2 } from './l7a-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -673,6 +674,12 @@ const P = {
       const pos = `${it.x != null ? `left:${it.x}px;` : ''}${it.right != null ? `right:${it.right}px;` : ''}top:${it.y ?? 0}px;${it.center ? 'transform:translate(-50%,0);' : ''}`;
       if (it.kind === 'box') {
         el.style.cssText = `position:fixed;${pos}width:${it.w}px;height:${it.h}px;border:3px solid ${it.color};background:${it.color}24;border-radius:14px;box-sizing:border-box;`;
+      } else if (it.kind === 'arrow') {
+        // 拖动方向的箭头（两格 caption 里的「箭头标出拖的方向」）：一条带箭头的粗线，坐标是视口里的起终点
+        const l = Math.min(it.x1, it.x2), t = Math.min(it.y1, it.y2), w = Math.max(Math.abs(it.x2 - it.x1), 1), h = Math.max(Math.abs(it.y2 - it.y1), 1);
+        const id = '__shot_ah_' + root.children.length;
+        el.style.cssText = `position:fixed;left:${l}px;top:${t}px;width:${w}px;height:${h}px;pointer-events:none;overflow:visible;`;
+        el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible;position:absolute;left:0;top:0;"><defs><marker id="${id}" markerWidth="9" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="${it.color}"/></marker></defs><line x1="${it.x1 - l}" y1="${it.y1 - t}" x2="${it.x2 - l}" y2="${it.y2 - t}" stroke="${it.color}" stroke-width="5" marker-end="url(#${id})" stroke-linecap="round"/></svg>`;
       } else if (it.kind === 'pin') {
         el.style.cssText = `position:fixed;${pos}width:36px;height:36px;border-radius:50%;background:${it.color};color:#141414;font-size:22px;font-weight:800;line-height:36px;text-align:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.6);box-sizing:border-box;`;
         el.textContent = it.text;
@@ -1146,6 +1153,8 @@ async function stage(page, wf, name, { panel = false } = {}) {
 const VP = [1600, 1000], VP_WIDE = [2100, 1000];
 /** 05-01 整幅画布的视口：这一课的图最深到 y≈2450（分离Sigma 段在两段下面），2300 × 1400 放得下、0.7 上下看得清 */
 const VP_L7A = [2300, 1400];
+/** 05-02 整幅画布的视口：画布最深到 y≈2436（分离Sigma 串）、图像对比 到 x≈2359，2400×1440 放得下 */
+const VP_L7G = [2400, 1440];
 /** 图坐标 (0, 10)（L0 布局最上面的节点）落在视口的这里；scale 1，节点上的字和实际大小一致 */
 const ANCHOR = [[0, 10], [150, 120]];
 const CANVAS_MIN = { x: 56, y: 44 }; // 整幅画布从左侧栏右缘、标签栏下缘开始截
@@ -9053,6 +9062,655 @@ const FIGURES = {
     return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l7a-saved',
       [{ kind: 'box', x: t7.x - 4, y: t7.y - 4, w: t7.w + 8, h: t7.h + 8, color: C.green }]);
   } },
+  // ---------- 05-02 的步骤图（l7g-*：86 步 76 条目 + extra / 拼图共 87 张 id；真实路径的见各条注释；九次真出图只比不换，判据与耗时在各条） ----------
+  /** 第 1 步：侧栏「工作流」点 L7（真实路径）：56% 的存下视图，Anima T2T 的标题被顶栏压着、图像对比 的标题栏在屏幕上沿之外（y ≈ −87），左「工作流」面板开着 */
+  'l7g-canvas-opened': { fresh: true, viewport: VP, before: installL7g, after: removeL7g, async run(page) {
+    const open = await openL7gFromSidebar(page);
+    await page.parkMouse(1500, 960); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.ceil(open.all.y + open.all.h + 80)) }, 'l7g-canvas-opened', []);
+  } },
+  /** 第 2 步：点面板右上角的 ×（真实点击） */
+  'l7g-panel-closed': { fresh: true, viewport: VP, before: installL7g, after: removeL7g, async run(page) {
+    const { s2 } = await l7gSteps1to4(page, 2);
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l7g-panel-closed', []);
+  } },
+  /** 第 3 步：空白处按住左键往下拖画布（真实拖动 230 px），箭头标出拖的方向；图像对比 的标题栏从顶栏下面露出来 */
+  'l7g-pan-down': { fresh: true, viewport: VP, before: installL7g, after: removeL7g, async run(page) {
+    const from = await rects(page, `(() => { for (let y = 880; y >= 300; y -= 20) for (let x = 700; x <= 1500; x += 60) { const el = document.elementFromPoint(x, y); if (el && el.tagName === 'CANVAS' && el.getBoundingClientRect().width > 1000) return { x, y }; } return null; })()`);
+    await l7gSteps1to4(page, 2);
+    await page.drag(from, { x: from.x, y: from.y + 230 }, { steps: 12 }); await sleep(700);
+    const cmpY = await rects(page, `P.titleRect('${L7G_CMP}')?.y`);
+    if (!cmpY || cmpY < 60) throw new Error(`往下拖之后 图像对比 的标题栏 y 还是 ${cmpY}（要 > 60）`);
+    console.log(`\n  拖画布：图像对比 标题栏 y → ${cmpY.toFixed(0)}`);
+    await page.parkMouse(1500, 960); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l7g-pan-down',
+      [{ kind: 'arrow', x1: from.x, y1: from.y - 40, x2: from.x, y2: from.y + 150, color: C.green }]);
+  } },
+  /** 第 4 步：L7 标签页右键「另存为」输 L7b（真实对话框；服务端落 workflows/L7b.json，after 删）。预填 L7 且全选 */
+  'l7g-tab-l7b': { fresh: true, viewport: VP, before: installL7g, after: removeL7g, async run(page) {
+    const { saved } = await l7gSteps1to4(page, 4);
+    console.log(`\n  另存为：标签页 ${saved.tabs.map((t) => t.name).join(' + ')}，当前 ${saved.active}`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l7g-tab-l7b',
+      [{ kind: 'box', x: saved.t7b.x - 4, y: saved.t7b.y - 4, w: saved.t7b.w + 8, h: saved.t7b.h + 8, color: C.green }]);
+  } },
+  /** 第 5 步：点 保存图像② 的标题栏按 Ctrl+B（真实动作；核 mode 4 / opacity 0.5 / Bypassed 角标） */
+  'l7g-bypass-save2': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 4, [L7G_SAVE2]);
+    const st = await bypassToggleL7g(page, L7G_SAVE2, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(L7G_SAVE2)} }`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 800, minH: 500 }, VP), 'l7g-bypass-save2', []);
+  } },
+  /** 第 6 步：图像对比 也 Ctrl+B（真实动作）；两个绕过的节点一上一下排在右边 */
+  'l7g-bypass-compare': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 5, [L7G_CMP, L7G_SAVE2]);
+    await bypassToggleL7g(page, L7G_CMP, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ a: ${N(L7G_CMP)}, b: ${N(L7G_SAVE2)} }`);
+    return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 900, minH: 600 }, VP), 'l7g-bypass-compare', []);
+  } },
+  /** 第 6 步末的整幅：两个都绕过之后的画布（摆位） */
+  'l7g-canvas-cleared': { fresh: true, viewport: VP_L7G, async run(page) {
+    const r = await l7gCanvas(page, 6, null);
+    return shot(page, r.clip, 'l7g-canvas-cleared', []);
+  } },
+  /** 第 7 步：搜索框输 ModelSamplingAuraFlow，第一条 采样算法（AuraFlow）（框出；底下还有 Flux / Stable Cascade 两条） */
+  'l7g-search-shift': { fresh: true, viewport: VP, async run(page) {
+    return searchShotL7g(page, 'l7g-search-shift', 7, 'ModelSamplingAuraFlow', /采样算法（AuraFlow）/, L7G_POS.patch, { around: [L7G_KS], rows: [[1, /采样算法（Flux）/]] });
+  } },
+  /** 第 8 步：真实搜放 采样算法（AuraFlow） 到空当正中（核 type / 位置 / 移位 1.73 / 显示高级输入） */
+  'l7g-shift-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 8, 'ModelSamplingAuraFlow', L7G_POS.patch, { around: [L7G_KS] });
+    if (id !== L7G_AF) throw new Error(`采样算法（AuraFlow） 的节点号是 ${id}，不是 ${L7G_AF}`);
+    const r = await rects(page, `{ n: ${N(id)} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l7g-shift-placed', []);
+  } },
+  /** 第 9 步：base 圆点拖到 采样算法（AuraFlow） 左边的「模型」（真实拖动，编号 ①②） */
+  'l7g-base-to-shift': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-base-to-shift', 9, `${L7G_SG}-out-2`, 'model', { inNode: L7G_AF, extraIds: [L7G_AF] });
+    return png;
+  } },
+  /** 第 10 步：采样算法（AuraFlow） 的「模型」拖到 K采样器 接着线的「模型」上（真实顶掉：base 直连那条没了） */
+  'l7g-shift-to-ksampler': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-shift-to-ksampler', 10, `${L7G_AF}-out-0`, 'model', { inNode: L7G_KS, extraIds: [L7G_AF, L7G_SG] });
+    const link = await page.evaluate(`(() => { const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (link !== String(L7G_AF)) throw new Error(`K采样器 的模型不是从 ${L7G_AF} 来：${link}`);
+    return png;
+  } },
+  /** 第 11–13 步：三个 浮点数 真搜放在画布左上角、分辨率选择器 上面上下排成一列，值 3 / 5 / 7（真输入） */
+  'l7g-float3': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 11, 'PrimitiveFloat', L7G_POS.floats[0], { around: [L7G_RS], newSize: [270, 58] });
+    if (id !== L7G_FLOAT3) throw new Error(`浮点数 的节点号是 ${id}，不是 ${L7G_FLOAT3}`);
+    return typeWidgetShotL7g(page, 'l7g-float3', 11, id, 'value', '3', { expect: '3' });
+  } },
+  'l7g-float5': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 12, 'PrimitiveFloat', L7G_POS.floats[1], { around: [L7G_FLOAT3, L7G_RS], newSize: [270, 58] });
+    if (id !== L7G_FLOAT5) throw new Error(`浮点数 的节点号是 ${id}，不是 ${L7G_FLOAT5}`);
+    return typeWidgetShotL7g(page, 'l7g-float5', 12, id, 'value', '5', { expect: '5' });
+  } },
+  'l7g-float7': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 13, 'PrimitiveFloat', L7G_POS.floats[2], { around: [L7G_FLOAT5, L7G_RS], newSize: [270, 58] });
+    if (id !== L7G_FLOAT7) throw new Error(`浮点数 的节点号是 ${id}，不是 ${L7G_FLOAT7}`);
+    return typeWidgetShotL7g(page, 'l7g-float7', 13, id, 'value', '7', { expect: '7' });
+  } },
+  /** 第 14 步：创建列表 真搜放在三个 浮点数 下面（input0 / input1 两个口 + 右口「列表」） */
+  'l7g-list-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 14, 'CreateList', L7G_POS.list, { around: [L7G_FLOAT7], newSize: [140, 66] });
+    if (id !== L7G_LIST) throw new Error(`创建列表 的节点号是 ${id}，不是 ${L7G_LIST}`);
+    const ins = await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${id}').inputs.map((i) => i.name))`);
+    if (!ins.includes('inputs.input0') || !ins.includes('inputs.input1')) throw new Error(`创建列表 放下时不是 input0 / input1 两口：${ins}`);
+    const r = await rects(page, `{ n: ${N(id)} }`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 800, minH: 450 }, VP), 'l7g-list-placed', []);
+  } },
+  /** 第 15–17 步：三个 浮点数 逐个拖到 input0 / input1 / input2（真实拖动；接满一个多一个） */
+  'l7g-list-3': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-list-3', 15, `${L7G_FLOAT3}-out-0`, `${L7G_LIST}-in-1`, { extraIds: [L7G_FLOAT5, L7G_FLOAT7] });
+    const cnt = await page.evaluate(`app.graph._nodes.find((x) => String(x.id) === '${L7G_LIST}').inputs.length`);
+    if (cnt !== 3) throw new Error(`接 input0 后创建列表还是 ${cnt} 个 inputs（放下时 3：占位 + input0 + input1）`);
+    return png;
+  } },
+  'l7g-list-5': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-list-5', 16, `${L7G_FLOAT5}-out-0`, `${L7G_LIST}-in-2`, { extraIds: [L7G_FLOAT3, L7G_FLOAT7] });
+    const cnt = await page.evaluate(`app.graph._nodes.find((x) => String(x.id) === '${L7G_LIST}').inputs.length`);
+    if (cnt !== 4) throw new Error(`接 input1 后创建列表的口没长出来（应 4：多了 input2）：${cnt}`);
+    return png;
+  } },
+  'l7g-list-7': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-list-7', 17, `${L7G_FLOAT7}-out-0`, `${L7G_LIST}-in-3`, { extraIds: [L7G_FLOAT3, L7G_FLOAT5] });
+    const cnt = await page.evaluate(`app.graph._nodes.find((x) => String(x.id) === '${L7G_LIST}').inputs.length`);
+    if (cnt !== 5) throw new Error(`接 input2 后创建列表的口没长出来（应 5：多了 input3）：${cnt}`);
+    return png;
+  } },
+  /** 第 18 步：创建列表 的「列表」拖到 移位 数字框上（真实拖动；停住时那一行左边亮黄圆点，松手后数字框变输入口） */
+  'l7g-shift-as-input': { fresh: true, viewport: VP, async run(page) {
+    return toInputShotL7g(page, 'l7g-shift-as-input', 18, `${L7G_LIST}-out-0`, L7G_AF, 'shift', { extraIds: [L7G_FLOAT3] });
+  } },
+  /** 第 19 步：保存图像② 按住标题栏往右下拖开（真实拖动；箭头标出拖的方向） */
+  'l7g-save2-moved': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 18, [L7G_SAVE2, L7G_DEC2]);
+    const from = await rects(page, `P.titleRect('${L7G_SAVE2}')`);
+    await dragNodeToL7g(page, L7G_SAVE2, L7G_POS.save2Moved[0], L7G_POS.save2Moved[1]);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ a: ${N(L7G_SAVE2)}, b: ${N(L7G_DEC2)} }`);
+    return shot(page, cropAround(union(r.a, r.b), { pad: 100, minW: 900, minH: 550 }, VP), 'l7g-save2-moved',
+      [{ kind: 'arrow', x1: from.x + from.w / 2, y1: from.y + 8, x2: from.x + from.w / 2 + 120, y2: from.y + 66, color: C.green }]);
+  } },
+  /** 第 20 步：图像表格 真搜放在两个 VAE解码 下面（列数 4、BETA 角标、底部「显示高级输入」） */
+  'l7g-grid-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 20, 'ImageGrid', L7G_POS.grid, { around: [L7G_DEC1, L7G_DEC2, L7G_SAVE2], newSize: [270, 130] });
+    if (id !== L7G_GRID) throw new Error(`图像表格 的节点号是 ${id}，不是 ${L7G_GRID}`);
+    const r = await rects(page, `{ n: ${N(id)} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l7g-grid-placed', []);
+  } },
+  /** 第 21 步：点图像表格 底部的「显示高级输入」（真实点击），多出三栏（框出） */
+  'l7g-grid-advanced': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 20, [L7G_GRID]);
+    await clickAdvancedRealL7g(page, L7G_GRID, ['cell_width', 'cell_height', 'padding']);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(L7G_GRID)} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 550 }, VP), 'l7g-grid-advanced', []);
+  } },
+  /** 第 22 步：列数 3、单元格宽度 / 高度 512（真输入；三行框出编号 ①②③） */
+  'l7g-grid-values': { fresh: true, viewport: VP, async run(page) {
+    const wf = l7gStage(21);
+    await stage(page, wf, l7gTab); await resetCountersA(page, wf);
+    const sc = await spanScaleG(page, [L7G_GRID], VP);
+    await centerOnG(page, [L7G_GRID], { scale: Math.min(1, sc), vw: VP, shift: [0, -20] });
+    await blurWidget(page);
+    await typeWidget(page, L7G_GRID, 'columns', '3', { expect: '3' });
+    await typeWidget(page, L7G_GRID, 'cell_width', '512', { expect: '512' });
+    await typeWidget(page, L7G_GRID, 'cell_height', '512', { expect: '512' });
+    const pad = await page.evaluate(`window.__shot.widget(${L7G_GRID}, 'padding')`);
+    if (pad !== 4) throw new Error(`间距被改动了：${pad}（应还是 4）`);
+    const left = await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    if (left.length) throw new Error('填完之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `{ n: ${N(L7G_GRID)}, c: ${W(L7G_GRID, 'columns')}, w: ${W(L7G_GRID, 'cell_width')}, h: ${W(L7G_GRID, 'cell_height')} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 550 }, VP), 'l7g-grid-values',
+      [...rowPin(r.c, '①', C.green), ...rowPin(r.w, '②', C.blue), ...rowPin(r.h, '③', C.pink)]);
+  } },
+  /** 第 23 步：VAE解码① 的「图像」再拖一条到 图像表格 的「图像」（真实拖动；同一个输出接着两条线） */
+  'l7g-decode1-to-grid': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-decode1-to-grid', 23, `${L7G_DEC1}-out-0`, 'images', { inNode: L7G_GRID, extraIds: [L7G_SAVE1] });
+    const outs = await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${L7G_DEC1}').outputs[0].links)`);
+    if (JSON.parse(outs).length !== 2) throw new Error(`VAE解码① 的输出不是两条线：${outs}`);
+    return png;
+  } },
+  /** 第 24 步：图像表格 的「图像」拖到 保存图像② 接着线的「图片」上（真实顶掉：VAE解码② 那条被顶掉） */
+  'l7g-grid-to-save2': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-grid-to-save2', 24, `${L7G_GRID}-out-0`, 'images', { inNode: L7G_SAVE2, extraIds: [L7G_DEC2] });
+    const src = await page.evaluate(`(() => { const s = app.graph._nodes.find((x) => String(x.id) === '${L7G_SAVE2}'); const l = app.graph.links.get(s.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (src !== String(L7G_GRID)) throw new Error(`保存图像② 的 图片 不是从 图像表格 来：${src}`);
+    return png;
+  } },
+  /** 第 25 步：点 保存图像② 的标题栏按 Ctrl+B 亮回来（真实动作），然后整幅画布（l7g-canvas-shift） */
+  'l7g-canvas-shift': { fresh: true, viewport: VP_L7G, async run(page) {
+    await l7gView(page, 24, [L7G_SAVE2]);
+    await bypassToggleL7g(page, L7G_SAVE2, 0);
+    await page.call('deselect'); await page.parkMouse(VP_L7G[0] - 150, VP_L7G[1] - 80); await sleep(400);
+    const wf = l7gStage(25);
+    await resetCountersA(page, wf);
+    const bb = await page.evaluate(`JSON.stringify((() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return b; })())`).then(JSON.parse);
+    const s = Math.min(0.85, (VP_L7G[0] - 106 - 40) / (bb.x1 - bb.x0), (VP_L7G[1] - 94 - 50) / (bb.y1 - bb.y0));
+    await page.call('place', s, [bb.x0, bb.y0], [106, 94]); await page.call('nextFrame');
+    await blurWidget(page);
+    const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return P.rectOf(b); })()`);
+    return shot(page, { x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(VP_L7G[0], Math.ceil(all.x + all.w + 60)) - CANVAS_MIN.x, height: Math.min(VP_L7G[1], Math.max(Math.ceil(all.y + all.h + 60), CANVAS_MIN.y + 700)) - CANVAS_MIN.y }, 'l7g-canvas-shift', []);
+  } },
+  /** 第 26 / 27 步：两个 保存图像 的前缀（真输入） */
+  'l7g-prefix-shift-s': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-shift-s', 26, L7G_SAVE1, 'filename_prefix', PREFIX_SHIFT_S, { expect: PREFIX_SHIFT_S });
+  } },
+  'l7g-prefix-shift': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-shift', 27, L7G_SAVE2, 'filename_prefix', PREFIX_SHIFT, { expect: PREFIX_SHIFT });
+  } },
+  /** 第 28–29 步：点「运行」（真出图 1：列表法 1024²，约 80 秒；三张单图对探针 g1 各 0 差、第一张对作者的 L0 0 差、拼图对探针 g8 0 差）；结果图在 extra */
+  'l7g-running-shift': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-running-shift', 27, { ids: [L7G_KS, L7G_SAVE1, L7G_SAVE2], minProgress: 0.08, waitNode: L7G_KS });
+    const k1 = out.check(/^L7b_shift_s_00001_\.png$/), k2 = out.check(/^L7b_shift_s_00002_\.png$/), k3 = out.check(/^L7b_shift_s_00003_\.png$/), grid = out.check(/^L7b_shift_00001_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g1', 's3', 's3_00001_.png'), k1.local, 'L7b_shift_s_00001_（shift 3）对探针 g1/s3');
+    pixelDiffL7g(join(OUTPUT_DIR, 'Anima', 'L0_00001_.png'), k1.local, 'L7b_shift_s_00001_ 对作者的 L0_00001_');
+    pixelDiffL7g(join(PROBE42, 'g1', 's5', 's5_00001_.png'), k2.local, 'L7b_shift_s_00002_（shift 5）对探针 g1/s5');
+    pixelDiffL7g(join(PROBE42, 'g1', 's7', 's7_00001_.png'), k3.local, 'L7b_shift_s_00003_（shift 7）对探针 g1/s7');
+    pixelDiffL7g(join(PROBE42, 'g8', 'list-shift-1024', 'list-shift-1024-grid_00001_.png'), grid.local, '拼图 L7b_shift_00001_ 对探针 g8 的拼图');
+    const saveIds = (await nodeIdsByTypeL7g(page, 'SaveImage')).map(Number).sort((a, b) => a - b);
+    if (saveIds.length !== 2) throw new Error(`画布上应有两个 保存图像：${JSON.stringify(saveIds)}`);
+    await page.call('nextFrame');
+    const extra = await savePreviewShotL7g(page, 'l7g-shift-result', saveIds);
+    console.log(`\n  列表法 1024² 那趟 ${out.secs} s，五组逐像素比对全 0 差`);
+    return { ...out, extra: { 'l7g-shift-result': extra } };
+  } },
+  /** 第 30 步：输出目录里这一趟的四张（按真出图的大小 / 时间生成，不是文件管理器截图） */
+  'l7g-shift-outdir': { viewport: [1400, 900], async run(page) {
+    const names = ['L7b_shift_s_00001_.png', 'L7b_shift_s_00002_.png', 'L7b_shift_s_00003_.png', 'L7b_shift_00001_.png'];
+    const files = names.map((name) => {
+      const p = join(OUTPUT_DIR, 'Anima', name);
+      if (!existsSync(p)) throw new Error(`${p} 不在：先拍 l7g-running-shift`);
+      const st = statSync(p);
+      return { name, mtimeMs: st.mtimeMs, size: st.size };
+    });
+    console.log(`\n  文件列表：${files.map((f) => `${f.name} ${f.size}`).join('，')}`);
+    return compose(page, listingHtml({ title: '输出目录下的 Anima 文件夹', intro: '这一趟出的四张：<code style="font-family:Consolas,monospace;color:#ffd479;">L7b_shift_s_00001_</code> 到 <code style="font-family:Consolas,monospace;color:#ffd479;">_00003_</code> 是三张单图（按 3、5、7 的顺序），<code style="font-family:Consolas,monospace;color:#ffd479;">L7b_shift_00001_</code> 是三格拼图（1544 × 512）。放大到实际像素，把三张单图轮流看。', crumbs: ['输出目录', 'Anima'], files }), 1560);
+  } },
+  /** 第 31 步：空Latent图像 宽度、高度 改 1536（真输入，两行框出） */
+  'l7g-latent-1536': { fresh: true, viewport: VP, async run(page) {
+    const wf = l7gStage(30);
+    await stage(page, wf, l7gTab); await resetCountersA(page, wf);
+    const sc = await spanScaleG(page, [L7G_EMPTY], VP);
+    await centerOnG(page, [L7G_EMPTY], { scale: Math.min(1, sc), vw: VP });
+    await blurWidget(page);
+    await typeWidget(page, L7G_EMPTY, 'width', '1536', { expect: '1536' });
+    await typeWidget(page, L7G_EMPTY, 'height', '1536', { expect: '1536' });
+    const left = await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    if (left.length) throw new Error('填完之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `{ n: ${N(L7G_EMPTY)}, w: ${W(L7G_EMPTY, 'width')}, h: ${W(L7G_EMPTY, 'height')} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 800, minH: 450 }, VP), 'l7g-latent-1536',
+      [...rowPin(r.w, '①', C.green), ...rowPin(r.h, '②', C.blue)]);
+  } },
+  /** 第 32 / 33 步：前缀改 1536 这一趟的（真输入） */
+  'l7g-prefix-shift1536-s': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-shift1536-s', 32, L7G_SAVE1, 'filename_prefix', PREFIX_SHIFT1536_S, { expect: PREFIX_SHIFT1536_S });
+  } },
+  'l7g-prefix-shift1536': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-shift1536', 33, L7G_SAVE2, 'filename_prefix', PREFIX_SHIFT1536, { expect: PREFIX_SHIFT1536 });
+  } },
+  /** 第 34–35 步：点「运行」（真出图 2：1536²，约 215 秒；三张单图对探针 g6 各 0 差；拼图没有探针，格对单图缩 512 均值记下来）；结果图在 extra，交付物那张 l7g-shift-1536 在这里登记 */
+  'l7g-running-shift1536': { fresh: true, viewport: VP_WIDE, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-running-shift1536', 33, { ids: [L7G_KS, L7G_SAVE1, L7G_SAVE2], minProgress: 0.04, waitNode: L7G_KS });
+    const k1 = out.check(/^L7b_shift1536_s_00001_\.png$/), k2 = out.check(/^L7b_shift1536_s_00002_\.png$/), k3 = out.check(/^L7b_shift1536_s_00003_\.png$/), grid = out.check(/^L7b_shift1536_00001_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g6', 's3-1536', 's3-1536_00001_.png'), k1.local, 'L7b_shift1536_s_00001_（shift 3）对探针 g6/s3-1536');
+    pixelDiffL7g(join(PROBE42, 'g6', 's5-1536', 's5-1536_00001_.png'), k2.local, 'L7b_shift1536_s_00002_（shift 5）对探针 g6/s5-1536');
+    pixelDiffL7g(join(PROBE42, 'g6', 's7-1536', 's7-1536_00001_.png'), k3.local, 'L7b_shift1536_s_00003_（shift 7）对探针 g6/s7-1536');
+    const gv = await gridVsSinglesL7g(grid.local, [k1.local, k2.local, k3.local], '1536² 拼图');
+    const buf = readFileSync(grid.local);
+    saveResult('l7g-shift-1536', buf, pngTexts(buf));
+    const saveIds = (await nodeIdsByTypeL7g(page, 'SaveImage')).map(Number).sort((a, b) => a - b);
+    await page.call('nextFrame');
+    const extra = await savePreviewShotL7g(page, 'l7g-shift1536-result', saveIds);
+    console.log(`\n  1536² 那趟 ${out.secs} s，三张对探针 0 差；拼图格对单图缩 512 最大均值 ${gv.mean.toFixed(3)}、最大差 ${gv.max}`);
+    return { ...out, extra: { 'l7g-shift1536-result': extra } };
+  } },
+  /** 第 37 步：空Latent图像 改回 1024（真输入） */
+  'l7g-latent-1024': { fresh: true, viewport: VP, async run(page) {
+    const wf = l7gStage(36);
+    await stage(page, wf, l7gTab); await resetCountersA(page, wf);
+    const sc = await spanScaleG(page, [L7G_EMPTY], VP);
+    await centerOnG(page, [L7G_EMPTY], { scale: Math.min(1, sc), vw: VP });
+    await blurWidget(page);
+    await typeWidget(page, L7G_EMPTY, 'width', '1024', { expect: '1024' });
+    await typeWidget(page, L7G_EMPTY, 'height', '1024', { expect: '1024' });
+    const left = await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    if (left.length) throw new Error('填完之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `{ n: ${N(L7G_EMPTY)}, w: ${W(L7G_EMPTY, 'width')}, h: ${W(L7G_EMPTY, 'height')} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 800, minH: 450 }, VP), 'l7g-latent-1024',
+      [...rowPin(r.w, '①', C.green), ...rowPin(r.h, '②', C.blue)]);
+  } },
+  /** 第 38 步：保存图像② 再绕过（真实动作） */
+  'l7g-save2-bypassed': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 37, [L7G_SAVE2]);
+    await bypassToggleL7g(page, L7G_SAVE2, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(L7G_SAVE2)} }`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 800, minH: 500 }, VP), 'l7g-save2-bypassed', []);
+  } },
+  /** 第 39 步：点 采样算法（AuraFlow） 的标题栏按 Delete（真实删除；核 base 自己接回 K采样器 的 模型） */
+  'l7g-shift-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 38, [L7G_AF, L7G_KS, L7G_SG]);
+    const t = await rects(page, `P.titleRect('${L7G_AF}')`);
+    await page.click(t.x + t.w / 2, t.y + t.h / 2);
+    await sleep(300);
+    await page.key('Delete');
+    await sleep(900);
+    const st = await page.evaluate(`(() => { const gone = !app.graph._nodes.find((x) => String(x.id) === '${L7G_AF}'); const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return { gone, from: l ? String(l.origin_id) : null, links: app.graph.links.size }; })()`);
+    if (!st.gone || st.from !== String(L7G_SG)) throw new Error(`删完之后不对（节点没了 ${st.gone}，K采样器 的模型来自 ${st.from}）：${JSON.stringify(st)}`);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ a: ${N(L7G_SG)}, b: ${N(L7G_KS)} }`);
+    return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 1000, minH: 650 }, VP), 'l7g-shift-deleted', []);
+  } },
+  /** 第 40 步：真按 Ctrl 依次点三个 浮点数 和 创建列表 的标题栏再 Delete（四个一起没了，图像表格 留着） */
+  'l7g-floats-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 39, [L7G_FLOAT3, L7G_FLOAT5, L7G_FLOAT7, L7G_LIST, L7G_GRID]);
+    const sel = await clickmodSelectL7g(page, [L7G_FLOAT3, L7G_FLOAT5, L7G_FLOAT7, L7G_LIST]);
+    if (sel.length !== 4) throw new Error(`Ctrl 多选没选中四个：${JSON.stringify(sel)}`);
+    await page.key('Delete');
+    await sleep(900);
+    const st = await page.evaluate(`(() => { const ids = app.graph._nodes.map((n) => String(n.id)); return { gone: [${L7G_FLOAT3}, ${L7G_FLOAT5}, ${L7G_FLOAT7}, ${L7G_LIST}].every((i) => !ids.includes(String(i))), grid: ids.includes(String(${L7G_GRID})), nodes: app.graph._nodes.length }; })()`);
+    if (!st.gone || !st.grid) throw new Error('删完之后不对：' + JSON.stringify(st));
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    // 删完是空的画布区 + 图像表格 留着：拍原来那一块（浮点数 的摆位是 stage 常量）
+    const r = await rects(page, `{ g: ${N(L7G_GRID)} }`);
+    const old = { x: L7G_POS.floats[0][0] - 40, y: L7G_POS.floats[0][1] - 40, w: 400, h: L7G_POS.list[1] + 130 - L7G_POS.floats[0][1] + 40 };
+    const oldScreen = await page.call('rectOf', old);
+    return shot(page, cropAround(union(r.g, oldScreen), { pad: 60, minW: 900, minH: 550 }, VP), 'l7g-floats-deleted', []);
+  } },
+  /** 第 41 步：K采样器 的 cfg 改 12（真输入） */
+  'l7g-cfg12': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-cfg12', 41, L7G_KS, 'cfg', '12', { expect: '12' });
+  } },
+  /** 第 42–45 步：APG 真搜放 + base 连左边、右边顶掉 K采样器 的旧线 + 点「显示高级输入」（eta 1.00 / 向量归一化 5.0 / 动量 0.00） */
+  'l7g-apg-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 42, 'APG', L7G_POS.patch, { around: [L7G_KS] });
+    if (id !== L7G_APG) throw new Error(`APG 的节点号是 ${id}，不是 ${L7G_APG}`);
+    const r = await rects(page, `{ n: ${N(id)} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l7g-apg-placed', []);
+  } },
+  'l7g-base-to-apg': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-base-to-apg', 43, `${L7G_SG}-out-2`, 'model', { inNode: L7G_APG, extraIds: [L7G_APG] });
+    return png;
+  } },
+  'l7g-apg-to-ksampler': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-apg-to-ksampler', 44, `${L7G_APG}-out-0`, 'model', { inNode: L7G_KS, extraIds: [L7G_APG, L7G_SG] });
+    const link = await page.evaluate(`(() => { const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (link !== String(L7G_APG)) throw new Error(`K采样器 的模型不是从 APG 来：${link}`);
+    return png;
+  } },
+  'l7g-apg-advanced': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 44, [L7G_APG]);
+    await clickAdvancedRealL7g(page, L7G_APG, ['eta', 'norm_threshold', 'momentum']);
+    const vals = await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.find((x) => String(x.id) === '${L7G_APG}'); return Object.fromEntries((n.widgets || []).map((w) => [w.name, w.value])); })())`);
+    const v = JSON.parse(vals);
+    if (v.eta !== 1 || v.norm_threshold !== 5 || v.momentum !== 0) throw new Error(`APG 的三个默认值不是 1 / 5 / 0：${vals}`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(L7G_APG)}, e: ${W(L7G_APG, 'eta')}, t: ${W(L7G_APG, 'norm_threshold')}, m: ${W(L7G_APG, 'momentum')} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 550 }, VP), 'l7g-apg-advanced',
+      [...rowPin(r.e, '①', C.green), ...rowPin(r.t, '②', C.blue), ...rowPin(r.m, '③', C.pink)]);
+  } },
+  /** 第 46 步：前缀（真输入） */
+  'l7g-prefix-apg': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-apg', 46, L7G_SAVE1, 'filename_prefix', L7G_PREFIX_APG, { expect: L7G_PREFIX_APG });
+  } },
+  /** 第 47–48 步：点「运行」（真出图 3：APG 挂，cfg 12，约 27 秒，对探针 g2/apg/on 0 差）；APG 不报进度，结果图在 extra */
+  'l7g-running-apg': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-running-apg', 46, { ids: [L7G_KS, L7G_APG], minProgress: 0.1, waitNode: L7G_KS });
+    const on = out.check(/^L7b_apg_00001_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g2', 'apg', 'on', 'on_00001_.png'), on.local, 'L7b_apg_00001_（挂）对探针 g2/apg/on');
+    await page.call('nextFrame');
+    const extra = await savePreviewShotL7g(page, 'l7g-apg-on', [L7G_SAVE1]);
+    console.log(`\n  APG 挂那趟 ${out.secs} s，对探针 0 差`);
+    return { ...out, extra: { 'l7g-apg-on': extra } };
+  } },
+  /** 第 49 步：点 APG 的标题栏按 Ctrl+B（真实动作） */
+  'l7g-apg-bypassed': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 48, [L7G_APG]);
+    await bypassToggleL7g(page, L7G_APG, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(L7G_APG)} }`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 800, minH: 500 }, VP), 'l7g-apg-bypassed', []);
+  } },
+  /** 第 50–51 步：再点「运行」（真出图 4：APG 不挂，约 26 秒，对探针 g2/apg/off 0 差）；不挂那张的近景是主图，两张并排 l7g-apg-pair 在这里拼（左不挂右挂） */
+  'l7g-apg-off': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-apg-off', 49, { ids: [L7G_KS, L7G_SAVE1], minProgress: 0.1, waitNode: L7G_KS });
+    const off = out.check(/^L7b_apg_00002_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g2', 'apg', 'off', 'off_00001_.png'), off.local, 'L7b_apg_00002_（不挂）对探针 g2/apg/off');
+    const onLocal = join(OUTPUT_DIR, 'Anima', 'L7b_apg_00001_.png');
+    if (!existsSync(onLocal)) throw new Error('上一趟的 L7b_apg_00001_.png 不在（先拍 l7g-running-apg）');
+    l7gPair('l7g-apg-pair', readFileSync(off.local), readFileSync(onLocal), pngTexts(readFileSync(off.local)));
+    await page.call('nextFrame');
+    const png = await savePreviewShotL7g(page, 'l7g-apg-off', [L7G_SAVE1]);
+    console.log(`\n  APG 不挂那趟 ${out.secs} s，对探针 0 差；并排图 l7g-apg-pair 已拼（左不挂右挂）`);
+    return { ...out, png };
+  } },
+  /** 第 52 步：点 APG 的标题栏按 Delete（真实删除；核 base 自己接回） */
+  'l7g-apg-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 51, [L7G_APG, L7G_KS, L7G_SG]);
+    const t = await rects(page, `P.titleRect('${L7G_APG}')`);
+    await page.click(t.x + t.w / 2, t.y + t.h / 2);
+    await sleep(300);
+    await page.key('Delete');
+    await sleep(900);
+    const st = await page.evaluate(`(() => { const gone = !app.graph._nodes.find((x) => String(x.id) === '${L7G_APG}'); const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return { gone, from: l ? String(l.origin_id) : null }; })()`);
+    if (!st.gone || st.from !== String(L7G_SG)) throw new Error('删完之后不对：' + JSON.stringify(st));
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ a: ${N(L7G_SG)}, b: ${N(L7G_KS)} }`);
+    return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 1000, minH: 650 }, VP), 'l7g-apg-deleted', []);
+  } },
+  /** 第 53 步：cfg 改 6（真输入） */
+  'l7g-cfg6': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-cfg6', 53, L7G_KS, 'cfg', '6', { expect: '6' });
+  } },
+  /** 第 54–57 步：CFG 覆盖 真搜放 + 两条线 + 结束百分比 改 0.1（显示 0.100） */
+  'l7g-cfo-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 54, 'CFGOverride', L7G_POS.patch, { around: [L7G_KS] });
+    if (id !== L7G_CFO) throw new Error(`CFG 覆盖 的节点号是 ${id}，不是 ${L7G_CFO}`);
+    const r = await rects(page, `{ n: ${N(id)} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l7g-cfo-placed', []);
+  } },
+  'l7g-base-to-cfo': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-base-to-cfo', 55, `${L7G_SG}-out-2`, 'model', { inNode: L7G_CFO, extraIds: [L7G_CFO] });
+    return png;
+  } },
+  'l7g-cfo-to-ksampler': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-cfo-to-ksampler', 56, `${L7G_CFO}-out-0`, 'model', { inNode: L7G_KS, extraIds: [L7G_CFO, L7G_SG] });
+    const link = await page.evaluate(`(() => { const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (link !== String(L7G_CFO)) throw new Error(`K采样器 的模型不是从 CFG 覆盖 来：${link}`);
+    return png;
+  } },
+  'l7g-cfo-end': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-cfo-end', 57, L7G_CFO, 'end_percent', '0.1', { expect: '0.1' });
+  } },
+  /** 第 58 步：前缀（真输入） */
+  'l7g-prefix-cfg6': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-cfg6', 58, L7G_SAVE1, 'filename_prefix', L7G_PREFIX_CFG6, { expect: L7G_PREFIX_CFG6 });
+  } },
+  /** 第 59–60 步：点「运行」（真出图 5：CFG 覆盖 挂，cfg 6 / 结束 0.1，约 26 秒，对探针 g5/cfo/on 0 差）；结果图在 extra */
+  'l7g-running-cfg6': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-running-cfg6', 58, { ids: [L7G_KS, L7G_CFO], minProgress: 0.1, waitNode: L7G_KS });
+    const on = out.check(/^L7b_cfg6_00001_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g5', 'cfo', 'on', 'on_00001_.png'), on.local, 'L7b_cfg6_00001_（挂）对探针 g5/cfo/on');
+    await page.call('nextFrame');
+    const extra = await savePreviewShotL7g(page, 'l7g-cfg6-on', [L7G_SAVE1]);
+    console.log(`\n  CFG 覆盖 挂那趟 ${out.secs} s，对探针 0 差`);
+    return { ...out, extra: { 'l7g-cfg6-on': extra } };
+  } },
+  /** 第 61 步：点 CFG 覆盖 的标题栏按 Ctrl+B（真实动作） */
+  'l7g-cfo-bypassed': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 60, [L7G_CFO]);
+    await bypassToggleL7g(page, L7G_CFO, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(L7G_CFO)} }`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 800, minH: 500 }, VP), 'l7g-cfo-bypassed', []);
+  } },
+  /** 第 62–63 步：再点「运行」（真出图 6：CFG 覆盖 不挂，约 26 秒，对探针 g5/cfo/off 0 差）；近景是主图，两张并排 l7g-cfg6-pair 在这里拼（左不挂右挂） */
+  'l7g-cfg6-off': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-cfg6-off', 61, { ids: [L7G_KS, L7G_SAVE1], minProgress: 0.1, waitNode: L7G_KS });
+    const off = out.check(/^L7b_cfg6_00002_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g5', 'cfo', 'off', 'off_00001_.png'), off.local, 'L7b_cfg6_00002_（不挂）对探针 g5/cfo/off');
+    const onLocal = join(OUTPUT_DIR, 'Anima', 'L7b_cfg6_00001_.png');
+    if (!existsSync(onLocal)) throw new Error('上一趟的 L7b_cfg6_00001_.png 不在（先拍 l7g-running-cfg6）');
+    l7gPair('l7g-cfg6-pair', readFileSync(off.local), readFileSync(onLocal), pngTexts(readFileSync(off.local)));
+    await page.call('nextFrame');
+    const png = await savePreviewShotL7g(page, 'l7g-cfg6-off', [L7G_SAVE1]);
+    console.log(`\n  CFG 覆盖 不挂那趟 ${out.secs} s，对探针 0 差；并排图 l7g-cfg6-pair 已拼（左不挂右挂）`);
+    return { ...out, png };
+  } },
+  /** 第 64 步：点 CFG 覆盖 的标题栏按 Delete（真实删除；核 base 自己接回） */
+  'l7g-cfo-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 63, [L7G_CFO, L7G_KS, L7G_SG]);
+    const t = await rects(page, `P.titleRect('${L7G_CFO}')`);
+    await page.click(t.x + t.w / 2, t.y + t.h / 2);
+    await sleep(300);
+    await page.key('Delete');
+    await sleep(900);
+    const st = await page.evaluate(`(() => { const gone = !app.graph._nodes.find((x) => String(x.id) === '${L7G_CFO}'); const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return { gone, from: l ? String(l.origin_id) : null }; })()`);
+    if (!st.gone || st.from !== String(L7G_SG)) throw new Error('删完之后不对：' + JSON.stringify(st));
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ a: ${N(L7G_SG)}, b: ${N(L7G_KS)} }`);
+    return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 1000, minH: 650 }, VP), 'l7g-cfo-deleted', []);
+  } },
+  /** 第 65 步：cfg 改回 4（真输入） */
+  'l7g-cfg4': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-cfg4', 65, L7G_KS, 'cfg', '4', { expect: '4' });
+  } },
+  /** 第 66–70 步（同一次会话里走完）：实例 text 的「展开」大编辑框 → Ctrl+A 粘 spring 版全文 → × → text_1 的「展开」→ Ctrl+End 补 , cherry blossoms → ×。五张图：主图 + 四张 extra */
+  'l7g-text-expand': { fresh: true, viewport: VP, async run(page) {
+    const wf = l7gStage(65);
+    await stage(page, wf, l7gTab); await resetCountersA(page, wf);
+    // 实例要完整在视口里（「展开」才点得到）：以实例为中心摆 0.62
+    await centerOnG(page, [L7G_SG], { scale: 0.62, vw: VP });
+    await blurWidget(page);
+    const text0 = await page.evaluate(`window.__shot.widget(${L7G_SG}, 'text')`);
+    const big = await expandTextL7g(page, 'text');
+    await page.call('nextFrame');
+    const inst = await rects(page, `{ sg: ${N(L7G_SG)}, row: (() => { const el = document.querySelector('[data-node-id="${L7G_SG}"]')?.querySelector('[data-widget-name="text"]'); return P.rect(el); })() }`);
+    const png = await shot(page, cropAround(union(big.dlg, inst.row), { pad: 60, minW: 1000, minH: 700 }, VP), 'l7g-text-expand', []);
+    // 第 67 步：Ctrl+A 粘全文（立即落到节点）
+    await page.click(big.ta.x + 120, big.ta.y + 40); await sleep(300);
+    await page.key('a', { ctrl: true });
+    await page.insertText(TEXT_SPRING); await sleep(500);
+    const got = await page.evaluate(`window.__shot.widget(${L7G_SG}, 'text')`);
+    if (got !== TEXT_SPRING) throw new Error(`Ctrl+A 粘完 text 不是 spring 版（${JSON.stringify(got.slice(0, 40))}…）`);
+    const big2 = await rects(page, `(() => { const d = [...document.querySelectorAll('[role=dialog], .comfy-modal, .graphdialog')].find((d) => d.getBoundingClientRect().width > 500 && /text · Anima T2T/.test(d.innerText || '')); const ta = d?.querySelector('textarea'); return d ? { dlg: P.rect(d), ta: P.rect(ta) } : null; })()`);
+    if (!big2) throw new Error('粘完之后大编辑框不在了');
+    await page.call('nextFrame');
+    const png2 = await shot(page, cropAround(big2.dlg, { pad: 40, minW: 1000, minH: 700 }, VP), 'l7g-text-edited', []);
+    // 第 68 步：× 关掉，再点 text_1 的「展开」
+    await closeTextEditorL7g(page);
+    const big3 = await expandTextL7g(page, 'text_1');
+    await page.call('nextFrame');
+    const png3 = await shot(page, cropAround(big3.dlg, { pad: 40, minW: 1000, minH: 700 }, VP), 'l7g-text1-expand', []);
+    // 第 69 步：Ctrl+End 到末尾补 , cherry blossoms
+    await page.click(big3.ta.x + 120, big3.ta.y + 40); await sleep(300);
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, modifiers: 2 });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35, nativeVirtualKeyCode: 35, modifiers: 2 });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35, nativeVirtualKeyCode: 35, modifiers: 2 });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, modifiers: 0 });
+    await sleep(200);
+    await page.insertText(TEXT1_TAIL); await sleep(500);
+    const got1 = await page.evaluate(`window.__shot.widget(${L7G_SG}, 'text_1')`);
+    if (!got1.endsWith('sepia' + TEXT1_TAIL)) throw new Error(`text_1 末尾不对：${JSON.stringify(got1.slice(-40))}`);
+    const big4 = await rects(page, `(() => { const d = [...document.querySelectorAll('[role=dialog], .comfy-modal, .graphdialog')].find((d) => d.getBoundingClientRect().width > 500 && /text_1 · Anima T2T/.test(d.innerText || '')); const ta = d?.querySelector('textarea'); return d ? { dlg: P.rect(d), ta: P.rect(ta) } : null; })()`);
+    if (!big4) throw new Error('补完之后大编辑框不在了');
+    await page.call('nextFrame');
+    const png4 = await shot(page, cropAround(big4.dlg, { pad: 40, minW: 1000, minH: 700 }, VP), 'l7g-text1-edited', []);
+    // 第 70 步：× 关掉，实例上两框的末尾
+    await closeTextEditorL7g(page);
+    await page.call('nextFrame');
+    const instR = await rects(page, `{ n: ${N(L7G_SG)} }`);
+    const png5 = await shot(page, cropAround(instR.n, { pad: 60, minW: 700, minH: 650 }, VP), 'l7g-text-closed', []);
+    console.log(`\n  text 五步走完：text spring 版（${TEXT_SPRING.length} 字符）、text_1 末尾「sepia${TEXT1_TAIL}」`);
+    return { png, extra: { 'l7g-text-edited': png2, 'l7g-text1-expand': png3, 'l7g-text1-edited': png4, 'l7g-text-closed': png5 } };
+  } },
+  /** 第 71 步：前缀改 Anima/L7b_nag（真输入） */
+  'l7g-prefix-nag': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-prefix-nag', 71, L7G_SAVE1, 'filename_prefix', PREFIX_NAG, { expect: PREFIX_NAG });
+  } },
+  /** 第 72–73 步：点「运行」（真出图 7：先不挂 NAG 跑一张，约 27 秒，对探针 g3/nag5/off 0 差）；结果图在 extra */
+  'l7g-running-nag': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, 'l7g-running-nag', 71, { ids: [L7G_KS], minProgress: 0.1, waitNode: L7G_KS });
+    const off = out.check(/^L7b_nag_00001_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g3', 'nag5', 'off', 'off_00001_.png'), off.local, 'L7b_nag_00001_（不挂）对探针 g3/nag5/off');
+    await page.call('nextFrame');
+    const extra = await savePreviewShotL7g(page, 'l7g-nag-no-blossom', [L7G_SAVE1]);
+    console.log(`\n  NAG 不挂那趟 ${out.secs} s，对探针 0 差`);
+    return { ...out, extra: { 'l7g-nag-no-blossom': extra } };
+  } },
+  /** 第 74–76 步：归一化注意力引导 真搜放（BETA 角标、左口英文 model）+ 两条线 */
+  'l7g-nag-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL7g(page, 74, 'NAGuidance', L7G_POS.patch, { around: [L7G_KS] });
+    if (id !== L7G_NAG) throw new Error(`NAG 的节点号是 ${id}，不是 ${L7G_NAG}`);
+    const r = await rects(page, `{ n: ${N(id)} }`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l7g-nag-placed', []);
+  } },
+  'l7g-base-to-nag': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-base-to-nag', 75, `${L7G_SG}-out-2`, 'model', { inNode: L7G_NAG, extraIds: [L7G_NAG] });
+    return png;
+  } },
+  'l7g-nag-to-ksampler': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL7g(page, 'l7g-nag-to-ksampler', 76, `${L7G_NAG}-out-0`, 'model', { inNode: L7G_KS, extraIds: [L7G_NAG, L7G_SG] });
+    const link = await page.evaluate(`(() => { const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (link !== String(L7G_NAG)) throw new Error(`K采样器 的模型不是从 NAG 来：${link}`);
+    return png;
+  } },
+  /** 第 77 步：点「运行」等 × 变灰（真出图 8：NAG scale 5，约 27 秒，对探针 g3/nag5/on 0 差）；近景是主图（和不挂那张一模一样） */
+  'l7g-nag-scale5': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, null, 76, { ids: [L7G_KS, L7G_SAVE1, L7G_NAG], minProgress: 0.1, waitNode: L7G_KS });
+    const on = out.check(/^L7b_nag_00002_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g3', 'nag5', 'on', 'on_00001_.png'), on.local, 'L7b_nag_00002_（scale 5）对探针 g3/nag5/on');
+    await page.call('nextFrame');
+    const png = await savePreviewShotL7g(page, 'l7g-nag-scale5', [L7G_SAVE1]);
+    console.log(`\n  NAG scale 5 那趟 ${out.secs} s，对探针 0 差`);
+    return { ...out, png };
+  } },
+  /** 第 78 步：nag_scale 改 10（真输入） */
+  'l7g-nag-scale10': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL7g(page, 'l7g-nag-scale10', 78, L7G_NAG, 'nag_scale', '10', { expect: '10' });
+  } },
+  /** 第 79–80 步：再点「运行」（真出图 9：scale 10，约 26 秒，对探针 g3/nag10 0 差且三张互相 0 差）；近景是主图，三张并排 l7g-nag-triplet 在这里拼 */
+  'l7g-nag-scale10-result': { fresh: true, viewport: VP, async run(page) {
+    const out = await l7gRunShot(page, null, 78, { ids: [L7G_KS, L7G_SAVE1, L7G_NAG], minProgress: 0.1, waitNode: L7G_KS });
+    const k10 = out.check(/^L7b_nag_00003_\.png$/);
+    pixelDiffL7g(join(PROBE42, 'g3', 'nag10', 'nag10_00001_.png'), k10.local, 'L7b_nag_00003_（scale 10）对探针 g3/nag10');
+    const p1 = join(OUTPUT_DIR, 'Anima', 'L7b_nag_00001_.png'), p2 = join(OUTPUT_DIR, 'Anima', 'L7b_nag_00002_.png');
+    if (!existsSync(p1) || !existsSync(p2)) throw new Error('前两趟的 L7b_nag 产物不在（先拍 l7g-running-nag / l7g-nag-scale5）');
+    pixelDiffL7g(p1, k10.local, 'scale 10 对不挂那张');
+    pixelDiffL7g(p2, k10.local, 'scale 10 对 scale 5 那张');
+    l7gTriplet('l7g-nag-triplet', [readFileSync(p1), readFileSync(p2), readFileSync(k10.local)], pngTexts(readFileSync(k10.local)));
+    await page.call('nextFrame');
+    const png = await savePreviewShotL7g(page, 'l7g-nag-scale10-result', [L7G_SAVE1]);
+    console.log(`\n  NAG scale 10 那趟 ${out.secs} s；三张互相 0 差，并排图 l7g-nag-triplet 已拼`);
+    return { ...out, png };
+  } },
+  /** 第 81 步：点 NAG 的标题栏按 Delete（真实删除；核 base 自己接回，模型线上一个补丁都不剩） */
+  'l7g-nag-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l7gView(page, 80, [L7G_NAG, L7G_KS, L7G_SG]);
+    const t = await rects(page, `P.titleRect('${L7G_NAG}')`);
+    await page.click(t.x + t.w / 2, t.y + t.h / 2);
+    await sleep(300);
+    await page.key('Delete');
+    await sleep(900);
+    const st = await page.evaluate(`(() => { const gone = !app.graph._nodes.find((x) => String(x.id) === '${L7G_NAG}'); const ks = app.graph._nodes.find((x) => String(x.id) === '${L7G_KS}'); const l = app.graph.links.get(ks.inputs[0].link); return { gone, from: l ? String(l.origin_id) : null, nodes: app.graph._nodes.length }; })()`);
+    if (!st.gone || st.from !== String(L7G_SG) || st.nodes !== 24) throw new Error('删完之后不对：' + JSON.stringify(st));
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ a: ${N(L7G_SG)}, b: ${N(L7G_KS)} }`);
+    return shot(page, cropAround(union(r.a, r.b), { pad: 90, minW: 1000, minH: 650 }, VP), 'l7g-nag-deleted', []);
+  } },
+  /** 第 82–85 步：实验记录本四张（站点页面；先补到 05-01 课尾的 30 行 + 6 条基线；1024² 四行 + 1536² 一行分两次「生成扫描」） */
+  'l7g-lab-log': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL7g(page, 82);
+    return captureLab(page, 'l7g-lab-log');
+  } },
+  'l7g-lab-log-filled': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL7g(page, 83);
+    return captureLab(page, 'l7g-lab-log-filled');
+  } },
+  'l7g-lab-log-1536': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL7g(page, 84);
+    return captureLab(page, 'l7g-lab-log-1536');
+  } },
+  'l7g-baseline': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL7g(page, 85);
+    return captureLab(page, 'l7g-baseline');
+  } },
+  /** 第 86 步：按 Ctrl+S 存了之后顶栏 L7b 标签页上没有星号（真实保存；服务端落 workflows/L7b.json，after 删）。
+   *  before：先把终态写到服务端 workflows/L7b.json（侧栏列表刷新前），像学习者从侧栏打开它；存对照 L7b-43.json / L7b-43-real.json 给 44 */
+  'l7g-saved': { fresh: true, viewport: VP, before: async () => {
+    await installL7g();
+    await fetch(`${COMFY}/api/userdata/workflows%2FL7b.json?overwrite=true`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(l7gStage(86)) });
+  }, after: removeL7g, async run(page) {
+    await openWorkflowPanel(page);
+    await clickWorkflowRow(page, 'L7b', 24);
+    await closeSidebarPanel(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', true);
+    await page.drag({ x: 700, y: 850 }, { x: 760, y: 850 }, { steps: 6 }); await sleep(600);
+    const before = await page.evaluate(`document.title`);
+    if (!/^\*/.test(before)) throw new Error(`保存前标题没有星号：${before}`);
+    const ser = await page.evaluate(`JSON.stringify(app.graph.serialize())`);
+    const mine = JSON.parse(ser);
+    if (mine.nodes.length !== 24 || mine.links.length !== 48) throw new Error(`画布上不是终态（${mine.nodes.length} 节点 / ${mine.links.length} 线，应 24 / 48）`);
+    const bdir = join(L7GXX_DIR, 'baseline');
+    mkdirSync(bdir, { recursive: true });
+    writeFileSync(join(bdir, 'L7b-43.json'), ser);
+    await page.parkMouse(800, 960); await page.key('s', { ctrl: true }); await sleep(2500); await page.parkMouse(800, 960);
+    const after = await page.evaluate(`document.title`);
+    if (/^\*/.test(after)) throw new Error(`按了 Ctrl+S 标题还有星号：${after}`);
+    const real = await readFileSync(join(USER_DIR, 'workflows', 'L7b.json'), 'utf8');
+    writeFileSync(join(bdir, 'L7b-43-real.json'), real);
+    const t7b = await rects(page, `P.tabRect('L7b')`);
+    console.log(`\n  Ctrl+S：标题 ${before} → ${after}；对照已存 baseline/L7b-43.json（${mine.nodes.length} 节点 / ${mine.links.length} 线）和 L7b-43-real.json（${(real.length / 1000).toFixed(1)} KB）`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l7g-saved',
+      [{ kind: 'box', x: t7b.x - 4, y: t7b.y - 4, w: t7b.w + 8, h: t7b.h + 8, color: C.green }]);
+  } },
 
 };
 
@@ -15206,6 +15864,494 @@ async function labL7a(page, upto) {
   return st;
 }
 
+// ---------- 05-02 的步骤图（l7g-*）：辅助。机制照 05-01 的 *L7a，起点是学习者 05-01 课尾存下的 L7（41 冷跑 r9，9d2474fc…），另存 L7b ----------
+const L7GXX_DIR = join(ROOT, 'figures-out', 'coldrun', 'l7gxx');
+const L7G_SRC = join(L7AXX_DIR, 'baseline', 'L7-built-r9.json');
+const L7G_SRC_SHA = '9d2474fc4ffcb92a1b2cdad6277ff605366b641b2bc00f20ca25293424137e84';
+const PROBE42 = join(L7GXX_DIR, 'draft42', 'probe42');
+const l7gTab = 'L7b';
+const l7gProducts = [], l7gDeferred = [];
+/** 把起点 L7-built-r9.json 放进服务端 workflows/L7.json（照 40 的 installT2T 写；放原文件不转换——技能 §6 第 66 条）。只给走侧栏路径的几张用 */
+async function installL7g() {
+  const before = await listWorkflows();
+  if (before.includes('L7b.json')) throw new Error('workflows/ 里已经有 L7b.json，不覆盖用户的文件');
+  const sha = sha256Sync(L7G_SRC);
+  if (sha !== L7G_SRC_SHA) throw new Error(`起点 L7-built-r9.json 的 sha256 是 ${sha}，不是 9d2474fc…`);
+  workflowsBaseline = before;
+  mkdirSync(join(USER_DIR, 'workflows'), { recursive: true });
+  const dst = join(USER_DIR, 'workflows', 'L7.json');
+  if (existsSync(dst)) { const got = sha256Sync(dst); if (got !== L7G_SRC_SHA) throw new Error(`workflows/L7.json 已在且 sha256 是 ${got.slice(0, 8)}…，不是 9d2474fc…，不覆盖`); } // prepare43 放的就是这份，sha 对就当是自己的
+  else copyFileSync(L7G_SRC, dst);
+}
+/** 删 workflows/L7.json 和另存写出来的 L7b.json（40 同款；T2T 蓝图不在这里碰） */
+async function removeL7g() {
+  rmSync(join(USER_DIR, 'workflows', 'L7.json'), { force: true });
+  rmSync(join(USER_DIR, 'workflows', 'L7b.json'), { force: true });
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+}
+/** 第 1 步：点侧栏「工作流」再点列表里的 L7（真实路径；23 节点 / 六口 / 56% 存下视图 / 面板开着）。返回量测 */
+async function openL7gFromSidebar(page) {
+  await hideOverlays(page);
+  await page.call('rightPanel', false);
+  await openWorkflowPanel(page);
+  await clickWorkflowRow(page, 'L7', 23);
+  await hideOverlays(page);
+  await page.parkMouse(1500, 900);
+  const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('L7'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, links: app.graph.links.size, sg: ${N(L7G_SG)}, sgTitle: P.titleRect('${L7G_SG}'), cmpTitle: P.titleRect('${L7G_CMP}'), outs: app.graph._nodes.find((n) => String(n.id) === '${L7G_SG}').outputs.map((o) => o.name + (o.label ? '/' + o.label : '')), ds: { scale: app.canvas.ds.scale, offset: [...app.canvas.ds.offset] }, ov: P.overlays().map((o) => o.text.slice(0, 30)) }; })()`);
+  if (!/L7\.json$/.test(r.active || '') || r.nodes !== 23 || r.links !== 47 || !r.row || !r.panel?.w || r.outs.length !== 6 || r.ov.length) throw new Error(`点列表里的 L7 后画布不是 23 节点 / 47 线 / 六口：${JSON.stringify({ active: r.active, nodes: r.nodes, links: r.links, outs: r.outs, ov: r.ov })}`);
+  if (Math.abs(r.ds.scale - L7G_VIEW.scale) > 0.012) throw new Error(`打开 L7 时的缩放是 ${r.ds.scale.toFixed(3)}，不是存下时的 ${L7G_VIEW.scale.toFixed(3)}`);
+  console.log(`\n  打开 L7：23 节点 / 47 线，视图 ${r.ds.scale.toFixed(3)}；Anima T2T 标题 y ${r.sgTitle?.y?.toFixed(0)}、图像对比 标题 y ${r.cmpTitle?.y?.toFixed(0)}（要往下拖画布才点得到）`);
+  return r;
+}
+/** 第 2 步：点「工作流」面板右上角的 ×（真实点击）。右侧面板不动 */
+async function l7gPanelClosed(page) {
+  await closeSidebarPanel(page);
+  await page.parkMouse(1500, 950); await sleep(400);
+  await hideOverlays(page);
+  const s = await rects(page, `({ panel: P.domRect('[data-testid=workflows-sidebar]'), sg: ${N(L7G_SG)}, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 30)) })`);
+  if (s.panel || s.nodes !== 23 || s.sg.x < 56) throw new Error('点 × 收面板之后不对：' + JSON.stringify(s));
+  return s;
+}
+/** 第 3 步：在画布空白处按住左键往下拖 dy（真实拖动；核 图像对比 的标题栏进视口、没拖成框选） */
+async function l7gPanDown(page, dy = 230) {
+  const before = await rects(page, `(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${L7G_CMP}'); return { y: P.titleRect('${L7G_CMP}')?.y, off: [...app.canvas.ds.offset], sel: P.selectedIds() }; })()`);
+  const from = await rects(page, `(() => { for (let y = 880; y >= 300; y -= 20) for (let x = 700; x <= 1500; x += 60) { const el = document.elementFromPoint(x, y); if (el && el.tagName === 'CANVAS' && el.getBoundingClientRect().width > 1000) return { x, y }; } return null; })()`);
+  if (!from) throw new Error('找不到空白画布往下拖');
+  await page.drag(from, { x: from.x, y: from.y + dy }, { steps: 12 }); await sleep(700);
+  await page.parkMouse(1400, 950);
+  const after = await rects(page, `(() => { return { y: P.titleRect('${L7G_CMP}')?.y, off: [...app.canvas.ds.offset], sel: P.selectedIds() }; })()`);
+  if (!after.y || after.y < 60) throw new Error(`往下拖 ${dy}px 后 图像对比 的标题栏 y 还是 ${after.y}（要 > 60 才点得到）：${JSON.stringify({ before, after })}`);
+  if (after.sel.length) throw new Error(`往下拖成了框选：${JSON.stringify(after.sel)}`);
+  console.log(`\n  拖画布：图像对比 标题栏 y ${before.y?.toFixed(0)} → ${after.y.toFixed(0)}`);
+  return after;
+}
+/** 第 4 步：L7 标签页右键「另存为」输 L7b（真实对话框，写 workflows/L7b.json，after 钩子删）。预填 L7 且全选 */
+async function l7gSavedAs(page) {
+  await saveAsTab(page, 'L7', 'L7b');
+  await hideOverlays(page);
+  await page.parkMouse(1500, 900);
+  const r = await rects(page, `({ tabs: P.tabs(), t7b: P.tabRect('L7b'), t7: P.tabRect('L7'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+  if (!/L7b\.json$/.test(r.active || '') || r.nodes !== 23 || !r.t7b || !r.t7 || r.ov.length) throw new Error('另存为 L7b 之后的状态不对：' + JSON.stringify(r));
+  const wf = await listWorkflows();
+  if (!wf.includes('L7.json') || !wf.includes('L7b.json')) throw new Error('另存为后服务端 workflows/ 里没有 L7.json / L7b.json：' + JSON.stringify(wf));
+  return r;
+}
+/** 第 1–4 步真实做一遍。stop：做到第几步就停（1 打开 L7、2 收面板、3 拖画布、4 另存为） */
+async function l7gSteps1to4(page, stop = 4) {
+  const open = await openL7gFromSidebar(page);
+  if (stop === 1) return { open };
+  const s2 = await l7gPanelClosed(page);
+  if (stop === 2) return { open, s2 };
+  const s3 = await l7gPanDown(page);
+  if (stop === 3) return { open, s2, s3 };
+  const saved = await l7gSavedAs(page);
+  return { open, s2, s3, saved };
+}
+/** 点标题栏选中再按 Ctrl+B（真实动作）：核 mode 0 ↔ 4、节点 opacity 0.5、Bypassed 角标。返回 { mode, opacity, badge } */
+async function bypassToggleL7g(page, nodeId, want) {
+  const t = await rects(page, `P.titleRect('${nodeId}')`);
+  if (!t) throw new Error(`节点 ${nodeId} 没有标题栏矩形`);
+  await page.click(t.x + t.w / 2, t.y + t.h / 2);
+  await sleep(300);
+  await page.key('b', { ctrl: true });
+  await sleep(800);
+  const st = await rects(page, `(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); const el = document.querySelector('[data-node-id="${nodeId}"]'); const badge = [...(el?.querySelectorAll('[data-part=node-status-badge]') || [])].map((e) => e.innerText.trim()).join(''); return { mode: n.mode, opacity: getComputedStyle(el).opacity, badge }; })()`);
+  if (st.mode !== want) throw new Error(`Ctrl+B 之后节点 ${nodeId} 的 mode 是 ${st.mode}，不是 ${want}`);
+  if (want === 4 && (st.opacity !== '0.5' || !/Bypassed/.test(st.badge))) throw new Error(`节点 ${nodeId} 绕过的样子不对（opacity ${st.opacity}，角标「${st.badge}」）：${JSON.stringify(st)}`);
+  console.log(`\n  Ctrl+B：节点 ${nodeId} mode → ${st.mode}${want === 4 ? `，opacity ${st.opacity}，角标「${st.badge}」` : '（亮回来）'}`);
+  return st;
+}
+/** 摆好某一步的 L7b（l7gStage(step)），视图默认存下时的 56%；ids 给了就改成把它们摆进视口 */
+async function l7gView(page, step, ids = null, { scale = null, vw = VP, shift = [0, 0], view = null, panel = false } = {}) {
+  const wf = l7gStage(step);
+  await stage(page, wf, l7gTab, { panel });
+  await resetCountersA(page, wf);
+  if (ids) { const s = scale ?? Math.min(1, await spanScaleG(page, ids, vw)); await centerOnG(page, ids, { scale: s, vw, shift }); }
+  else if (view) await setView(page, view);
+  else await setView(page, { scale: L7G_VIEW.scale, offset: L7G_VIEW.offset });
+  await blurWidget(page);
+  if (!ids) await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
+  return page.evaluate(`app.canvas.ds.scale`);
+}
+/** 外层的近景：摆好第 step 步，ids 入镜，读矩形、裁剪 */
+async function l7gFocus(page, step, ids, rectExpr, { scale = null, pad = 90, minW = 900, minH = 500, vw = VP, shift = [0, 0], view = null, panel = false } = {}) {
+  const s = await l7gView(page, step, ids, { scale, vw, shift, view, panel });
+  const r = await rects(page, rectExpr);
+  return { r, clip: l4lCrop(union(...l6Rects(r)), { pad, minW, minH }, vw), scale: s };
+}
+/** 第 N 步的搜索框：摆好上一步，相关节点和落点摆进视口，双击、输类名，第一条框出；Escape 收掉（searchShotL7a 同款） */
+async function searchShotL7g(page, id, step, typeName, firstRe, dropPos, { around = [], vw = VP, rows = [], maxScale = 1, panel = false, newSize = [270, 110], clickAt = null } = {}) {
+  const wf = l7gStage(step - 1);
+  await stage(page, wf, l7gTab, { panel });
+  await resetCountersA(page, wf);
+  await hideOverlays(page);
+  const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
+  await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
+  const { at } = await openSearchAt(page, clickAt || dropPos, vw);
+  await page.insertText(typeName); await sleep(900);
+  const r = await searchRows(page);
+  console.log(`\n  搜「${typeName}」：${r.rows.map((q) => q.t.slice(0, 60)).join(' | ')}`);
+  if (!r.rows.length || !firstRe.test(r.rows[0].t)) throw new Error(`搜「${typeName}」的第一条不对：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  for (const [k, re] of rows) if (re && (!r.rows[k] || !re.test(r.rows[k].t))) throw new Error(`搜「${typeName}」的第 ${k + 1} 条不是 ${re}：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  await page.parkMouse(120, 990); await page.call('nextFrame');
+  const png = await shot(page, searchClip(r.d), id, [{ kind: 'box', x: r.rows[0].r.x - 3, y: r.rows[0].r.y - 3, w: r.rows[0].r.w + 6, h: r.rows[0].r.h + 6, color: C.amber }]);
+  await page.key('Escape'); await sleep(400);
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  if (left.length) throw new Error('Escape 之后搜索框没关：' + JSON.stringify(left));
+  return png;
+}
+/** 第 N 步在 dropPos（图坐标）加一个节点：摆好上一步、落点摆进视口、双击、输类名、回车、挪到位置点一下；核最后一个节点的 type 和位置（addNodeL7a 同款） */
+async function addNodeL7g(page, step, typeName, dropPos, { around = [], vw = VP, maxScale = 1, panel = false, newSize = [270, 110], clickOffset = [60, 50], noStage = false } = {}) {
+  if (!noStage) {
+    const wf = l7gStage(step - 1);
+    await stage(page, wf, l7gTab, { panel });
+    await resetCountersA(page, wf);
+  }
+  await hideOverlays(page);
+  const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
+  await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
+  const { at } = await openSearchAt(page, dropPos, vw);
+  const before = await page.evaluate(`app.graph._nodes.length`);
+  await page.insertText(typeName); await sleep(800);
+  await page.key('Enter'); await sleep(900);
+  const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, pos: [...n.pos], scale: app.canvas.ds.scale }; })())`));
+  if ((await page.evaluate(`app.graph._nodes.length`)) !== before + 1 || n.type !== typeName) throw new Error(`回车后没加上 ${typeName}：${JSON.stringify({ n, before })}`);
+  if ((await page.call('overlays')).length) throw new Error('回车后搜索框没关：' + JSON.stringify(await page.call('overlays')));
+  const dx = (dropPos[0] - n.pos[0]) * n.scale, dy = (dropPos[1] - n.pos[1]) * n.scale;
+  const target = { x: at.x + dx, y: at.y + dy };
+  if (target.x < 60 || target.y < 50 || target.x > vw[0] - 20 || target.y > vw[1] - 70) throw new Error(`放节点的鼠标位置出视口了：${JSON.stringify({ at, n, dropPos, target })}`);
+  await page.mouse('mouseMoved', at.x + dx / 2, at.y + dy / 2); await sleep(200);
+  await page.mouse('mouseMoved', target.x, target.y); await sleep(300);
+  await page.mouse('mouseMoved', target.x + 1, target.y + 1); await sleep(300);
+  await page.click(target.x, target.y); await sleep(500);
+  const fin = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.filter((x) => String(x.id) === '${n.id}').at(-1); return { id: String(n.id), type: n.type, pos: n.pos.map((v) => +v.toFixed(1)), last: String(app.graph._nodes.at(-1).id), count: app.graph._nodes.length, size: [...n.size], widgets: (n.widgets || []).map((w) => w.name + '=' + String(w.value).slice(0, 40)) }; })())`));
+  if (fin.type !== typeName || fin.last !== n.id || Math.abs(fin.pos[0] - dropPos[0]) > 3 || Math.abs(fin.pos[1] - dropPos[1]) > 3) throw new Error(`加 ${typeName} 之后不对：${JSON.stringify({ fin, dropPos })}`);
+  const left = await settleBlank(page, Math.min(vw[0] - 120, Math.max(80, at.x + 160)), Math.min(vw[1] - 70, at.y + 240), vw);
+  if (left.length) throw new Error(`放下 ${typeName} 之后还有弹层：${JSON.stringify(left)}`);
+  console.log(`\n  ${typeName}（${fin.id}）放在 ${JSON.stringify(fin.pos)} ${fin.size.join('×')}：${fin.widgets.join(' | ').slice(0, 200)}`);
+  return { id: Number(fin.id), fin, scale, at };
+}
+/** 摆好第 step - 1 步、把两头（和 extraIds）摆进视口，再真实拖线（dragLinkG 自带顶掉核）。inKey 给 '-<id>-in-<n>' 就直接用；给输入口名（如 'model'）就配合 inNode 在摆完之后查实时下标 */
+async function dragLinkL7g(page, id, step, outKey, inKey, { inNode = null, extraIds = [], outLinks = null, vw = VP, pad = 90, pins = true, shift = [0, 40], scale = null, view = null, noStage = false } = {}) {
+  const [o] = [outKey.split('-')[0]];
+  if (!noStage) {
+    const wf = l7gStage(step - 1);
+    await stage(page, wf, l7gTab);
+    await resetCountersA(page, wf);
+  }
+  if (inNode != null && !/-in-/.test(inKey)) inKey = await liveInKey(page, inNode, inKey);
+  const t = inKey.split('-')[0];
+  if (view) await setView(page, view);
+  else { const sc = scale ?? await spanScaleG(page, [o, t, ...extraIds], vw); await centerOnG(page, [o, t, ...extraIds], { scale: sc, vw, shift }); }
+  await blurWidget(page);
+  const d = await dragLinkG(page, outKey, inKey, { outLinks, g: 'app.graph' });
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60);
+  await blurWidget(page);
+  await page.call('nextFrame');
+  if (!id) return { png: null, ...d };
+  const r = await rects(page, `{ a: ${N(o)}, b: ${N(t)}, out: ${S(outKey)}, inn: ${S(inKey)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} }`);
+  const color = await page.call('slotColor', outKey) || C.blue;
+  const ps = !pins ? [] : r.inn.x - (r.out.x + r.out.w) < 160 ? [pin(r.out.x + r.out.w + 20, r.out.y - 18, '①', color), pin(r.inn.x - 20, r.inn.y + r.inn.h + 18, '②', color)] : [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')];
+  const clip = l4lCrop(union(...flatten(r)), { pad, minW: 900, minH: 500 }, vw);
+  return { png: await shot(page, clip, id, ps), r, color, ...d };
+}
+/** 数字框 / 文本框真填（点一下、Ctrl+A、输入、回车），框住那一栏截近景（typeWidgetShotL7a 同款） */
+async function typeWidgetShotL7g(page, id, step, nodeId, widgetName, text, { extraIds = [], vw = VP, pad = 100, expect = null, minW = 900, minH = 500, view = null, pinColor = C.green } = {}) {
+  const expr = `({ n: ${N(nodeId)}, w: ${W(nodeId, widgetName)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} })`;
+  const { clip } = await l7gFocus(page, step, [nodeId, ...extraIds], expr, { vw, pad, minW, minH, view });
+  await typeWidget(page, nodeId, widgetName, text, { expect });
+  const left = await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
+  if (left.length) throw new Error(`填完「${widgetName}」后还有弹层：${JSON.stringify(left)}`);
+  const r2 = await rects(page, expr);
+  console.log(`\n  「${widgetName}」填成 ${JSON.stringify(await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`))}`);
+  return shot(page, l4lCrop(union(...l6Rects(r2)), { pad, minW, minH }, vw), id, [...rowPin(r2.w, '①', pinColor)]);
+}
+/** 「列表」拖到数字框上（真实拖动；核连线 +1、该输入口出现带 link、数字框没了）。近景 ① 列表圆点外、② 输入圆点外 */
+async function toInputShotL7g(page, id, step, outKey, nodeId, widgetName, { extraIds = [], vw = VP, pad = 90 } = {}) {
+  const wf = l7gStage(step - 1);
+  await stage(page, wf, l7gTab);
+  await resetCountersA(page, wf);
+  const sc = await spanScaleG(page, [outKey.split('-')[0], nodeId, ...extraIds], vw);
+  await centerOnG(page, [outKey.split('-')[0], nodeId, ...extraIds], { scale: sc, vw, shift: [0, 30] });
+  await blurWidget(page);
+  const r = await rects(page, `(() => { const el = P.nodeEl(${nodeId})?.querySelector('[data-widget-name="${widgetName}"]'); return { out: ${S(outKey)}, row: P.rect(el), ctrl: P.rect(el?.querySelector('input')) }; })()`);
+  if (!r.out || !r.ctrl) throw new Error(`找不到 ${outKey} 或 ${nodeId} 的「${widgetName}」数字框`);
+  const before = await page.evaluate(`app.graph.links.size`);
+  await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700 });
+  await sleep(800);
+  const after = await rects(page, `(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); const el = P.nodeEl(${nodeId}); const si = n.inputs.findIndex((i) => i.name === '${widgetName}'); const dot = el?.querySelector('[data-widget-name="${widgetName}"] [data-testid=slot-dot]'); return { inn: dot ? P.slotRect(String(${nodeId}), ${nodeId} + '-in-' + si) : null, links: app.graph.links.size, hasInput: si >= 0 && n.inputs[si].link != null, inputGone: !el?.querySelector('[data-widget-name="${widgetName}"] input'), inputs: n.inputs.map((i) => i.name) }; })()`);
+  if (after.links !== before + 1 || !after.hasInput || !after.inputGone) throw new Error(`「${widgetName}」没变成输入口：${JSON.stringify({ before, after })}`);
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60); await blurWidget(page); await page.call('nextFrame');
+  console.log(`\n  「${widgetName}」变成输入口（inputs：${after.inputs.join('/')}，连线 ${before} → ${after.links}）`);
+  const r2 = await rects(page, `{ a: ${N(outKey.split('-')[0])}, b: ${N(nodeId)}, out: ${S(outKey)}, inn: ${after.inn ? JSON.stringify(after.inn) : 'null'} }`);
+  const color = await page.call('slotColor', outKey) || C.pink;
+  return shot(page, l4lCrop(union(...flatten(r2)), { pad, minW: 900, minH: 500 }, vw), id, [dotPin(r2.out, '①', color), ...(after.inn ? [pin(after.inn.x - 20, after.inn.y + after.inn.h + 18, '②', color)] : [])]);
+}
+/** 按住标题栏把节点拖到图坐标（dragNodeToL7a 同款，量一次拖一次、偏了补拖） */
+async function dragNodeToL7g(page, nodeId, gx, gy) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const S = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); const t = window.__shot.titleRect('${nodeId}'); return { sc: app.canvas.ds.scale, off: app.canvas.ds.offset, pos: [...n.pos], t: { x: t.x + t.w / 2, y: t.y + t.h / 2 } }; })())`));
+    const px = Math.round((gx + S.off[0]) * S.sc), py = Math.round((gy + S.off[1]) * S.sc);
+    const dx = px - Math.round((S.pos[0] + S.off[0]) * S.sc), dy = py - Math.round((S.pos[1] + S.off[1]) * S.sc);
+    if (Math.abs(dx) > 1400 || Math.abs(dy) > 900) {
+      const mid = [(S.pos[0] + gx) / 2, (S.pos[1] + gy) / 2];
+      await page.call('place', Math.min(S.sc, 0.42), mid, [56 + (VP[0] - 56) / 2, 44 + (VP[1] - 44) / 2]);
+      await sleep(600); continue;
+    }
+    const from = { x: Math.round(S.t.x), y: Math.round(S.t.y) };
+    await page.parkMouse(800, 960); await sleep(200);
+    await page.mouse('mouseMoved', from.x, from.y); await sleep(200);
+    await page.drag(from, { x: from.x + dx, y: from.y + dy }, { steps: 16 }); await sleep(800);
+    await page.parkMouse(800, 960); await sleep(300);
+    const pos = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${nodeId}').pos.map((v) => Math.round(v)))`));
+    if (Math.abs(pos[0] - gx) <= 4 && Math.abs(pos[1] - gy) <= 4) { console.log(`\n  节点 ${nodeId} 拖到 ${JSON.stringify(pos)}${attempt > 1 ? `（补拖 ${attempt - 1} 次）` : ''}`); return pos; }
+    console.log(`\n  第 ${attempt} 拖后节点在 ${JSON.stringify(pos)}（应 [${gx}, ${gy}]），重测再补`);
+  }
+  throw new Error(`节点 ${nodeId} 三次都没拖到 [${gx}, ${gy}]`);
+}
+/** 「显示高级输入」（clickAdvancedRealL7a 同款：真点，不翻再程序点）。wantRows：展开后要有的控件名 */
+async function clickAdvancedRealL7g(page, nodeId, wantRows) {
+  const find = `(() => { const el = [...(window.__shot.nodeEl(${nodeId})?.querySelectorAll('button') || [])].find((b) => /显示高级输入|隐藏高级输入/.test(b.innerText || '')); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, text: el.innerText.trim() }; })()`;
+  const b = await rects(page, find);
+  if (!b) throw new Error(`节点 ${nodeId} 上没有「显示高级输入」按钮`);
+  const vh = await page.evaluate(`innerHeight`);
+  if (b.y + b.h / 2 > vh - 20) {
+    await centerOnG(page, [nodeId], { scale: Math.min(0.8, await spanScaleG(page, [nodeId], VP)), vw: VP, shift: [0, -60] });
+    await blurWidget(page);
+  }
+  const b2 = (await rects(page, find)) || b;
+  await page.parkMouse(300, 820); await sleep(200);
+  await page.click(b2.x, b2.y); await sleep(900);
+  let adv = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); return !!n.showAdvanced; })()`);
+  if (!adv) {
+    console.log(`\n  （真点没翻，程序 .click() 翻）`);
+    await page.evaluate(`(() => { const el = [...(window.__shot.nodeEl(${nodeId})?.querySelectorAll('button') || [])].find((b) => /显示高级输入|隐藏高级输入/.test(b.innerText || '')); el?.click(); return !!el; })()`);
+    await sleep(900);
+    adv = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); return !!n.showAdvanced; })()`);
+  }
+  if (!adv) throw new Error(`点「显示高级输入」没翻开`);
+  const rows = await page.evaluate(`JSON.stringify([...(document.querySelector('[data-node-id="${nodeId}"]')?.querySelectorAll('[data-widget-name]') || [])].map((r) => r.getAttribute('data-widget-name')))`.replaceAll('${nodeId}', String(nodeId)));
+  for (const w of wantRows) if (!JSON.parse(rows).includes(w)) throw new Error(`展开后没有 ${w}：${rows}`);
+  const btn = await rects(page, `(() => { const el = [...(window.__shot.nodeEl(${nodeId})?.querySelectorAll('button') || [])].find((b) => /高级输入/.test(b.innerText || '')); return el ? P.rect(el) : null; })()`);
+  console.log(`\n  「显示高级输入」翻开（${JSON.parse(rows).join(' / ')}；按钮「${btn ? '隐藏高级输入' : '?'}」）`);
+  return { adv: true, rows: JSON.parse(rows), btn };
+}
+/** 真按 Ctrl 依次点几个标题栏（clickmod：rawKeyDown Control 真按下），返回选中集 */
+async function clickmodSelectL7g(page, nodeIds) {
+  const mod = { key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, nativeVirtualKeyCode: 17, modifiers: 2 };
+  await page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...mod });
+  for (const id of nodeIds) {
+    const t = await rects(page, `P.titleRect('${id}')`);
+    if (!t) throw new Error(`节点 ${id} 没有标题栏（多选时节点别叠）`);
+    await page.mouse('mouseMoved', t.x + t.w / 2, t.y + t.h / 2, { modifiers: 2 });
+    await page.mouse('mousePressed', t.x + t.w / 2, t.y + t.h / 2, { button: 'left', clickCount: 1, modifiers: 2, buttons: 1 });
+    await sleep(60);
+    await page.mouse('mouseReleased', t.x + t.w / 2, t.y + t.h / 2, { button: 'left', clickCount: 1, modifiers: 2, buttons: 1 });
+    await sleep(400);
+  }
+  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', ...mod });
+  const sel = await rects(page, `P.selectedIds()`);
+  console.log(`\n  Ctrl 多选：${JSON.stringify(sel)}`);
+  return sel;
+}
+/** 点实例 text / text_1 标题行的「展开」（真实点击；实例要先完整在视口里）。返回大编辑框 { dlg, ta, title } */
+async function expandTextL7g(page, which = 'text') {
+  const btn = await rects(page, `(() => { const el = document.querySelector('[data-node-id="${L7G_SG}"]')?.querySelector('[data-widget-name="${which}"]'); const b = [...(el?.querySelectorAll('button') || [])].find((b) => /展开/.test(b.getAttribute('aria-label') || b.title || '')); return b ? { r: P.rect(b), label: (b.getAttribute('aria-label') || b.title) } : null; })()`);
+  if (!btn) throw new Error(`${which} 框标题行右边没有「展开」图标`);
+  await page.click(btn.r.x + btn.r.w / 2, btn.r.y + btn.r.h / 2);
+  await sleep(1100);
+  const big = await rects(page, `(() => { const d = [...document.querySelectorAll('[role=dialog], .comfy-modal, .graphdialog')].find((d) => d.getBoundingClientRect().width > 500 && new RegExp('${which} · Anima T2T').test(d.innerText || '')); const ta = d?.querySelector('textarea'); return d ? { dlg: P.rect(d), ta: P.rect(ta), title: (d.innerText || '').split('\\n')[0], len: (ta?.value || '').length } : null; })()`);
+  if (!big) throw new Error(`点「展开」后没有 ${which} · Anima T2T 大编辑框（实例要先完整在视口里）：${JSON.stringify(await page.call('overlays'))}`);
+  console.log(`\n  「展开」弹出 ${big.title}（${big.dlg.w.toFixed(0)}×${big.dlg.h.toFixed(0)}，${big.len} 个字符）`);
+  return big;
+}
+/** 点大编辑框右上角的 ×（真实点击），核框没了 */
+async function closeTextEditorL7g(page) {
+  const x = await rects(page, `(() => { const d = [...document.querySelectorAll('[role=dialog], .comfy-modal, .graphdialog')].find((d) => d.getBoundingClientRect().width > 500 && /Anima T2T/.test(d.innerText || '')); const b = [...(d?.querySelectorAll('button') || [])].find((b) => /关闭|close/i.test(b.getAttribute('aria-label') || b.title || '')) || [...(d?.querySelectorAll('button') || [])].at(-1); return b ? P.rect(b) : null; })()`);
+  if (!x) throw new Error('大编辑框上没找到关闭按钮');
+  await page.click(x.x + x.w / 2, x.y + x.h / 2);
+  await sleep(800);
+  const gone = await page.evaluate(`[...document.querySelectorAll('textarea')].filter((e) => e.getBoundingClientRect().width > 300).length`);
+  if (gone) throw new Error('点 × 之后大编辑框还在');
+}
+/** 真出图的逐像素判据（39 的口径；pixeldiff39.mjs 在 l7xx 目录，42 / 43 共用） */
+function pixelDiffL7g(ref, product, label) { return pixelDiffL7a(ref, product, label); }
+/** 1536² 的拼图没有探针：三格对单图 lanczos3 缩 512 求均值 / 最大差（重采样，不比逐像素；42 实测 0.13～0.14、最大 9） */
+async function gridVsSinglesL7g(gridPath, singlePaths, label) {
+  const { default: sharp } = await import('sharp');
+  const cell = (buf, k, cols = 3) => sharp(buf).extract({ left: k * 512 + k * 4, top: 0, width: 512, height: 512 }).resize(512, 512, { kernel: 'lanczos3' }).raw().toBuffer();
+  const single = async (p) => sharp(p).resize(512, 512, { kernel: 'lanczos3' }).raw().toBuffer();
+  const g = readFileSync(gridPath);
+  let meanMax = 0, diffMax = 0;
+  for (let k = 0; k < singlePaths.length; k++) {
+    const a = await cell(g, k), b = await single(singlePaths[k]);
+    let sum = 0, mx = 0;
+    for (let i = 0; i < a.length; i += 4) { const d = Math.abs(a[i] - b[i]); sum += d; if (d > mx) mx = d; }
+    const mean = sum / (a.length / 4) / 255;
+    meanMax = Math.max(meanMax, mean); diffMax = Math.max(diffMax, mx);
+    console.log(`\n  ${label}：格 ${k + 1} 对 ${singlePaths[k].split('/').at(-1)} 缩 512 均值 ${mean.toFixed(3)}、最大 ${mx}`);
+  }
+  return { mean: meanMax, max: diffMax };
+}
+/** 一趟 history 的产物登记（l7gRunShot / l7gRealRun 共用）：临时文件跳过，不在 output/Anima/L7b_*.png 的报错（误生成的 L7_base_* / L7_split_* 在这个正则里落网），其余进 l7gDeferred / l7gProducts */
+function collectL7gOutputs(outs, secs) {
+  console.log(`\n  出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
+  for (const f of outs) {
+    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) { console.log(`\n  ${f.filename} 是预览 / 图像对比 的临时文件，不算产物`); continue; }
+    if (f.subfolder.replace(/\\/g, '/') !== 'Anima' || !/^L7b_\w+_\d+_\.png$/.test(f.filename)) throw new Error(`产物不在 output/Anima/L7b_*.png（误生成的 L7_base_* / L7_split_* 也算）：${f.subfolder}/${f.filename}`);
+    const local = join(OUTPUT_DIR, 'Anima', f.filename);
+    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
+    l7gDeferred.push(local);
+    l7gProducts.push(`Anima/${f.filename}`);
+  }
+}
+/** 在当前摆好的 L7b 画面上真运行一次（Run 栏「运行」→ 等 history），产物登记进 l7gDeferred / l7gProducts。返回 { outs, secs } */
+async function l7gRealRun(page, { free = true } = {}) {
+  await assertQueueEmpty({ free });
+  await hideOverlays(page);
+  const run = await clickRun(page);
+  const t0 = Date.now();
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const outs = outputFiles(entry);
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  collectL7gOutputs(outs, secs);
+  await page.evaluate(`(() => { window.__shot.cleanUi && window.__shot.cleanUi(); return true; })()`);
+  await page.call('nextFrame');
+  return { outs, secs, entry };
+}
+/** 摆好某一步的 L7b，点 Run 栏「运行」，等 waitNode 报进度时截运行中；跑完核产物，after({ check, secs, entry }) 里比对 / 拍结果图（l7aRunShot 同款） */
+async function l7gRunShot(page, id, step, { minProgress = 0.1, ids = null, free = true, fast = false, after = null, vw = VP, waitNode = null } = {}) {
+  await assertQueueEmpty({ free });
+  const shotIds = ids || [L7G_KS];
+  const wf = l7gStage(step);
+  await stage(page, wf, l7gTab);
+  await resetCountersA(page, wf);
+  const sc = await spanScaleG(page, shotIds, vw);
+  await centerOnG(page, shotIds, { scale: Math.min(0.9, sc), vw, shift: [0, 20] });
+  await page.call('nextFrame');
+  await blurWidget(page);
+  await settle(page, vw[0] - 150, vw[1] - 80);
+  await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); }); return true; })()`);
+  const run = await clickRun(page);
+  const t0 = Date.now();
+  let st = { p: 0, n: null };
+  if (!fast) {
+    while (Date.now() - t0 < 900000) { st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`)); if (st.p >= minProgress && (waitNode == null || String(st.n) === String(waitNode))) break; await sleep(120); }
+    if (st.n == null) throw new Error(`没等到任何进度（900 秒）`);
+  } else {
+    await sleep(500);
+    st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode })`));
+  }
+  const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`);
+  if (!fast && !/1 个活动任务|1 运行中/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText}」`);
+  // 进度面板（Run 栏下面的「全部： N%　当前节点： …」）是学习者运行中真实看到的东西：留着入镜，只清提示条和小地图
+  await page.evaluate(`(() => { document.querySelectorAll('.p-toast').forEach((e) => e.remove()); const mm = document.querySelector('.litegraph-minimap'); if (mm) mm.style.display = 'none'; return true; })()`);
+  await page.call('deselect'); await page.call('nextFrame');
+  let png = null;
+  if (id) {
+    const ui = await rects(page, `(() => { const P = window.__shot; const cancel = document.querySelector('button[aria-label="取消当前任务"]'); const panel = [...document.querySelectorAll('div')].find((d) => /全部\\s*[：:]\\s*\\d+%/.test(d.innerText || '') && d.getBoundingClientRect().height > 0 && d.getBoundingClientRect().height < 200 && d.innerText.length < 200); return { cancel: P.rect(cancel), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), panel: panel ? P.rect(panel) : null, panelText: panel ? panel.innerText.replace(/\\s+/g, ' ').slice(0, 80) : null, nodes: [${shotIds.join(', ')}].map((i) => P.nodeRect(i)), cancelOpacity: cancel ? getComputedStyle(cancel).opacity : null, cancelDisabled: cancel?.disabled, p: window.__shotProgress, n: window.__shotProgressNode }; })()`);
+    const red = ui.cancelOpacity === '1' && ui.cancelDisabled === false;
+    console.log(`\n  运行中：进度 ${st.p.toFixed(2)}（节点 ${st.n}），Run 栏「${counterText}」，取消按钮 opacity ${ui.cancelOpacity}${ui.panel ? `，进度面板「${ui.panelText}」` : ''}`);
+    if (!fast && !red) throw new Error('运行中的样子不对（要「1 个活动任务」、× 是红的）：' + JSON.stringify({ counterText, cancelOpacity: ui.cancelOpacity }));
+    const nodes = ui.nodes.filter(Boolean);
+    const rightMost = Math.max(...nodes.map((n) => n.x + n.w), ...(ui.counter ? [ui.counter.x + ui.counter.w] : []), ...(ui.panel ? [ui.panel.x + ui.panel.w] : []));
+    const clip = { x: CANVAS_MIN.x, y: 0, width: Math.min(vw[0] - CANVAS_MIN.x, Math.ceil(rightMost + 60)), height: Math.min(vw[1], Math.ceil(Math.max(...nodes.map((n) => n.y + n.h)) + 50)) };
+    png = await shot(page, clip, id, [
+      ...(ui.counter ? [{ kind: 'box', x: ui.counter.x - 4, y: ui.counter.y - 4, w: ui.counter.w + 8, h: ui.counter.h + 8, color: C.amber }] : []),
+      ...(nodes.length ? [{ kind: 'box', x: nodes[0].x - 3, y: nodes[0].y - 3, w: nodes[0].w + 6, h: nodes[0].h + 6, color: C.green }] : []),
+    ]);
+  }
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const outs = outputFiles(entry);
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  collectL7gOutputs(outs, secs);
+  const check = (re) => {
+    const hit = outs.map((f) => ({ f, local: join(OUTPUT_DIR, 'Anima', f.filename) })).filter((q) => re.test(q.f.filename) && existsSync(q.local)).map((q) => ({ ...q, file: q.f.filename }));
+    if (!hit.length) throw new Error(`产物里没有匹配 ${re} 的新文件：${JSON.stringify(outs.map((f) => f.filename))}`);
+    return hit[0];
+  };
+  const more = after ? await after({ outs, check, secs, entry }) : {};
+  return { png, file: outs.map((f) => `${f.subfolder}/${f.filename}`).join(', '), compare: true, stats: more || {}, check, secs, entry };
+}
+/** 两个 保存图像（或其中之一）带预览的近景（真出图之后拍）：节点框出、前缀行标 ① ②（savePreviewShotL7a 同款） */
+async function savePreviewShotL7g(page, id, saveIds, { vw = VP, pad = 90 } = {}) {
+  const expr = `{ nodes: [${saveIds.join(', ')}].map((i) => P.nodeRect(i)), prefixes: [${saveIds.join(', ')}].map((i) => P.widgetRect(i, 'filename_prefix')) }`;
+  const r = await rects(page, expr);
+  const pins = [];
+  r.prefixes.forEach((p, i) => { if (p?.row) pins.push(pinBeside(p.row, '①②'.charAt(i) || String(i + 1), C.green, 'left')); });
+  const boxes = r.nodes.filter(Boolean).map((n, i) => ({ kind: 'box', x: n.x - 3, y: n.y - 3, w: n.w + 6, h: n.h + 6, color: i ? C.blue : C.green }));
+  const all = union(...r.nodes.filter(Boolean));
+  return shot(page, cropAround(all, { pad, minW: 900, minH: 700 }, vw), id, [...boxes, ...pins]);
+}
+/** 找某类型的全部节点 id（真出图后拍结果图用） */
+const nodeIdsByTypeL7g = (page, type) => page.evaluate(`JSON.stringify(app.graph._nodes.filter((n) => n.type === '${type}').map((n) => String(n.id)))`).then(JSON.parse);
+/** 整幅画布（05-02）：全部节点摆进 VP_L7G，左上角在 (106, 94)；返回 { all, clip, ...rectExpr } */
+async function l7gCanvas(page, step, rectExpr, { vw = VP_L7G, maxScale = 0.85, anchor = [106, 94] } = {}) {
+  const wf = l7gStage(step);
+  await stage(page, wf, l7gTab);
+  await resetCountersA(page, wf);
+  const bb = await page.evaluate(`JSON.stringify((() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return b; })())`).then(JSON.parse);
+  const s = Math.min(maxScale, (vw[0] - anchor[0] - 40) / (bb.x1 - bb.x0), (vw[1] - anchor[1] - 50) / (bb.y1 - bb.y0));
+  await page.call('place', s, [bb.x0, bb.y0], anchor); await page.call('nextFrame');
+  await blurWidget(page);
+  const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return P.rectOf(b); })()`);
+  const clip = { x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(vw[0], Math.ceil(all.x + all.w + 60)) - CANVAS_MIN.x, height: Math.min(vw[1], Math.max(Math.ceil(all.y + all.h + 60), CANVAS_MIN.y + 700)) - CANVAS_MIN.y };
+  return { all, scale: s, ...(rectExpr ? await rects(page, rectExpr) : {}), clip };
+}
+/** 两格 / 三格并排的结果图（照 04-03 拼 l6-crop-hand 的办法：sideBySide / stitchH + saveResult，无烧字；caption 在课文 frontmatter 里） */
+const l7gPair = async (id, leftBuf, rightBuf, texts) => saveResult(id, await sideBySide(leftBuf, rightBuf, { edge: 512 }), texts);
+const l7gTriplet = async (id, bufs, texts) => {
+  const { default: sharp } = await import('sharp');
+  const cells = await Promise.all(bufs.map((b) => sharp(b).resize({ width: 512, height: 512, fit: 'fill' }).png().toBuffer()));
+  return saveResult(id, await stitchH(cells, 24), texts);
+};
+/** 实验记录本（05-02 的四张：先 labL7a(page, 117) 补到 05-01 课尾的 30 行 + 6 条基线，再两次「生成扫描」四行 + 一行、改四格、今日基线 → 35 行 + 7 条基线） */
+const LAB_FILE_L7G = 'Anima/L7b_shift ~ L7b_nag';
+const LAB_VALUES_L7G = 'shift · 3 / 5 / 7 · 1024²\nAPG · cfg 12 · 挂 / 不挂\nCFG 覆盖 · cfg 6 · 挂 / 不挂\nNAG · cfg 4 · 不挂 / scale 5 / scale 10';
+const LAB_PURPOSES_L7G = ['调 shift', 'APG', 'CFG 覆盖', 'NAG'];
+const LAB_RESULTS_L7G = ['1024² 上三张差别很小', 'cfg 12 不挂烧了，挂 APG 回到自然色，耗时不变', '前 10% 强制 cfg 1，构图变了', '三张一模一样，NAG 在 Anima 上不起作用'];
+const LAB_VALUE_L7G_1536 = 'shift · 3 / 5 / 7 · 1536²';
+const LAB_RESULT_L7G_1536 = '1536² 上 shift 3 脸画歪，5 / 7 干净';
+async function labL7g(page, upto) {
+  await openSite(page);
+  await labL7a(page, 117);
+  const st0 = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length })`);
+  if (st0.rows !== 30 || st0.baselines !== 6) throw new Error(`补完 05-01 记录本应该是 30 行 + 6 条基线：${JSON.stringify(st0)}`);
+  const fill = async (row, { purpose, res, file, conclusion }) => {
+    const tr = `.lab-table tbody tr:nth-child(${row})`;
+    await typeInto(page, `${tr} input[aria-label="目的"]`, purpose);
+    await typeInto(page, `${tr} input[aria-label="分辨率"]`, res);
+    await typeInto(page, `${tr} input[aria-label="文件名或目录"]`, file);
+    if (conclusion != null) await typeInto(page, `${tr} input[aria-label="结论（好 / 坏 / 为什么）"]`, conclusion);
+  };
+  await scrollToToolbar(page);
+  await labScan(page, 'other', LAB_VALUES_L7G);
+  for (let i = 0; i < 4; i++) await fill(31 + i, { purpose: LAB_PURPOSES_L7G[i], res: '1024', file: LAB_FILE_L7G, conclusion: upto >= 83 ? LAB_RESULTS_L7G[i] : null });
+  if (upto >= 84) {
+    await scrollToToolbar(page);
+    await labScan(page, 'other', LAB_VALUE_L7G_1536);
+    await fill(35, { purpose: '调 shift', res: '1536', file: LAB_FILE_L7G, conclusion: LAB_RESULT_L7G_1536 });
+  }
+  if (upto >= 85) {
+    await scrollToToolbar(page);
+    const b = await rects(page, `{ btn: P.center(P.byText(/^\\+ 今日基线$/, document.querySelector('.lint-toolbar'), 'button')) }`);
+    if (!b.btn) throw new Error('工具条上没找到「+ 今日基线」');
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(600);
+    const tr = '[aria-labelledby="lab-baseline-h"] tbody tr:nth-child(7)';
+    for (const [label, v] of [['模型 / LoRA', 'base-v1.0'], ['采样器 / 调度器', 'euler / simple'], ['cfg', '4'], ['steps', '30'], ['denoise', '1'], ['复盘', '清场 → shift → APG → CFG 覆盖 → NAG']]) await typeInto(page, `${tr} input[aria-label="${label}"]`, v);
+  }
+  await page.evaluate(`document.activeElement?.blur?.(); true`);
+  const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 60)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' '), last: [...document.querySelectorAll('.lab-table tbody tr')].slice(30).map((tr) => [...tr.querySelectorAll('input')].map((i) => i.value).join(' | ')), base: (() => { const trs = document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr'); const last = trs[trs.length - 1]; return last ? [...last.querySelectorAll('input')].map((i) => i.value).join(' | ') : ''; })() })`);
+  console.log(`\n  检查结果：${st.text}${st.findings.length ? '；' + st.findings.join(' | ') : ''}\n  新五行：${st.last.join('\n          ')}\n  今日基线：${st.base}`);
+  const wantRows = upto >= 84 ? 35 : 34;
+  if (st.rows !== wantRows || st.baselines !== (upto >= 85 ? 7 : 6)) throw new Error(`实验记录本的行数不对（${st.rows} 行、${st.baselines} 条基线，应 ${wantRows} / ${upto >= 85 ? 7 : 6}）`);
+  if (upto >= 85 && st.findings.some((f) => /error|warn/.test(f))) throw new Error(`实验记录本写完今日基线还有提醒：${st.findings.join(' | ')}`);
+  return st;
+}
+
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
@@ -15354,9 +16500,9 @@ const serverAfter = await snapshotServer();
 const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
 if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
 else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
-if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length || l4Products.length || l4lProducts.length || l5Products.length || l6Products.length || l7aProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts, ...l4Products, ...l4lProducts, ...l5Products, ...l6Products, ...l7aProducts])].join(', ')}`);
+if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length || l4Products.length || l4lProducts.length || l5Products.length || l6Products.length || l7aProducts.length || l7gProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts, ...l4Products, ...l4lProducts, ...l5Products, ...l6Products, ...l7aProducts, ...l7gProducts])].join(', ')}`);
 // 03-04 / 03-05 / 04-01 / 04-02 的真出图产物整批跑完再删（见 l4RunShot / l4lRunShot / l5RunShot / l6RunShot）
-for (const local of [...l4Deferred, ...l4lDeferred, ...l5Deferred, ...l6Deferred, ...l7aDeferred]) await removeProduct(local);
+for (const local of [...l4Deferred, ...l4lDeferred, ...l5Deferred, ...l6Deferred, ...l7aDeferred, ...l7gDeferred]) await removeProduct(local);
 const queueNow = await (await fetch(`${COMFY}/queue`)).json();
 if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

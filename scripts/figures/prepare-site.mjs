@@ -390,6 +390,31 @@ const MAP = {
     'l7a-running-split', 'l7a-split-result', 'l7a-canvas-split', 'l7a-lab-log',
     'l7a-baseline', 'l7a-saved',
   ].map((id) => [id, { lesson: '05-01-l7-custom-sampler', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+  // 05-02 的步骤图（screenshots.mjs 里的 l7g-*，2026-12-11 票 43：86 步 76 条目 + 9 张 extra；真实路径的（另存 / Ctrl+B / 搜放 / 拖线 / 数字框变输入口 / 多选删 / 展开大框 / 五次运行中 / Ctrl+S）与摆位近景；
+  //  四张有 src 的参照（l7-shift-3/5/7 / l7-apg）只比不换、不登记；结果图 l7g-shift-1536 / l7g-apg-pair / l7g-cfg6-pair / l7g-nag-triplet 在下面按 <id> 登记）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l7g-canvas-opened', 'l7g-panel-closed', 'l7g-pan-down', 'l7g-tab-l7b',
+    'l7g-bypass-save2', 'l7g-bypass-compare', 'l7g-canvas-cleared', 'l7g-search-shift',
+    'l7g-shift-placed', 'l7g-base-to-shift', 'l7g-shift-to-ksampler', 'l7g-float3',
+    'l7g-float5', 'l7g-float7', 'l7g-list-placed', 'l7g-list-3',
+    'l7g-list-5', 'l7g-list-7', 'l7g-shift-as-input', 'l7g-save2-moved',
+    'l7g-grid-placed', 'l7g-grid-advanced', 'l7g-grid-values', 'l7g-decode1-to-grid',
+    'l7g-grid-to-save2', 'l7g-canvas-shift', 'l7g-prefix-shift-s', 'l7g-prefix-shift',
+    'l7g-running-shift', 'l7g-shift-result', 'l7g-shift-outdir', 'l7g-latent-1536',
+    'l7g-prefix-shift1536-s', 'l7g-prefix-shift1536', 'l7g-running-shift1536', 'l7g-shift1536-result',
+    'l7g-latent-1024', 'l7g-save2-bypassed', 'l7g-shift-deleted', 'l7g-floats-deleted',
+    'l7g-cfg12', 'l7g-apg-placed', 'l7g-base-to-apg', 'l7g-apg-to-ksampler',
+    'l7g-apg-advanced', 'l7g-prefix-apg', 'l7g-running-apg', 'l7g-apg-on',
+    'l7g-apg-bypassed', 'l7g-apg-off', 'l7g-apg-deleted', 'l7g-cfg6',
+    'l7g-cfo-placed', 'l7g-base-to-cfo', 'l7g-cfo-to-ksampler', 'l7g-cfo-end',
+    'l7g-prefix-cfg6', 'l7g-running-cfg6', 'l7g-cfg6-on', 'l7g-cfo-bypassed',
+    'l7g-cfg6-off', 'l7g-cfo-deleted', 'l7g-cfg4', 'l7g-text-expand',
+    'l7g-text-edited', 'l7g-text1-expand', 'l7g-text1-edited', 'l7g-text-closed',
+    'l7g-prefix-nag', 'l7g-running-nag', 'l7g-nag-no-blossom', 'l7g-nag-placed',
+    'l7g-base-to-nag', 'l7g-nag-to-ksampler', 'l7g-nag-scale5', 'l7g-nag-scale10',
+    'l7g-nag-scale10-result', 'l7g-nag-deleted', 'l7g-lab-log', 'l7g-lab-log-filled',
+    'l7g-lab-log-1536', 'l7g-baseline', 'l7g-saved',
+  ].map((id) => [id, { lesson: '05-02-l7-shift-guidance', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   // 04-02 的步骤图（screenshots.mjs 里的 l6-*：侧栏「工作流」点 L5 / 另存为 L6 / 收面板的整幅、按住 Ctrl 框选两次 + Delete 三次（线被接回来）、进子图 / 下拉选 inpainting-v2 / 露 mask 和 latent_image 口（Ctrl + Alt 点断开）/ 面包屑回外面的整幅、
   //  遮罩编辑器四张（右键菜单滚到最下「用遮罩编辑器打开」/ 厚度 100 / CDP 画笔涂脸 / 保存后 加载图像 换成 clipspace 文件）、路线 B 和路线 A 各步的搜索框 / 放置 / 连线（含顶掉）/ 拖成输入口 / 数字框 / 提示词 / 前缀的近景、三张整幅、运行中两张、
@@ -491,7 +516,11 @@ const MAP = {
   'l7-shift-5': { lesson: '05-02-l7-shift-guidance', dir: 'l7-shift-5', pattern: /^s5_.*\.png$/ },
   'l7-shift-7': { lesson: '05-02-l7-shift-guidance', dir: 'l7-shift-7', pattern: /^s7_.*\.png$/ },
   'l7-apg': { lesson: '05-02-l7-shift-guidance', dir: 'l7-apg', pattern: /^l7-apg_.*\.png$/ },
-  'l7-nag': { lesson: '05-02-l7-shift-guidance', dir: 'l7-nag', pattern: /^l7-nag_.*\.png$/ },
+  // 05-02 学习者真出图拼的结果图（票 43，2026-12-11）：shift 1536² 交付物、APG / CFG 覆盖 挂与不挂并排（左不挂右挂）、NAG 三张并排（三格逐像素相同）；l7-nag 已从课文删掉、MAP 行也删（webp 从 git 找得回）
+  'l7g-shift-1536': { lesson: '05-02-l7-shift-guidance', dir: 'l7g-shift-1536', pattern: /^l7g-shift-1536_.*\.png$/ },
+  'l7g-apg-pair': { lesson: '05-02-l7-shift-guidance', dir: 'l7g-apg-pair', pattern: /^l7g-apg-pair_.*\.png$/ },
+  'l7g-cfg6-pair': { lesson: '05-02-l7-shift-guidance', dir: 'l7g-cfg6-pair', pattern: /^l7g-cfg6-pair_.*\.png$/ },
+  'l7g-nag-triplet': { lesson: '05-02-l7-shift-guidance', dir: 'l7g-nag-triplet', pattern: /^l7g-nag-triplet_.*\.png$/ },
 
   'l8-loop': { lesson: '05-03-l8-compare-loop', dir: 'l8-loop', pattern: /^grid_.*\.png$/ },
   // ---- B 类：需要额外模型（figures.py 的 l1 / l3b / l4b / l5 / l6b / l7b / l8b 组）

@@ -43,178 +43,265 @@ figures:
     caption: "cfg 12：左格不挂 APG，脸上一块块橙红高光、领结深得发黑；右格挂 APG（eta 1 / 向量归一化 5 / 动量 0），颜色回到 cfg 4 那样"
     group: 引导补丁
   - id: l7g-canvas-opened
+    src: ../../assets/figures/l7g-canvas-opened.webp
     caption: "打开的 L7：56%，左「工作流」面板开着；Anima T2T 下面是 K采样器 那一条（base 连着 模型，cfg 4、30 步、种子 42 固定值），左下三串和右边的 保存图像②、图像对比 都在；图像对比 的标题栏藏在顶栏后面"
   - id: l7g-panel-closed
+    src: ../../assets/figures/l7g-panel-closed.webp
     caption: "面板收起来，画布从左边图标栏旁边开始"
   - id: l7g-pan-down
+    src: ../../assets/figures/l7g-pan-down.webp
     caption: "在空白处按住左键往下拖画布（箭头标出拖的方向）：右上角 图像对比 的标题栏从顶栏下面露出来"
   - id: l7g-tab-l7b
+    src: ../../assets/figures/l7g-tab-l7b.webp
     caption: "标签页右键菜单点「另存为」，「保存工作流」对话框里输入 L7b（输入框预填的 L7 已全选）"
   - id: l7g-bypass-save2
+    src: ../../assets/figures/l7g-bypass-save2.webp
     caption: "点 保存图像② 的标题栏按 Ctrl+B：它暗了一半，标题右边多出 Bypassed 角标"
   - id: l7g-bypass-compare
+    src: ../../assets/figures/l7g-bypass-compare.webp
     caption: "图像对比 也暗了，带 Bypassed 角标；两个绕过的节点一上一下排在右边"
   - id: l7g-canvas-cleared
+    src: ../../assets/figures/l7g-canvas-cleared.webp
     caption: "两个都绕过之后的整幅画布：保存图像②、图像对比 都暗着、带 Bypassed 角标，其余节点原样，Anima T2T 下面 K采样器 那一条是这一课要用的"
   - id: l7g-search-shift
+    src: ../../assets/figures/l7g-search-shift.webp
     caption: "在 分辨率选择器 和 空Latent图像 之间的空当里双击，搜索框里输 ModelSamplingAuraFlow，第一条是「采样算法（AuraFlow）」"
   - id: l7g-shift-placed
+    src: ../../assets/figures/l7g-shift-placed.webp
     caption: "采样算法（AuraFlow） 落在空当里、K采样器 左边：左边「模型」、右边「模型」，中间 移位 1.73，底下一行「显示高级输入」"
   - id: l7g-base-to-shift
+    src: ../../assets/figures/l7g-base-to-shift.webp
     caption: "从 Anima T2T 右边的 base 圆点拖到 采样算法（AuraFlow） 左边的「模型」圆点，线连上"
   - id: l7g-shift-to-ksampler
+    src: ../../assets/figures/l7g-shift-to-ksampler.webp
     caption: "从 采样算法（AuraFlow） 右边的「模型」拖到 K采样器 接着线的「模型」上松手：旧线被顶掉，模型线是 base 连 采样算法（AuraFlow） 再连 K采样器"
   - id: l7g-float3
+    src: ../../assets/figures/l7g-float3.webp
     caption: "画布左上角新加的 浮点数，值 一栏填 3，显示 3.0"
   - id: l7g-float5
+    src: ../../assets/figures/l7g-float5.webp
     caption: "它下面的第二个 浮点数，值 显示 5.0"
   - id: l7g-float7
+    src: ../../assets/figures/l7g-float7.webp
     caption: "第三个 浮点数，值 显示 7.0；三个上下排开，中间留缝"
   - id: l7g-list-placed
+    src: ../../assets/figures/l7g-list-placed.webp
     caption: "三个 浮点数 下面的 创建列表：左边两个空圆点 input0、input1，右边「列表」"
   - id: l7g-list-3
+    src: ../../assets/figures/l7g-list-3.webp
     caption: "值 3.0 的 浮点数 连到 input0；创建列表 还是两个口"
   - id: l7g-list-5
+    src: ../../assets/figures/l7g-list-5.webp
     caption: "值 5.0 连到 input1；下面多出第三个口 input2"
   - id: l7g-list-7
+    src: ../../assets/figures/l7g-list-7.webp
     caption: "值 7.0 连到 input2；下面又多出一个空口 input3，空着不用管"
   - id: l7g-shift-as-input
+    src: ../../assets/figures/l7g-shift-as-input.webp
     caption: "创建列表 的「列表」连到 采样算法（AuraFlow） 的 移位 上：数字框没了，变成一个接着线的输入圆点，旁边写着 移位"
   - id: l7g-save2-moved
+    src: ../../assets/figures/l7g-save2-moved.webp
     caption: "保存图像② 往右下拖开，和左边的 VAE解码② 之间空出一个节点宽（箭头标出拖的方向）"
   - id: l7g-grid-placed
+    src: ../../assets/figures/l7g-grid-placed.webp
     caption: "两个 VAE解码 下面的 图像表格：左边「图像」圆点，一栏 列数 4，底部「显示高级输入」，角上 BETA 角标"
   - id: l7g-grid-advanced
+    src: ../../assets/figures/l7g-grid-advanced.webp
     caption: "点「显示高级输入」后多出三栏：单元格宽度 256、单元格高度 256、间距 4；按钮变成「隐藏高级输入」"
   - id: l7g-grid-values
+    src: ../../assets/figures/l7g-grid-values.webp
     caption: "列数 3、单元格宽度 512、单元格高度 512，间距 还是 4"
   - id: l7g-decode1-to-grid
+    src: ../../assets/figures/l7g-decode1-to-grid.webp
     caption: "VAE解码① 右边的「图像」再拖一条到 图像表格 左边的「图像」；同一个输出接着两条线"
   - id: l7g-grid-to-save2
+    src: ../../assets/figures/l7g-grid-to-save2.webp
     caption: "图像表格 右边的「图像」拖到 保存图像② 接着线的「图片」上松手：原来从 VAE解码② 来的那条被顶掉"
   - id: l7g-canvas-shift
+    src: ../../assets/figures/l7g-canvas-shift.webp
     caption: "保存图像② 亮回来之后的整幅画布：左上三个 浮点数 和 创建列表，中间 采样算法（AuraFlow） 串在 base 和 K采样器 之间，右下 图像表格 接在 VAE解码① 和 保存图像② 之间"
   - id: l7g-prefix-shift-s
+    src: ../../assets/figures/l7g-prefix-shift-s.webp
     caption: "保存图像① 的 文件名前缀 改成 Anima/L7b_shift_s"
   - id: l7g-prefix-shift
+    src: ../../assets/figures/l7g-prefix-shift.webp
     caption: "保存图像② 的 文件名前缀 改成 Anima/L7b_shift"
   - id: l7g-running-shift
+    src: ../../assets/figures/l7g-running-shift.webp
     caption: "点「运行」之后：× 变红，「1 个活动任务」，K采样器 带蓝框，Run 栏下面的进度写着「当前节点： K采样器」"
   - id: l7g-shift-result
+    src: ../../assets/figures/l7g-shift-result.webp
     caption: "出图后：保存图像① 里三张小图排成两行，保存图像② 里一张三格拼图"
   - id: l7g-shift-outdir
+    src: ../../assets/figures/l7g-shift-outdir.webp
     caption: "输出目录 Anima 文件夹里的 L7b_shift_s_00001_ 到 _00003_ 三张单图和 L7b_shift_00001_ 拼图"
   - id: l7g-latent-1536
+    src: ../../assets/figures/l7g-latent-1536.webp
     caption: "空Latent图像 的 宽度、高度 都改成 1536"
   - id: l7g-prefix-shift1536-s
+    src: ../../assets/figures/l7g-prefix-shift1536-s.webp
     caption: "保存图像① 的前缀改成 Anima/L7b_shift1536_s"
   - id: l7g-prefix-shift1536
+    src: ../../assets/figures/l7g-prefix-shift1536.webp
     caption: "保存图像② 的前缀改成 Anima/L7b_shift1536"
   - id: l7g-running-shift1536
+    src: ../../assets/figures/l7g-running-shift1536.webp
     caption: "1536² 那一趟运行中：K采样器 带蓝框，顶上一条细进度条"
   - id: l7g-shift1536-result
+    src: ../../assets/figures/l7g-shift1536-result.webp
     caption: "出图后：保存图像① 里三张新的小图，保存图像② 里新的三格拼图"
   - id: l7g-shift-1536
+    src: ../../assets/figures/l7g-shift-1536.webp
     caption: "学习者出的 1536² 拼图 L7b_shift1536_00001_：从左到右 shift 3、5、7；第一格脸画歪、整张发灰，后两格脸干净、背景多出小路和绿篱"
   - id: l7g-latent-1024
+    src: ../../assets/figures/l7g-latent-1024.webp
     caption: "空Latent图像 的 宽度、高度 改回 1024"
   - id: l7g-save2-bypassed
+    src: ../../assets/figures/l7g-save2-bypassed.webp
     caption: "保存图像② 又暗下去，带 Bypassed 角标"
   - id: l7g-shift-deleted
+    src: ../../assets/figures/l7g-shift-deleted.webp
     caption: "删掉 采样算法（AuraFlow） 之后：base 自己接回 K采样器 的 模型"
   - id: l7g-floats-deleted
+    src: ../../assets/figures/l7g-floats-deleted.webp
     caption: "按住 Ctrl 点选三个 浮点数 和 创建列表（都带白边）再按 Delete：四个节点一起没了，图像表格 留着"
   - id: l7g-cfg12
+    src: ../../assets/figures/l7g-cfg12.webp
     caption: "K采样器 的 cfg 改成 12，显示 12.0"
   - id: l7g-apg-placed
+    src: ../../assets/figures/l7g-apg-placed.webp
     caption: "空当里的 自适应投影引导：左边「模型」、右边「模型」，没有数字框，底下一行「显示高级输入」"
   - id: l7g-base-to-apg
+    src: ../../assets/figures/l7g-base-to-apg.webp
     caption: "base 圆点拖到 自适应投影引导 左边的「模型」，线连上"
   - id: l7g-apg-to-ksampler
+    src: ../../assets/figures/l7g-apg-to-ksampler.webp
     caption: "自适应投影引导 右边的「模型」拖到 K采样器 接着线的「模型」上，旧线被顶掉"
   - id: l7g-apg-advanced
+    src: ../../assets/figures/l7g-apg-advanced.webp
     caption: "点「显示高级输入」后：eta 1.00、向量归一化 5.0、动量 0.00，按钮变成「隐藏高级输入」"
   - id: l7g-prefix-apg
+    src: ../../assets/figures/l7g-prefix-apg.webp
     caption: "保存图像① 的前缀改成 Anima/L7b_apg"
   - id: l7g-running-apg
+    src: ../../assets/figures/l7g-running-apg.webp
     caption: "点「运行」之后：K采样器 带蓝框，「1 个活动任务」；自适应投影引导 不报进度"
   - id: l7g-apg-on
+    src: ../../assets/figures/l7g-apg-on.webp
     caption: "挂 APG 出的那张：颜色自然，和 cfg 4 那张一样"
   - id: l7g-apg-bypassed
+    src: ../../assets/figures/l7g-apg-bypassed.webp
     caption: "自适应投影引导 暗了一半，带 Bypassed 角标"
   - id: l7g-apg-off
+    src: ../../assets/figures/l7g-apg-off.webp
     caption: "绕过后再出的那张：脸上一块块橙红高光，衣服发蓝，领结深得发黑"
   - id: l7g-apg-pair
+    src: ../../assets/figures/l7g-apg-pair.webp
     caption: "学习者出的两张并排，和 l7-apg 左右同序：左 L7b_apg_00002_（不挂），右 _00001_（挂 APG）"
   - id: l7g-apg-deleted
+    src: ../../assets/figures/l7g-apg-deleted.webp
     caption: "删掉 自适应投影引导 之后：base 自己接回 K采样器 的 模型"
   - id: l7g-cfg6
+    src: ../../assets/figures/l7g-cfg6.webp
     caption: "K采样器 的 cfg 改成 6，显示 6.0"
   - id: l7g-cfo-placed
+    src: ../../assets/figures/l7g-cfo-placed.webp
     caption: "空当里的 CFG 覆盖：左边「模型」、右边「模型」，cfg 1.0、起始百分比 0.000、结束百分比 1.000"
   - id: l7g-base-to-cfo
+    src: ../../assets/figures/l7g-base-to-cfo.webp
     caption: "base 圆点拖到 CFG 覆盖 左边的「模型」，线连上"
   - id: l7g-cfo-to-ksampler
+    src: ../../assets/figures/l7g-cfo-to-ksampler.webp
     caption: "CFG 覆盖 右边的「模型」拖到 K采样器 接着线的「模型」上，旧线被顶掉"
   - id: l7g-cfo-end
+    src: ../../assets/figures/l7g-cfo-end.webp
     caption: "结束百分比 改成 0.100；cfg 1.0、起始百分比 0.000 不动"
   - id: l7g-prefix-cfg6
+    src: ../../assets/figures/l7g-prefix-cfg6.webp
     caption: "保存图像① 的前缀改成 Anima/L7b_cfg6"
   - id: l7g-running-cfg6
+    src: ../../assets/figures/l7g-running-cfg6.webp
     caption: "点「运行」之后：K采样器 带蓝框，「1 个活动任务」"
   - id: l7g-cfg6-on
+    src: ../../assets/figures/l7g-cfg6-on.webp
     caption: "挂 CFG 覆盖 出的那张：领结红，背景露出天空和草地"
   - id: l7g-cfo-bypassed
+    src: ../../assets/figures/l7g-cfo-bypassed.webp
     caption: "CFG 覆盖 暗了一半，带 Bypassed 角标"
   - id: l7g-cfg6-off
+    src: ../../assets/figures/l7g-cfg6-off.webp
     caption: "绕过后再出的那张：颜色很艳，领结深蓝"
   - id: l7g-cfg6-pair
+    src: ../../assets/figures/l7g-cfg6-pair.webp
     caption: "学习者出的两张并排：左 L7b_cfg6_00002_（不挂），右 _00001_（挂）"
   - id: l7g-cfo-deleted
+    src: ../../assets/figures/l7g-cfo-deleted.webp
     caption: "删掉 CFG 覆盖 之后：base 自己接回 K采样器 的 模型"
   - id: l7g-cfg4
+    src: ../../assets/figures/l7g-cfg4.webp
     caption: "K采样器 的 cfg 改回 4，显示 4.0"
   - id: l7g-text-expand
+    src: ../../assets/figures/l7g-text-expand.webp
     caption: "Anima T2T 的 text 框标题行右边的「展开」图标（两箭头）；点开后弹出标题「text · Anima T2T」的大编辑框"
   - id: l7g-text-edited
+    src: ../../assets/figures/l7g-text-edited.webp
     caption: "大编辑框里 Ctrl+A 后粘贴的新全文，末尾是 outdoors, spring, wind, sunlight, depth of field"
   - id: l7g-text1-expand
+    src: ../../assets/figures/l7g-text1-expand.webp
     caption: "text 的大编辑框用 × 关掉后，再点 text_1 框右边的「展开」：弹出「text_1 · Anima T2T」的大编辑框"
   - id: l7g-text1-edited
+    src: ../../assets/figures/l7g-text1-edited.webp
     caption: "光标在末尾，补上 , cherry blossoms"
   - id: l7g-text-closed
+    src: ../../assets/figures/l7g-text-closed.webp
     caption: "大框关掉后实例上的 text 框末尾是 spring, wind, sunlight, depth of field，text_1 框末尾是 sepia, cherry blossoms"
   - id: l7g-prefix-nag
+    src: ../../assets/figures/l7g-prefix-nag.webp
     caption: "保存图像① 的前缀改成 Anima/L7b_nag"
   - id: l7g-running-nag
+    src: ../../assets/figures/l7g-running-nag.webp
     caption: "点「运行」之后：K采样器 带蓝框，「1 个活动任务」"
   - id: l7g-nag-no-blossom
+    src: ../../assets/figures/l7g-nag-no-blossom.webp
     caption: "不挂 NAG 出的那张：蓝天、绿篱，没有樱花"
   - id: l7g-nag-placed
+    src: ../../assets/figures/l7g-nag-placed.webp
     caption: "空当里的 归一化注意力引导：标题旁 BETA 角标，左边圆点旁写着 model，右边「模型」，三栏 nag_scale 5.0、nag_alpha 0.50、nag_tau 1.50"
   - id: l7g-base-to-nag
+    src: ../../assets/figures/l7g-base-to-nag.webp
     caption: "base 圆点拖到 归一化注意力引导 左边的 model，线连上"
   - id: l7g-nag-to-ksampler
+    src: ../../assets/figures/l7g-nag-to-ksampler.webp
     caption: "归一化注意力引导 右边的「模型」拖到 K采样器 接着线的「模型」上，旧线被顶掉"
   - id: l7g-nag-scale5
+    src: ../../assets/figures/l7g-nag-scale5.webp
     caption: "挂着 归一化注意力引导（nag_scale 5.0）出的一张：和不挂那张一模一样"
   - id: l7g-nag-scale10
+    src: ../../assets/figures/l7g-nag-scale10.webp
     caption: "nag_scale 改成 10，显示 10.0"
   - id: l7g-nag-scale10-result
+    src: ../../assets/figures/l7g-nag-scale10-result.webp
     caption: "scale 10 出的一张：还是同一张图"
   - id: l7g-nag-triplet
+    src: ../../assets/figures/l7g-nag-triplet.webp
     caption: "学习者出的三张并排：L7b_nag_00001_（不挂）、_00002_（scale 5）、_00003_（scale 10），三格逐像素相同"
   - id: l7g-nag-deleted
+    src: ../../assets/figures/l7g-nag-deleted.webp
     caption: "删掉 归一化注意力引导 之后：base 自己接回 K采样器 的 模型"
   - id: l7g-lab-log
+    src: ../../assets/figures/l7g-lab-log.webp
     caption: "实验记录本「生成扫描」：变量 其它变量，取值四行；表里多出四行，一个实验 ID"
   - id: l7g-lab-log-filled
+    src: ../../assets/figures/l7g-lab-log-filled.webp
     caption: "四行的 目的、分辨率、文件名或目录、结论 改好"
   - id: l7g-lab-log-1536
+    src: ../../assets/figures/l7g-lab-log-1536.webp
     caption: "第二次「生成扫描」的一行：分辨率 1536，另一个实验 ID"
   - id: l7g-baseline
+    src: ../../assets/figures/l7g-baseline.webp
     caption: "「+ 今日基线」多出的一行：base-v1.0、euler / simple、4、30、1，复盘写五段；检查结果是 35 行实验、7 条基线，记录合格"
   - id: l7g-saved
+    src: ../../assets/figures/l7g-saved.webp
     caption: "按 Ctrl+S 之后顶栏 L7b 标签页上的星号没了"
 transfers: true
 sources:
