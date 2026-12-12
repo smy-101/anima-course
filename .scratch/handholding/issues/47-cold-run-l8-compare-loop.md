@@ -1,0 +1,39 @@
+# 47: 冷跑——05-03 并修订到零（机器冷跑结票，作者冷跑并入统一冷跑）
+
+**What to build:** 机器从打开 Comfy Desktop 起、只看着站点把 `05-03` 的步骤做一遍（`L8_grid` 从空白画布起、`L8_loop` 从 03-04 课尾存下的 `L4` 起，不重做前几课），凡是停下来找东西、翻别页、猜按钮、做的和「你会看到」不一样的地方都记下来；代理按记录修订文字、图，再冷跑，直到一次完整冷跑零记录，并且照做出来的产物与课文里的参照是同一个结果。这一课网格与循环两段全链定死，**产物判据、参数解析、两份终态结构比对都能存成脚本**（import 一律裸说明符，不写死 `node_modules` 路径——44 评审教训）。按 2026-12-01 定的口径（05 Comments「2026-12-01 · 11 结票」），本票以机器冷跑结票，Status 标「待统一冷跑」；只有作者 Desktop 上才看得到的事写进「留给统一冷跑的」，由终票带过去。
+
+先读：`GLOSSARY.md`（冷跑）、`.scratch/handholding/spec.md`、票 44 全文含 Comments（机器冷跑方法、r3 零记录验收口径、`coverage44` 每步都有 ok 行、`evj` 引号 / DOM 可见输入框数 / 同类节点按出现序取号 / `localized_name` 查找 / 裸说明符 import 等 1.61.16 坑）、票 45 全文含 Comments（定稿段序、固定值与「留给 46 / 47 的」——**45 的三个问题定了且文字稿定稿后以它为准**）、票 46 Comments「实现完毕」（`l8a-stage.mjs` / 驱动坑 / 对照 `L8_grid-46.json` 与 `L8_loop-46.json`）、`figures-out/coldrun/l8xx/draft45/server-facts.md` 与 `draft45/probe45/`（23 张探针产物与 `probe45-sha256.txt`）、`figures-out/coldrun/l7gxx/` 的 `driver44.mjs` / `cr44.mjs` / `steps44.sh` / `judges44.mjs` / `resolve44.mjs` / `compare44.mjs` / `coverage44.mjs` / `restore44.sh`（照抄改 47 版）、comfyui 技能 §6 第 66 / 70 / 71 条、05 Comments「2026-12-01 · 11 结票」。
+
+要做：
+
+- **前提（A）**：机器冷跑状态照 41 / 44——全新配置目录，服务端设置写成学习者态（照 44 的 `settings-learner.json`）；**`workflows/` 里放起点 `L4.json` = 26 存下的 `figures-out/coldrun/l4xx/baseline/L4-built-r7.json`**（sha256 `8e9ec5f4…`，开跑前核；19 节点 / 27 线；若队列段用 `T2T`，另放 23 的 `T2T-built-r3b.json` sha256 `d35d4b59…`）。这一课从空 Latent 起步、不往 `input\` 放东西、不发布蓝图：作者的 `subgraphs/Anima T2T.json`（`68c229a0…`）不动，开跑前 / 收尾核 sha256；`L4.json`（及 `T2T.json`）收场删前核 sha256 没变；`comfy.settings.json` 开跑前 / 收场核。
+- **驱动（B）**：`driver47.mjs` 照 `driver44.mjs` 抄（换新端口对与临时目录 `anima-course-coldrun47` / `-47lab`；实验记录本另起独立浏览器驱动防顶栏标签条消失）。这一课新增动作：`PrimitiveNode` 搜索放、拖线到 `K采样器.sampler_name` 变身 COMBO 并再连另两支（先核 45 / 46 摸清的做法）；`StartLoop` 切 DynamicCombo 到 `For` 并填 `1 / 4 / 1`；`StringFormat` 自动增长端口 `a` 与多行 `f_string` 输入；双击节点标题栏改名 `ks` / `up`（核 `n.title` 变更）；`SaveImage` 填 `%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img` 并真跑核实 `history` 里的 `subfolder` 已替换且不含 `%`；Run 栏左侧「批次数量」改 `2`（核连续入队 2 趟）与切下拉「运行 (更改时)」（核改参数后**未点运行**即自动入队并完成），然后切回「运行」（核再改参数不再自动入队）。**坑照 44**：`evj` 引号、DOM 可见输入框数、同类节点按出现序/新建 ID 取号（`L8_grid` 有 3 个 `KSampler` / 3 个 `VAEDecode` / 3 个 `TextOverlay` / 2 个 `ImageStitch` / 2 个 `UNETLoader`；`L8_loop` 有 3 个 `KSampler` / 4+ 个 `SaveImage`！）、输出口按 `label ?? localized_name ?? name` 查、小地图避开、视口外先 `bring_into_view`、拖线落空先 Esc 关残留搜索框。`resolve47.mjs` 从 history 解参数：核 `L8_grid` 三支的 model / seed 42 / steps（30 / 30 / 8）/ cfg（4 / 4 / 1）/ `er_sde` / `simple` / `batch_size 4` / `832 × 1248` / 三段文字标签；核 `L8_loop` 展开后的 3 轮 `LatentUpscaleBy` 1.25 / `KSampler` denoise 0.35 / `StringFormat` 文本 `Round 1 / 2 / 3` / 无多余路线 A / C / T2T 产物；核文件名变量两组运行的 `subfolder` 匹配 `Anima/L8_hires_<当天日期>_d0.35_s1.25` 与 `…_d0.4_s1.5`；核队列演示批次 2 的两趟 seed 不同、更改时自动入队 1 趟。
+- **第 1 轮交互式（C）**（照 41 / 44：像学习者一样只看课文，每步「你会看到」拆成多项断言并按步骤号记），后面几轮脚本重放到一次到底；**每条记录的步骤号与全课所有步都要有验收轮的 ok 断言**（`coverage47.mjs` 核全覆盖）。
+- **修订（D）**：文字、图引用由代理改；要重拍的图按票 46 办法；每轮改完重跑四项收尾。
+- **通过标准（E）**：一次完整冷跑零记录，且产物判据全过（脚本存盘 `judges47.mjs`，全裸说明符 import）：
+  1. `L8_grid`：`Anima/L8_grid_00001_.png`（2048 × 4108）对 `draft45/probe45/g1/full/grid_raw_00001_.png` 解 RGBA **0 差**；
+  2. `L8_loop`：`Anima/L8_loop_r_00001_`～`_00003_`（1280 / 1600 / 2000）与 `Anima/L8_loop_00001_`（1544 × 512）对 `draft45/probe45/g2v/loop_labeled/`（或按 45 定稿对 `g2/loop_latent/` 及 `figures-out/l8-loop/round1~3`）解 RGBA **各 0 差**；
+  3. 文件名变量：两组运行的实际目录名与文件名符合预期且不含 `%`，两张图存在且像素不同（`d0.35_s1.25` 1280² vs `d0.4_s1.5` 1536²）；
+  4. 队列演示：批次数量 2 产 2 张且互相不同；「运行 (更改时)」改参自动出 1 张；切回「运行」后改参不再自动出图。
+  耗时只记不判（起草探针：网格 224 s、循环 301 s）。另核五件：起点文件没被改（`L4.json` / `T2T.json` sha256 不变）；存下的 `L8_grid.json` 与 `L8_loop.json` 分别对 46 的 `L8_grid-46.json` / `L8_loop-46.json` 归一后 **0 处不同**（含三个 `mode: 4`、节点标题 `ks` / `up`、前缀终态）；history 解参数全对（`resolve47`）；实验记录本行数、基线条数与「记录合格」照课文；队列模式已切回「运行」。
+- **这一段最可能卡的地方（F，45 定稿为准）**：`PrimitiveNode` 连 3 个 `K采样器` 时的拖法与变身时机；Turbo 支误接共享 30 步 / cfg 4；`图像表格` 忘改 `2048 × 1024` 被压扁；`图像拼接` 方向或列数搞反；`StartLoop` 选 `For` 时 `max_iteration` 填 3 少跑一轮；`iteration_index` 直接接 `绘制文字覆盖` 连不上；循环体直连 `保存图像` 报 `loop_escape`；`accumulate` 忘开只出 1 张；双击标题改名没回车落空；文件名变量写成中文名或漏写最后一段文件名开头；「批次数量」点箭头变 ×2 跳数；「运行 (更改时)」忘切回导致后续误触发。
+- **这台机器复现不了的事**：Run 栏「运行 (更改时)」在作者真屏上改参数的触发节奏与误触手感；长任务（网格 3.7 分钟、循环 5 分钟）在作者机器上的实际耗时与进度面板表现；双击节点标题栏改名、拖 `PrimitiveNode` 在真屏幕上的手感；文件管理器里看多级日期/参数目录。写进「留给统一冷跑的」。
+- **结票口径（照 35 / 38 / 41 / 44）**：机器冷跑达到通过标准就结票，Status 写「done（…；待统一冷跑）」；结票前写「留给统一冷跑的」。
+- **收场前**把本课存下的两份工作流存到 `figures-out/coldrun/l8xx/baseline/L8_grid-built-rN.json` 与 `L8_loop-built-rN.json`（不入库，记 sha256），和 46 的对照比过并记结果（供 05-04 起草参考；按 05-04 旧课文，05-04 起点预计是 `L6` 与 `T2T`，起草 05-04 时再定）。
+
+**Blocked by:** 46
+
+**Status:** pending（等 46 截图实现完毕再开工；起草 2026-12-12，机器冷跑结票、标「待统一冷跑」，45 定稿与 46 实现完毕后再核对段序、固定值与「最可能卡的地方」）
+
+- [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
+- [ ] 每条记录都已修订，或写明为什么不改；`coverage47` 核全课每步都有验收轮 ok 行
+- [ ] 最后一次完整冷跑零记录；四类判据（网格 0 差、循环 3 轮 + 拼图 0 差、文件名变量两组子目录、队列模式与批次数量）全过且判据脚本存盘（裸说明符 import）
+- [ ] 45 / 46 留下的事都有结论，记在 Comments（`resolve47` 清单、`compare47` 两份终态归一、「最可能卡的地方」逐条核对）
+- [ ] 跑完后：`comfy.settings.json` 与开跑前一致、起点文件没变且已删、`L8_grid.json` / `L8_loop.json` 已删、作者蓝图 `68c229a0…` 未动、队列空且模式已回「运行」、本课产物（含带日期子目录）删净、作者旧产物未动、Chrome 与临时目录已清
+- [ ] 四项收尾检查全过（build / check:site / astro check / npm test）
+- [ ] 「留给统一冷跑的」小节写了；Status 标「待统一冷跑」
+- [ ] 收场前存下的 `L8_grid-built-rN.json` 与 `L8_loop-built-rN.json` 在 `figures-out/coldrun/l8xx/baseline/`（不入库，记 sha256），和 46 对照比过 0 处不同
+
+## Comments
+
+**2026-12-12 起草（代理写）。** 等 45 定稿与 46 截图实现完毕后，按 45「留给 46 / 47 的」和 46「跟着 46 变了的事实」核对本票的起点、段序、判据与驱动坑。
