@@ -23,16 +23,16 @@
 
 **Blocked by:** 46
 
-**Status:** ready-for-agent（46 已于 2026-12-12 实现完毕结票：fix(figures) 5919e33，130 张 `l8a-*` 全拍 + `l8-loop` 重出替换、全站待补图 136 → 5、05-03 清零；课文微调三处★；对照 `L8_grid-46.json` 5fedb3c7… / `L8_loop-46.json` 8a931b79… 与 1.61.16 新驱动坑见 Comments「2026-12-12 · 46 实现完毕，47 可以开工」；机器冷跑结票、标「待统一冷跑」）
+**Status:** done（2026-12-12 机器冷跑结票，待统一冷跑；修订 fix(content) 310ba0a + docs(handholding) 本条；轮次：w1 交互式走完 127 步抓出 1 条真课文↔界面差异（第 26 / 27 步：现建 KSampler + PrimitiveNode 拖线长出的下拉行名是 `sampler_name` 截断显示 `samp…`，只有重开存档 / `loadGraphData` 才变成 `value`；修订课文第 26 / 27 步、节点卡 `PrimitiveNode.md` 并重拍 `l8a-primitive-combo` / `l8a-primitive-ersde` 提交 310ba0a）+ 4 处驱动/脚本坑修在脚本里；r2 验收轮 s1–s127 一次到底 157 ok / 0 FAIL / 18 note（全新配置目录首开弹层 ×3、放节点前拖画布 ×11、文件管理器查目录 ×3、记录本预补前课 ×1）；coverage47 127/127（含记录步骤 26 / 27）；E 阶段 judges47 四类判据全过、resolve47 八趟全对、compare47 两份终态 `L8_grid-built-r2.json`（9860331f…）与 `L8_loop-built-r2.json`（a1f9faf3…）对 46 与 45 归一均 0 处不同；记录本「37 行实验、8 条基线，记录合格。」；restore47 RESTORED OK、state47-end 对 state47-start 八项 IDENTICAL；四项检查全过；统一冷跑的由终票带）
 
-- [ ] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节
-- [ ] 每条记录都已修订，或写明为什么不改；`coverage47` 核全课每步都有验收轮 ok 行
-- [ ] 最后一次完整冷跑零记录；四类判据（网格 0 差、循环 3 轮 + 拼图 0 差、文件名变量两组子目录、队列模式与批次数量）全过且判据脚本存盘（裸说明符 import）
-- [ ] 45 / 46 留下的事都有结论，记在 Comments（`resolve47` 清单、`compare47` 两份终态归一、「最可能卡的地方」逐条核对）
-- [ ] 跑完后：`comfy.settings.json` 与开跑前一致、起点文件没变且已删、`L8_grid.json` / `L8_loop.json` 已删、作者蓝图 `68c229a0…` 未动、队列空且模式已回「运行」、本课产物（含带日期子目录）删净、`Anima/T2T_*` 等队列演示产物对照开跑前清单只删本次新增、作者旧产物未动、Chrome 与临时目录已清
-- [ ] 四项收尾检查全过（build / check:site / astro check / npm test）
-- [ ] 「留给统一冷跑的」小节写了；Status 标「待统一冷跑」
-- [ ] 收场前存下的 `L8_grid-built-rN.json` 与 `L8_loop-built-rN.json` 在 `figures-out/coldrun/l8xx/baseline/`（不入库，记 sha256），和 46 对照比过 0 处不同
+- [x] 冷跑记录在 Comments 里，按步骤号列出，一次冷跑一个日期小节（w1 记 1 条真课文记录：第 26 / 27 步 Primitive 现建态行名 `sampler_name` vs 重开态 `value`）
+- [x] 每条记录都已修订，或写明为什么不改；`coverage47` 核全课每步都有验收轮 ok 行（修订 310ba0a；coverage47 核 127/127 步与记录步骤 26 / 27 均有 ok 行、0 FAIL）
+- [x] 最后一次完整冷跑零记录；四类判据（网格 0 差、循环 3 轮 + 拼图 0 差、文件名变量两组子目录、队列模式与批次数量）全过且判据脚本存盘（裸说明符 import）（r2 一次到底 157 ok / 0 FAIL / 18 note；judges47.mjs 四类 10 项全 PASS）
+- [x] 45 / 46 留下的事都有结论，记在 Comments（`resolve47` 八趟全对、`compare47` 两份终态归一均 0 处不同、「最可能卡的地方」逐条核对）
+- [x] 跑完后：`comfy.settings.json` 与开跑前一致、起点文件没变且已删、`L8_grid.json` / `L8_loop.json` 已删、作者蓝图 `68c229a0…` 未动、队列空且模式已回「运行」、本课产物（含带日期子目录）删净、`Anima/T2T_*` 等队列演示产物对照开跑前清单只删本次新增、作者旧产物未动、Chrome 与临时目录已清（restore47 RESTORED OK，state47-end 八项 IDENTICAL）
+- [x] 四项收尾检查全过（build 472 页 / check:site 待补图 5、05-03 清零、文风 506 全过 / astro check 0 errors 0 warnings / npm test 71 pass）
+- [x] 「留给统一冷跑的」小节写了；Status 标「待统一冷跑」
+- [x] 收场前存下的 `L8_grid-built-r2.json` 与 `L8_loop-built-r2.json` 在 `figures-out/coldrun/l8xx/baseline/`（不入库，记 sha256），和 46 对照比过 0 处不同（`L8_grid-built-r2.json` 20,647 B sha256 `9860331f22668dff12111f51dc5c78c613ad3d5d35e2c5441cfd560010ead5ae`、`L8_loop-built-r2.json` 37,786 B sha256 `a1f9faf37da390138ef50e4ad98b4239ac14f5e78031dfec0177011300d57d93`）
 
 ## Comments
 
@@ -50,3 +50,32 @@
   - `L8_loop-46.json` / `L8_loop-46-real.json`（sha256 `8a931b79f5a093dc5a583044558b0d22a2170c8eec3beabf1d4c21118156a195`，25 节点 / 35 线，last 73/83）
 - **46 实测耗时参考（只记不判）**：`L8_grid` 226.1 s、`L8_loop` 3 轮 303.7 s、文件名变量两组 72.2 / 72.6 s、队列批次 2 共 9.2 s（两张差 74.4%）、更改时监听启动 6.2 s + 改 `seed 11` 0.0 s 自动入队 3.4 s。
 - **46 新踩出的 1.61.16 / 0.48.2 驱动坑（comfyui 技能 §6 第 73 条）**：① `PrimitiveNode` 变身后下拉控件 `[data-widget-name]` 是 `value`（不是 `sampler_name`）；② `StartLoop` / `EndLoop` 展开节点在 WebSocket `progress` 里的 `detail.node` 是 `67.0.0.0_54` 形式（带 `_<nodeId>` 后缀），等进度或解 `history` 时按结尾匹配；③ 队列模式下拉菜单项是 `<div role="menuitemradio">`（不是 `menuitem`），且 JS 正则 `/^运行\b/` 不匹配中文（须写 `/^运行$/`）；④ 关未保存 `T2T` 弹窗按钮是「仍然关闭」；⑤ `SaveImage` 3 张图排两行；⑥ `TextOverlay` 与 `StringFormat` 宽 400 px，摆位留意不压 `Anima/L4_B`（#56，第 83 步前还在 `[3012, 1451]`）；⑦ `compare47` 比对 `StartLoop` 输出时不要比动态 MatchType 类型（`outputs[4].type` 重载后可能回 `*`，连线类型才是 `LATENT`）；⑧ 判据 / 工具脚本 import 一律裸说明符。
+
+**2026-12-12 · 冷跑记录与结票（机器冷跑，待统一冷跑；修订提交 fix(content) 310ba0a + docs(handholding) 本条）。** 服务端 ComfyUI **0.48.2**（git `d17e3b67`，`/object_info` 1340 类）/ 前端 **1.61.16**（开工核过：healthcheck 六层全 OK、settings `1cb2b3ba…`、蓝图 `68c229a0…`、workflows `["测试1.json"]`、input 32 项、output/Anima 30 行无 `L8*`、队列空、`probe45-sha256.txt` 23/23 OK；快照 `state47-start`）。起点 `L4-built-r7.json`（`8e9ec5f4…`）与 `T2T-built-r3b.json`（`d35d4b59…`）放进 `workflows/L4.json` 与 `workflows/T2T.json`。工具链在 `figures-out/coldrun/l8xx/`（不入库，全部裸说明符 import：`driver47.mjs` / `cr47.mjs` CDP 9540 / 命令口 9541、lab 驱动 9542 / 9543、临时目录 `anima-course-coldrun47` / `-47lab`；`scripts/{baseline47,state47,prepare47,restore47,round47}.sh`、`scripts/{lib47,steps47,steps47-lab}.mjs`、`judges47.mjs` / `resolve47.mjs` / `compare47.mjs` / `coverage47.mjs`、`rec47.txt`）。
+
+**轮次与冷跑记录**：
+- **w1 交互式（s1–s127，分段走完）**：
+  - **课文记录（1 条，涉及第 26 / 27 步，已修订 310ba0a）**：
+    - **第 26 / 27 步**：从空白画布现建 `K采样器` 与 `Primitive` 并把圆点拖到 `采样器名称` 行时，`Primitive` 实际长出的下拉行标签与 `[data-widget-name]` 是 **`sampler_name`**（210 px 默认宽度里截断显示成 `samp…`），不是 46 改成的那句 `value`。核前端源码（`inputSpecInterpreter-YUcdbWJU.js` 的 `transformInputSpecV1ToV2(e, { name: 'value' })`）：它把 `{ name: 'value', isOptional: false, ...e[1] }` 展开，现建 V2 `KSampler` 的 `e[1]` 带 `name: "sampler_name"` 覆盖了 `'value'`；只有保存工作流再重开（`loadGraphData`）时 `e[1]` 不再带 `name`，标签才会变成 `value`（46 拍图时走 `stage()` 经 `loadGraphData` 载入 `KSampler` 才看到 `value`，并在 w1 尾实测重开 `L8_grid` 复证确实变 `value`）。**修订（310ba0a）**：① `05-03-l8-compare-loop.md` 第 26 / 27 步正文、两条 caption 与总结节点表改回 `sampler_name`（注明默认宽度截断显示 `samp…`、重开存档时变为 `value`）；② `src/content/nodes/PrimitiveNode.md` 同步说明两种态；③ `scripts/figures/screenshots.mjs` 新增 `wireLivePrimitiveL8a` 换现建 `KSampler` 后真拖线，重拍 `l8a-primitive-combo.webp` 与 `l8a-primitive-ersde.webp` 并写回（两张图已看图核过，明确显示 `samp…` / `sa…`）。
+  - 其余 125 步「你会看到」与 1.61.16 界面完全一致；第 127 步「+ 今日基线」预填 `denoise` 为 `0.35`（取自第 126 步最后一行循环实验），课文已明写「照预填核对：… denoise 填 `1`」，无需改。
+  - w1 踩出的 4 处驱动/脚本坑（均修在脚本里，记入 comfyui 技能 §6 第 74 条）：① `click` 后隔 180 ms 紧接 `dblclick` 变三击，第 3 击点中搜索框左侧 `Latent` 分类（s5）；② `Anima T2T` 子图实例的 `control_after_generate` 在内层 `KSampler` 里，不在顶层 `n.widgets`（s114）；③ Reka UI 队列模式下拉菜单打开时 `elementFromPoint === 'CANVAS'` 找不到空白点，须直点 `(200, 300)` 收起（s123）；④ 站点记录本页面 `scroll-behavior: smooth` 下 `scrollIntoView()` 须传 `behavior: 'instant'` 防点偏（s125）。
+- **r2 验收轮（s1–s127，21:06:09 → 21:29:47，一次到底零失败）**：**157 ok / 0 FAIL / 18 note**（分类合计 3 + 11 + 3 + 1 = 18：全新配置目录首次打开弹层 ×3（s1：引导框、Agent 面板、新增开源模型支持面板）、放节点前拖画布把落点挪进可见区 ×11（s7 / s8 / s17 / s18 / s28 / s31 / s43 / s49 / s53 / s69 / s74）、文件管理器查看输出目录 ×3（s57 / s96 / s106）、记录本预补前课 ×1（s125））；`coverage47.mjs` 核 **127 / 127 步**全部有 `ok` 行，且两条记录步骤（26、27）均由修订后的严格 `[data-widget-name=sampler_name]` 断言覆盖。
+
+**E 阶段结论（判据脚本均存盘且全裸说明符 import；日志 `run47-{coverage,judges,resolve,compare}.log`）**：
+- **judges47 四类 10 项全 PASS**：① `L8_grid_00001_.png`（2048 × 4108）对 `draft45/probe45/g1/full/grid_raw_00001_.png` 解 RGBA **0 / 33,652,736**；② `L8_loop_r_00001_`～`_00003_`（1280² / 1600² / 2000²）与 `L8_loop_00001_`（1544 × 512）对 `draft45/probe45/g2v/loop_labeled/` 解 RGBA 全 **0 差**（0 / 6,553,600、0 / 10,240,000、0 / 16,000,000、0 / 3,162,112）；③ 文件名变量两组 `L8_hires_2026-12-12_d0.35_s1.25/img_00001_.png`（1280²，与 Round 1 解像素 0 差）与 `L8_hires_2026-12-12_d0.4_s1.5/img_00001_.png`（1536²）存在且无 `%` 残留；④ 队列演示：批次 2 两张 1024² 图 RGBA 像素差 **99.8%**（seeds `[42, 460174855097816]`）；「运行 (更改时)」监听启动图（seed `458532944427792`）与未点运行改 `seed 11` 自动出图 RGBA 差 **100.0%**；切回「运行」后改 `seed 23` 等 5 秒队列 0、新 history 0、× 保持灰色（opacity 0.5）。
+- **resolve47 八趟 history 全对**（`history-r2-{grid,loop,var1,var2,batch1,batch2,arm,onchange}.json`）：`L8_grid` 三支模型 / 种子 42 / 步数（30 / 30 / 8）/ cfg（4 / 4 / 1）/ `er_sde` / `simple` / `batch_size 4` / `832 × 1248` / 三段文字标签 / `ImageStitch ×2` / `ImageGrid(1, 2048, 1024, 4)` 全对；`L8_loop` `StartLoop(For, 1..4, step 1)` / `LatentUpscaleBy(bislerp, 1.25)` / 路线 B `KSampler(42, 30, 4, euler, simple, denoise 0.35)` / `VAEDecodeTiled(512, 64)` / `StringFormat("Round {a}")` / `TextOverlay(5.5)` / `EndLoop(accumulate=true)` / `ImageGrid(3, 512, 512, 4)` 全对且无多余路线 A / C / T2T 产物；文件名变量两组前缀替换后无 `%` 且命中 14 个上游缓存节点；队列演示四趟均在 Turbo（`value=true`）下且 seed 符合预期。
+- **compare47 两份终态对 46 与 45 归一均 0 处不同**：
+  - `baseline/L8_grid-built-r2.json`（20,647 字节，sha256 `9860331f22668dff12111f51dc5c78c613ad3d5d35e2c5441cfd560010ead5ae`，25 节点 / 40 线，last 25/44）≡ `L8_grid-46.json` ≡ `L8_grid-walk45.json`（0 处不同）
+  - `baseline/L8_loop-built-r2.json`（37,786 字节，sha256 `a1f9faf37da390138ef50e4ad98b4239ac14f5e78031dfec0177011300d57d93`，25 节点 / 35 线，last 73/83）≡ `L8_loop-46.json` ≡ `L8_loop-walk45.json`（0 处不同；bypassed 三个 `SaveImage` `mode: 4`、标题 `ks` / `up`、`ks.denoise=0.35`、`up.scale_by=1.25`、`StartLoop=["For",1,4,1,false]`、`Anima/L8_loop_r` 全核过）
+- **耗时只记**（history `execution_start → execution_success`）：`L8_grid` **222.1 s**、`L8_loop` 3 轮 **301.5 s**、文件名变量第 1 / 2 组 **44.5 s / 70.7 s**、队列批次 2 两趟 **4.5 s / 3.8 s**、更改时监听启动 **3.8 s**、改 `seed 11` 自动入队 **3.8 s**（墙钟含驱动轮询见 `run-r2.log`）。
+- **记录本**：全新配置目录先照 03-04 到 05-02 补到 35 行实验 + 7 条基线，s125–s127 照课文分两次「生成扫描」+ 第 8 条今日基线，检查结果「**37 行实验、8 条基线，记录合格。**」（错误 0、提醒 0、提示 0）。
+- **45 / 46 留下的事与「最可能卡的地方」核对**：`Ctrl+C` / `Ctrl+Shift+V` 带线贴出两支（9 外 + 2 内 = 11 线全跟着来，s34 / s37）✓；Turbo 支拔掉步数 / cfg 改 `8 / 1`（s39–s41）✓；`ImageGrid` 展开高级输入改 `2048 × 1024`（s50–s51）✓；打开 `L4` 收面板后往下拖画布露路线 A 与 T2T（s61）✓；三次 `Ctrl+B` 清场后无多余产物（s63–s65 / s96）✓；`StartLoop` 切 `For` 只改 `start_iteration_index=1`（s70–s71）✓；`StringFormat` 放下已有空口 `a`、接后长 `b`（s77–s78）✓；`EndLoop` 开 `accumulate` 且 3 张小图排成 2 行（s86 / s95）✓；双击改标题 `ks` / `up` 与 `%date:…%_d%ks.denoise%_s%up.scale_by%/img` 无 `%` 残留（s98–s106）✓；切「运行 (更改时)」前先改回 seed「固定值」、选后先点一次蓝按钮启动监听、改 `seed 11` 自动入队、切回「运行」改 `seed 23` 零触发、关 `T2T` 点「仍然关闭」（s119–s124）✓；唯一出入是第 26 / 27 步 `Primitive` 现建态行名 `sampler_name`（已修订 310ba0a）。
+
+**收场与四项检查**：`restore47.sh` → **RESTORED OK**；`state47-end` 对 `state47-start` 八项全 **IDENTICAL**（`settings` `1cb2b3ba…`、蓝图 `68c229a0…`、`workflows` `["测试1.json"]`、`L4.json` `8e9ec5f4…` 与 `T2T.json` `d35d4b59…` 删前 sha 未变、`input` 32 项、`output/Anima` 30 行、队列 0/0、Chrome / 临时目录 / 端口 4322 与 9540–9543 全清）。四项检查全过：`npm run build`（472 页）、`npm run check:site`（待补图 5、05-03 清零、死链 0、文风 506 全过）、`npx astro check`（0 errors, 0 warnings）、`npm test`（71 pass），日志在 `figures-out/coldrun/l8xx/run47-*.log`。comfyui 技能 §6 已追加第 74 条。
+
+**「留给统一冷跑的」**（只有作者 Desktop 上才看得到的事，由终票带）：
+1. Run 栏「运行 (更改时)」在作者真屏上改参数触发自动排队的节奏与误触手感，以及切回「运行」的提示是否够醒目。
+2. 长任务（`L8_grid` 约 3 分 42 秒、`L8_loop` 约 5 分钟）在作者机器上的实际耗时与 Run 栏进度面板显示表现。
+3. 拖 `Primitive` 到 `K采样器.采样器名称` 变身时默认宽度下 `samp…` 截断显示的可读性（以及保存重开后标签变 `value` 的观感）、双击节点标题栏改名 `ks` / `up` 和 `Ctrl+Shift+V` 贴出另两支在真屏上的手感。
+4. 在 Windows 文件管理器里查看 `Anima/L8_grid_00001_.png`、`Anima/L8_loop_r_00001_`～`_00003_` 与 `Anima/L8_hires_<日期>_d0.35_s1.25` / `_d0.4_s1.5` 两级子目录（机器以文件系统核对与解 RGBA 代替）。
+5. 第 127 步点「+ 今日基线」后预填 `denoise` 是上一行循环留下的 `0.35`（需照课文改回 `1`），作者真做时看这句提示够不够顺眼。
