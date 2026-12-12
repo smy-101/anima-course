@@ -1171,7 +1171,7 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 点 开始循环 的 max_iteration 数字框，`Ctrl+A`，输入 `2`，回车。
 
-你会看到：max_iteration 显示 2，只跑 Round 1 这一轮。上游 1024² 命中缓存，每趟只要不到一分钟。
+你会看到：max_iteration 显示 2，只跑 Round 1 这一轮。上游 1024² 命中缓存，每趟约 45 到 75 秒。
 
 ![l8a-maxiter-2](figure:l8a-maxiter-2)
 
@@ -1333,7 +1333,7 @@ Anima/L8_hires_%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img
 
 ![l8a-batch-count](figure:l8a-batch-count)
 
-**批次数量**：填几就一次连续排几趟，每趟各自执行生成后控制（配「随机值」就是每趟换一个种子）。右侧上下小箭头点一下翻倍或减半（1 → 2 → 4），直接输数字最快。
+**批次数量**：填几就一次连续排几趟，每趟各自执行生成后控制（配「随机值」就是每趟换一个种子）。右侧上下小箭头点一下翻倍或减半（按 1、2、4、8 跳），直接输数字最快。
 
 #### 第 116 步 点「运行」
 
