@@ -415,6 +415,44 @@ const MAP = {
     'l7g-nag-scale10-result', 'l7g-nag-deleted', 'l7g-lab-log', 'l7g-lab-log-filled',
     'l7g-lab-log-1536', 'l7g-baseline', 'l7g-saved',
   ].map((id) => [id, { lesson: '05-02-l7-shift-guidance', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+  // 05-03 的步骤图（screenshots.mjs 里的 l8a-*，2026-12-12 票 46：126 条目 + 4 张 extra = 130 张 screens，另 1 张 saveResult('l8-loop-46') 替换 l8-loop；
+  //  真实路径的新建 L8_grid / PrimitiveNode 变形与 er_sde / Ctrl+C + Ctrl+Shift+V 带线粘贴 / 拔线 / ImageStitch / ImageGrid 高级输入 / 另存 L8_loop 与三次 Ctrl+B / StartLoop For / StringFormat a→b / EndLoop accumulate / 双击改标题 ks、up / 文件名变量真跑 / T2T 批次数量与运行 (更改时) / 实验记录本两次生成扫描 / 两次 Ctrl+S；
+  //  l8-grid 只比不换，l8-filenames 保留原图，l8-loop 在下面换指 l8-loop-46）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l8a-new-tab', 'l8a-save-grid', 'l8a-unet1', 'l8a-unet2',
+    'l8a-clip', 'l8a-vae', 'l8a-latent', 'l8a-lora',
+    'l8a-base-to-lora', 'l8a-pos-added', 'l8a-clip-to-pos', 'l8a-neg-added',
+    'l8a-clip-to-neg', 'l8a-seed42', 'l8a-steps30', 'l8a-cfg4',
+    'l8a-primitive-placed', 'l8a-ks1-placed', 'l8a-ks1-model', 'l8a-ks1-pos',
+    'l8a-ks1-neg', 'l8a-ks1-latent', 'l8a-ks1-seed', 'l8a-ks1-steps',
+    'l8a-ks1-cfg', 'l8a-primitive-combo', 'l8a-primitive-ersde', 'l8a-dec1-placed',
+    'l8a-dec1-latent', 'l8a-dec1-vae', 'l8a-ov1-placed', 'l8a-ov1-wired',
+    'l8a-branch1-selected', 'l8a-branch2-pasted', 'l8a-branch2-model', 'l8a-branch2-text',
+    'l8a-branch3-pasted', 'l8a-branch3-model', 'l8a-branch3-unplug-steps', 'l8a-branch3-unplug-cfg',
+    'l8a-branch3-params', 'l8a-branch3-text', 'l8a-stitch1-placed', 'l8a-stitch1-in1',
+    'l8a-stitch1-in2', 'l8a-stitch2-placed', 'l8a-stitch2-in1', 'l8a-stitch2-in2',
+    'l8a-grid-placed', 'l8a-grid-advanced', 'l8a-grid-values', 'l8a-grid-wired',
+    'l8a-save-placed', 'l8a-save-wired', 'l8a-canvas-grid', 'l8a-running-grid',
+    'l8a-grid-result', 'l8a-grid-outdir', 'l8a-grid-saved', 'l8a-l4-opened',
+    'l8a-panel-closed', 'l8a-pan-down', 'l8a-tab-l8loop', 'l8a-bypass-t2t',
+    'l8a-bypass-a', 'l8a-bypass-c', 'l8a-canvas-loop-cleared', 'l8a-decode-deleted',
+    'l8a-scale-125', 'l8a-denoise-035', 'l8a-startloop-placed', 'l8a-startloop-for',
+    'l8a-startloop-start1', 'l8a-latent-to-startloop', 'l8a-startloop-to-up', 'l8a-decodetiled-placed',
+    'l8a-decodetiled-latent', 'l8a-decodetiled-vae', 'l8a-format-placed', 'l8a-format-a',
+    'l8a-format-fstring', 'l8a-overlay-placed', 'l8a-overlay-img', 'l8a-overlay-text',
+    'l8a-endloop-placed', 'l8a-endloop-output', 'l8a-endloop-next', 'l8a-endloop-accumulate',
+    'l8a-endloop-to-saver', 'l8a-save-r-prefix', 'l8a-loop-grid-placed', 'l8a-loop-grid-values',
+    'l8a-loop-grid-wired', 'l8a-loop-savegrid-placed', 'l8a-loop-savegrid-wired', 'l8a-canvas-loop',
+    'l8a-running-loop', 'l8a-loop-result', 'l8a-loop-outdir', 'l8a-maxiter-2',
+    'l8a-rename-ks', 'l8a-rename-up', 'l8a-prefix-vars', 'l8a-running-vars1',
+    'l8a-vars1-done', 'l8a-vars-denoise-04', 'l8a-vars-scale-15', 'l8a-vars2-done',
+    'l8a-vars-outdir', 'l8a-maxiter-4', 'l8a-ks-restore', 'l8a-up-restore',
+    'l8a-prefix-restore', 'l8a-canvas-vars', 'l8a-t2t-opened', 'l8a-turbo-on',
+    'l8a-seed-random', 'l8a-batch-count', 'l8a-batch-run', 'l8a-batch-result',
+    'l8a-batch-count-1', 'l8a-seed-fixed', 'l8a-queue-mode-menu', 'l8a-onchange-arm',
+    'l8a-onchange-seed11', 'l8a-queue-mode-back', 'l8a-t2t-closed', 'l8a-lab-log',
+    'l8a-lab-log-loop', 'l8a-baseline',
+  ].map((id) => [id, { lesson: '05-03-l8-compare-loop', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   // 04-02 的步骤图（screenshots.mjs 里的 l6-*：侧栏「工作流」点 L5 / 另存为 L6 / 收面板的整幅、按住 Ctrl 框选两次 + Delete 三次（线被接回来）、进子图 / 下拉选 inpainting-v2 / 露 mask 和 latent_image 口（Ctrl + Alt 点断开）/ 面包屑回外面的整幅、
   //  遮罩编辑器四张（右键菜单滚到最下「用遮罩编辑器打开」/ 厚度 100 / CDP 画笔涂脸 / 保存后 加载图像 换成 clipspace 文件）、路线 B 和路线 A 各步的搜索框 / 放置 / 连线（含顶掉）/ 拖成输入口 / 数字框 / 提示词 / 前缀的近景、三张整幅、运行中两张、
@@ -522,7 +560,8 @@ const MAP = {
   'l7g-cfg6-pair': { lesson: '05-02-l7-shift-guidance', dir: 'l7g-cfg6-pair', pattern: /^l7g-cfg6-pair_.*\.png$/ },
   'l7g-nag-triplet': { lesson: '05-02-l7-shift-guidance', dir: 'l7g-nag-triplet', pattern: /^l7g-nag-triplet_.*\.png$/ },
 
-  'l8-loop': { lesson: '05-03-l8-compare-loop', dir: 'l8-loop', pattern: /^grid_.*\.png$/ },
+  // 05-03 的 l8-loop：2026-12-12 票 46 换成学习者 3 轮循环真出的 L8_loop_00001_.png（1544 × 512，Round 1/2/3 = 1280²/1600²/2000²）；11-28 旧版 figures-out/l8-loop/grid_00001_.png 上印错 2048，留在原处不再进站
+  'l8-loop': { lesson: '05-03-l8-compare-loop', dir: 'l8-loop-46', pattern: /^l8-loop-46_00001_\.png$/ },
   // ---- B 类：需要额外模型（figures.py 的 l1 / l3b / l4b / l5 / l6b / l7b / l8b 组）
   'l1-turbo-vs-full': { lesson: '01-02-l1-controllable', dir: 'l1-turbo-vs-full', pattern: /^l1-turbo-vs-full_.*\.png$/ },
   'l1-lora-strength': { lesson: '01-02-l1-controllable', dir: 'l1-lora-strength', pattern: /^l1-lora-strength_.*\.png$/ },

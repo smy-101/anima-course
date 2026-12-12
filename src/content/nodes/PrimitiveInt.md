@@ -4,10 +4,10 @@ category: 工具与逻辑
 first_level: L1
 sources:
   - { badge: 源码, url: https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_toolkit.py, note: 参数 }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs: []
 params:
-  - { name: value, default: "0", range: "整数", desc: "要传给下游控件的值" }
+  - { name: value, default: "0", range: "整数", desc: "要传给下游控件的值（界面名 数值，行内控制图标默认固定值）" }
 outputs:
   - { name: INT, type: INT, desc: "接到 seed、steps 等整数控件" }
 ---

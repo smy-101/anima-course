@@ -42,270 +42,401 @@ figures:
     caption: "3 模型（列）× 4 种子（行）网格，Base / Aesthetic / Turbo，同 seed、同提示词（网页里缩到 1600 宽，你出的原图是 2048 × 4108）"
     group: 网格
   - id: l8-loop
+    src: ../../assets/figures/l8-loop.webp
     caption: "渐进放大循环三格拼图 L8_loop_00001_：每轮 1.25× + denoise 0.35，从左到右 Round 1（1280²）、Round 2（1600²）、Round 3（2000²）；第 3 轮未挂 highres LoRA，睫毛和发丝周围起细碎雾感"
     group: 循环
   - id: l8-filenames
     src: ../../assets/figures/l8-filenames.webp
     caption: "输出目录 Anima/ 下的参数子目录（这张是 11-28 用 L4_hires 前缀出的示意，目录名和你照课文做出来的 L8_hires_日期_d0.35_s1.25 是同一个道理）"
   - id: l8a-new-tab
+    src: ../../assets/figures/l8a-new-tab.webp
     caption: "点顶栏「+」之后：多出一个 Unsaved Workflow (2) 标签页，画布是空的"
   - id: l8a-save-grid
+    src: ../../assets/figures/l8a-save-grid.webp
     caption: "按 Ctrl+S 弹出的「保存工作流」对话框里输入 L8_grid，点「确认」后标签页名变成 L8_grid"
   - id: l8a-unet1
+    src: ../../assets/figures/l8a-unet1.webp
     caption: "画布左上角新加的 UNet加载器，UNet名称选 anima-base-v1.0.safetensors，右边薰衣草色圆点"
   - id: l8a-unet2
+    src: ../../assets/figures/l8a-unet2.webp
     caption: "它下面第二个 UNet加载器，UNet名称选 anima-aesthetic-v1.1.safetensors"
   - id: l8a-clip
+    src: ../../assets/figures/l8a-clip.webp
     caption: "加载CLIP：CLIP名称 qwen_3_06b_base.safetensors、类型 stable_diffusion，右边黄色圆点"
   - id: l8a-vae
+    src: ../../assets/figures/l8a-vae.webp
     caption: "加载VAE：vae名称 qwen_image_vae.safetensors，右边玫瑰色圆点"
   - id: l8a-latent
+    src: ../../assets/figures/l8a-latent.webp
     caption: "空Latent图像：宽度 832、高度 1248、批量大小 4，右边 Latent 圆点"
   - id: l8a-lora
+    src: ../../assets/figures/l8a-lora.webp
     caption: "第一个 UNet加载器 右边的 LoRA加载器（仅模型）：LoRA名称 anima-turbo-lora-v0.2.safetensors，模型强度 1.00"
   - id: l8a-base-to-lora
+    src: ../../assets/figures/l8a-base-to-lora.webp
     caption: "第一个 UNet加载器（Base）右边的圆点连到 LoRA加载器（仅模型） 左边的 模型"
   - id: l8a-pos-added
+    src: ../../assets/figures/l8a-pos-added.webp
     caption: "LoRA加载器（仅模型） 下面新加的 CLIP文本编码，双击标题栏改名 Positive，粘贴模板 A 全文"
   - id: l8a-clip-to-pos
+    src: ../../assets/figures/l8a-clip-to-pos.webp
     caption: "加载CLIP 右边的黄色圆点连到 Positive 左边的 clip"
   - id: l8a-neg-added
+    src: ../../assets/figures/l8a-neg-added.webp
     caption: "Positive 下面第二个 CLIP文本编码，改名 Negative，粘贴官方负向模板"
   - id: l8a-clip-to-neg
+    src: ../../assets/figures/l8a-clip-to-neg.webp
     caption: "加载CLIP 右边的黄色圆点再拖一条连到 Negative 左边的 clip"
   - id: l8a-seed42
+    src: ../../assets/figures/l8a-seed42.webp
     caption: "Negative 下方新加的 整数：数值 42，右边「整数」圆点，行内控制图标默认固定值"
   - id: l8a-steps30
+    src: ../../assets/figures/l8a-steps30.webp
     caption: "它下面第二个 整数：数值 30"
   - id: l8a-cfg4
+    src: ../../assets/figures/l8a-cfg4.webp
     caption: "两个 整数 下面的 浮点数：值 4.0，右边「浮点」圆点"
   - id: l8a-primitive-placed
+    src: ../../assets/figures/l8a-primitive-placed.webp
     caption: "搜索框里输入 PrimitiveNode，第一条叫「Primitive」；放下的节点标题 Primitive，右边只有一个 connect to widget input 圆点，中间没有控件"
   - id: l8a-ks1-placed
+    src: ../../assets/figures/l8a-ks1-placed.webp
     caption: "右侧新加的第一个 K采样器（Base 支）：左边 模型、正面条件、负面条件、Latent图像 四个圆点，控件从 种子 到 降噪"
   - id: l8a-ks1-model
+    src: ../../assets/figures/l8a-ks1-model.webp
     caption: "第一个 UNet加载器（Base）右边的圆点连到第一个 K采样器 的 模型"
   - id: l8a-ks1-pos
+    src: ../../assets/figures/l8a-ks1-pos.webp
     caption: "Positive 右边的 条件 连到第一个 K采样器 的 正面条件"
   - id: l8a-ks1-neg
+    src: ../../assets/figures/l8a-ks1-neg.webp
     caption: "Negative 右边的 条件 连到第一个 K采样器 的 负面条件"
   - id: l8a-ks1-latent
+    src: ../../assets/figures/l8a-ks1-latent.webp
     caption: "空Latent图像 右边的 Latent 连到第一个 K采样器 的 Latent图像"
   - id: l8a-ks1-seed
+    src: ../../assets/figures/l8a-ks1-seed.webp
     caption: "数值 42 的 整数 连到第一个 K采样器 的 种子 行：种子 数字框变成输入圆点"
   - id: l8a-ks1-steps
+    src: ../../assets/figures/l8a-ks1-steps.webp
     caption: "数值 30 的 整数 连到第一个 K采样器 的 步数 行：步数 数字框变成输入圆点"
   - id: l8a-ks1-cfg
+    src: ../../assets/figures/l8a-ks1-cfg.webp
     caption: "值 4.0 的 浮点数 连到第一个 K采样器 的 cfg 行：cfg 数字框变成输入圆点"
   - id: l8a-primitive-combo
-    caption: "Primitive 的 connect to widget input 圆点拖到第一个 K采样器 的 采样器名称 行上松手：下拉框变成输入圆点，Primitive 长出 sampler_name 下拉（euler）与行内控制图标，输出圆点改成 COMBO"
+    src: ../../assets/figures/l8a-primitive-combo.webp
+    caption: "Primitive 的 connect to widget input 圆点拖到第一个 K采样器 的 采样器名称 行上松手：下拉框变成输入圆点，Primitive 长出 value 下拉（euler）与行内控制图标，输出圆点改成 COMBO"
   - id: l8a-primitive-ersde
-    caption: "点 Primitive 的 sampler_name 下拉框，列表顶上搜索框输 er_sde 并点选，框里显示 er_sde"
+    src: ../../assets/figures/l8a-primitive-ersde.webp
+    caption: "点 Primitive 的 value 下拉框，列表顶上搜索框输 er_sde 并点选，框里显示 er_sde"
   - id: l8a-dec1-placed
+    src: ../../assets/figures/l8a-dec1-placed.webp
     caption: "第一个 K采样器 右边新加的 VAE解码①，左边 Latent、vae，右边 图像"
   - id: l8a-dec1-latent
+    src: ../../assets/figures/l8a-dec1-latent.webp
     caption: "第一个 K采样器 右边的 Latent 连到 VAE解码① 的 Latent"
   - id: l8a-dec1-vae
+    src: ../../assets/figures/l8a-dec1-vae.webp
     caption: "加载VAE 右边的玫瑰色圆点连到 VAE解码① 的 vae"
   - id: l8a-ov1-placed
+    src: ../../assets/figures/l8a-ov1-placed.webp
     caption: "VAE解码① 右边新加的 绘制文字覆盖①：文字 填 Base、字体大小 改成 5.5；颜色 #ffffff、位置 top、对齐 left、描边 开保持默认"
   - id: l8a-ov1-wired
+    src: ../../assets/figures/l8a-ov1-wired.webp
     caption: "VAE解码① 右边的 图像 连到 绘制文字覆盖① 左边的 图像；Base 一整支接完"
   - id: l8a-branch1-selected
+    src: ../../assets/figures/l8a-branch1-selected.webp
     caption: "按住 Ctrl 依次点 Base 支三个节点（K采样器①、VAE解码①、绘制文字覆盖①）的标题栏，三个节点都带白边"
   - id: l8a-branch2-pasted
+    src: ../../assets/figures/l8a-branch2-pasted.webp
     caption: "按 Ctrl+C、Ctrl+Shift+V 贴出第二支（Aesthetic）到 Base 支下面：Positive / Negative / 空Latent图像 / 种子 / 步数 / cfg / Primitive / VAE 九条外部连线跟着贴了出来"
   - id: l8a-branch2-model
+    src: ../../assets/figures/l8a-branch2-model.webp
     caption: "第二个 UNet加载器（Aesthetic）右边的圆点拖到第二支 K采样器 接着线的 模型 圆点上松手，顶掉原来从 Base 来的那条"
   - id: l8a-branch2-text
+    src: ../../assets/figures/l8a-branch2-text.webp
     caption: "第二支 绘制文字覆盖 的 文字 改成 Aesthetic"
   - id: l8a-branch3-pasted
+    src: ../../assets/figures/l8a-branch3-pasted.webp
     caption: "鼠标挪到第二支下面再按一次 Ctrl+Shift+V，贴出第三支（Turbo LoRA），九条外部连线同样跟着过来"
   - id: l8a-branch3-model
+    src: ../../assets/figures/l8a-branch3-model.webp
     caption: "LoRA加载器（仅模型） 右边的圆点拖到第三支 K采样器 接着线的 模型 上松手，顶掉原线"
   - id: l8a-branch3-unplug-steps
+    src: ../../assets/figures/l8a-branch3-unplug-steps.webp
     caption: "按住第三支 K采样器 的 步数 输入圆点拖到空白处松手、按 Esc：步数 数字框回来"
   - id: l8a-branch3-unplug-cfg
+    src: ../../assets/figures/l8a-branch3-unplug-cfg.webp
     caption: "同样拔掉第三支 K采样器 的 cfg 线：cfg 数字框回来"
   - id: l8a-branch3-params
+    src: ../../assets/figures/l8a-branch3-params.webp
     caption: "第三支 K采样器 近景（要动的两处框出）：步数 8、cfg 1.0；种子 和 采样器名称 还接着共享线"
   - id: l8a-branch3-text
+    src: ../../assets/figures/l8a-branch3-text.webp
     caption: "第三支 绘制文字覆盖 的 文字 改成 Turbo LoRA"
   - id: l8a-stitch1-placed
+    src: ../../assets/figures/l8a-stitch1-placed.webp
     caption: "三支 绘制文字覆盖 右边新加的 图像拼接①：左边 图像1、图像2，右边 图像；方向 right、匹配图像尺寸 开，底部「显示高级输入」"
   - id: l8a-stitch1-in1
+    src: ../../assets/figures/l8a-stitch1-in1.webp
     caption: "Base 支 绘制文字覆盖 的 图像 连到 图像拼接① 的 图像1"
   - id: l8a-stitch1-in2
+    src: ../../assets/figures/l8a-stitch1-in2.webp
     caption: "Aesthetic 支 绘制文字覆盖 的 图像 连到 图像拼接① 的 图像2"
   - id: l8a-stitch2-placed
+    src: ../../assets/figures/l8a-stitch2-placed.webp
     caption: "图像拼接① 右下方新加的 图像拼接②，方向 right、匹配图像尺寸 开"
   - id: l8a-stitch2-in1
+    src: ../../assets/figures/l8a-stitch2-in1.webp
     caption: "图像拼接① 的 图像 连到 图像拼接② 的 图像1"
   - id: l8a-stitch2-in2
+    src: ../../assets/figures/l8a-stitch2-in2.webp
     caption: "Turbo LoRA 支 绘制文字覆盖 的 图像 连到 图像拼接② 的 图像2"
   - id: l8a-grid-placed
+    src: ../../assets/figures/l8a-grid-placed.webp
     caption: "图像拼接② 右边新加的 图像表格，列数 改成 1，带 BETA 角标，底部「显示高级输入」"
   - id: l8a-grid-advanced
+    src: ../../assets/figures/l8a-grid-advanced.webp
     caption: "点「显示高级输入」后多出三栏：单元格宽度 256、单元格高度 256、间距 4；按钮变成「隐藏高级输入」"
   - id: l8a-grid-values
+    src: ../../assets/figures/l8a-grid-values.webp
     caption: "单元格宽度 改成 2048、单元格高度 改成 1024，间距 4 不动"
   - id: l8a-grid-wired
+    src: ../../assets/figures/l8a-grid-wired.webp
     caption: "图像拼接② 的 图像 连到 图像表格 左边的 图像"
   - id: l8a-save-placed
+    src: ../../assets/figures/l8a-save-placed.webp
     caption: "图像表格 右边新加的 保存图像，文件名前缀 改成 Anima/L8_grid"
   - id: l8a-save-wired
+    src: ../../assets/figures/l8a-save-wired.webp
     caption: "图像表格 的 图像 连到 保存图像 的 图片"
   - id: l8a-canvas-grid
+    src: ../../assets/figures/l8a-canvas-grid.webp
     caption: "整幅画布：L8_grid 搭完的样子，25 个节点。左一列两个 UNet、CLIP、VAE、空Latent图像，第二列 Turbo LoRA、Positive、Negative 和四个共享控件，中间三支 K采样器 → VAE解码 → 绘制文字覆盖 上下排开，右边两次 图像拼接 → 图像表格 → 保存图像"
   - id: l8a-running-grid
+    src: ../../assets/figures/l8a-running-grid.webp
     caption: "点「运行」之后：× 变红，「1 个活动任务」，三个 K采样器 轮流带蓝框，Run 栏下面进度写着「当前节点： K采样器」"
   - id: l8a-grid-result
+    src: ../../assets/figures/l8a-grid-result.webp
     caption: "出图后：保存图像 里一张竖长的 3 列 × 4 行网格图"
   - id: l8a-grid-outdir
+    src: ../../assets/figures/l8a-grid-outdir.webp
     caption: "输出目录 Anima 文件夹里的 L8_grid_00001_.png，2048 × 4108"
   - id: l8a-grid-saved
+    src: ../../assets/figures/l8a-grid-saved.webp
     caption: "Ctrl+S 之后：标签页 L8_grid 后面没有星号"
   - id: l8a-l4-opened
+    src: ../../assets/figures/l8a-l4-opened.webp
     caption: "打开的 L4：62%，左边「工作流」面板开着；路线 A 那排在顶栏之上，Anima T2T 的标题被顶栏压着"
   - id: l8a-panel-closed
+    src: ../../assets/figures/l8a-panel-closed.webp
     caption: "面板收起来，画布从左边图标栏旁边开始"
   - id: l8a-pan-down
+    src: ../../assets/figures/l8a-pan-down.webp
     caption: "在空白处按住左键往下拖画布（箭头标出拖的方向）：路线 A 那排（含 Anima/L4_A）和 Anima T2T 标题栏从顶栏下面露出来"
   - id: l8a-tab-l8loop
+    src: ../../assets/figures/l8a-tab-l8loop.webp
     caption: "标签页右键菜单点「另存为」，「保存工作流」对话框里输入 L8_loop（预填的 L4 已全选）"
   - id: l8a-bypass-t2t
+    src: ../../assets/figures/l8a-bypass-t2t.webp
     caption: "点 Anima/T2T 保存图像 的标题栏按 Ctrl+B：它暗了一半，标题右边多出 Bypassed 角标"
   - id: l8a-bypass-a
+    src: ../../assets/figures/l8a-bypass-a.webp
     caption: "Anima/L4_A 保存图像 也暗了，带 Bypassed 角标"
   - id: l8a-bypass-c
+    src: ../../assets/figures/l8a-bypass-c.webp
     caption: "Anima/L4_C 保存图像 也暗了；三个绕过的保存图像各带 Bypassed 角标，只剩 Anima/L4_B 还亮着"
   - id: l8a-canvas-loop-cleared
+    src: ../../assets/figures/l8a-canvas-loop-cleared.webp
     caption: "三个都绕过之后的整幅画布：T2T、L4_A、L4_C 三个 保存图像 都暗着，只留路线 B 跑"
   - id: l8a-decode-deleted
+    src: ../../assets/figures/l8a-decode-deleted.webp
     caption: "删掉路线 B 底部的 VAE解码 之后：Anima/L4_B 保存图像 左边的 图片 圆点空着"
   - id: l8a-scale-125
+    src: ../../assets/figures/l8a-scale-125.webp
     caption: "路线 B 缩放Latent（比例） 的 缩放比例 改成 1.25，缩放方法 仍是 bislerp"
   - id: l8a-denoise-035
+    src: ../../assets/figures/l8a-denoise-035.webp
     caption: "路线 B K采样器 的 降噪 改成 0.35；种子 42 固定值、步数 30、cfg 4 不动"
   - id: l8a-startloop-placed
+    src: ../../assets/figures/l8a-startloop-placed.webp
     caption: "缩放Latent（比例） 左边新加的 开始循环：参数和端口全英文；默认 mode simple、num_iterations 4，底部「显示高级输入」"
   - id: l8a-startloop-for
+    src: ../../assets/figures/l8a-startloop-for.webp
     caption: "mode 下拉切成 For 之后：num_iterations 消失，展开三栏 start_iteration_index 0、max_iteration 4、step 1"
   - id: l8a-startloop-start1
+    src: ../../assets/figures/l8a-startloop-start1.webp
     caption: "start_iteration_index 改成 1，max_iteration 4、step 1 保持默认"
   - id: l8a-latent-to-startloop
+    src: ../../assets/figures/l8a-latent-to-startloop.webp
     caption: "Anima T2T 右边的 latent 圆点连到 开始循环 左边的 initial_iteration_value"
   - id: l8a-startloop-to-up
+    src: ../../assets/figures/l8a-startloop-to-up.webp
     caption: "开始循环 右边的 current_iteration_value 拖到 缩放Latent（比例） 接着线的 Latent 上松手，顶掉原线"
   - id: l8a-decodetiled-placed
+    src: ../../assets/figures/l8a-decodetiled-placed.webp
     caption: "路线 B K采样器 右边新加的 VAE解码（分块）：左边 Latent、vae，右边 图像，参数折在「显示高级输入」里默认 512 / 64"
   - id: l8a-decodetiled-latent
+    src: ../../assets/figures/l8a-decodetiled-latent.webp
     caption: "路线 B K采样器 的 Latent 连到 VAE解码（分块） 的 Latent"
   - id: l8a-decodetiled-vae
+    src: ../../assets/figures/l8a-decodetiled-vae.webp
     caption: "Anima T2T 右边的 VAE 连到 VAE解码（分块） 的 vae"
   - id: l8a-format-placed
+    src: ../../assets/figures/l8a-format-placed.webp
     caption: "VAE解码（分块） 下方新加的 格式化文本：左边已有空口 a，右边 字符串；下方文字框 f_string 预填 {a}"
   - id: l8a-format-a
+    src: ../../assets/figures/l8a-format-a.webp
     caption: "开始循环 右边的 iteration_index 连到 格式化文本 左边的 a；a 下面自动多出空口 b"
   - id: l8a-format-fstring
+    src: ../../assets/figures/l8a-format-fstring.webp
     caption: "f_string 改成 Round {a}"
   - id: l8a-overlay-placed
+    src: ../../assets/figures/l8a-overlay-placed.webp
     caption: "VAE解码（分块） 右边新加的 绘制文字覆盖（与 格式化文本 留开空当），字体大小 改成 5.5"
   - id: l8a-overlay-img
+    src: ../../assets/figures/l8a-overlay-img.webp
     caption: "VAE解码（分块） 的 图像 连到 绘制文字覆盖 的 图像"
   - id: l8a-overlay-text
+    src: ../../assets/figures/l8a-overlay-text.webp
     caption: "格式化文本 的 字符串 拖到 绘制文字覆盖 的 文字 框上松手：文字 框变成输入圆点"
   - id: l8a-endloop-placed
+    src: ../../assets/figures/l8a-endloop-placed.webp
     caption: "先将 Anima/L4_B 保存图像 往右拖开，在 绘制文字覆盖 右边加 结束循环：左口 output_value、next_iteration_value，中间 accumulate 开关关着，下方 termination0；右口 outputs"
   - id: l8a-endloop-output
+    src: ../../assets/figures/l8a-endloop-output.webp
     caption: "绘制文字覆盖 的 图像 连到 结束循环 的 output_value"
   - id: l8a-endloop-next
+    src: ../../assets/figures/l8a-endloop-next.webp
     caption: "路线 B K采样器 的 Latent 再拖一条连到 结束循环 的 next_iteration_value"
   - id: l8a-endloop-accumulate
+    src: ../../assets/figures/l8a-endloop-accumulate.webp
     caption: "打开 结束循环 的 accumulate 开关"
   - id: l8a-endloop-to-saver
+    src: ../../assets/figures/l8a-endloop-to-saver.webp
     caption: "结束循环 的 outputs 连到 Anima/L4_B 保存图像 空着的 图片 圆点"
   - id: l8a-save-r-prefix
+    src: ../../assets/figures/l8a-save-r-prefix.webp
     caption: "该 保存图像 的 文件名前缀 改成 Anima/L8_loop_r"
   - id: l8a-loop-grid-placed
+    src: ../../assets/figures/l8a-loop-grid-placed.webp
     caption: "保存图像 下方新加的 图像表格，列数 改成 3，带 BETA 角标"
   - id: l8a-loop-grid-values
+    src: ../../assets/figures/l8a-loop-grid-values.webp
     caption: "点「显示高级输入」，单元格宽度 和 单元格高度 改成 512，间距 4 不动"
   - id: l8a-loop-grid-wired
+    src: ../../assets/figures/l8a-loop-grid-wired.webp
     caption: "结束循环 的 outputs 再拖一条连到 图像表格 的 图像"
   - id: l8a-loop-savegrid-placed
+    src: ../../assets/figures/l8a-loop-savegrid-placed.webp
     caption: "图像表格 右边新加的 保存图像，文件名前缀 改成 Anima/L8_loop"
   - id: l8a-loop-savegrid-wired
+    src: ../../assets/figures/l8a-loop-savegrid-wired.webp
     caption: "图像表格 的 图像 连到新 保存图像 的 图片"
   - id: l8a-canvas-loop
+    src: ../../assets/figures/l8a-canvas-loop.webp
     caption: "整幅画布：L8_loop 搭完的样子，25 个节点。三个多余 保存图像 暗着；路线 B 改成 开始循环 → 缩放Latent（比例）→ K采样器 → VAE解码（分块）+ 格式化文本 → 绘制文字覆盖 → 结束循环 → 保存图像（Anima/L8_loop_r）与 图像表格 → 保存图像（Anima/L8_loop）"
   - id: l8a-running-loop
+    src: ../../assets/figures/l8a-running-loop.webp
     caption: "点「运行」之后：× 变红，「1 个活动任务」，路线 B 的 K采样器 带蓝框"
   - id: l8a-loop-result
+    src: ../../assets/figures/l8a-loop-result.webp
     caption: "出图后：Anima/L8_loop_r 里三张小图（Round 1 / 2 / 3），Anima/L8_loop 里一张三格拼图"
   - id: l8a-loop-outdir
+    src: ../../assets/figures/l8a-loop-outdir.webp
     caption: "输出目录 Anima 文件夹里的 L8_loop_r_00001_ 到 _00003_（1280² / 1600² / 2000²）和 L8_loop_00001_（1544 × 512）"
   - id: l8a-maxiter-2
+    src: ../../assets/figures/l8a-maxiter-2.webp
     caption: "开始循环 的 max_iteration 临时改成 2，只跑第 1 轮"
   - id: l8a-rename-ks
+    src: ../../assets/figures/l8a-rename-ks.webp
     caption: "双击路线 B K采样器 的标题栏，输入 ks 回车：标题变成 ks"
   - id: l8a-rename-up
+    src: ../../assets/figures/l8a-rename-up.webp
     caption: "双击路线 B 缩放Latent（比例） 的标题栏，输入 up 回车：标题变成 up"
   - id: l8a-prefix-vars
+    src: ../../assets/figures/l8a-prefix-vars.webp
     caption: "Anima/L8_loop_r 保存图像 的 文件名前缀 改成 Anima/L8_hires_%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img"
   - id: l8a-running-vars1
+    src: ../../assets/figures/l8a-running-vars1.webp
     caption: "第 1 组运行中：× 变红，「1 个活动任务」，ks 带蓝框"
   - id: l8a-vars1-done
+    src: ../../assets/figures/l8a-vars1-done.webp
     caption: "第 1 组跑完：保存图像 里一张 1280 × 1280 的图"
   - id: l8a-vars-denoise-04
+    src: ../../assets/figures/l8a-vars-denoise-04.webp
     caption: "ks 的 降噪 改成 0.40"
   - id: l8a-vars-scale-15
+    src: ../../assets/figures/l8a-vars-scale-15.webp
     caption: "up 的 缩放比例 改成 1.50"
   - id: l8a-vars2-done
+    src: ../../assets/figures/l8a-vars2-done.webp
     caption: "第 2 组跑完：保存图像 里换成一张 1536 × 1536 的图"
   - id: l8a-vars-outdir
+    src: ../../assets/figures/l8a-vars-outdir.webp
     caption: "输出目录 Anima 文件夹里自动建出两个子目录：L8_hires_<日期>_d0.35_s1.25 与 L8_hires_<日期>_d0.4_s1.5，各含一张 img_00001_.png"
   - id: l8a-maxiter-4
+    src: ../../assets/figures/l8a-maxiter-4.webp
     caption: "开始循环 的 max_iteration 改回 4"
   - id: l8a-ks-restore
+    src: ../../assets/figures/l8a-ks-restore.webp
     caption: "ks 的 降噪 改回 0.35"
   - id: l8a-up-restore
+    src: ../../assets/figures/l8a-up-restore.webp
     caption: "up 的 缩放比例 改回 1.25"
   - id: l8a-prefix-restore
+    src: ../../assets/figures/l8a-prefix-restore.webp
     caption: "保存图像 的 文件名前缀 改回 Anima/L8_loop_r"
   - id: l8a-canvas-vars
+    src: ../../assets/figures/l8a-canvas-vars.webp
     caption: "整幅画布：L8_loop 复原并 Ctrl+S 存盘后的终态（标签页无星号，短标题 ks / up 留着，前缀 Anima/L8_loop_r，max_iteration 4）"
   - id: l8a-t2t-opened
+    src: ../../assets/figures/l8a-t2t-opened.webp
     caption: "打开的 T2T（82%，收起面板后）：三个节点 分辨率选择器、Anima T2T、保存图像"
   - id: l8a-turbo-on
+    src: ../../assets/figures/l8a-turbo-on.webp
     caption: "Anima T2T 最下面一行的 value 开关打开（切到 Turbo）"
   - id: l8a-seed-random
+    src: ../../assets/figures/l8a-seed-random.webp
     caption: "点 seed 行中间的「固定值」图标（带斜杠的交叉箭头）弹出「自动更新该值 之后 正在运行工作流：」面板，选「随机值」；图标变成两条交叉箭头"
   - id: l8a-batch-count
+    src: ../../assets/figures/l8a-batch-count.webp
     caption: "Run 栏左侧「批次数量」数字框，输入 2 回车"
   - id: l8a-batch-run
+    src: ../../assets/figures/l8a-batch-run.webp
     caption: "点「运行」之后：× 变红，「2 个活动任务」，连续跑两趟"
   - id: l8a-batch-result
+    src: ../../assets/figures/l8a-batch-result.webp
     caption: "两趟跑完：输出目录多出两张构图不同的 T2T 图（第 1 张 seed 42，第 2 张随机种子）"
   - id: l8a-batch-count-1
+    src: ../../assets/figures/l8a-batch-count-1.webp
     caption: "Run 栏「批次数量」改回 1"
   - id: l8a-seed-fixed
+    src: ../../assets/figures/l8a-seed-fixed.webp
     caption: "点 seed 行中间的交叉箭头图标，在弹层里改回「固定值」"
   - id: l8a-queue-mode-menu
+    src: ../../assets/figures/l8a-queue-mode-menu.webp
     caption: "点「运行」右侧下拉箭头弹出的菜单：运行、运行 (更改时)、运行 (实时) 三项，点「运行 (更改时)」后打勾、按钮字样同步变化"
   - id: l8a-onchange-arm
+    src: ../../assets/figures/l8a-onchange-arm.webp
     caption: "点一次蓝色的「运行 (更改时)」按钮：跑出一张并进入监听态，跑完后队列回到 0 个活动任务"
   - id: l8a-onchange-seed11
+    src: ../../assets/figures/l8a-onchange-seed11.webp
     caption: "把 seed 改成 11 回车、不点运行：× 自动变红排队，几秒后出新图并停下"
   - id: l8a-queue-mode-back
+    src: ../../assets/figures/l8a-queue-mode-back.webp
     caption: "点下拉箭头切回「运行」，再把 seed 改成 23 回车，× 保持灰色不再自动排队"
   - id: l8a-t2t-closed
-    caption: "点 T2T 标签页上的 × 关闭它，弹框里选不保存，T2T 原样保留"
+    src: ../../assets/figures/l8a-t2t-closed.webp
+    caption: "点 T2T 标签页上的 × 关闭它，弹框里点「仍然关闭」，T2T 原样保留"
   - id: l8a-lab-log
+    src: ../../assets/figures/l8a-lab-log.webp
     caption: "实验记录本：「生成扫描」里变量选 其它变量，填 3 模型 × 4 种子对比网格 生成一行，填好 目的 / 分辨率 / 采样器 / 文件名或目录 / 结论"
   - id: l8a-lab-log-loop
+    src: ../../assets/figures/l8a-lab-log-loop.webp
     caption: "第二次「生成扫描」：填 3 轮渐进放大循环 1280 / 1600 / 2000 生成第二行（另一个实验 ID），填好各格"
   - id: l8a-baseline
+    src: ../../assets/figures/l8a-baseline.webp
     caption: "实验记录本：「+ 今日基线」加上第 8 条基线，检查结果是“37 行实验、8 条基线，记录合格。”"
 transfers: true
 sources:
@@ -561,13 +692,13 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 从 Primitive 右边的 connect to widget input 圆点按住左键，拖到第一个 K采样器 的「采样器名称」行上松手。
 
-你会看到：K采样器 的「采样器名称」下拉没了、变成输入圆点；Primitive 变身，输出圆点改成 COMBO，中间长出 `sampler_name` 下拉（euler）和行内「固定值」图标，下面多出一栏过滤框（留空不动）。
+你会看到：K采样器 的「采样器名称」下拉没了、变成输入圆点；Primitive 变身，输出圆点改成 COMBO，中间长出 `value` 下拉（euler）和行内「固定值」图标，下面多出一栏「生成后控制」过滤框（留空不动）。
 
 ![l8a-primitive-combo](figure:l8a-primitive-combo)
 
-#### 第 27 步 点 Primitive 的 `sampler_name` 下拉框，选 `er_sde`
+#### 第 27 步 点 Primitive 的 `value` 下拉框，选 `er_sde`
 
-点 Primitive 的 `sampler_name` 下拉框。在列表顶上的搜索框里输入 `er_sde`，点选 `er_sde`。
+点 Primitive 的 `value` 下拉框。在列表顶上的搜索框里输入 `er_sde`，点选 `er_sde`。
 
 你会看到：下拉收起，框里显示 er_sde。K采样器 的 调度器（simple）和 降噪（1.00）本来就是默认值，不用改。
 
@@ -1147,7 +1278,7 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 等「运行」旁边的 × 变回灰色。
 
-你会看到：`Anima/L8_loop_r` 里三张小图排成一排，`Anima/L8_loop` 里一张三格拼图。
+你会看到：`Anima/L8_loop_r` 里三张小图排成两行，`Anima/L8_loop` 里一张三格拼图。
 
 ![l8a-loop-result](figure:l8a-loop-result)
 
@@ -1401,9 +1532,9 @@ Anima/L8_hires_%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img
 
 ![l8a-queue-mode-back](figure:l8a-queue-mode-back)
 
-#### 第 124 步 点 T2T 标签页上的 × 关闭它，选不保存
+#### 第 124 步 点 T2T 标签页上的 × 关闭它，点「仍然关闭」
 
-点顶栏 T2T 标签页右边的 ×，弹框里选不保存。
+点顶栏 T2T 标签页右边的 ×，弹框里点「仍然关闭」。
 
 你会看到：T2T 标签页关掉，原文件没动。
 
@@ -1468,7 +1599,7 @@ Anima/L8_hires_%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img
 | [开始循环](/nodes/StartLoop/)（`StartLoop`） | mode `For`、start_iteration_index `1`、max_iteration `4`、step `1`；initial_iteration_value ← Anima T2T 的 `latent` |
 | [结束循环](/nodes/EndLoop/)（`EndLoop`） | accumulate 开；output_value ← 绘制文字覆盖，next_iteration_value ← K采样器 |
 | [格式化文本](/nodes/StringFormat/)（`StringFormat`） | f_string `Round {a}`；a ← 开始循环 的 iteration_index |
-| [通用 Primitive](/nodes/PrimitiveNode/)（`PrimitiveNode`） | 接 K采样器 的 采样器名称 后长出 `sampler_name`，选 `er_sde` |
+| [通用 Primitive](/nodes/PrimitiveNode/)（`PrimitiveNode`） | 接 K采样器 的 采样器名称 后长出 `value` 下拉，选 `er_sde` |
 | [UNet加载器](/nodes/UNETLoader/)（`UNETLoader`），两个 | `anima-base-v1.0.safetensors` / `anima-aesthetic-v1.1.safetensors` |
 | [加载CLIP](/nodes/CLIPLoader/)（`CLIPLoader`） | `qwen_3_06b_base.safetensors` / `stable_diffusion` |
 | [加载VAE](/nodes/VAELoader/)（`VAELoader`） | `qwen_image_vae.safetensors` |

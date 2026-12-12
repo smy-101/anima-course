@@ -4,11 +4,11 @@ category: Latent
 first_level: L4
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: "upscale_methods 与 scale_by 范围" }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs:
   - { name: samples, type: LATENT, desc: "接 K采样器① 的 LATENT" }
 params:
-  - { name: upscale_method, default: "—", range: "nearest-exact / bilinear / area / bicubic / bislerp", desc: "bislerp 是专为潜空间设计的插值；太软时换路线 C" }
+  - { name: upscale_method, default: "nearest-exact", range: "nearest-exact / bilinear / area / bicubic / bislerp", desc: "bislerp 是专为潜空间设计的插值；太软时换路线 C" }
   - { name: scale_by, default: "1.5", range: "0.01 ~ 8", desc: "倍率。Anima 从 1 MP 起步单段 ≤ 1.5" }
 outputs:
   - { name: LATENT, type: LATENT, desc: "放大后的潜空间图，接第二个 K采样器 补细节" }

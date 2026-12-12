@@ -117,8 +117,21 @@
  * L5_canny_00001_ 对页尾 l5-canny-result 的原图逐字节比、只比不换；跑完各加一个临时的 保存图像 存出控制图 / 深度图（走缓存几秒），控制图对 l5b-canny-control 只比不换、深度图和 L5_depth_00001_ 登记成 l5-depth-control / l5-depth-result；
  * 扫描的三张缩 512 拼成 l5-strength-scan 替换页尾 11-28 的旧版）。实验记录本四张逐张累积（labL5：先补 03-04 / 03-05 的 11 行 + 2 条基线）。坑见 comfyui 技能 §6 第 51 条。
  *
- * 05-02 的步骤图（l7g-*，2026-12-11 票 43，两轴评审后同日修订）：起点是学习者 05-01 课尾存下的 L7（41 冷跑 r9，9d2474fc…；已是 1.61.16 的输入顺序，不需要 toLiveOrder），各步的工作流状态由 l7g-stage.mjs 的 l7gStage(step) 给（自检：l7gStage(86) 与 42 走查终态 L7b-walk42.json 归一全同）。走真实路径的：侧栏「工作流」点 L7（56% 存下视图，图像对比 的标题栏在屏幕上沿之外要先拖画布）、收面板、右键「另存为」L7b、两次 Ctrl+B 清场（mode 4 / opacity 0.5 / Bypassed 角标）、四个补丁的搜索 / 放置与手动两条串线（拖线松手带 buttons:1；删补丁线自己接回）、把 创建列表 的「列表」拖到 移位 数字框上、保存图像② 往右下拖开、图像表格「显示高级输入」真点、七个前缀 / cfg 12 / 6 / 4 / 1536 / 1024 / 结束百分比 真输入、按住 Ctrl 真按下再点标题栏多选后 Delete、实例 text / text_1 的「展开」大编辑框五步（实例要先拖到视口左缘，让「展开」图标与大编辑框同框）、实验记录本四张（dev 4322）、Ctrl+S。九次真出图走 l7gRunShot（Run 栏「运行」，画幅整宽带到顶栏 Run 栏与进度面板、不画节点绿框）。坑：节点 id 载入后是字符串（比较用 String(n.id)）；liveInKey 类辅助要在 stage 之后调（空图上查不到节点）；「显示高级输入」真点会落空（拖线状态没清干净时），留程序 .click() 兜底；「展开」要实例完整在视口里才点得到；存档 JSON 里的 node size 是存档值、实渲染高度以界面量测为准（分辨率选择器 存档 150 实渲染 220；空当与四个补丁的摆位按 2026-12-11 的实量算，见 l7g-stage.mjs 头注释与 assertPatchInGapL7g）。
- *
+ * 05-02 的步骤图（l7g-*，2026-12-11 票 43，两轴评审后同日修订）：起点是学习者 05-01 课尾存下的 L7（41 冷跑 r9，9d2474fc…；已是 1.61.16 的输入顺序，不需要 toLiveOrder），各步的工作流状态由 l7g-stage.mjs 的 l7gStage(step) 给（自检：l7gStage(86) 与 42 走查终态 L7b-walk42.json 归一全同）。走真实路径的：侧栏「工作流」点 L7（56% 存下视图，图像对比 的标题栏在屏幕上沿之外要先拖画布）、收面板、右键「另存为」L7b、两次 Ctrl+B 清场（mode 4 / opacity 0.5 / Bypassed 角标）、四个补丁的搜索 / 放置与手动两条串线（拖线松手带 buttons:1；删补丁线自己接回）、把 创建列表 的「列表」拖到 移位 数字框上、保存图像② 往右下拖开、图像表格「显示高级输入」真点、七个前缀 / cfg 12 / 6 / 4 / 1536 / 1024 / 结束百分比 真输入、按住 Ctrl 真按下再点标题栏多选后 Delete、实例 text / text_1 的「展开」大编辑框五步（实例要先拖到视口左缘，让「展开」图标与大编辑框同框）、实验记录本四张（dev 4322）、Ctrl+S。九次真出图走 l7gRunShot（Run 栏「运行」，画幅整宽带到顶栏 Run 栏与进度面板、不画节点绿框）。坑：节点 id 载入后是字符串（比较用 String(n.id)）；liveInKey 类辅助要在 stage 之后调（空图上查不到节点）；「显示高级输入」真点会落空（拖线状态没清干净时），留程序 .click() 兜底；「展开」要实例完整在视口里才点得到；存档 JSON 里的 node size 是存档值、实渲染高度以界面量测为准（分辨率选择器 存档 150 实渲染 220；空当与四个补丁的摆位按 2026-12-11 的实量算，见 l7g-stage.mjs 头注释与 assertPatchInGapL7g）。 *
+ * 05-03 的步骤图（l8a-*，2026-12-12 票 46）：三段状态机在 l8a-stage.mjs——l8aGridStage(step)（第 1–58 步，从空白画布搭 L8_grid，25 节点 / 40 线，节点体全部在 1.61.16 真放下后 serialize 取得）、
+ * l8aLoopStage(step)（第 59–111 步，起点是学习者 03-04 课尾存下的 L4-built-r7.json 8e9ec5f4…，1.59.15 存盘、进 loadGraphData 前经 toLiveOrderL4 重排内层子图与顶层 K采样器 / 创建列表 的输入顺序；
+ * 另存 L8_loop，终态 25 节点 / 35 线）、l8aT2tStage(step)（第 112–124 步，起点 T2T-built-r3b.json d35d4b59…，同法 toLiveOrderT2t）。两份终态与 45 走查终态归一全同（node scripts/figures/l8a-stage.mjs 自检）。
+ * 走真实路径的：顶栏「+」、Ctrl+S 存 L8_grid、搜放加载器 / 编码器 / 空Latent / 共享控件 / Primitive / K采样器 / VAE解码 / 绘制文字覆盖 / 图像拼接 / 图像表格 / 保存图像（下拉真点选、数字框真输入、文本框真粘）、
+ * Primitive 的圆点拖到 采样器名称 行上变身（核 COMBO 输出 / sampler_name 下拉 / 控制图标）、er_sde 在下拉顶部搜索框输字点选、Ctrl 真按下多选 + Ctrl+C / Ctrl+Shift+V 带线贴出两支（核九条外部线跟着接）、
+ * 顶掉（UNet② / LoRA → 第二、三支）、拔线（拖到空白 → 搜索框 → Esc，数字框回来）、「显示高级输入」真点、侧栏打开 L4、收面板、拖画布、右键「另存为」L8_loop、三次 Ctrl+B（mode 4 / opacity 0.5 / Bypassed 角标）、
+ * Delete、开始循环 的 mode 下拉真点选 For、双击标题改名 ks / up、打开 T2T、拨 value 开关、seed 控制按钮弹层选 随机值 / 固定值、Run 栏「批次数量」真输入、队列模式下拉真点选「运行 (更改时)」/「运行」、
+ * 关 T2T 不保存、实验记录本三张（dev 4322）、两次 Ctrl+S 存对照给 47。七次真出图走 l8aRunShot（Run 栏「运行」，画幅带顶栏 Run 栏与进度面板、不画节点绿框）：L8_grid 对探针 g1/full/grid_raw 0 差、
+ * L8_loop 四张对探针 g2v/loop_labeled 各 0 差（l8-loop 用学习者出的 L8_loop_00001_.png 登记替换 11-28 印错 2048 的旧图）、文件名变量两组落进 Anima/L8_hires_<日期>_d0.35_s1.25/ 与 …_d0.4_s1.5/（无 % 残留）、
+ * 队列演示（批次 2 出两张不同图、「运行 (更改时)」改 seed 11 自动入队且队列归 0、切回「运行」改 seed 23 零触发）。
+ * 摆位：节点位置按 1.61.16 真实 DOM 矩形（含 30 px 标题带）算，画布上任意两个节点不相交（assertNoOverlapL8a 按界面实量断言；43 两轴评审 P1 的教训——存档里的 size 不可信）；
+ * L4 留下的三个 浮点数（#61–#63）在起点里本来就叠着，不算（L8A_LOOP_IGNORE）。坑：Ctrl+Shift+V 贴出的位置由前端定（相对鼠标），贴完按课文方位拖到位；Primitive 搜「PrimitiveNode」第一条显示「Primitive」；
+ * 「运行 (更改时)」选完菜单打勾不自动收起，点空白处收；切它之前必须先把种子改回「固定值」（否则无限循环），且要先点一次蓝色按钮跑完一趟才进监听态（45 核出，课文第 119 / 121 步）。
+
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
  *   node scripts/figures/screenshots.mjs --run probe.mjs      # Node 侧的探测：模块默认导出 async (ctx) => {}，ctx 里有 page 和常用辅助函数，能用 CDP 原生输入
@@ -144,6 +157,7 @@ import { l6Stage, readSidecar, PREFIX_FACE, PREFIX_UMBRELLA, PATCH_INPAINT, PROM
 import { l6oStage, L6O_VIEW, TPL_A as TPL_AO, TPL_SCENE as TPL_SCENE_O, TPL_HANDS as TPL_HANDS_O, TPL_CROP as TPL_CROP_O, NEG_TPL as NEG_TPL_O, PREFIX_WIDE as PREFIX_WIDE_O, PREFIX_OUTPAINT as PREFIX_OUTPAINT_O, PREFIX_HANDS as PREFIX_HANDS_O, PREFIX_HAND as PREFIX_HAND_O, PREFIX_FACE as PREFIX_FACE_O, PREFIX_HANDFIX as PREFIX_HANDFIX_O, T2T_ID as O_T2T, LOAD_ID as O_LOAD } from './l6o-stage.mjs';
 import { l7gStage, L7G_VIEW, L7G_POS, PREFIX_SHIFT_S, PREFIX_SHIFT, PREFIX_SHIFT1536_S, PREFIX_SHIFT1536, PREFIX_APG as L7G_PREFIX_APG, PREFIX_CFG6 as L7G_PREFIX_CFG6, PREFIX_NAG, TEXT_SPRING, TEXT1_TAIL, SG_ID as L7G_SG, RS_ID as L7G_RS, SAVE1_ID as L7G_SAVE1, KS_ID as L7G_KS, EMPTY_ID as L7G_EMPTY, DEC1_ID as L7G_DEC1, DEC2_ID as L7G_DEC2, SAVE2_ID as L7G_SAVE2, CMP_ID as L7G_CMP, AF_ID as L7G_AF, FLOAT3_ID as L7G_FLOAT3, FLOAT5_ID as L7G_FLOAT5, FLOAT7_ID as L7G_FLOAT7, LIST_ID as L7G_LIST, GRID_ID as L7G_GRID, APG_ID as L7G_APG, CFO_ID as L7G_CFO, NAG_ID as L7G_NAG } from './l7g-stage.mjs';
 import { l7aStage, L7A_VIEW, L7A_POS, PORTS as L7A_PORTS, OUTER_OUTPUTS as L7A_OUTER_OUTPUTS, PREFIX_KSAMPLER, PREFIX_GUIDER, PREFIX_TWO, PREFIX_BASE, PREFIX_SPLIT, SG_ID as L7A_SG, RS_ID as L7A_RS, SAVE1_ID as L7A_SAVE1, KS_ID as L7A_KS, EMPTY_ID as L7A_EMPTY, DEC1_ID as L7A_DEC1, SEL_ID as L7A_SEL, SCHED_ID as L7A_SCHED, NOISE_ID as L7A_NOISE, GUIDER1_ID as L7A_GUIDER1, SCA0_ID as L7A_SCA0, DEC2_ID as L7A_DEC2, SAVE2_ID as L7A_SAVE2, CMP_ID as L7A_CMP, KSA1_ID as L7A_KSA1, CFO_ID as L7A_CFO, KSA2_ID as L7A_KSA2, SPLIT_ID as L7A_SPLIT, GUIDER2_ID as L7A_GUIDER2, SCA1_ID as L7A_SCA1, DISNOISE_ID as L7A_DISNOISE, CFGG_ID as L7A_CFGG, SCA2_ID as L7A_SCA2 } from './l7a-stage.mjs';
+import { l8aGridStage, l8aLoopStage, l8aT2tStage, TPL_A_L8, NEG_L8, PREFIX_GRID as L8A_PREFIX_GRID, PREFIX_LOOP_R as L8A_PREFIX_LOOP_R, PREFIX_LOOP as L8A_PREFIX_LOOP, PREFIX_VARS as L8A_PREFIX_VARS, G as GRID, G_POS, L as LOOP, L_POS } from './l8a-stage.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -1157,6 +1171,8 @@ const VP = [1600, 1000], VP_WIDE = [2100, 1000];
 const VP_L7A = [2300, 1400];
 /** 05-02 整幅画布的视口：画布最深到 y≈2436（分离Sigma 串）、图像对比 到 x≈2359，2400×1440 放得下 */
 const VP_L7G = [2400, 1440];
+/** 05-03 整幅画布的视口：L8_grid 宽到 x≈3590、高到 y≈1180（25 节点）；L8_loop 宽到 x≈4490、深到 y≈1980（SaveImage 出图后长高），2600 × 1400 放得下 */
+const VP_L8A = [2600, 1400];
 /** 图坐标 (0, 10)（L0 布局最上面的节点）落在视口的这里；scale 1，节点上的字和实际大小一致 */
 const ANCHOR = [[0, 10], [150, 120]];
 const CANVAS_MIN = { x: 56, y: 44 }; // 整幅画布从左侧栏右缘、标签栏下缘开始截
@@ -9727,6 +9743,1351 @@ const FIGURES = {
     return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l7g-saved',
       [{ kind: 'box', x: t7b.x - 4, y: t7b.y - 4, w: t7b.w + 8, h: t7b.h + 8, color: C.green }]);
   } },
+  // ---------- 05-03 的步骤图（l8a-*：127 步 130 张 id = 对比网格 59（含 l8-grid 引用）+ 循环 38 + 变量 15 + 队列 13 + 记录本 3 + 整幅 4；真实路径的见各条注释；七次真出图的判据与耗时在各条） ----------
+  /** 第 1 步：点顶栏「+」，多出 Unsaved Workflow (2) 标签页（真实点击） */
+  'l8a-new-tab': { fresh: true, viewport: VP, async run(page) {
+    await tidy(page);
+    const before = await page.call('tabs');
+    await clickPlus(page);
+    const r = await rects(page, `{ plus: P.center(${JSON.stringify(PLUS)}), unsaved: P.rect([...document.querySelectorAll('[data-testid="workflow-tab"]')].at(-1)) }`);
+    const after = await page.call('tabs');
+    if (after.length !== before.length + 1) throw new Error(`点「+」后标签页没多一个：${JSON.stringify({ before, after })}`);
+    return shot(page, TABC, 'l8a-new-tab', [
+      pinBeside(r.plus, '①', C.blue, 'right'),
+      ...(r.unsaved ? [{ kind: 'box', x: r.unsaved.x - 4, y: -1, w: r.unsaved.w + 8, h: 40, color: C.green }] : []),
+    ]);
+  } },
+  /** 第 2 步：Ctrl+S → 输入 L8_grid → 回车（真实保存；服务端落 workflows/L8_grid.json，拍完删） */
+  'l8a-save-grid': { fresh: true, viewport: VP, async run(page) {
+    const before = await listWorkflows();
+    if (before.includes('L8_grid.json')) throw new Error(`workflows/ 里已经有 L8_grid.json（${before.join(', ')}），不覆盖用户的文件`);
+    const file = join(USER_DIR, 'workflows', 'L8_grid.json');
+    try {
+      await tidy(page);
+      await clickPlus(page);
+      await page.key('s', { ctrl: true });
+      const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000);
+      if (!dlg) throw new Error('Ctrl+S 后没有看到保存对话框：' + JSON.stringify(await page.call('overlays')));
+      await page.parkMouse(800, 900);
+      await page.call('wait', 500);
+      const r0 = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { dlg: P.rect(d), input: P.rect(i), ok: P.rect(P.byText(/^确认$/, d)), selected: i ? (i.selectionEnd - i.selectionStart) : 0 }; })()`);
+      if (!r0.input || !r0.ok) throw new Error('保存对话框里没找到输入框 / 确认按钮');
+      if (r0.selected < 1) throw new Error('输入框里的文字没有全选');
+      await page.insertText('L8_grid'); await sleep(300);
+      const r = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { dlg: P.rect(d), input: P.rect(i), ok: P.rect(P.byText(/^确认$/, d)), val: i?.value }; })()`);
+      if (r.val !== 'L8_grid') throw new Error(`输入框里不是 L8_grid：${r.val}`);
+      const dlgPng = await shot(page, cropAround(r.dlg, { pad: 120, minW: 700, minH: 420 }, VP), 'l8a-save-grid-dlg', [pin(r.input.right - 24, r.input.y + r.input.h / 2, '①'), pin(r.ok.right - 24, r.ok.y + r.ok.h / 2, '②')]);
+      await page.key('Enter');
+      await settle(page, 800, 600);
+      const t = await rects(page, `{ tab: P.rect([...document.querySelectorAll('[data-testid="workflow-tab"]')].find((b) => /^L8_grid/.test((b.innerText || '').trim()))) }`);
+      if (!t.tab) throw new Error('顶栏没找到叫 L8_grid 的标签页');
+      const tabPng = await shot(page, { x: 0, y: 0, width: 800, height: 180 }, 'l8a-save-grid-tab', [{ kind: 'box', x: t.tab.x - 4, y: -1, w: t.tab.w + 8, h: 42, color: C.green }]);
+      console.log(`\n  另存 L8_grid：标签页 ${JSON.stringify(await page.call('tabs'))}`);
+      return stitchPair(dlgPng, tabPng);
+    } finally {
+      if (existsSync(file)) rmSync(file);
+      const after = await listWorkflows();
+      if (JSON.stringify(after) !== JSON.stringify(before)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+    }
+  } },
+  /** 第 3 步：画布左上角加第一个 UNet加载器（真实搜放 + 下拉真点选 anima-base-v1.0） */
+  'l8a-unet1': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 3, 'UNETLoader', G_POS[1], { around: [], newSize: [270, 82] });
+    if (id !== GRID.unet1) throw new Error(`UNet加载器 的节点号是 ${id}，不是 ${GRID.unet1}`);
+    const v = await selectCombo(page, id, 'unet_name', 'anima-base-v1.0.safetensors');
+    await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(id)}, name: ${W(id, 'unet_name')}, dot: ${S(`${id}-out-0`)}, text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  UNet名称 选成 ${v}；节点文字「${r.text}」`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l8a-unet1', [...rowPin(r.name, '①', C.green), dotPin(r.dot, '②', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 4 步：它下面加第二个 UNet加载器，选 anima-aesthetic-v1.1（真实搜放 + 真点选） */
+  'l8a-unet2': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 4, 'UNETLoader', G_POS[2], { around: [GRID.unet1], newSize: [270, 82] });
+    if (id !== GRID.unet2) throw new Error(`第二个 UNet加载器 的节点号是 ${id}，不是 ${GRID.unet2}`);
+    const v = await selectCombo(page, id, 'unet_name', 'anima-aesthetic-v1.1.safetensors');
+    await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.unet1)}, name: ${W(id, 'unet_name')}, dot: ${S(`${id}-out-0`)} })`);
+    console.log(`\n  UNet名称 选成 ${v}`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 900, minH: 560 }, VP), 'l8a-unet2', [...rowPin(r.name, '①', C.green), dotPin(r.dot, '②', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 5 步：加 加载CLIP（默认就是 qwen_3_06b_base / stable_diffusion，不用动） */
+  'l8a-clip': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 5, 'CLIPLoader', G_POS[3], { around: [GRID.unet2], newSize: [270, 106] });
+    if (id !== GRID.clip) throw new Error(`加载CLIP 的节点号是 ${id}，不是 ${GRID.clip}`);
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.unet2)}, name: ${W(id, 'clip_name')}, type: ${W(id, 'type')}, dot: ${S(`${id}-out-0`)} })`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 900, minH: 620 }, VP), 'l8a-clip', [...rowPin(r.name, '①', C.green), ...rowPin(r.type, '②', C.blue), dotPin(r.dot, '③', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 6 步：加 加载VAE（默认就是 qwen_image_vae） */
+  'l8a-vae': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 6, 'VAELoader', G_POS[4], { around: [GRID.clip], newSize: [270, 58] });
+    if (id !== GRID.vae) throw new Error(`加载VAE 的节点号是 ${id}，不是 ${GRID.vae}`);
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.clip)}, name: ${W(id, 'vae_name')}, dot: ${S(`${id}-out-0`)} })`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 900, minH: 560 }, VP), 'l8a-vae', [...rowPin(r.name, '①', C.green), dotPin(r.dot, '②', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 7 步：加 空Latent图像，宽度 832、高度 1248、批量大小 4（真实搜放 + 真输入） */
+  'l8a-latent': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 7, 'EmptyLatentImage', G_POS[5], { around: [GRID.vae], newSize: [270, 106] });
+    if (id !== GRID.empty) throw new Error(`空Latent图像 的节点号是 ${id}，不是 ${GRID.empty}`);
+    await typeWidget(page, id, 'width', '832');
+    await typeWidget(page, id, 'height', '1248');
+    await typeWidget(page, id, 'batch_size', '4');
+    const left = await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    if (left.length) throw new Error('填完之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.vae)}, w: ${W(id, 'width')}, h: ${W(id, 'height')}, b: ${W(id, 'batch_size')}, dot: ${S(`${id}-out-0`)} })`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 900, minH: 620 }, VP), 'l8a-latent',
+      [...rowPin(r.w, '①', C.green), ...rowPin(r.h, '②', C.green), ...rowPin(r.b, '③', C.green), dotPin(r.dot, '④', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 8 步：第一个 UNet加载器 右边加 LoRA加载器（仅模型），LoRA名称 真点选 anima-turbo-lora-v0.2 */
+  'l8a-lora': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 8, 'LoraLoaderModelOnly', G_POS[6], { around: [GRID.unet1], newSize: [270, 82] });
+    if (id !== GRID.lora) throw new Error(`LoRA加载器（仅模型）的节点号是 ${id}，不是 ${GRID.lora}`);
+    const v = await selectCombo(page, id, 'lora_name', 'anima-turbo-lora-v0.2.safetensors');
+    await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.unet1)}, inn: ${S(`${id}-in-0`)}, name: ${W(id, 'lora_name')}, str: ${W(id, 'strength_model')}, out: ${S(`${id}-out-0`)} })`);
+    console.log(`\n  LoRA名称 选成 ${v}，模型强度 ${await page.evaluate(`window.__shot.widget(${id}, 'strength_model')`)}`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 1000, minH: 500 }, VP), 'l8a-lora', [dotPin(r.inn, '①', await page.call('slotColor', `${id}-in-0`), 'left'), ...rowPin(r.name, '②', C.green), ...rowPin(r.str, '③', C.blue), dotPin(r.out, '④', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 9 步：第一个 UNet加载器（Base）的 模型 连到 LoRA加载器（仅模型）的 模型（真实拖动） */
+  'l8a-base-to-lora': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-base-to-lora', 'grid', 9, `${GRID.unet1}-out-0`, `${GRID.lora}-in-0`, { extraIds: [GRID.unet1, GRID.lora] });
+    return png;
+  } },
+  /** 第 10 步：LoRA加载器（仅模型）下面加 CLIP文本编码，双击标题改名 Positive，粘贴模板 A（真实搜放 + 双击改名 + 真粘） */
+  'l8a-pos-added': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 10, 'CLIPTextEncode', G_POS[7], { around: [GRID.lora], newSize: [400, 200] });
+    if (id !== GRID.pos) throw new Error(`CLIP文本编码 的节点号是 ${id}，不是 ${GRID.pos}`);
+    await renameNodeL8a(page, id, 'Positive');
+    await pasteText(page, id, TPL_A_L8);
+    const left = await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    if (left.length) throw new Error('粘完之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ n: ${N(id)}, lora: ${N(GRID.lora)}, title: P.titleRect('${id}') })`);
+    return shot(page, cropAround(union(r.n, r.lora), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-pos-added', [{ kind: 'box', x: r.title.x - 4, y: r.title.y - 4, w: r.title.w + 8, h: r.title.h + 8, color: C.green }]);
+  } },
+  /** 第 11 步：加载CLIP 的 CLIP 连到 Positive 的 clip（真实拖动） */
+  'l8a-clip-to-pos': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-clip-to-pos', 'grid', 11, `${GRID.clip}-out-0`, `${GRID.pos}-in-1`, { extraIds: [GRID.clip, GRID.pos] });
+    return png;
+  } },
+  /** 第 12 步：Positive 下面再加一个 CLIP文本编码，改名 Negative，粘贴负向模板 */
+  'l8a-neg-added': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 12, 'CLIPTextEncode', G_POS[8], { around: [GRID.pos], newSize: [400, 200] });
+    if (id !== GRID.neg) throw new Error(`CLIP文本编码 的节点号是 ${id}，不是 ${GRID.neg}`);
+    await renameNodeL8a(page, id, 'Negative');
+    await pasteText(page, id, NEG_L8);
+    const left = await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    if (left.length) throw new Error('粘完之后还有弹层：' + JSON.stringify(left));
+    const r = await rects(page, `({ n: ${N(id)}, pos: ${N(GRID.pos)}, title: P.titleRect('${id}') })`);
+    return shot(page, cropAround(union(r.n, r.pos), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-neg-added', [{ kind: 'box', x: r.title.x - 4, y: r.title.y - 4, w: r.title.w + 8, h: r.title.h + 8, color: C.green }]);
+  } },
+  /** 第 13 步：加载CLIP 的 CLIP 再拖一条连到 Negative 的 clip（真实拖动；同一个输出接着两条线） */
+  'l8a-clip-to-neg': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-clip-to-neg', 'grid', 13, `${GRID.clip}-out-0`, `${GRID.neg}-in-1`, { extraIds: [GRID.clip, GRID.pos], outLinks: 2 });
+    const outs = await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${GRID.clip}').outputs[0].links)`);
+    if (JSON.parse(outs).length !== 2) throw new Error(`加载CLIP 的输出不是两条线：${outs}`);
+    return png;
+  } },
+  /** 第 14–16 步：三个共享控件 整数 42 / 整数 30 / 浮点数 4（真实搜放 + 真输入） */
+  'l8a-seed42': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 14, 'PrimitiveInt', G_POS[9], { around: [GRID.neg], newSize: [270, 82] });
+    if (id !== GRID.seed42) throw new Error(`整数 的节点号是 ${id}，不是 ${GRID.seed42}`);
+    await typeWidget(page, id, 'value', '42');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(id)}, neg: ${N(GRID.neg)}, v: ${W(id, 'value')}, ctl: ${valCtrlW(id, 'value')}, dot: ${S(`${id}-out-0`)}, ctlLabel: P.nodeEl(${id})?.querySelector('[data-widget-name="value"] button[data-testid=value-control]')?.getAttribute('aria-label') })`);
+    console.log(`\n  整数 数值 ${await page.evaluate(`window.__shot.widget(${id}, 'value')`)}，控制图标「${r.ctlLabel}」`);
+    return shot(page, cropAround(union(r.n, r.neg), { pad: 90, minW: 900, minH: 600 }, VP), 'l8a-seed42', [...rowPin(r.v, '①', C.green), dotPin(r.dot, '②', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  'l8a-steps30': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 15, 'PrimitiveInt', G_POS[10], { around: [GRID.seed42], newSize: [270, 82] });
+    if (id !== GRID.steps30) throw new Error(`整数 的节点号是 ${id}，不是 ${GRID.steps30}`);
+    await typeWidget(page, id, 'value', '30');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.seed42)}, v: ${W(id, 'value')} })`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 900, minH: 500 }, VP), 'l8a-steps30', [...rowPin(r.v, '①', C.green)]);
+  } },
+  'l8a-cfg4': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 16, 'PrimitiveFloat', G_POS[11], { around: [GRID.steps30], newSize: [270, 58] });
+    if (id !== GRID.cfg4) throw new Error(`浮点数 的节点号是 ${id}，不是 ${GRID.cfg4}`);
+    await typeWidget(page, id, 'value', '4');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(id)}, a: ${N(GRID.steps30)}, v: ${W(id, 'value')}, dot: ${S(`${id}-out-0`)} })`);
+    return shot(page, cropAround(union(r.n, r.a), { pad: 90, minW: 900, minH: 500 }, VP), 'l8a-cfg4', [...rowPin(r.v, '①', C.green), dotPin(r.dot, '②', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 17 步：搜索框输 PrimitiveNode，第一条叫 Primitive；放下的节点只有 connect to widget input 圆点（搜索框那张 + 放下那张拼左右） */
+  'l8a-primitive-placed': { fresh: true, viewport: VP, async run(page) {
+    const search = await searchShotL8a(page, 'l8a-primitive-search', 'grid', 17, 'PrimitiveNode', /^Primitive/, G_POS[12], { around: [GRID.cfg4], newSize: [210, 60] });
+    const { id } = await addNodeL8a(page, 'grid', 17, 'PrimitiveNode', G_POS[12], { around: [GRID.cfg4], newSize: [210, 60] });
+    if (id !== GRID.prim) throw new Error(`Primitive 的节点号是 ${id}，不是 ${GRID.prim}`);
+    const r = await rects(page, `({ n: ${N(id)}, cfg: ${N(GRID.cfg4)}, out: ${S(`${id}-out-0`)}, title: P.titleRect('${id}'), text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    if (!/connect to widget input/.test(r.text)) throw new Error(`Primitive 上没有「connect to widget input」：${r.text}`);
+    const placed = await shot(page, cropAround(union(r.n, r.cfg), { pad: 90, minW: 900, minH: 500 }, VP), 'l8a-primitive-placed', [dotPin(r.out, '①', C.amber)]);
+    return stitchPair(search, placed);
+  } },
+  /** 第 18 步：右侧加第一个 K采样器（Base 支）（真实搜放；默认 种子 0 随机值 / 20 / 8 / euler / simple / 1） */
+  'l8a-ks1-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 18, 'KSampler', G_POS[13], { around: [GRID.lora, GRID.pos], newSize: [270, 262] });
+    if (id !== GRID.ks1) throw new Error(`K采样器 的节点号是 ${id}，不是 ${GRID.ks1}`);
+    const r = await rects(page, `({ n: ${N(id)}, lora: ${N(GRID.lora)}, pos: ${N(GRID.pos)}, ins: ['model','positive','negative','latent_image'].map((nm) => P.slotRect('${id}', '${id}-in-' + app.graph._nodes.find((x) => String(x.id) === '${id}').inputs.findIndex((i) => i.name === nm))), out: ${S(`${id}-out-0`)}, text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  K采样器：${r.text.slice(0, 200)}`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 700 }, VP), 'l8a-ks1-placed', [...r.ins.filter(Boolean).map((d, i) => dotPin(d, '①②③④'.charAt(i), C.blue, 'left')), dotPin(r.out, '⑤', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 19–22 步：四条线（真实拖动） */
+  'l8a-ks1-model': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-ks1-model', 'grid', 19, `${GRID.unet1}-out-0`, `${GRID.ks1}-in-0`, { extraIds: [GRID.unet1, GRID.lora, GRID.ks1], outLinks: 2 });
+    return png;
+  } },
+  'l8a-ks1-pos': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-ks1-pos', 'grid', 20, `${GRID.pos}-out-0`, 'positive', { inNode: GRID.ks1, extraIds: [GRID.pos, GRID.ks1] });
+    return png;
+  } },
+  'l8a-ks1-neg': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-ks1-neg', 'grid', 21, `${GRID.neg}-out-0`, 'negative', { inNode: GRID.ks1, extraIds: [GRID.neg, GRID.ks1] });
+    return png;
+  } },
+  'l8a-ks1-latent': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-ks1-latent', 'grid', 22, `${GRID.empty}-out-0`, 'latent_image', { inNode: GRID.ks1, extraIds: [GRID.empty, GRID.ks1] });
+    return png;
+  } },
+  /** 第 23–25 步：三个共享控件拖到 K采样器 的 种子 / 步数 / cfg 行上（真实拖成输入口） */
+  'l8a-ks1-seed': { fresh: true, viewport: VP, async run(page) {
+    return toInputShotL8a(page, 'l8a-ks1-seed', 'grid', 23, `${GRID.seed42}-out-0`, GRID.ks1, 'seed', { extraIds: [GRID.neg] });
+  } },
+  'l8a-ks1-steps': { fresh: true, viewport: VP, async run(page) {
+    return toInputShotL8a(page, 'l8a-ks1-steps', 'grid', 24, `${GRID.steps30}-out-0`, GRID.ks1, 'steps', { extraIds: [GRID.seed42] });
+  } },
+  'l8a-ks1-cfg': { fresh: true, viewport: VP, async run(page) {
+    return toInputShotL8a(page, 'l8a-ks1-cfg', 'grid', 25, `${GRID.cfg4}-out-0`, GRID.ks1, 'cfg', { extraIds: [GRID.steps30] });
+  } },
+  /** 第 26 步：Primitive 的圆点拖到 K采样器 的 采样器名称 行上松手（真实拖动；下拉框变输入圆点、Primitive 长出 sampler_name + 控制图标、输出圆点变 COMBO） */
+  'l8a-primitive-combo': { fresh: true, viewport: VP, async run(page) {
+    const wf = l8aGridStage(25);
+    await stage(page, wf, l8aGridTab); await resetCountersA(page, wf);
+    const sc = await spanScaleG(page, [GRID.prim, GRID.ks1], VP);
+    await centerOnG(page, [GRID.prim, GRID.ks1], { scale: sc, vw: VP, shift: [0, 30] });
+    await blurWidget(page);
+    const r = await rects(page, `(() => { const el = P.nodeEl(${GRID.ks1})?.querySelector('[data-widget-name="sampler_name"]'); return { out: ${S(`${GRID.prim}-out-0`)}, row: P.rect(el), ctrl: P.rect(el?.querySelector('button[role=combobox]')) }; })()`);
+    if (!r.out || !r.ctrl) throw new Error(`找不到 ${GRID.prim}-out-0 或 ${GRID.ks1} 的「sampler_name」下拉框`);
+    await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700 });
+    await sleep(900);
+    const after = await rects(page, `(() => { const p = app.graph._nodes.find((x) => String(x.id) === '${GRID.prim}'); const k = app.graph._nodes.find((x) => String(x.id) === '${GRID.ks1}'); const pel = P.nodeEl('${GRID.prim}'); const wRow = pel?.querySelector('[data-widget-name="sampler_name"], [data-widget-name="value"]'); const combo = wRow?.querySelector('button[role=combobox]'); const ctl = wRow?.querySelector('button[data-testid=value-control]'); const filter = pel?.querySelector('[data-widget-name="control_filter_list"]'); const outDot = pel?.querySelector('[data-testid=slot-dot][data-slot-key$="-out-0"]'); return { pWidgets: p.widgets.map((w) => w.name + '=' + w.value), pText: (pel?.innerText || '').replace(/\\s+/g, ' '), pOutType: p.outputs[0].type, pOutName: p.outputs[0].name, combo: P.rect(combo), comboText: combo?.innerText.trim(), ctl: P.rect(ctl), ctlLabel: ctl?.getAttribute('aria-label'), filter: P.rect(filter), outColor: outDot ? getComputedStyle(outDot).backgroundColor : null, kSamplerInput: k.inputs.find((i) => i.name === 'sampler_name')?.link != null, kComboGone: !P.nodeEl('${GRID.ks1}')?.querySelector('[data-widget-name="sampler_name"] button[role=combobox]'), kDot: P.slotRect('${GRID.ks1}', '${GRID.ks1}-in-4'), links: app.graph.links.size }; })()`);
+    if (!after.kSamplerInput || !after.kComboGone || after.pOutType !== 'COMBO' || !after.combo) throw new Error(`Primitive 拖到 采样器名称 上之后不对：${JSON.stringify(after)}`);
+    await page.parkMouse(Math.round(VP[0] / 2), VP[1] - 60); await blurWidget(page); await page.call('nextFrame');
+    console.log(`\n  Primitive 变身：${after.pWidgets.join(' | ')}；节点文字「${after.pText}」；输出圆点 ${after.pOutName}（${after.pOutType}），控制图标「${after.ctlLabel}」`);
+    const r2 = await rects(page, `{ a: ${N(GRID.prim)}, b: ${N(GRID.ks1)}, out: ${S(`${GRID.prim}-out-0`)}, inn: ${after.kDot ? JSON.stringify(after.kDot) : 'null'}, w: ${W(GRID.prim, 'value')} }`);
+    return shot(page, l4lCrop(union(r2.a, r2.b), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-primitive-combo',
+      [dotPin(r2.out, '①', after.outColor || C.amber), ...(r2.w?.row ? rowPin(r2.w, '②', C.green) : []), ...(r2.inn ? [pin(r2.inn.x - 20, r2.inn.y + r2.inn.h + 18, '③', after.outColor || C.amber)] : [])]);
+  } },
+  /** 第 27 步：点 Primitive 的 sampler_name 下拉，顶部搜索框输 er_sde、点选（真实点选） */
+  'l8a-primitive-ersde': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 26, [GRID.prim, GRID.ks1]);
+    const b = await rects(page, `(() => { const pel = P.nodeEl('${GRID.prim}'); const wRow = pel?.querySelector('[data-widget-name="sampler_name"], [data-widget-name="value"]'); const btn = wRow?.querySelector('button[role=combobox]'); return { btn: btn ? P.center(btn) : null, wName: wRow?.getAttribute('data-widget-name'), n: ${N(GRID.prim)}, ks: ${N(GRID.ks1)} }; })()`);
+    if (!b.btn) throw new Error('Primitive 上没有 sampler_name/value 下拉框');
+    await page.click(b.btn.x, b.btn.y);
+    const pop = await page.call('waitOverlay', 'listbox|option|euler', 5000);
+    if (!pop) throw new Error('点 sampler_name 下拉框后没有列表：' + JSON.stringify(await page.call('overlays')));
+    await sleep(500);
+    // 顶部搜索框输 er_sde
+    const s = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const i = w?.querySelector('input'); return i ? P.center(i) : null; })()`);
+    if (!s) throw new Error('下拉里没有顶部搜索框');
+    await page.click(s.x, s.y);
+    await page.insertText('er_sde'); await sleep(700);
+    const d = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const opts = [...(w?.querySelectorAll('[role=option]') || [])].filter((e) => e.getBoundingClientRect().height > 0); return { wrap: P.rect(w), opts: opts.map((e) => ({ t: e.innerText.trim(), r: P.rect(e), c: P.center(e) })) }; })()`);
+    const hit = d.opts.find((o) => o.t === 'er_sde');
+    if (!hit) throw new Error(`下拉里搜 er_sde 没有那一项：${JSON.stringify(d.opts.map((o) => o.t))}`);
+    await page.mouse('mouseMoved', hit.c.x, hit.c.y); await sleep(400);
+    const dropPng = await shot(page, cropAround(union(b.n, d.wrap), { pad: 70, minW: 800, minH: 560 }, VP), 'l8a-primitive-ersde-drop',
+      [{ kind: 'box', x: hit.r.x - 3, y: hit.r.y - 3, w: hit.r.w + 6, h: hit.r.h + 6, color: C.amber }]);
+    await page.click(hit.c.x, hit.c.y); await sleep(700);
+    await page.parkMouse(VP[0] - 150, VP[1] - 80); await sleep(500);
+    const v = await page.evaluate(`window.__shot.widget(${GRID.prim}, ${JSON.stringify(b.wName)})`);
+    if (v !== 'er_sde') throw new Error(`sampler_name 选完是「${v}」，不是 er_sde`);
+    const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+    if (left.length) throw new Error('选完之后下拉没关：' + JSON.stringify(left));
+    console.log(`\n  Primitive 的 ${b.wName} 选成 ${v}`);
+    const r2 = await rects(page, `({ n: ${N(GRID.prim)}, row: ${W(GRID.prim, b.wName)} })`);
+    const donePng = await shot(page, cropAround(r2.n, { pad: 90, minW: 700, minH: 560 }, VP), 'l8a-primitive-ersde-done', [...rowPin(r2.row, '①', C.green)]);
+    return stitchPair(dropPng, donePng);
+  } },
+  /** 第 28–30 步：VAE解码① 搜放 + 两条线 */
+  'l8a-dec1-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 28, 'VAEDecode', G_POS[14], { around: [GRID.ks1], newSize: [140, 46] });
+    if (id !== GRID.dec1) throw new Error(`VAE解码 的节点号是 ${id}，不是 ${GRID.dec1}`);
+    const r = await rects(page, `({ n: ${N(id)}, ks: ${N(GRID.ks1)}, inn: [${S(`${id}-in-0`)}, ${S(`${id}-in-1`)}], out: ${S(`${id}-out-0`)}, text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  VAE解码：${r.text}`);
+    const inColors = await Promise.all(r.inn.map((_, i) => page.call('slotColor', `${id}-in-${i}`)));
+    return shot(page, cropAround(union(r.n, r.ks), { pad: 90, minW: 1000, minH: 600 }, VP), 'l8a-dec1-placed', [...r.inn.map((d, i) => dotPin(d, '①②'.charAt(i), inColors[i], 'left')), dotPin(r.out, '③', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  'l8a-dec1-latent': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-dec1-latent', 'grid', 29, `${GRID.ks1}-out-0`, `${GRID.dec1}-in-0`, { extraIds: [GRID.ks1, GRID.dec1] });
+    return png;
+  } },
+  'l8a-dec1-vae': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-dec1-vae', 'grid', 30, `${GRID.vae}-out-0`, `${GRID.dec1}-in-1`, { extraIds: [GRID.vae, GRID.dec1] });
+    return png;
+  } },
+  /** 第 31–32 步：绘制文字覆盖① 搜放 + 文字 Base、字体大小 5.5 + 图像连线 */
+  'l8a-ov1-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 31, 'TextOverlay', G_POS[15], { around: [GRID.dec1], newSize: [400, 208] });
+    if (id !== GRID.ov1) throw new Error(`绘制文字覆盖 的节点号是 ${id}，不是 ${GRID.ov1}`);
+    await pasteText(page, id, 'Base', { widgetName: 'text' });
+    await typeWidget(page, id, 'font_size', '5.5');
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(id)}, dec: ${N(GRID.dec1)}, text: ${W(id, 'text')}, fs: ${W(id, 'font_size')}, color: ${W(id, 'color')}, pos: ${W(id, 'position')}, align: ${W(id, 'align')}, outline: ${W(id, 'outline')} })`);
+    return shot(page, cropAround(union(r.n, r.dec), { pad: 90, minW: 1100, minH: 700 }, VP), 'l8a-ov1-placed', [...rowPin(r.text, '①', C.green), ...rowPin(r.fs, '②', C.green)]);
+  } },
+  'l8a-ov1-wired': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-ov1-wired', 'grid', 32, `${GRID.dec1}-out-0`, `${GRID.ov1}-in-0`, { extraIds: [GRID.ks1, GRID.dec1, GRID.ov1] });
+    return png;
+  } },
+  /** 第 33 步：按住 Ctrl 依次点 Base 支三个节点的标题栏（真实 Ctrl 多选；三个节点带白边） */
+  'l8a-branch1-selected': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 32, [GRID.ks1, GRID.dec1, GRID.ov1]);
+    const sel = await clickmodSelectL8a(page, [GRID.ks1, GRID.dec1, GRID.ov1]);
+    if (JSON.stringify(sel) !== JSON.stringify([GRID.ks1, GRID.dec1, GRID.ov1].map(String).sort())) throw new Error(`选中集不对：${JSON.stringify(sel)}`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `({ a: ${N(GRID.ks1)}, b: ${N(GRID.dec1)}, c: ${N(GRID.ov1)}, titles: [${GRID.ks1}, ${GRID.dec1}, ${GRID.ov1}].map((i) => P.titleRect(i)) })`);
+    return shot(page, cropAround(union(r.a, r.b, r.c), { pad: 80, minW: 1400, minH: 600 }, VP), 'l8a-branch1-selected', r.titles.map((t) => ({ kind: 'box', x: t.x - 2, y: t.y - 2, w: t.w + 4, h: t.h + 4, color: C.green })));
+  } },
+  /** 第 34 步：Ctrl+C、鼠标挪到 Base 支下面、Ctrl+Shift+V（真实按键）：贴出第二支，九条外部输入线跟着接好 */
+  'l8a-branch2-pasted': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 33, [GRID.ks1, GRID.dec1, GRID.ov1]);
+    await clickmodSelectL8a(page, [GRID.ks1, GRID.dec1, GRID.ov1]);
+    await page.key('c', { ctrl: true });
+    await sleep(400);
+    const target = await page.call('toScreen', 1220, 620);
+    const before = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.map((n) => String(n.id)))`));
+    await page.parkMouse(target.x, target.y);
+    await page.key('v', { ctrl: true, shift: true });
+    await sleep(1200);
+    const st = JSON.parse(await page.evaluate(`JSON.stringify({ ids: app.graph._nodes.map((n) => String(n.id)).filter((i) => !${JSON.stringify(before)}.includes(i)), count: app.graph._nodes.length })`));
+    if (st.ids.length !== 3) throw new Error(`Ctrl+Shift+V 后多出 ${st.ids.length} 个节点，不是 3：${JSON.stringify(st)}`);
+    const ks2 = await page.evaluate(`JSON.stringify(app.graph._nodes.filter((n) => ${JSON.stringify(st.ids)}.includes(String(n.id)) && n.type === 'KSampler').map((n) => String(n.id)))`).then(JSON.parse);
+    if (ks2.length !== 1) throw new Error('贴出的三个里没有一个 K采样器');
+    const ext = await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${ks2[0]}').inputs.filter((i) => i.link != null).map((i) => i.name))`).then(JSON.parse);
+    const vaeExt = await page.evaluate(`JSON.stringify(app.graph._nodes.filter((n) => ${JSON.stringify(st.ids)}.includes(String(n.id)) && n.type === 'VAEDecode').map((n) => n.inputs.filter((i) => i.link != null).map((i) => i.name)))`).then(JSON.parse);
+    const want = ['model', 'seed', 'steps', 'cfg', 'sampler_name', 'positive', 'negative', 'latent_image'];
+    if (JSON.stringify(ext) !== JSON.stringify(want) || JSON.stringify(vaeExt) !== JSON.stringify([['samples', 'vae']])) throw new Error(`贴出的外部连线不对：ks ${JSON.stringify(ext)} vae ${JSON.stringify(vaeExt)}`);
+    console.log(`\n  Ctrl+Shift+V 贴出 3 个节点：${st.ids.join(', ')}；K采样器 的外部线 ${ext.join('/')}、VAE解码 ${vaeExt[0].join('/')}`);
+    // 贴出的位置由前端定（相对鼠标偏移），把它摆到课文方位
+    const pasted = await page.evaluate(`JSON.stringify(app.graph._nodes.filter((n) => ${JSON.stringify(st.ids)}.includes(String(n.id))).map((n) => ({ id: String(n.id), type: n.type, pos: n.pos.map((v) => +v.toFixed(1)) })))`).then(JSON.parse);
+    const byType = (t) => pasted.find((n) => n.type === t).id;
+    await dragNodeToL8a(page, byType('KSampler'), G_POS[16][0], G_POS[16][1]);
+    await dragNodeToL8a(page, byType('VAEDecode'), G_POS[17][0], G_POS[17][1]);
+    await dragNodeToL8a(page, byType('TextOverlay'), G_POS[18][0], G_POS[18][1]);
+    await page.call('deselect');
+    await centerOnG(page, [GRID.ks1, GRID.ov1, byType('KSampler'), byType('TextOverlay')], { scale: 0.72, vw: VP });
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    await assertNoOverlapL8a(page);
+    const r = await rects(page, `({ ks1: ${N(GRID.ks1)}, dec1: ${N(GRID.dec1)}, ov1: ${N(GRID.ov1)}, ks2: ${N(byType('KSampler'))}, dec2: ${N(byType('VAEDecode'))}, ov2: ${N(byType('TextOverlay'))} })`);
+    return shot(page, cropAround(union(r.ks1, r.dec1, r.ov1, r.ks2, r.dec2, r.ov2), { pad: 60, minW: 1300, minH: 850 }, VP), 'l8a-branch2-pasted',
+      [{ kind: 'box', x: r.ks2.x - 3, y: r.ks2.y - 3, w: r.ov2.x + r.ov2.w - r.ks2.x + 6, h: r.ks2.y + r.ks2.h - r.ks2.y + 6, color: C.green }]);
+  } },
+  /** 第 35 步：第二个 UNet加载器（Aesthetic）拖到第二支 K采样器 接着线的 模型 上松手（真实顶掉） */
+  'l8a-branch2-model': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-branch2-model', 'grid', 35, `${GRID.unet2}-out-0`, `${GRID.ks2}-in-0`, { extraIds: [GRID.unet2, GRID.unet1, GRID.ks2] });
+    const src = await page.evaluate(`(() => { const ks = app.graph._nodes.find((x) => String(x.id) === '${GRID.ks2}'); const l = app.graph.links.get(ks.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (src !== String(GRID.unet2)) throw new Error(`第二支 K采样器 的模型不是从 Aesthetic 来：${src}`);
+    return png;
+  } },
+  /** 第 36 步：第二支 绘制文字覆盖 的 文字 改成 Aesthetic（真输入） */
+  'l8a-branch2-text': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 35, [GRID.ov2]);
+    await pasteText(page, GRID.ov2, 'Aesthetic', { widgetName: 'text' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(GRID.ov2)}, text: ${W(GRID.ov2, 'text')} })`);
+    console.log(`\n  第二支 文字 → ${await page.evaluate(`window.__shot.widget(${GRID.ov2}, 'text')`)}`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 900, minH: 600 }, VP), 'l8a-branch2-text', [...rowPin(r.text, '①', C.green)]);
+  } },
+  /** 第 37 步：鼠标挪到第二支下面再 Ctrl+Shift+V，贴出第三支（真实按键） */
+  'l8a-branch3-pasted': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 36, [GRID.ks1, GRID.ov1, GRID.ks2, GRID.ov2], { scale: 0.65 });
+    await clickmodSelectL8a(page, [GRID.ks1, GRID.dec1, GRID.ov1]);
+    await page.key('c', { ctrl: true });
+    await sleep(400);
+    const target = await page.call('toScreen', 1220, 1040);
+    const before = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.map((n) => String(n.id)))`));
+    await page.parkMouse(target.x, target.y);
+    await page.key('v', { ctrl: true, shift: true });
+    await sleep(1200);
+    const st = JSON.parse(await page.evaluate(`JSON.stringify({ ids: app.graph._nodes.map((n) => String(n.id)).filter((i) => !${JSON.stringify(before)}.includes(i)) })`));
+    if (st.ids.length !== 3) throw new Error(`Ctrl+Shift+V 后多出 ${st.ids.length} 个节点，不是 3：${JSON.stringify(st)}`);
+    const pasted = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.filter((n) => ${JSON.stringify(st.ids)}.includes(String(n.id))).map((n) => ({ id: String(n.id), type: n.type })))`));
+    const byType = (t) => pasted.find((n) => n.type === t).id;
+    const ext = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${byType('KSampler')}').inputs.filter((i) => i.link != null).map((i) => i.name))`));
+    const vaeExt = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${byType('VAEDecode')}').inputs.filter((i) => i.link != null).map((i) => i.name))`));
+    if (ext.length !== 8 || vaeExt.length !== 2) throw new Error(`贴出的第三支外部线不对：ks ${JSON.stringify(ext)} vae ${JSON.stringify(vaeExt)}`);
+    await dragNodeToL8a(page, byType('KSampler'), G_POS[19][0], G_POS[19][1]);
+    await dragNodeToL8a(page, byType('VAEDecode'), G_POS[20][0], G_POS[20][1]);
+    await dragNodeToL8a(page, byType('TextOverlay'), G_POS[21][0], G_POS[21][1]);
+    await page.call('deselect');
+    await centerOnG(page, [GRID.ks2, GRID.ov2, byType('KSampler'), byType('TextOverlay')], { scale: 0.72, vw: VP });
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    await assertNoOverlapL8a(page);
+    console.log(`\n  第三支贴出：${st.ids.join(', ')}，K采样器 外部线 ${ext.length} 条 + VAE解码 ${vaeExt.length} 条`);
+    const r = await rects(page, `({ ks2: ${N(GRID.ks2)}, ov2: ${N(GRID.ov2)}, ks3: ${N(byType('KSampler'))}, ov3: ${N(byType('TextOverlay'))} })`);
+    return shot(page, cropAround(union(r.ks2, r.ov2, r.ks3, r.ov3), { pad: 60, minW: 1300, minH: 850 }, VP), 'l8a-branch3-pasted',
+      [{ kind: 'box', x: r.ks3.x - 3, y: r.ks3.y - 3, w: r.ov3.x + r.ov3.w - r.ks3.x + 6, h: r.ks3.y + r.ks3.h - r.ks3.y + 6, color: C.green }]);
+  } },
+  /** 第 38 步：LoRA加载器（仅模型）拖到第三支 K采样器 接着线的 模型 上松手（真实顶掉） */
+  'l8a-branch3-model': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-branch3-model', 'grid', 38, `${GRID.lora}-out-0`, `${GRID.ks3}-in-0`, { extraIds: [GRID.lora, GRID.ks3] });
+    const src = await page.evaluate(`(() => { const ks = app.graph._nodes.find((x) => String(x.id) === '${GRID.ks3}'); const l = app.graph.links.get(ks.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (src !== String(GRID.lora)) throw new Error(`第三支 K采样器 的模型不是从 LoRA加载器 来：${src}`);
+    return png;
+  } },
+  /** 第 39 步：拔掉第三支 K采样器 步数 上的线（真实拖动 → 搜索框 → Esc；数字框回来） */
+  'l8a-branch3-unplug-steps': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 38, [GRID.ks3, GRID.steps30]);
+    const ks = await rects(page, `({ ks: ${N(GRID.ks3)}, dot: ${S(`${GRID.ks3}-in-2`)} })`);
+    const blank = { x: 1500, y: 900 };
+    await page.drag({ x: ks.dot.x + 4, y: ks.dot.y + 4 }, blank, { steps: 20, hold: 500 });
+    await page.call('waitOverlay', '搜索节点', 5000);
+    await page.key('Escape'); await sleep(700);
+    const after = await rects(page, `({ row: ${W(GRID.ks3, 'steps')}, dot: P.slotRect('${GRID.ks3}', '${GRID.ks3}-in-2'), value: document.querySelector('[data-node-id="${GRID.ks3}"] [data-widget-name="steps"] input')?.value, linked: app.graph._nodes.find((x) => String(x.id) === '${GRID.ks3}').inputs.find((i) => i.name === 'steps')?.link != null })`);
+    if (after.linked || !after.row.ctrl?.w) throw new Error(`拔掉 步数 之后不对：${JSON.stringify(after)}`);
+    console.log(`\n  拔掉之后 步数：${JSON.stringify(after.value)}`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+    if (left.length) throw new Error('Esc 之后搜索框没关：' + JSON.stringify(left));
+    return shot(page, cropAround(ks.ks, { pad: 100, minW: 900, minH: 700 }, VP), 'l8a-branch3-unplug-steps', [...rowPin(after.row, '①', C.green)]);
+  } },
+  /** 第 40 步：拔掉第三支 K采样器 cfg 上的线 */
+  'l8a-branch3-unplug-cfg': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 39, [GRID.ks3, GRID.cfg4]);
+    const ks = await rects(page, `({ ks: ${N(GRID.ks3)}, dot: ${S(`${GRID.ks3}-in-3`)} })`);
+    const blank = { x: 1500, y: 900 };
+    await page.drag({ x: ks.dot.x + 4, y: ks.dot.y + 4 }, blank, { steps: 20, hold: 500 });
+    await page.call('waitOverlay', '搜索节点', 5000);
+    await page.key('Escape'); await sleep(700);
+    const after = await rects(page, `({ row: ${W(GRID.ks3, 'cfg')}, dot: P.slotRect('${GRID.ks3}', '${GRID.ks3}-in-3'), value: document.querySelector('[data-node-id="${GRID.ks3}"] [data-widget-name="cfg"] input')?.value, linked: app.graph._nodes.find((x) => String(x.id) === '${GRID.ks3}').inputs.find((i) => i.name === 'cfg')?.link != null })`);
+    if (after.linked || !after.row.ctrl?.w) throw new Error(`拔掉 cfg 之后不对：${JSON.stringify(after)}`);
+    console.log(`\n  拔掉之后 cfg：${JSON.stringify(after.value)}`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+    if (left.length) throw new Error('Esc 之后搜索框没关：' + JSON.stringify(left));
+    return shot(page, cropAround(ks.ks, { pad: 100, minW: 900, minH: 700 }, VP), 'l8a-branch3-unplug-cfg', [...rowPin(after.row, '①', C.green)]);
+  } },
+  /** 第 41 步：第三支 K采样器 步数 8、cfg 1（真输入；要动的两处框出） */
+  'l8a-branch3-params': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 40, [GRID.ks3]);
+    await typeWidget(page, GRID.ks3, 'steps', '8', { expect: '8' });
+    await typeWidget(page, GRID.ks3, 'cfg', '1', { expect: '1' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(GRID.ks3)}, steps: ${W(GRID.ks3, 'steps')}, cfg: ${W(GRID.ks3, 'cfg')}, seedDot: P.slotRect('${GRID.ks3}', '${GRID.ks3}-in-1'), smpDot: P.slotRect('${GRID.ks3}', '${GRID.ks3}-in-4') })`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 900, minH: 700 }, VP), 'l8a-branch3-params', [...rowPin(r.steps, '①', C.green), ...rowPin(r.cfg, '②', C.green)]);
+  } },
+  /** 第 42 步：第三支 绘制文字覆盖 的 文字 改成 Turbo LoRA */
+  'l8a-branch3-text': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 41, [GRID.ov3]);
+    await pasteText(page, GRID.ov3, 'Turbo LoRA', { widgetName: 'text' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(GRID.ov3)}, text: ${W(GRID.ov3, 'text')} })`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 900, minH: 600 }, VP), 'l8a-branch3-text', [...rowPin(r.text, '①', C.green)]);
+  } },
+  /** 第 43 步：三支右边加 图像拼接①（真实搜放；方向 right、匹配图像尺寸 开、底部「显示高级输入」） */
+  'l8a-stitch1-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 43, 'ImageStitch', G_POS[22], { around: [GRID.ov1, GRID.ov2], newSize: [270, 150] });
+    if (id !== GRID.st1) throw new Error(`图像拼接 的节点号是 ${id}，不是 ${GRID.st1}`);
+    const r = await rects(page, `({ n: ${N(id)}, in1: ${S(`${id}-in-0`)}, in2: ${S(`${id}-in-5`)}, out: ${S(`${id}-out-0`)}, dir: ${W(id, 'direction')}, match: { row: P.domRect('[data-node-id="${id}"] [data-widget-name="match_image_size"]'), ctrl: P.domRect('[data-node-id="${id}"] [data-widget-name="match_image_size"] button[role=switch]') }, btn: P.domRect('[data-node-id="${id}"] [data-testid=advanced-inputs-button]'), text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    if (!r.btn?.w) throw new Error('图像拼接 底部没有「显示高级输入」按钮');
+    console.log(`\n  图像拼接：${r.text}`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 500 }, VP), 'l8a-stitch1-placed', [dotPin(r.in1, '①', C.blue, 'left'), dotPin(r.in2, '②', C.blue, 'left'), ...rowPin(r.dir, '③', C.green), ...rowPin(r.match, '④', C.green), dotPin(r.out, '⑤', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 44–45 步：两条线到 图像拼接① */
+  'l8a-stitch1-in1': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-stitch1-in1', 'grid', 44, `${GRID.ov1}-out-0`, `${GRID.st1}-in-0`, { extraIds: [GRID.ov1, GRID.st1] });
+    return png;
+  } },
+  'l8a-stitch1-in2': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-stitch1-in2', 'grid', 45, `${GRID.ov2}-out-0`, `${GRID.st1}-in-5`, { extraIds: [GRID.ov2, GRID.st1] });
+    return png;
+  } },
+  /** 第 46 步：图像拼接① 右下方加 图像拼接② */
+  'l8a-stitch2-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 46, 'ImageStitch', G_POS[23], { around: [GRID.st1], newSize: [270, 150] });
+    if (id !== GRID.st2) throw new Error(`图像拼接② 的节点号是 ${id}，不是 ${GRID.st2}`);
+    const r = await rects(page, `({ n: ${N(id)}, st1: ${N(GRID.st1)}, dir: ${W(id, 'direction')}, match: { row: P.domRect('[data-node-id="${id}"] [data-widget-name="match_image_size"]'), ctrl: P.domRect('[data-node-id="${id}"] [data-widget-name="match_image_size"] button[role=switch]') } })`);
+    return shot(page, cropAround(union(r.n, r.st1), { pad: 90, minW: 900, minH: 600 }, VP), 'l8a-stitch2-placed', [...rowPin(r.dir, '①', C.green), ...rowPin(r.match, '②', C.green)]);
+  } },
+  /** 第 47–48 步：两条线到 图像拼接② */
+  'l8a-stitch2-in1': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-stitch2-in1', 'grid', 47, `${GRID.st1}-out-0`, `${GRID.st2}-in-0`, { extraIds: [GRID.st1, GRID.st2] });
+    return png;
+  } },
+  'l8a-stitch2-in2': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-stitch2-in2', 'grid', 48, `${GRID.ov3}-out-0`, `${GRID.st2}-in-5`, { extraIds: [GRID.ov3, GRID.st2] });
+    return png;
+  } },
+  /** 第 49 步：图像拼接② 右边加 图像表格，列数 1（真实搜放 + 真输入；BETA 角标） */
+  'l8a-grid-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 49, 'ImageGrid', G_POS[24], { around: [GRID.st2], newSize: [270, 130] });
+    if (id !== GRID.grid) throw new Error(`图像表格 的节点号是 ${id}，不是 ${GRID.grid}`);
+    await typeWidget(page, id, 'columns', '1', { expect: '1' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(id)}, st2: ${N(GRID.st2)}, cols: ${W(id, 'columns')}, btn: P.domRect('[data-node-id="${id}"] [data-testid=advanced-inputs-button]'), badge: P.nodeEl(${id})?.querySelector('[data-part=node-status-badge]')?.innerText, beta: (P.nodeEl(${id})?.innerText || '').includes('BETA'), text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  图像表格：${r.text}`);
+    return shot(page, cropAround(union(r.n, r.st2), { pad: 90, minW: 1000, minH: 500 }, VP), 'l8a-grid-placed', [...rowPin(r.cols, '①', C.green)]);
+  } },
+  /** 第 50 步：点「显示高级输入」（真实点击）：多出 单元格宽度 256 / 单元格高度 256 / 间距 4 */
+  'l8a-grid-advanced': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 49, [GRID.grid]);
+    await clickAdvancedRealL8a(page, GRID.grid, ['cell_width', 'cell_height', 'padding']);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    await assertNoOverlapL8a(page);
+    const r = await rects(page, `({ n: ${N(GRID.grid)}, cw: ${W(GRID.grid, 'cell_width')}, ch: ${W(GRID.grid, 'cell_height')}, pad: ${W(GRID.grid, 'padding')} })`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 550 }, VP), 'l8a-grid-advanced', [...rowPin(r.cw, '①', C.green), ...rowPin(r.ch, '②', C.green), ...rowPin(r.pad, '③', C.green)]);
+  } },
+  /** 第 51 步：单元格宽度 2048、单元格高度 1024（真输入；间距 4 不动） */
+  'l8a-grid-values': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'grid', 50, [GRID.grid]);
+    await typeWidget(page, GRID.grid, 'cell_width', '2048', { expect: '2048' });
+    await typeWidget(page, GRID.grid, 'cell_height', '1024', { expect: '1024' });
+    const pad = await page.evaluate(`window.__shot.widget(${GRID.grid}, 'padding')`);
+    if (pad !== 4) throw new Error(`间距被改动了：${pad}（应还是 4）`);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(GRID.grid)}, cw: ${W(GRID.grid, 'cell_width')}, ch: ${W(GRID.grid, 'cell_height')} })`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 550 }, VP), 'l8a-grid-values', [...rowPin(r.cw, '①', C.green), ...rowPin(r.ch, '②', C.green)]);
+  } },
+  /** 第 52 步：图像拼接② 的 图像 连到 图像表格 的 图像 */
+  'l8a-grid-wired': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-grid-wired', 'grid', 52, `${GRID.st2}-out-0`, `${GRID.grid}-in-0`, { extraIds: [GRID.st2, GRID.grid] });
+    return png;
+  } },
+  /** 第 53 步：图像表格 右边加 保存图像，前缀 Anima/L8_grid（真实搜放 + 真输入） */
+  'l8a-save-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'grid', 53, 'SaveImage', G_POS[25], { around: [GRID.grid], newSize: [270, 58] });
+    if (id !== GRID.save) throw new Error(`保存图像 的节点号是 ${id}，不是 ${GRID.save}`);
+    await typeWidget(page, id, 'filename_prefix', L8A_PREFIX_GRID, { expect: L8A_PREFIX_GRID });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(id)}, grid: ${N(GRID.grid)}, pre: ${W(id, 'filename_prefix')}, inn: ${S(`${id}-in-0`)} })`);
+    return shot(page, cropAround(union(r.n, r.grid), { pad: 90, minW: 1000, minH: 500 }, VP), 'l8a-save-placed', [...rowPin(r.pre, '①', C.green), dotPin(r.inn, '②', C.blue, 'left')]);
+  } },
+  /** 第 54 步：图像表格 的 图像 连到 保存图像 的 图片 */
+  'l8a-save-wired': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-save-wired', 'grid', 54, `${GRID.grid}-out-0`, `${GRID.save}-in-0`, { extraIds: [GRID.grid, GRID.save] });
+    return png;
+  } },
+  /** 第 54 步末的整幅：L8_grid 搭完的样子（25 个节点） */
+  'l8a-canvas-grid': { fresh: true, viewport: VP_L8A, async run(page) {
+    const r = await l8aCanvas(page, 'grid', 54, null, { vw: VP_L8A, maxScale: 0.62 });
+    return shot(page, r.clip, 'l8a-canvas-grid', []);
+  } },
+  /** 第 55–56 步：点「运行」（真出图 1：3 模型 × 4 种子，约 225 秒；L8_grid_00001_.png 2048 × 4108 对探针 g1/full/grid_raw 0 差；l8-grid 只比不换）；结果图 l8a-grid-result 在这里拍 */
+  'l8a-running-grid': { fresh: true, viewport: VP, async run(page) {
+    const out = await l8aRunShot(page, 'l8a-running-grid', 'grid', 54, { ids: [GRID.ks1, GRID.ks2, GRID.ks3, GRID.save], minProgress: 0.04, waitNode: GRID.ks1, allow: /^L8_grid_/ });
+    const g = out.check(/^Anima\/L8_grid_00001_\.png$/);
+    pixelDiffL8a(join(PROBE45, 'g1', 'full', 'grid_raw_00001_.png'), g.local, 'L8_grid_00001_（2048 × 4108）对探针 g1/full/grid_raw');
+    const p = l8aResolve(out.entry, [GRID.ks1, GRID.ks2, GRID.ks3]);
+    if (p.some((q) => q.sampler !== 'er_sde')) throw new Error(`三支 K采样器 的 sampler_name 不都是 er_sde：${JSON.stringify(p)}`);
+    await page.call('nextFrame');
+    const png = await savePreviewShotL8a(page, 'l8a-grid-result', [GRID.save], { pad: 60 });
+    console.log(`\n  L8_grid 那趟 ${out.secs} s，对探针 0 差；三支 er_sde / simple / denoise 1，Turbo 支 ${p[2].steps} 步 cfg ${p[2].cfg}`);
+    return { ...out, extra: { 'l8a-grid-result': png } };
+  } },
+  /** 第 57 步：输出目录里这一趟的那张（按真出图的大小 / 时间生成，不是文件管理器截图） */
+  'l8a-grid-outdir': { viewport: [1400, 900], async run(page) {
+    const name = 'L8_grid_00001_.png';
+    const p = join(OUTPUT_DIR, 'Anima', name);
+    if (!existsSync(p)) throw new Error(`${p} 不在：先拍 l8a-running-grid`);
+    const st = statSync(p);
+    console.log(`\n  文件：${name} ${st.size} 字节`);
+    return compose(page, listingHtml({ title: '输出目录下的 Anima 文件夹', intro: '这一趟出的一张：<code style="font-family:Consolas,monospace;color:#ffd479;">L8_grid_00001_.png</code>，2048 × 4108 的竖长图，3 列 × 4 行。用系统的图片查看器打开，放大到实际像素看。', crumbs: ['输出目录', 'Anima'], files: [{ name, mtimeMs: st.mtimeMs, size: st.size }] }), 1560);
+  } },
+  /** 第 58 步：按 Ctrl+S 存了之后顶栏 L8_grid 标签页上没有星号（真实保存；服务端落 workflows/L8_grid.json，after 删）。before：先把终态写进服务端，像学习者打开它；存对照 L8_grid-46.json / L8_grid-46-real.json 给 47 */
+  'l8a-grid-saved': { fresh: true, viewport: VP, before: async () => {
+    const before = await listWorkflows();
+    if (before.includes('L8_grid.json')) throw new Error(`workflows/ 里已经有 L8_grid.json，不覆盖用户的文件`);
+    workflowsBaseline = before;
+    await fetch(`${COMFY}/api/userdata/workflows%2FL8_grid.json?overwrite=true`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(l8aGridStage(58)) });
+  }, after: () => removeL8a({ files: ['L8_grid.json'] }), async run(page) {
+    await openWorkflowPanel(page);
+    await clickWorkflowRow(page, 'L8_grid', 25);
+    await closeSidebarPanel(page);
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    await centerOnG(page, [GRID.save], { scale: 0.9, vw: VP });
+    await dragNodeToL8a(page, GRID.save, G_POS[25][0] + 20, G_POS[25][1]);
+    await page.call('deselect');
+    await page.call('rightPanel', true);
+    const before = await page.evaluate(`document.title`);
+    if (!/^\*/.test(before)) throw new Error(`保存前标题没有星号：${before}`);
+    const ser = await page.evaluate(`JSON.stringify(app.graph.serialize())`);
+    const mine = JSON.parse(ser);
+    if (mine.nodes.length !== 25 || mine.links.length !== 40) throw new Error(`画布上不是终态（${mine.nodes.length} 节点 / ${mine.links.length} 线，应 25 / 40）`);
+    const bdir = join(L8AXX_DIR, 'baseline');
+    mkdirSync(bdir, { recursive: true });
+    writeFileSync(join(bdir, 'L8_grid-46.json'), ser);
+    await page.parkMouse(800, 960); await page.key('s', { ctrl: true }); await sleep(2500); await page.parkMouse(800, 960);
+    const after = await page.evaluate(`document.title`);
+    if (/^\*/.test(after)) throw new Error(`按了 Ctrl+S 标题还有星号：${after}`);
+    const real = readFileSync(join(USER_DIR, 'workflows', 'L8_grid.json'), 'utf8');
+    writeFileSync(join(bdir, 'L8_grid-46-real.json'), real);
+    const tab = await rects(page, `P.tabRect('L8_grid')`);
+    console.log(`\n  Ctrl+S：标题 ${before} → ${after}；对照已存 baseline/L8_grid-46.json（${mine.nodes.length} 节点 / ${mine.links.length} 线）和 L8_grid-46-real.json（${(real.length / 1000).toFixed(1)} KB）`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l8a-grid-saved', [{ kind: 'box', x: tab.x - 4, y: tab.y - 4, w: tab.w + 8, h: tab.h + 8, color: C.green }]);
+  } },
+  /** 第 59 步：点侧栏「工作流」点 L4（真实路径）：62% 的存下视图，路线 A 那排在顶栏之上、Anima T2T 的标题被顶栏压着，左「工作流」面板开着 */
+  'l8a-l4-opened': { fresh: true, viewport: VP, before: () => installL8a(), after: () => removeL8a(), async run(page) {
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    await openWorkflowPanel(page);
+    await clickWorkflowRow(page, 'L4', 19);
+    await hideOverlays(page);
+    await page.parkMouse(1500, 900);
+    const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('L4'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, scale: app.canvas.ds.scale, sgTitle: P.titleRect('46'), saveATitle: P.titleRect('52'), saveT2t: P.titleRect('48') }; })()`);
+    if (!/L4\.json$/.test(r.active || '') || r.nodes !== 19 || !r.row || !r.panel?.w) throw new Error(`点列表里的 L4 后画布不是 03-04 的 19 个节点：` + JSON.stringify(r));
+    if (r.scale < 0.6 || r.scale > 0.64) throw new Error(`打开 L4 的视图不是 62%：${r.scale}`);
+    if (!r.sgTitle || r.sgTitle.y >= 44) throw new Error(`Anima T2T 的标题栏没有被顶栏压着（y=${r.sgTitle?.y}）`);
+    console.log(`\n  打开 L4：${r.nodes} 节点，${(r.scale * 100).toFixed(0)}%，面板开着；Anima T2T 标题栏 y ${r.sgTitle.y.toFixed(0)}、Anima/L4_A 标题栏 y ${r.saveATitle.y.toFixed(0)}（路线 A 在顶栏之上）`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l8a-l4-opened', [{ kind: 'box', x: r.row.x + 2, y: r.row.y + 2, w: r.row.w - 4, h: r.row.h - 4, color: C.amber }]);
+  } },
+  /** 第 60 步：点面板右上角的 ×（真实点击） */
+  'l8a-panel-closed': { fresh: true, viewport: VP, before: () => installL8a(), after: () => removeL8a(), async run(page) {
+    await l8aLoopSteps59to62(page, 2);
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l8a-panel-closed', []);
+  } },
+  /** 第 61 步：空白处按住左键往下拖画布（真实拖动），箭头标出拖的方向；路线 A 那排和 Anima T2T 标题栏从顶栏下面露出来 */
+  'l8a-pan-down': { fresh: true, viewport: VP, before: () => installL8a(), after: () => removeL8a(), async run(page) {
+    const { from, dy } = await l8aLoopSteps59to62(page, 3);
+    await page.parkMouse(1500, 960); await page.call('nextFrame');
+    return shot(page, { x: 0, y: 0, width: VP[0], height: VP[1] }, 'l8a-pan-down', [{ kind: 'arrow', x1: from.x, y1: from.y - 40, x2: from.x, y2: from.y + dy + 60, color: C.green }]);
+  } },
+  /** 第 62 步：L4 标签页右键「另存为」输 L8_loop（真实对话框，写 workflows/L8_loop.json，after 删）。预填 L4 且全选 */
+  'l8a-tab-l8loop': { fresh: true, viewport: VP, before: () => installL8a(), after: () => removeL8a(), async run(page) {
+    const { saved, dlgPng } = await l8aLoopSteps59to62(page, 4);
+    console.log(`\n  另存为：标签页 ${saved.tabs.map((t) => t.name).join(' + ')}，当前 ${saved.active}`);
+    const tabPng = await shot(page, { x: 0, y: 0, width: 900, height: 180 }, 'l8a-tab-l8loop-tab', [{ kind: 'box', x: saved.t8.x - 4, y: saved.t8.y - 4, w: saved.t8.w + 8, h: saved.t8.h + 8, color: C.green }]);
+    return stitchPair(dlgPng, tabPng);
+  } },
+  /** 第 63 步：点 Anima/T2T 保存图像 的标题栏按 Ctrl+B（真实动作；核 mode 4 / opacity 0.5 / Bypassed 角标） */
+  'l8a-bypass-t2t': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 62, [LOOP.sg, LOOP.saveT2t]);
+    await bypassToggleL8a(page, LOOP.saveT2t, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(LOOP.saveT2t)}, sg: ${N(LOOP.sg)} }`);
+    return shot(page, cropAround(union(r.n, r.sg), { pad: 90, minW: 1000, minH: 600 }, VP), 'l8a-bypass-t2t', []);
+  } },
+  /** 第 64 步：Anima/L4_A 保存图像 也 Ctrl+B */
+  'l8a-bypass-a': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 63, [LOOP.saveA]);
+    await bypassToggleL8a(page, LOOP.saveA, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ n: ${N(LOOP.saveA)} }`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 800, minH: 500 }, VP), 'l8a-bypass-a', []);
+  } },
+  /** 第 65 步：Anima/L4_C 保存图像 也 Ctrl+B；三个绕过的各带 Bypassed 角标，只剩 Anima/L4_B 还亮着 */
+  'l8a-bypass-c': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 64, [LOOP.saveC]);
+    await bypassToggleL8a(page, LOOP.saveC, 4);
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `({ c: ${N(LOOP.saveC)}, t2t: ${N(LOOP.saveT2t)}, a: ${N(LOOP.saveA)}, b: ${N(LOOP.saveR)}, dec: ${N(LOOP.decOld)} })`);
+    return shot(page, cropAround(union(r.c, r.dec, r.b), { pad: 90, minW: 1000, minH: 600 }, VP), 'l8a-bypass-c', []);
+  } },
+  /** 第 65 步末的整幅：三个都绕过之后的画布 */
+  'l8a-canvas-loop-cleared': { fresh: true, viewport: VP_L8A, async run(page) {
+    const r = await l8aCanvas(page, 'loop', 65, null, { vw: VP_L8A, maxScale: 0.5, ignoreOverlap: L8A_LOOP_IGNORE });
+    return shot(page, r.clip, 'l8a-canvas-loop-cleared', []);
+  } },
+  /** 第 66 步：在空白处点一下取消选中，点路线 B 底部 VAE解码 的标题栏按 Delete（真实删除；Anima/L4_B 的 图片 圆点空着） */
+  'l8a-decode-deleted': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 65, [LOOP.decOld, LOOP.saveR, LOOP.ks], { ignoreOverlap: L8A_LOOP_IGNORE });
+    await page.call('deselect');
+    const t = await rects(page, `P.titleRect('${LOOP.decOld}')`);
+    await page.click(t.x + t.w / 2, t.y + t.h / 2);
+    await sleep(300);
+    await page.key('Delete');
+    await sleep(900);
+    const st = await page.evaluate(`(() => { const gone = !app.graph._nodes.find((x) => String(x.id) === '${LOOP.decOld}'); const s = app.graph._nodes.find((x) => String(x.id) === '${LOOP.saveR}'); return { gone, linked: s.inputs[0].link != null, count: app.graph._nodes.length }; })()`);
+    if (!st.gone || st.linked || st.count !== 18) throw new Error('删完之后不对：' + JSON.stringify(st));
+    await page.call('deselect'); await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `{ ks: ${N(LOOP.ks)}, b: ${N(LOOP.saveR)}, dot: ${S(`${LOOP.saveR}-in-0`)} }`);
+    return shot(page, cropAround(union(r.ks, r.b), { pad: 90, minW: 1000, minH: 600 }, VP), 'l8a-decode-deleted', [dotPin(r.dot, '①', C.blue, 'left')]);
+  } },
+  /** 第 67 步：路线 B 缩放Latent（比例） 的 缩放比例 改成 1.25（真输入） */
+  'l8a-scale-125': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-scale-125', 'loop', 67, LOOP.up, 'scale_by', '1.25', { expect: '1.25', extraIds: [LOOP.ks] });
+  } },
+  /** 第 68 步：路线 B K采样器 的 降噪 改成 0.35（真输入；种子 42 固定值 / 30 / 4 / euler / simple 不动） */
+  'l8a-denoise-035': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-denoise-035', 'loop', 68, LOOP.ks, 'denoise', '0.35', { expect: '0.35', minH: 700 });
+  } },
+  /** 第 69 步：缩放Latent（比例） 左边加 开始循环（真实搜放；默认 mode simple、num_iterations 4、底部「显示高级输入」） */
+  'l8a-startloop-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'loop', 69, 'StartLoop', L_POS.startLoop, { around: [LOOP.up, LOOP.rs], newSize: [349, 186], ignoreOverlap: L8A_LOOP_IGNORE });
+    if (id !== LOOP.startLoop) throw new Error(`开始循环 的节点号是 ${id}，不是 ${LOOP.startLoop}`);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, up: ${N(LOOP.up)}, mode: ${W(id, 'mode')}, num: ${W(id, 'mode.num_iterations')}, btn: P.domRect('[data-node-id="${id}"] [data-testid=advanced-inputs-button]'), text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  开始循环：${r.text.slice(0, 300)}`);
+    return shot(page, cropAround(union(r.n, r.up), { pad: 90, minW: 1100, minH: 700 }, VP), 'l8a-startloop-placed', [...rowPin(r.mode, '①', C.green), ...rowPin(r.num, '②', C.blue)]);
+  } },
+  /** 第 70 步：点 mode 下拉选 For（真实点选）：num_iterations 消失、展开三栏 start_iteration_index 0 / max_iteration 4 / step 1 */
+  'l8a-startloop-for': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 69, [LOOP.startLoop], { ignoreOverlap: L8A_LOOP_IGNORE });
+    const sel = `[data-node-id="${LOOP.startLoop}"] [data-widget-name="mode"] button[role=combobox]`;
+    const b = await rects(page, `({ btn: P.center(${JSON.stringify(sel)}), n: ${N(LOOP.startLoop)}, value: P.widget(${LOOP.startLoop}, 'mode') })`);
+    if (!b.btn) throw new Error('开始循环 上没有 mode 下拉框');
+    await page.click(b.btn.x, b.btn.y);
+    const pop = await page.call('waitOverlay', 'listbox|option', 5000);
+    if (!pop) throw new Error('点 mode 下拉框后没有列表：' + JSON.stringify(await page.call('overlays')));
+    await sleep(400);
+    const opt = await rects(page, `(() => { const w = document.querySelector('[data-reka-popper-content-wrapper]'); const el = [...(w?.querySelectorAll('[role=option]') || [])].find((e) => e.innerText.trim() === 'For'); return el ? { c: P.center(el), r: P.rect(el), list: P.rect(w) } : null; })()`);
+    if (!opt) throw new Error('下拉里没有 For');
+    await page.click(opt.c.x, opt.c.y); await sleep(900);
+    await page.mouse('mouseMoved', b.n.x + b.n.w / 2, b.n.y - 15); await sleep(500);
+    const v = await page.evaluate(`window.__shot.widget(${LOOP.startLoop}, 'mode')`);
+    if (v !== 'For') throw new Error(`mode 选完是 ${v}`);
+    const st = await rects(page, `(() => { const n = P.nodeEl('${LOOP.startLoop}'); const names = [...n.querySelectorAll('[data-widget-name]')].map((e) => e.getAttribute('data-widget-name')); return { n: ${N(LOOP.startLoop)}, names, mode: ${W(LOOP.startLoop, 'mode')}, start: ${W(LOOP.startLoop, 'mode.start_iteration_index')}, max: ${W(LOOP.startLoop, 'mode.max_iteration')}, step: ${W(LOOP.startLoop, 'mode.step')} }; })()`);
+    if (st.names.includes('mode.num_iterations') || !st.names.includes('mode.start_iteration_index')) throw new Error(`切 For 之后控件不对：${JSON.stringify(st.names)}`);
+    const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+    if (left.length) throw new Error('选完之后下拉没关：' + JSON.stringify(left));
+    console.log(`\n  mode → For：${st.names.join(' / ')}`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    return shot(page, cropAround(st.n, { pad: 90, minW: 900, minH: 600 }, VP), 'l8a-startloop-for',
+      [...rowPin(st.mode, '①', C.amber), ...rowPin(st.start, '②', C.green), ...rowPin(st.max, '③', C.green), ...rowPin(st.step, '④', C.green)]);
+  } },
+  /** 第 71 步：start_iteration_index 改成 1（真输入；max_iteration 4 / step 1 默认不动） */
+  'l8a-startloop-start1': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-startloop-start1', 'loop', 71, LOOP.startLoop, 'mode.start_iteration_index', '1', { expect: '1', minH: 600, ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  /** 第 72 步：Anima T2T 的 latent 连到 开始循环 的 initial_iteration_value（真实拖动） */
+  'l8a-latent-to-startloop': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-latent-to-startloop', 'loop', 72, `${LOOP.sg}-out-1`, `${LOOP.startLoop}-in-6`, { extraIds: [LOOP.sg, LOOP.startLoop, LOOP.rs], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 73 步：开始循环 的 current_iteration_value 拖到 缩放Latent（比例） 接着线的 Latent 上松手（真实顶掉 Anima T2T 直连那条） */
+  'l8a-startloop-to-up': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-startloop-to-up', 'loop', 73, `${LOOP.startLoop}-out-4`, `${LOOP.up}-in-0`, { extraIds: [LOOP.startLoop, LOOP.up, LOOP.ks], ignoreOverlap: L8A_LOOP_IGNORE });
+    const src = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${LOOP.up}'); const l = app.graph.links.get(n.inputs[0].link); return l ? String(l.origin_id) : null; })()`);
+    if (src !== String(LOOP.startLoop)) throw new Error(`缩放Latent（比例）的 Latent 不是从 开始循环 来：${src}`);
+    return png;
+  } },
+  /** 第 74 步：路线 B K采样器 右边加 VAE解码（分块）（真实搜放；四个分块参数折在「显示高级输入」里） */
+  'l8a-decodetiled-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'loop', 74, 'VAEDecodeTiled', L_POS.decTiled, { around: [LOOP.ks], newSize: [270, 150], ignoreOverlap: L8A_LOOP_IGNORE });
+    if (id !== LOOP.decTiled) throw new Error(`VAE解码（分块）的节点号是 ${id}，不是 ${LOOP.decTiled}`);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, ks: ${N(LOOP.ks)}, inn: [${S(`${id}-in-0`)}, ${S(`${id}-in-1`)}], out: ${S(`${id}-out-0`)}, btn: P.domRect('[data-node-id="${id}"] [data-testid=advanced-inputs-button]'), text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  VAE解码（分块）：${r.text}`);
+    const inColors = await Promise.all(r.inn.map((_, i) => page.call('slotColor', `${id}-in-${i}`)));
+    return shot(page, cropAround(union(r.n, r.ks), { pad: 90, minW: 1000, minH: 600 }, VP), 'l8a-decodetiled-placed', [...r.inn.map((d, i) => dotPin(d, '①②'.charAt(i), inColors[i], 'left')), dotPin(r.out, '③', await page.call('slotColor', `${id}-out-0`))]);
+  } },
+  /** 第 75–76 步：两条线到 VAE解码（分块） */
+  'l8a-decodetiled-latent': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-decodetiled-latent', 'loop', 75, `${LOOP.ks}-out-0`, `${LOOP.decTiled}-in-0`, { extraIds: [LOOP.ks, LOOP.decTiled], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  'l8a-decodetiled-vae': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-decodetiled-vae', 'loop', 76, `${LOOP.sg}-out-5`, `${LOOP.decTiled}-in-1`, { extraIds: [LOOP.sg, LOOP.decTiled, LOOP.rs], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 77 步：VAE解码（分块）下面加 格式化文本（真实搜放；左边已有空口 a、右口 字符串、f_string 预填 {a}） */
+  'l8a-format-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'loop', 77, 'StringFormat', L_POS.strFmt, { around: [LOOP.decTiled], newSize: [400, 200], ignoreOverlap: L8A_LOOP_IGNORE });
+    if (id !== LOOP.strFmt) throw new Error(`格式化文本 的节点号是 ${id}，不是 ${LOOP.strFmt}`);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, dec: ${N(LOOP.decTiled)}, a: ${S(`${id}-in-1`)}, out: ${S(`${id}-out-0`)}, f: ${W(id, 'f_string')}, text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  格式化文本：${r.text.slice(0, 200)}`);
+    return shot(page, cropAround(union(r.n, r.dec), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-format-placed', [dotPin(r.a, '①', C.amber, 'left'), dotPin(r.out, '②', await page.call('slotColor', `${id}-out-0`)), ...rowPin(r.f, '③', C.green)]);
+  } },
+  /** 第 78 步：开始循环 的 iteration_index 连到 格式化文本 的 a（真实拖动；a 下面自动多出空口 b） */
+  'l8a-format-a': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-format-a', 'loop', 78, `${LOOP.startLoop}-out-0`, `${LOOP.strFmt}-in-1`, { extraIds: [LOOP.startLoop, LOOP.strFmt, LOOP.decTiled], ignoreOverlap: L8A_LOOP_IGNORE });
+    const st = await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${LOOP.strFmt}').inputs.map((i) => i.name))`).then(JSON.parse);
+    if (!st.includes('values.b')) throw new Error(`接上 a 之后没有长出 b：${JSON.stringify(st)}`);
+    console.log(`\n  格式化文本 的口：${st.join(' / ')}`);
+    return png;
+  } },
+  /** 第 79 步：f_string 改成 Round {a}（真输入） */
+  'l8a-format-fstring': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 78, [LOOP.strFmt], { ignoreOverlap: L8A_LOOP_IGNORE });
+    await pasteText(page, LOOP.strFmt, 'Round {a}', { widgetName: 'f_string' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    const r = await rects(page, `({ n: ${N(LOOP.strFmt)}, f: ${W(LOOP.strFmt, 'f_string')} })`);
+    return shot(page, cropAround(r.n, { pad: 90, minW: 900, minH: 600 }, VP), 'l8a-format-fstring', [...rowPin(r.f, '①', C.green)]);
+  } },
+  /** 第 80 步：VAE解码（分块）右边留开一块空白加 绘制文字覆盖，字体大小 5.5（真实搜放 + 真输入） */
+  'l8a-overlay-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'loop', 80, 'TextOverlay', L_POS.ov, { around: [LOOP.decTiled, LOOP.strFmt], newSize: [400, 208], ignoreOverlap: L8A_LOOP_IGNORE });
+    if (id !== LOOP.ov) throw new Error(`绘制文字覆盖 的节点号是 ${id}，不是 ${LOOP.ov}`);
+    await typeWidget(page, id, 'font_size', '5.5', { expect: '5.5' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, dec: ${N(LOOP.decTiled)}, fmt: ${N(LOOP.strFmt)}, text: ${W(id, 'text')}, fs: ${W(id, 'font_size')} })`);
+    return shot(page, cropAround(union(r.n, r.dec, r.fmt), { pad: 70, minW: 1400, minH: 700 }, VP), 'l8a-overlay-placed', [...rowPin(r.text, '①', C.green), ...rowPin(r.fs, '②', C.green)]);
+  } },
+  /** 第 81 步：VAE解码（分块）的 图像 连到 绘制文字覆盖 的 图像 */
+  'l8a-overlay-img': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-overlay-img', 'loop', 81, `${LOOP.decTiled}-out-0`, `${LOOP.ov}-in-0`, { extraIds: [LOOP.decTiled, LOOP.ov], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 82 步：格式化文本 的 字符串 拖到 绘制文字覆盖 的 文字 框上松手（真实拖成输入口） */
+  'l8a-overlay-text': { fresh: true, viewport: VP, async run(page) {
+    return toInputShotL8a(page, 'l8a-overlay-text', 'loop', 82, `${LOOP.strFmt}-out-0`, LOOP.ov, 'text', { extraIds: [LOOP.decTiled], ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  /** 第 83 步：先把 Anima/L4_B 保存图像 往右拖开（真实拖动），再在 绘制文字覆盖 右边加 结束循环（真实搜放） */
+  'l8a-endloop-placed': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 82, [LOOP.ov, LOOP.saveR], { scale: 0.55, ignoreOverlap: L8A_LOOP_IGNORE });
+    await dragNodeToL8a(page, LOOP.saveR, L_POS.saveRMoved[0], L_POS.saveRMoved[1]);
+    await page.call('deselect'); await page.call('nextFrame');
+    const { id } = await addNodeL8a(page, 'loop', 83, 'EndLoop', L_POS.endLoop, { around: [LOOP.ov], newSize: [270, 118], noStage: true });
+    if (id !== LOOP.endLoop) throw new Error(`结束循环 的节点号是 ${id}，不是 ${LOOP.endLoop}`);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, ov: ${N(LOOP.ov)}, b: ${N(LOOP.saveR)}, out: ${S(`${id}-in-1`)}, next: ${S(`${id}-in-2`)}, term: ${S(`${id}-in-4`)}, outs: ${S(`${id}-out-0`)}, acc: { row: P.domRect('[data-node-id="${id}"] [data-widget-name="accumulate"]'), ctrl: P.domRect('[data-node-id="${id}"] [data-widget-name="accumulate"] button[role=switch]') }, text: (P.nodeEl(${id})?.innerText || '').replace(/\\s+/g, ' ') })`);
+    console.log(`\n  结束循环：${r.text}`);
+    return shot(page, cropAround(union(r.n, r.ov, r.b), { pad: 70, minW: 1400, minH: 600 }, VP), 'l8a-endloop-placed', [dotPin(r.out, '①', C.amber, 'left'), dotPin(r.next, '②', C.pink, 'left'), ...rowPin(r.acc, '③', C.green), dotPin(r.outs, '④', C.amber)]);
+  } },
+  /** 第 84 步：绘制文字覆盖 的 图像 连到 结束循环 的 output_value */
+  'l8a-endloop-output': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-endloop-output', 'loop', 84, `${LOOP.ov}-out-0`, `${LOOP.endLoop}-in-1`, { extraIds: [LOOP.ov, LOOP.endLoop], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 85 步：路线 B K采样器 的 Latent 再拖一条连到 结束循环 的 next_iteration_value（同一个输出接着两条线） */
+  'l8a-endloop-next': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-endloop-next', 'loop', 85, `${LOOP.ks}-out-0`, `${LOOP.endLoop}-in-2`, { extraIds: [LOOP.ks, LOOP.endLoop, LOOP.decTiled], outLinks: 2, ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 86 步：打开 结束循环 的 accumulate 开关（真实点击） */
+  'l8a-endloop-accumulate': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 85, [LOOP.endLoop], { ignoreOverlap: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ sw: P.domRect('[data-node-id="${LOOP.endLoop}"] [data-widget-name="accumulate"] button[role=switch]'), n: ${N(LOOP.endLoop)}, before: P.widget(${LOOP.endLoop}, 'accumulate') })`);
+    if (!r.sw) throw new Error('结束循环 上没有 accumulate 开关');
+    await page.click(r.sw.x + r.sw.w / 2, r.sw.y + r.sw.h / 2);
+    await sleep(600);
+    const after = await page.evaluate(`window.__shot.widget(${LOOP.endLoop}, 'accumulate')`);
+    if (after !== true) throw new Error(`accumulate 点完是 ${after}`);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    console.log(`\n  accumulate ${r.before} → ${after}`);
+    const r2 = await rects(page, `({ sw: P.domRect('[data-node-id="${LOOP.endLoop}"] [data-widget-name="accumulate"] button[role=switch]'), row: ${W(LOOP.endLoop, 'accumulate')}, n: ${N(LOOP.endLoop)} })`);
+    return shot(page, cropAround(r2.n, { pad: 90, minW: 900, minH: 500 }, VP), 'l8a-endloop-accumulate', [{ kind: 'box', x: r2.sw.x - 3, y: r2.sw.y - 3, w: r2.sw.w + 6, h: r2.sw.h + 6, color: C.green }, pinBeside(r2.sw, '①', C.green, 'right')]);
+  } },
+  /** 第 87 步：结束循环 的 outputs 连到 Anima/L4_B 保存图像 空着的 图片 圆点 */
+  'l8a-endloop-to-saver': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-endloop-to-saver', 'loop', 87, `${LOOP.endLoop}-out-0`, `${LOOP.saveR}-in-0`, { extraIds: [LOOP.endLoop, LOOP.saveR], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 88 步：该 保存图像 的 文件名前缀 改成 Anima/L8_loop_r */
+  'l8a-save-r-prefix': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-save-r-prefix', 'loop', 88, LOOP.saveR, 'filename_prefix', L8A_PREFIX_LOOP_R, { expect: L8A_PREFIX_LOOP_R, extraIds: [LOOP.endLoop], ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  /** 第 89 步：保存图像 下方加 图像表格，列数 3（真实搜放 + 真输入） */
+  'l8a-loop-grid-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'loop', 89, 'ImageGrid', L_POS.grid, { around: [LOOP.saveR], newSize: [270, 130], ignoreOverlap: L8A_LOOP_IGNORE });
+    if (id !== LOOP.grid) throw new Error(`图像表格 的节点号是 ${id}，不是 ${LOOP.grid}`);
+    await typeWidget(page, id, 'columns', '3', { expect: '3' });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, b: ${N(LOOP.saveR)}, cols: ${W(id, 'columns')}, btn: P.domRect('[data-node-id="${id}"] [data-testid=advanced-inputs-button]') })`);
+    return shot(page, cropAround(union(r.n, r.b), { pad: 90, minW: 1000, minH: 500 }, VP), 'l8a-loop-grid-placed', [...rowPin(r.cols, '①', C.green)]);
+  } },
+  /** 第 90 步：点「显示高级输入」，单元格宽度 / 高度 512（真实点击 + 真输入；间距 4 不动） */
+  'l8a-loop-grid-values': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 89, [LOOP.grid], { ignoreOverlap: L8A_LOOP_IGNORE });
+    await clickAdvancedRealL8a(page, LOOP.grid, ['cell_width', 'cell_height', 'padding']);
+    await typeWidget(page, LOOP.grid, 'cell_width', '512', { expect: '512' });
+    await typeWidget(page, LOOP.grid, 'cell_height', '512', { expect: '512' });
+    const pad = await page.evaluate(`window.__shot.widget(${LOOP.grid}, 'padding')`);
+    if (pad !== 4) throw new Error(`间距被改动了：${pad}（应还是 4）`);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(LOOP.grid)}, cw: ${W(LOOP.grid, 'cell_width')}, ch: ${W(LOOP.grid, 'cell_height')}, pad: ${W(LOOP.grid, 'padding')} })`);
+    return shot(page, cropAround(r.n, { pad: 100, minW: 900, minH: 550 }, VP), 'l8a-loop-grid-values', [...rowPin(r.cw, '①', C.green), ...rowPin(r.ch, '②', C.green)]);
+  } },
+  /** 第 91 步：结束循环 的 outputs 再拖一条连到 图像表格 的 图像 */
+  'l8a-loop-grid-wired': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-loop-grid-wired', 'loop', 91, `${LOOP.endLoop}-out-0`, `${LOOP.grid}-in-0`, { extraIds: [LOOP.endLoop, LOOP.grid, LOOP.saveR], outLinks: 2, ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 92 步：图像表格 右边加 保存图像，前缀 Anima/L8_loop */
+  'l8a-loop-savegrid-placed': { fresh: true, viewport: VP, async run(page) {
+    const { id } = await addNodeL8a(page, 'loop', 92, 'SaveImage', L_POS.saveGrid, { around: [LOOP.grid], newSize: [270, 58], ignoreOverlap: L8A_LOOP_IGNORE });
+    if (id !== LOOP.saveGrid) throw new Error(`保存图像 的节点号是 ${id}，不是 ${LOOP.saveGrid}`);
+    await typeWidget(page, id, 'filename_prefix', L8A_PREFIX_LOOP, { expect: L8A_PREFIX_LOOP });
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const r = await rects(page, `({ n: ${N(id)}, grid: ${N(LOOP.grid)}, pre: ${W(id, 'filename_prefix')} })`);
+    return shot(page, cropAround(union(r.n, r.grid), { pad: 90, minW: 1000, minH: 500 }, VP), 'l8a-loop-savegrid-placed', [...rowPin(r.pre, '①', C.green)]);
+  } },
+  /** 第 93 步：图像表格 的 图像 连到新 保存图像 的 图片 */
+  'l8a-loop-savegrid-wired': { fresh: true, viewport: VP, async run(page) {
+    const { png } = await dragLinkL8a(page, 'l8a-loop-savegrid-wired', 'loop', 93, `${LOOP.grid}-out-0`, `${LOOP.saveGrid}-in-0`, { extraIds: [LOOP.grid, LOOP.saveGrid], ignoreOverlap: L8A_LOOP_IGNORE });
+    return png;
+  } },
+  /** 第 93 步末的整幅：L8_loop 搭完的样子（25 个节点） */
+  'l8a-canvas-loop': { fresh: true, viewport: VP_L8A, async run(page) {
+    const r = await l8aCanvas(page, 'loop', 93, null, { vw: VP_L8A, maxScale: 0.5, ignoreOverlap: L8A_LOOP_IGNORE });
+    return shot(page, r.clip, 'l8a-canvas-loop', []);
+  } },
+  /** 第 94–95 步：点「运行」（真出图 2：3 轮渐进放大，约 300 秒；四张产物对探针 g2v/loop_labeled 各 0 差；l8-loop 用学习者出的 L8_loop_00001_.png 登记替换）；结果图 l8a-loop-result 在这里拍 */
+  'l8a-running-loop': { fresh: true, viewport: VP, async run(page) {
+    const out = await l8aRunShot(page, 'l8a-running-loop', 'loop', 93, { ids: [LOOP.ks, LOOP.saveR, LOOP.saveGrid], minProgress: 0.04, waitNode: LOOP.ks, allow: /^L8_loop/, ignoreOverlap: L8A_LOOP_IGNORE });
+    const r1 = out.check(/^Anima\/L8_loop_r_00001_\.png$/), r2 = out.check(/^Anima\/L8_loop_r_00002_\.png$/), r3 = out.check(/^Anima\/L8_loop_r_00003_\.png$/), grid = out.check(/^Anima\/L8_loop_00001_\.png$/);
+    pixelDiffL8a(join(PROBE45, 'g2v', 'loop_labeled', 'labeled_round_00001_.png'), r1.local, 'L8_loop_r_00001_（1280²）对探针 g2v/loop_labeled');
+    pixelDiffL8a(join(PROBE45, 'g2v', 'loop_labeled', 'labeled_round_00002_.png'), r2.local, 'L8_loop_r_00002_（1600²）对探针 g2v/loop_labeled');
+    pixelDiffL8a(join(PROBE45, 'g2v', 'loop_labeled', 'labeled_round_00003_.png'), r3.local, 'L8_loop_r_00003_（2000²）对探针 g2v/loop_labeled');
+    pixelDiffL8a(join(PROBE45, 'g2v', 'loop_labeled', 'labeled_grid_00001_.png'), grid.local, '拼图 L8_loop_00001_（1544 × 512）对探针 g2v/loop_labeled');
+    // l8-loop：学习者出的三格拼图原样登记进站（另存 l8-loop-46 保留 11-28 旧档、MAP 改指这里，替换印错 2048 的）
+    const buf = readFileSync(grid.local);
+    saveResult('l8-loop-46', buf, pngTexts(buf));
+    await page.call('nextFrame');
+    const png = await savePreviewShotL8a(page, 'l8a-loop-result', [LOOP.saveR, LOOP.saveGrid], { pad: 60 });
+    console.log(`\n  L8_loop 那趟 ${out.secs} s，四张对探针各 0 差；l8-loop 已用 L8_loop_00001_.png 登记`);
+    return { ...out, extra: { 'l8a-loop-result': png } };
+  } },
+  /** 第 96 步：输出目录里的三张单图和三格拼图 */
+  'l8a-loop-outdir': { viewport: [1400, 900], async run(page) {
+    const names = ['L8_loop_r_00001_.png', 'L8_loop_r_00002_.png', 'L8_loop_r_00003_.png', 'L8_loop_00001_.png'];
+    const files = names.map((name) => {
+      const p = join(OUTPUT_DIR, 'Anima', name);
+      if (!existsSync(p)) throw new Error(`${p} 不在：先拍 l8a-running-loop`);
+      const st = statSync(p);
+      return { name, mtimeMs: st.mtimeMs, size: st.size };
+    });
+    return compose(page, listingHtml({ title: '输出目录下的 Anima 文件夹', intro: '这一趟出的四张：<code style="font-family:Consolas,monospace;color:#ffd479;">L8_loop_r_00001_</code> 到 <code style="font-family:Consolas,monospace;color:#ffd479;">_00003_</code> 是三轮的单图（1280² / 1600² / 2000²，左上角印着 Round 1 / 2 / 3），<code style="font-family:Consolas,monospace;color:#ffd479;">L8_loop_00001_</code> 是三格拼图（1544 × 512）。用系统的图片查看器打开，放大到实际像素看。', crumbs: ['输出目录', 'Anima'], files }), 1560);
+  } },
+  /** 第 97 步：开始循环 的 max_iteration 临时改成 2（真输入） */
+  'l8a-maxiter-2': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-maxiter-2', 'loop', 97, LOOP.startLoop, 'mode.max_iteration', '2', { expect: '2', minH: 600, ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  /** 第 98 步：双击路线 B K采样器 的标题栏，输入 ks 回车（真实改名） */
+  'l8a-rename-ks': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 97, [LOOP.ks, LOOP.up]);
+    await renameNodeL8a(page, LOOP.ks, 'ks');
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(LOOP.ks)}, up: ${N(LOOP.up)}, title: P.titleRect('${LOOP.ks}') })`);
+    return shot(page, cropAround(union(r.n, r.up), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-rename-ks', [{ kind: 'box', x: r.title.x - 4, y: r.title.y - 4, w: r.title.w + 8, h: r.title.h + 8, color: C.green }]);
+  } },
+  /** 第 99 步：双击 缩放Latent（比例） 的标题栏，输入 up 回车 */
+  'l8a-rename-up': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 'loop', 98, [LOOP.up, LOOP.ks]);
+    await renameNodeL8a(page, LOOP.up, 'up');
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const r = await rects(page, `({ n: ${N(LOOP.up)}, ks: ${N(LOOP.ks)}, title: P.titleRect('${LOOP.up}'), ksTitle: P.titleRect('${LOOP.ks}') })`);
+    return shot(page, cropAround(union(r.n, r.ks), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-rename-up', [{ kind: 'box', x: r.title.x - 4, y: r.title.y - 4, w: r.title.w + 8, h: r.title.h + 8, color: C.green }]);
+  } },
+  /** 第 100 步：Anima/L8_loop_r 保存图像 的前缀改成带变量的写法（真输入） */
+  'l8a-prefix-vars': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-prefix-vars', 'loop', 100, LOOP.saveR, 'filename_prefix', L8A_PREFIX_VARS, { expect: L8A_PREFIX_VARS, minW: 1100, ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  /** 第 101–102 步：点「运行」（真出图 3：第 1 组，约 45 秒；落盘 Anima/L8_hires_<日期>_d0.35_s1.25/img_00001_.png，无 % 残留）；结果图 l8a-vars1-done 在这里拍 */
+  'l8a-running-vars1': { fresh: true, viewport: VP, async run(page) {
+    const out = await l8aRunShot(page, 'l8a-running-vars1', 'loop', 100, { ids: [LOOP.ks, LOOP.saveR, LOOP.saveGrid], minProgress: 0.1, waitNode: LOOP.ks, allow: /^(L8_hires_[\d-]+_d0\.35_s1\.25\/img|L8_loop_)/, ignoreOverlap: L8A_LOOP_IGNORE });
+    const img = out.check(/^Anima\/L8_hires_\d{4}-\d{2}-\d{2}_d0\.35_s1\.25\/img_00001_\.png$/);
+    if (/%/.test(img.f.subfolder + img.f.filename)) throw new Error(`目录名里残留 %：${img.f.subfolder}/${img.f.filename}`);
+    const pre = await page.evaluate(`window.__shot.widget(${LOOP.saveR}, 'filename_prefix')`);
+    if (pre !== L8A_PREFIX_VARS) throw new Error(`前缀不是带变量的写法：${pre}`);
+    await page.call('nextFrame');
+    const png = await savePreviewShotL8a(page, 'l8a-vars1-done', [LOOP.saveR], { pad: 60 });
+    const size = pngSize(readFileSync(img.local));
+    if (size.width !== 1280 || size.height !== 1280) throw new Error(`第 1 组的图不是 1280²：${JSON.stringify(size)}`);
+    console.log(`\n  第 1 组 ${out.secs} s：${img.f.subfolder}/${img.f.filename}（${size.width} × ${size.height}）`);
+    return { ...out, extra: { 'l8a-vars1-done': png } };
+  } },
+  /** 第 103 步：ks 的 降噪 改成 0.4（真输入；显示 0.40） */
+  'l8a-vars-denoise-04': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-vars-denoise-04', 'loop', 103, LOOP.ks, 'denoise', '0.4', { expect: '0.4', minH: 700 });
+  } },
+  /** 第 104 步：up 的 缩放比例 改成 1.5（真输入；显示 1.50） */
+  'l8a-vars-scale-15': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-vars-scale-15', 'loop', 104, LOOP.up, 'scale_by', '1.5', { expect: '1.5', extraIds: [LOOP.ks] });
+  } },
+  /** 第 105 步：再点一次「运行」（真出图 4：第 2 组，约 73 秒；落盘 …_d0.4_s1.5/img_00001_.png 1536²）；结果图 l8a-vars2-done 在这里拍 */
+  'l8a-vars2-done': { fresh: true, viewport: VP, async run(page) {
+    const out = await l8aRunShot(page, null, 'loop', 104, { ids: [LOOP.ks, LOOP.saveR, LOOP.saveGrid], minProgress: 0.1, waitNode: LOOP.ks, free: false, allow: /^(L8_hires_[\d-]+_d0\.4_s1\.5\/img|L8_loop_)/, ignoreOverlap: L8A_LOOP_IGNORE });
+    const img = out.check(/^Anima\/L8_hires_\d{4}-\d{2}-\d{2}_d0\.4_s1\.5\/img_00001_\.png$/);
+    if (/%/.test(img.f.subfolder + img.f.filename)) throw new Error(`目录名里残留 %：${img.f.subfolder}/${img.f.filename}`);
+    await page.call('nextFrame');
+    const png = await savePreviewShotL8a(page, 'l8a-vars2-done', [LOOP.saveR], { pad: 60 });
+    const size = pngSize(readFileSync(img.local));
+    if (size.width !== 1536 || size.height !== 1536) throw new Error(`第 2 组的图不是 1536²：${JSON.stringify(size)}`);
+    console.log(`\n  第 2 组 ${out.secs} s：${img.f.subfolder}/${img.f.filename}（${size.width} × ${size.height}）`);
+    return { ...out, png, extra: {} };
+  } },
+  /** 第 106 步：输出目录 Anima 文件夹里自动建出的两个子目录（按真出图的真实目录名生成，不是文件管理器截图） */
+  'l8a-vars-outdir': { viewport: [1400, 900], async run(page) {
+    const anima = join(OUTPUT_DIR, 'Anima');
+    const dirs = readdirSync(anima, { withFileTypes: true }).filter((d) => d.isDirectory() && /^L8_hires_\d{4}-\d{2}-\d{2}_d[\d.]+_s[\d.]+$/.test(d.name)).map((d) => d.name).sort();
+    if (dirs.length !== 2) throw new Error(`output/Anima 下应有两个 L8_hires_* 子目录（先拍 l8a-running-vars1 / l8a-vars2-done）：${JSON.stringify(dirs)}`);
+    const rowsHtml = dirs.map((d) => {
+      const p = join(anima, d, 'img_00001_.png');
+      if (!existsSync(p)) throw new Error(`${p} 不在`);
+      const st = statSync(p);
+      const sz = pngSize(readFileSync(p));
+      return `<div style="display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid #2a2a2e;">
+        <svg width="32" height="32" viewBox="0 0 24 24" style="flex:none;"><path fill="#ffc46b" d="M10 4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+        <span style="font-size:23px;font-weight:700;min-width:680px;font-family:Consolas,'Cascadia Mono',monospace;">Anima/${d}/</span>
+        <span style="color:#a9a9b4;font-size:18px;">${sz.width} × ${sz.height} · ${(st.size / 1024 / 1024).toFixed(2)} MB</span>
+        <span style="color:#8f8f99;font-size:18px;font-family:Consolas,monospace;margin-left:auto;">img_00001_.png</span></div>`;
+    }).join('');
+    const html = `<!doctype html><html><body style="${COMPOSE_CSS}"><div id="root" style="padding:40px;width:1560px;box-sizing:border-box;">
+      <div style="font-size:30px;font-weight:700;margin:0 0 8px;">输出目录 Anima/ —— 按参数自动分的两个子目录</div>
+      <div style="font-size:20px;color:#b5b5c0;margin:0 0 26px;line-height:1.6;">保存图像 的前缀写的是 <code style="font-family:Consolas,monospace;color:#ffd479;">Anima/L8_hires_%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img</code>。点运行时前端把变量换成当天日期和 ks / up 的参数值，两组参数自动分进两个子目录，各含一张 <code style="font-family:Consolas,monospace;color:#ffd479;">img_00001_.png</code>，无残留的 %。</div>
+      <div style="border:1px solid #333;border-radius:12px;overflow:hidden;background:#1b1b1f;">${rowsHtml}</div></div></body></html>`;
+    return compose(page, html, 1560);
+  } },
+  /** 第 107–110 步：复原（真输入） */
+  'l8a-maxiter-4': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-maxiter-4', 'loop', 107, LOOP.startLoop, 'mode.max_iteration', '4', { expect: '4', minH: 600, ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  'l8a-ks-restore': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-ks-restore', 'loop', 108, LOOP.ks, 'denoise', '0.35', { expect: '0.35', minH: 700 });
+  } },
+  'l8a-up-restore': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-up-restore', 'loop', 109, LOOP.up, 'scale_by', '1.25', { expect: '1.25', extraIds: [LOOP.ks] });
+  } },
+  'l8a-prefix-restore': { fresh: true, viewport: VP, async run(page) {
+    return typeWidgetShotL8a(page, 'l8a-prefix-restore', 'loop', 110, LOOP.saveR, 'filename_prefix', L8A_PREFIX_LOOP_R, { expect: L8A_PREFIX_LOOP_R, ignoreOverlap: L8A_LOOP_IGNORE });
+  } },
+  /** 第 111 步：复原后 Ctrl+S 存盘的终态整幅（标签页无星号、短标题 ks / up、前缀 Anima/L8_loop_r、max_iteration 4；真实保存，服务端落 workflows/L8_loop.json，after 删）。
+   *  before：先把终态写进服务端，像学习者打开它；存对照 L8_loop-46.json / L8_loop-46-real.json 给 47 */
+  'l8a-canvas-vars': { fresh: true, viewport: VP_L8A, before: async () => {
+    const before = await listWorkflows();
+    if (before.includes('L8_loop.json')) throw new Error(`workflows/ 里已经有 L8_loop.json，不覆盖用户的文件`);
+    workflowsBaseline = before;
+    await fetch(`${COMFY}/api/userdata/workflows%2FL8_loop.json?overwrite=true`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(l8aLoopStage(111)) });
+  }, after: () => removeL8a({ files: ['L8_loop.json'] }), async run(page) {
+    await hideOverlays(page);
+    await page.call('rightPanel', false);
+    await openWorkflowPanel(page);
+    await clickWorkflowRow(page, 'L8_loop', 25);
+    await closeSidebarPanel(page);
+    await hideOverlays(page);
+    await centerOnG(page, [LOOP.saveGrid], { scale: 0.9, vw: VP_L8A });
+    await dragNodeToL8a(page, LOOP.saveGrid, L_POS.saveGrid[0] + 20, L_POS.saveGrid[1]);
+    await page.call('deselect');
+    const beforeTitle = await page.evaluate(`document.title`);
+    if (!/^\*/.test(beforeTitle)) throw new Error(`保存前标题没有星号：${beforeTitle}`);
+    const ser = await page.evaluate(`JSON.stringify(app.graph.serialize())`);
+    const mine = JSON.parse(ser);
+    if (mine.nodes.length !== 25 || mine.links.length !== 35) throw new Error(`画布上不是终态（${mine.nodes.length} 节点 / ${mine.links.length} 线，应 25 / 35）`);
+    const bdir = join(L8AXX_DIR, 'baseline');
+    mkdirSync(bdir, { recursive: true });
+    writeFileSync(join(bdir, 'L8_loop-46.json'), ser);
+    await page.parkMouse(800, 960); await page.key('s', { ctrl: true }); await sleep(2500); await page.parkMouse(800, 960);
+    const title = await page.evaluate(`document.title`);
+    if (/^\*/.test(title)) throw new Error(`按了 Ctrl+S 标题还有星号：${title}`);
+    const real = readFileSync(join(USER_DIR, 'workflows', 'L8_loop.json'), 'utf8');
+    writeFileSync(join(bdir, 'L8_loop-46-real.json'), real);
+    console.log(`\n  Ctrl+S：标题 ${beforeTitle} → ${title}；对照已存 baseline/L8_loop-46.json（${mine.nodes.length} 节点 / ${mine.links.length} 线）和 L8_loop-46-real.json（${(real.length / 1000).toFixed(1)} KB）`);
+    const bb = JSON.parse(await page.evaluate(`JSON.stringify((() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return b; })())`));
+    const s = Math.min(0.65, (VP_L8A[0] - 106 - 40) / (bb.x1 - bb.x0), (VP_L8A[1] - 94 - 50) / (bb.y1 - bb.y0));
+    await page.call('place', s, [bb.x0, bb.y0], [106, 94]); await page.call('nextFrame');
+    await blurWidget(page);
+    await assertNoOverlapL8a(page, { ignorePairs: L8A_LOOP_IGNORE });
+    const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return P.rectOf(b); })()`);
+    const tabs = await rects(page, `P.tabRect('L8_loop')`);
+    return shot(page, { x: CANVAS_MIN.x, y: 0, width: Math.min(VP_L8A[0], Math.ceil(all.x + all.w + 60)) - CANVAS_MIN.x, height: Math.min(VP_L8A[1], Math.max(Math.ceil(all.y + all.h + 60), CANVAS_MIN.y + 700)) }, 'l8a-canvas-vars',
+      [{ kind: 'box', x: tabs.x - 4, y: tabs.y - 4, w: tabs.w + 8, h: tabs.h + 8, color: C.green }]);
+  } },
+  /** 第 112 步：点侧栏「工作流」点 T2T、收起面板（真实路径）：三个节点 分辨率选择器 / Anima T2T / 保存图像，82% */
+  'l8a-t2t-opened': { fresh: true, viewport: VP, before: () => installL8a({ t2t: true }), after: () => removeL8a({ t2t: true }), async run(page) {
+    await openT2tFromSidebarL8a(page);
+    await closeSidebarPanel(page);
+    await hideOverlays(page);
+    await page.parkMouse(1500, 950); await page.call('nextFrame');
+    const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { all: P.rectOf(b), scale: app.canvas.ds.scale, tabs: P.tabs() }; })()`);
+    if (r.scale < 0.8 || r.scale > 0.84) throw new Error(`打开 T2T 的视图不是 82%：${r.scale}`);
+    console.log(`\n  T2T：${(r.scale * 100).toFixed(0)}%，面板收起`);
+    return shot(page, { x: 0, y: 0, width: VP[0], height: Math.min(VP[1], Math.ceil(r.all.y + r.all.h + 80)) }, 'l8a-t2t-opened', []);
+  } },
+  /** 第 113 步：打开 Anima T2T 最下面一行的 value 开关（真实点击） */
+  'l8a-turbo-on': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 112, [46]);
+    const r = await rects(page, `({ sw: P.domRect('[data-node-id="46"] [data-widget-name="value"] button[role=switch]'), n: ${N(46)}, before: P.widget(46, 'value') })`);
+    if (!r.sw) throw new Error('Anima T2T 上没有 value 开关');
+    await page.click(r.sw.x + r.sw.w / 2, r.sw.y + r.sw.h / 2);
+    await sleep(600);
+    const after = await page.evaluate(`window.__shot.widget(46, 'value')`);
+    if (after !== true) throw new Error(`value 点完是 ${after}`);
+    await settleBlank(page, VP[0] - 150, VP[1] - 80, VP);
+    console.log(`\n  value ${r.before} → ${after}（Turbo）`);
+    const r2 = await rects(page, `({ sw: P.domRect('[data-node-id="46"] [data-widget-name="value"] button[role=switch]'), n: ${N(46)} })`);
+    return shot(page, cropAround(r2.n, { pad: 80, minW: 900, minH: 800 }, VP), 'l8a-turbo-on', [{ kind: 'box', x: r2.sw.x - 3, y: r2.sw.y - 3, w: r2.sw.w + 6, h: r2.sw.h + 6, color: C.green }, pinBeside(r2.sw, '①', C.green, 'right')]);
+  } },
+  /** 第 114 步：点 seed 行中间的「固定值」图标，弹层里点「随机值」（真实点击；图标变成两条没有斜杠的交叉箭头） */
+  'l8a-seed-random': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 113, [46]);
+    const m = await openSeedMenuL8a(page, 46);
+    const row = await rects(page, seedRow(/^随机值/));
+    if (!row.row) throw new Error('面板里没有「随机值」');
+    await page.mouse('mouseMoved', row.row.x + row.row.w / 2, row.row.y + row.row.h / 2); await sleep(400);
+    const srow = await rects(page, `P.domRect('[data-node-id="46"] [data-widget-name="seed"]')`);
+    const popPng = await shot(page, cropAround(union(m.node, m.popper), { pad: 60, minW: 900, minH: 760 }, VP), 'l8a-seed-random-pop',
+      [{ kind: 'box', x: m.btn.x - 3, y: m.btn.y - 3, w: m.btn.w + 6, h: m.btn.h + 6, color: C.amber }, pinBeside(srow, '①', C.amber, 'left'), { kind: 'box', x: row.row.x - 3, y: row.row.y - 3, w: row.row.w + 6, h: row.row.h + 6, color: C.green }, pinBeside(row.row, '②', C.green, 'left')]);
+    await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+    await sleep(700);
+    const left = await closeSeedMenu(page);
+    if (left.length) throw new Error('选完「随机值」弹层没关：' + JSON.stringify(left));
+    const mode = await page.evaluate(`window.__shot.widget(46, 'control_after_generate', 31)`);
+    if (mode !== 'randomize') throw new Error(`种子控制是 ${mode}，不是 randomize`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const after = await rects(page, `({ btn: ${valCtrlW(46, 'seed')}, n: ${N(46)} })`);
+    const donePng = await shot(page, cropAround(after.n, { pad: 60, minW: 700, minH: 760 }, VP), 'l8a-seed-random-done', [{ kind: 'box', x: after.btn.x - 3, y: after.btn.y - 3, w: after.btn.w + 6, h: after.btn.h + 6, color: C.green }]);
+    console.log(`\n  种子控制 → ${mode}`);
+    return stitchPair(popPng, donePng);
+  } },
+  /** 第 115 步：Run 栏「批次数量」数字框输入 2 回车（真实输入） */
+  'l8a-batch-count': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 114, [46], { scale: 0.82 });
+    const b = await rects(page, `({ inp: P.domRect(${JSON.stringify(batchCountInput)}), qb: P.domRect('[data-testid=queue-button]'), n: ${N(46)} })`);
+    if (!b.inp) throw new Error('Run 栏没有「批次数量」数字框');
+    await page.click(b.inp.x + b.inp.w / 2, b.inp.y + b.inp.h / 2);
+    await sleep(150);
+    await page.key('a', { ctrl: true }); await sleep(100);
+    await page.insertText('2'); await sleep(150);
+    await page.key('Enter'); await sleep(500);
+    const v = await page.evaluate(`document.querySelector(${JSON.stringify(batchCountInput)})?.value`);
+    if (v !== '2') throw new Error(`批次数量 填完是 ${v}`);
+    await page.parkMouse(VP[0] - 150, VP[1] - 80); await page.call('nextFrame');
+    console.log(`\n  批次数量 → ${v}`);
+    return shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: 150 }, 'l8a-batch-count', [{ kind: 'box', x: b.inp.x - 3, y: b.inp.y - 3, w: b.inp.w + 6, h: b.inp.h + 6, color: C.green }, pinBeside(b.inp, '①', C.green, 'left')]);
+  } },
+  /** 第 116–117 步：点「运行」（真出图 5a：批次数量 2 + 随机值，约 9 秒；× 红、「2 个活动任务」；两张构图不同）。主图是运行中，结果图 l8a-batch-result 在 extra */
+  'l8a-batch-run': { fresh: true, viewport: VP, async run(page) {
+    await assertQueueEmpty({ free: true });
+    await hideOverlays(page);
+    const wf = l8aT2tStage(115);
+    await stage(page, wf, l8aT2tTab);
+    await resetCountersA(page, wf);
+    await centerOnG(page, [46], { scale: 0.82, vw: VP, shift: [0, 20] });
+    await page.call('nextFrame');
+    await blurWidget(page);
+    // 确保 seed 控制是「随机值」、Run 栏「批次数量」是 2（都是 UI 态）
+    const curMode = await page.evaluate(`window.__shot.widget(46, 'control_after_generate', 31)`);
+    if (curMode !== 'randomize') {
+      await openSeedMenuL8a(page, 46);
+      const row = await rects(page, seedRow(/^随机值/));
+      await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+      await sleep(500); await closeSeedMenu(page);
+    }
+    const bi = await rects(page, `P.domRect(${JSON.stringify(batchCountInput)})`);
+    await page.click(bi.x + bi.w / 2, bi.y + bi.h / 2); await sleep(150);
+    await page.key('a', { ctrl: true }); await sleep(80); await page.insertText('2'); await sleep(120); await page.key('Enter'); await sleep(400);
+    await settle(page, VP[0] - 150, VP[1] - 80);
+    await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); }); return true; })()`);
+    const before = new Set(Object.keys(await (await fetch(`${COMFY}/history?max_items=50`)).json()));
+    await clickRun(page);
+    const t0 = Date.now();
+    let st = { p: 0 };
+    while (Date.now() - t0 < 60000) { st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress })`)); if (st.p >= 0.15) break; await sleep(80); }
+    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`);
+    if (!/2 个活动任务|2 运行中/.test(counterText)) throw new Error(`Run 栏没显示「2 个活动任务」：「${counterText}」（批次 2 应连续排两趟）`);
+    await page.evaluate(`(() => { document.querySelectorAll('.p-toast').forEach((e) => e.remove()); const mm = document.querySelector('.litegraph-minimap'); if (mm) mm.style.display = 'none'; return true; })()`);
+    await page.call('deselect'); await page.call('nextFrame');
+    const ui = await rects(page, `(() => { const P = window.__shot; const cancel = document.querySelector('button[aria-label="取消当前任务"]'); const panel = [...document.querySelectorAll('div')].find((d) => /全部\\s*[：:]\\s*\\d+%/.test(d.innerText || '') && d.getBoundingClientRect().height > 0 && d.getBoundingClientRect().height < 200 && d.innerText.length < 200); return { cancel: P.rect(cancel), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), panel: panel ? P.rect(panel) : null, panelText: panel ? panel.innerText.replace(/\\s+/g, ' ').slice(0, 80) : null, node: P.nodeRect('46'), cancelOpacity: cancel ? getComputedStyle(cancel).opacity : null, p: window.__shotProgress }; })()`);
+    const clip = { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: Math.min(VP[1], Math.ceil(ui.node.y + ui.node.h) + 50) };
+    const inClip = (rr) => rr && rr.x >= clip.x - 1 && rr.y >= clip.y - 1 && rr.x + rr.w <= clip.x + clip.width + 1 && rr.y + rr.h <= clip.y + clip.height + 1;
+    if (!(inClip(ui.counter) && inClip(ui.cancel))) throw new Error(`Run 栏没进画幅：clip ${JSON.stringify(clip)}`);
+    console.log(`\n  运行中：进度 ${st.p.toFixed(2)}，Run 栏「${counterText}」${ui.panel ? `，进度面板「${ui.panelText}」` : ''}`);
+    const png = await shot(page, clip, 'l8a-batch-run', [{ kind: 'box', x: ui.counter.x - 4, y: ui.counter.y - 4, w: ui.counter.w + 8, h: ui.counter.h + 8, color: C.amber }]);
+    // 等两趟都跑完（history 里两条新的）
+    let entries = [];
+    for (let i = 0; i < 600; i++) {
+      const h = await (await fetch(`${COMFY}/history?max_items=50`)).json();
+      entries = Object.entries(h).filter(([pid, v]) => !before.has(pid) && v.status?.completed);
+      if (entries.length >= 2) break;
+      await sleep(500);
+    }
+    if (entries.length < 2) throw new Error(`批次 2 应有两趟 history，只有 ${entries.length}`);
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    const seeds = entries.map(([, v]) => { const p = v.prompt?.[2] || {}; return Object.values(p).find((n) => n.class_type === 'KSampler')?.inputs?.seed; });
+    const outs = entries.flatMap(([, v]) => Object.values(v.outputs || {}).flatMap((o) => o.images || []));
+    collectL8aOutputs(outs, secs, { allow: /^T2T_/ });
+    const files = outs.map((f) => join(OUTPUT_DIR, 'Anima', f.filename)).filter((p) => existsSync(p) && /^T2T_\d+_\.png$/.test(p.split('/').at(-1)));
+    if (files.length !== 2) throw new Error(`批次 2 应出两张 T2T 图：${JSON.stringify(files)}`);
+    // 复原 批次数量 1
+    await page.click(bi.x + bi.w / 2, bi.y + bi.h / 2); await sleep(120);
+    await page.key('a', { ctrl: true }); await sleep(80); await page.insertText('1'); await sleep(120); await page.key('Enter'); await sleep(300);
+    // 两张构图不同（像素差 > 50%）
+    const { default: sharp } = await import('sharp');
+    const [a, b] = await Promise.all(files.map((p) => sharp(p).raw().toBuffer()));
+    let diff = 0; const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i += 4) { if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 48) diff++; }
+    const ratio = diff / (n / 4);
+    if (ratio < 0.5) throw new Error(`批次 2 的两张图差别只有 ${(ratio * 100).toFixed(1)}%（应 > 50%）`);
+    console.log(`\n  批次 2 两趟 ${secs} s：seeds ${JSON.stringify(seeds)}，两张像素差 ${(ratio * 100).toFixed(1)}%`);
+    const result = await sideBySide(readFileSync(files[0]), readFileSync(files[1]), { edge: 640 });
+    return { png, extra: { 'l8a-batch-result': result }, compare: true, stats: { seeds, ratio } };
+  } },
+  /** 第 118 步：批次数量 改回 1（真实输入：先设 2 再改回 1） */
+  'l8a-batch-count-1': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 117, [46], { scale: 0.82 });
+    const b = await rects(page, `({ inp: P.domRect(${JSON.stringify(batchCountInput)}) })`);
+    if (!b.inp) throw new Error('Run 栏没有「批次数量」数字框');
+    await page.click(b.inp.x + b.inp.w / 2, b.inp.y + b.inp.h / 2); await sleep(120);
+    await page.key('a', { ctrl: true }); await sleep(80); await page.insertText('2'); await sleep(120); await page.key('Enter'); await sleep(300);
+    await page.click(b.inp.x + b.inp.w / 2, b.inp.y + b.inp.h / 2);
+    await sleep(150);
+    await page.key('a', { ctrl: true }); await sleep(100);
+    await page.insertText('1'); await sleep(150);
+    await page.key('Enter'); await sleep(500);
+    const v = await page.evaluate(`document.querySelector(${JSON.stringify(batchCountInput)})?.value`);
+    if (v !== '1') throw new Error(`批次数量 改回是 ${v}`);
+    await page.parkMouse(VP[0] - 150, VP[1] - 80); await page.call('nextFrame');
+    console.log(`\n  批次数量 → ${v}`);
+    return shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: 150 }, 'l8a-batch-count-1', [{ kind: 'box', x: b.inp.x - 3, y: b.inp.y - 3, w: b.inp.w + 6, h: b.inp.h + 6, color: C.green }, pinBeside(b.inp, '①', C.green, 'left')]);
+  } },
+  /** 第 119 步：点 seed 行中间的交叉箭头图标，弹层里改回「固定值」（真实点击；切「运行 (更改时)」前的必须动作） */
+  'l8a-seed-fixed': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 118, [46]);
+    await openSeedMenuL8a(page, 46);
+    const row = await rects(page, seedRow(/^固定值/));
+    if (!row.row) throw new Error('面板里没有「固定值」');
+    await page.click(row.row.x + row.row.w / 2, row.row.y + row.row.h / 2);
+    await sleep(700);
+    const left = await closeSeedMenu(page);
+    if (left.length) throw new Error('选完「固定值」弹层没关：' + JSON.stringify(left));
+    const mode = await page.evaluate(`window.__shot.widget(46, 'control_after_generate', 31)`);
+    if (mode !== 'fixed') throw new Error(`种子控制是 ${mode}，不是 fixed`);
+    await page.parkMouse(VP[0] - 120, VP[1] - 60); await page.call('nextFrame');
+    const after = await rects(page, `({ btn: ${valCtrlW(46, 'seed')}, row: P.domRect('[data-node-id="46"] [data-widget-name="seed"]'), n: ${N(46)}, label: P.nodeEl(46)?.querySelector('[data-widget-name="seed"] button[data-testid=value-control]')?.getAttribute('aria-label') })`);
+    console.log(`\n  种子控制 → ${mode}（图标「${after.label}」）`);
+    return shot(page, cropAround(after.n, { pad: 80, minW: 900, minH: 800 }, VP), 'l8a-seed-fixed', [{ kind: 'box', x: after.btn.x - 3, y: after.btn.y - 3, w: after.btn.w + 6, h: after.btn.h + 6, color: C.green }, pinBeside(after.row, '①', C.green, 'left')]);
+  } },
+  /** 第 120 步：点「运行」右边的下拉箭头，菜单里点「运行 (更改时)」（真实点击；菜单打勾不自动收起、按钮字样同步变化） */
+  'l8a-queue-mode-menu': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 119, [46], { scale: 0.82 });
+    const { hit, qb } = await pickQueueModeL8a(page, 'change', { close: false });
+    if (!/更改时/.test(qb || '')) throw new Error(`选完之后运行按钮的字是「${qb}」，不是「运行 (更改时)」`);
+    const qbR = await rects(page, `P.domRect('[data-testid=queue-button]')`);
+    const png = await shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: 360 }, 'l8a-queue-mode-menu',
+      [{ kind: 'box', x: hit.r.x - 3, y: hit.r.y - 3, w: hit.r.w + 6, h: hit.r.h + 6, color: C.amber }, { kind: 'box', x: qbR.x - 3, y: qbR.y - 3, w: qbR.w + 6, h: qbR.h + 6, color: C.green }]);
+    await page.mouse('mouseMoved', 300, 820); await sleep(100);
+    await page.click(300, 820); await sleep(500);
+    await pickQueueModeL8a(page, 'normal', { close: true });
+    console.log(`\n  队列模式 → 运行按钮「${qb}」`);
+    return png;
+  } },
+  /** 第 121 步：点一次蓝色的「运行 (更改时)」按钮（真出图 5b：监听启动，约 5 秒；跑完队列回到 0） */
+  'l8a-onchange-arm': { fresh: true, viewport: VP, async run(page) {
+    await assertQueueEmpty({ free: true });
+    await hideOverlays(page);
+    const wf = l8aT2tStage(120);
+    await stage(page, wf, l8aT2tTab);
+    await resetCountersA(page, wf);
+    await centerOnG(page, [46], { scale: 0.82, vw: VP, shift: [0, 20] });
+    await page.call('nextFrame');
+    await blurWidget(page);
+    await settle(page, VP[0] - 150, VP[1] - 80);
+    await pickQueueModeL8a(page, 'change', { close: true });
+    const run = await clickRun(page);
+    const t0 = Date.now();
+    const entry = await waitHistory(run.before, 5 * 60 * 1000);
+    const outs = outputFiles(entry);
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    collectL8aOutputs(outs, secs, { allow: /^T2T_/ });
+    const q = await (await fetch(`${COMFY}/queue`)).json();
+    if (q.queue_running.length || q.queue_pending.length) throw new Error('监听启动那趟跑完队列不空');
+    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`);
+    console.log(`\n  监听启动那趟 ${secs} s；跑完队列 0，Run 栏「${counterText}」`);
+    await page.evaluate(`(() => { window.__shot.cleanUi && window.__shot.cleanUi(); return true; })()`);
+    await page.call('nextFrame');
+    await blurWidget(page);
+    const r = await rects(page, `({ qb: P.domRect('[data-testid=queue-button]'), n: ${N(46)} })`);
+    const png = await shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: Math.min(VP[1], Math.ceil(r.n.y + r.n.h) + 50) }, 'l8a-onchange-arm', [{ kind: 'box', x: r.qb.x - 4, y: r.qb.y - 4, w: r.qb.w + 8, h: r.qb.h + 8, color: C.green }]);
+    await pickQueueModeL8a(page, 'normal', { close: true });
+    return png;
+  } },
+  /** 第 122 步：把 seed 改成 11 回车、不点运行（真出图 5c：× 自动变红排队，约 8 秒出新图并停下） */
+  'l8a-onchange-seed11': { fresh: true, viewport: VP, async run(page) {
+    await assertQueueEmpty({ free: true });
+    await hideOverlays(page);
+    const wf = l8aT2tStage(121);
+    await stage(page, wf, l8aT2tTab);
+    await resetCountersA(page, wf);
+    await centerOnG(page, [46], { scale: 0.82, vw: VP, shift: [0, 20] });
+    await page.call('nextFrame');
+    await blurWidget(page);
+    await settle(page, VP[0] - 150, VP[1] - 80);
+    await pickQueueModeL8a(page, 'change', { close: true });
+    const run0 = await clickRun(page);
+    const entry0 = await waitHistory(run0.before, 5 * 60 * 1000);
+    collectL8aOutputs(outputFiles(entry0), 'arm', { allow: /^T2T_/ });
+    await page.evaluate(`(() => { window.__shot.cleanUi && window.__shot.cleanUi(); return true; })()`);
+    await page.call('nextFrame');
+    // 第 122 步：seed 改 11 回车，不点运行
+    const before = new Set(Object.keys(await (await fetch(`${COMFY}/history?max_items=50`)).json()));
+    await typeWidget(page, 46, 'seed', '11', { expect: '11' });
+    await blurWidget(page);
+    const t0 = Date.now();
+    let queuedAt = null;
+    for (let i = 0; i < 400; i++) { const q = await (await fetch(`${COMFY}/queue`)).json(); if (q.queue_running.length + q.queue_pending.length > 0) { queuedAt = ((Date.now() - t0) / 1000).toFixed(1); break; } await sleep(50); }
+    if (!queuedAt) throw new Error('改 seed 11 之后没有自动入队（「运行 (更改时)」没进监听态？）');
+    const counterText = await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`);
+    const cancelOpacity = await page.evaluate(`getComputedStyle(document.querySelector('button[aria-label="取消当前任务"]')).opacity`);
+    console.log(`\n  改 seed 11 后 ${queuedAt} s 自动入队，Run 栏「${counterText}」`);
+    const r = await rects(page, `({ qb: P.domRect('[data-testid=queue-button]'), n: ${N(46)}, seed: ${W(46, 'seed')} })`);
+    const png = await shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: Math.min(VP[1], Math.ceil(r.n.y + r.n.h) + 50) }, 'l8a-onchange-seed11',
+      [{ kind: 'box', x: r.qb.x - 4, y: r.qb.y - 4, w: r.qb.w + 8, h: r.qb.h + 8, color: C.amber }, ...rowPin(r.seed, '①', C.green)]);
+    if (cancelOpacity !== '1') console.log(`\n  （截图时 × 的 opacity ${cancelOpacity}）`);
+    let entry = null;
+    for (let i = 0; i < 600; i++) { const h = await (await fetch(`${COMFY}/history?max_items=50`)).json(); const hit2 = Object.entries(h).find(([pid, v]) => !before.has(pid) && v.status?.completed); if (hit2) { entry = hit2[1]; break; } await sleep(500); }
+    if (!entry) throw new Error('自动入队的那趟没有跑完');
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    const seed = (() => { const p = entry.prompt?.[2] || {}; return Object.values(p).find((n) => n.class_type === 'KSampler')?.inputs?.seed; })();
+    if (seed !== 11) throw new Error(`自动入队那趟的 seed 是 ${seed}，不是 11`);
+    collectL8aOutputs(outputFiles(entry), secs, { allow: /^T2T_/ });
+    const q = await (await fetch(`${COMFY}/queue`)).json();
+    if (q.queue_running.length || q.queue_pending.length) throw new Error('自动入队那趟跑完队列不空');
+    await pickQueueModeL8a(page, 'normal', { close: true });
+    console.log(`\n  自动入队那趟 ${secs} s 跑完（seed ${seed}），队列回 0`);
+    return { png, compare: true, stats: { secs, seed } };
+  } },
+  /** 第 123 步：下拉切回「运行」，再把 seed 改成 23 回车（真实点击 + 真输入；× 保持灰色不再自动排队） */
+  'l8a-queue-mode-back': { fresh: true, viewport: VP, async run(page) {
+    await l8aView(page, 't2t', 122, [46], { scale: 0.82 });
+    const { qb: qb0 } = await pickQueueModeL8a(page, 'change', { close: true });
+    const { qb } = await pickQueueModeL8a(page, 'normal', { close: true });
+    if (qb !== '运行') throw new Error(`切回之后运行按钮的字是「${qb}」`);
+    // seed 改 23 回车，等 5 秒：不排队
+    await typeWidget(page, 46, 'seed', '23', { expect: '23' });
+    await blurWidget(page);
+    const before = new Set(Object.keys(await (await fetch(`${COMFY}/history?max_items=50`)).json()));
+    await sleep(5000);
+    const q = await (await fetch(`${COMFY}/queue`)).json();
+    const h = await (await fetch(`${COMFY}/history?max_items=50`)).json();
+    const extra = Object.keys(h).filter((pid) => !before.has(pid));
+    if (q.queue_running.length + q.queue_pending.length || extra.length) throw new Error(`切回「运行」后改 seed 还是触发了：queue ${JSON.stringify(q)}，new history ${extra.length}`);
+    const cancelOpacity = await page.evaluate(`getComputedStyle(document.querySelector('button[aria-label="取消当前任务"]')).opacity`);
+    await page.parkMouse(VP[0] - 150, VP[1] - 80); await page.call('nextFrame');
+    console.log(`\n  运行按钮「${qb0}」→「${qb}」；seed 23 回车后 5 秒：队列 0、无新 history（× opacity ${cancelOpacity}）`);
+    const r = await rects(page, `({ qb: P.domRect('[data-testid=queue-button]'), n: ${N(46)}, seed: ${W(46, 'seed')} })`);
+    return shot(page, { x: CANVAS_MIN.x, y: 0, width: VP[0] - CANVAS_MIN.x, height: Math.min(VP[1], Math.ceil(r.n.y + r.n.h) + 50) }, 'l8a-queue-mode-back',
+      [{ kind: 'box', x: r.qb.x - 4, y: r.qb.y - 4, w: r.qb.w + 8, h: r.qb.h + 8, color: C.green }, ...rowPin(r.seed, '①', C.green)]);
+  } },
+  /** 第 124 步：点 T2T 标签页上的 × 关掉它，弹框里选不保存（真实点击；T2T 原样保留；对话框与关完后的顶栏左右拼） */
+  'l8a-t2t-closed': { fresh: true, viewport: VP, before: () => installL8a({ t2t: true }), after: () => removeL8a({ t2t: true }), async run(page) {
+    await openT2tFromSidebarL8a(page);
+    await closeSidebarPanel(page);
+    // 拨一下 value 开关让标签页真正处于已修改态
+    const sw = await t2tValueSwitch(page);
+    await page.click(sw.sw.x + sw.sw.w / 2, sw.sw.y + sw.sw.h / 2); await sleep(500);
+    const d = await closeT2tTabL8a(page);
+    await page.parkMouse(800, 900); await page.call('nextFrame');
+    const dlgPng = await shot(page, cropAround(d.dlg, { pad: 120, minW: 700, minH: 420 }, VP), 'l8a-t2t-closed-dlg', [pinBeside(d.keep, '①', C.blue, 'left')]);
+    await page.click(d.keep.x + d.keep.w / 2, d.keep.y + d.keep.h / 2);
+    await sleep(1200);
+    await page.parkMouse(800, 600);
+    const r = await rects(page, `({ tabs: P.tabs(), ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+    if (r.tabs.some((t) => /^T2T/.test(t.name || t)) || r.ov.length) throw new Error('关掉 T2T 标签页后的状态不对：' + JSON.stringify(r));
+    const sha = sha256Sync(join(USER_DIR, 'workflows', 'T2T.json'));
+    if (sha !== L8A_T2T_SHA) throw new Error(`T2T.json 被改了：${sha.slice(0, 8)}…`);
+    const afterPng = await shot(page, { x: 0, y: 0, width: 800, height: 180 }, 'l8a-t2t-closed-after', []);
+    console.log(`\n  T2T 标签页关掉；服务端 T2T.json sha256 未变`);
+    return stitchPair(dlgPng, afterPng);
+  } },
+  /** 第 125–127 步：实验记录本三张（站点页面；先补到 05-02 课尾的 35 行 + 7 条基线；两次「生成扫描」各一行 + 今日基线 → 37 行 + 8 条基线） */
+  'l8a-lab-log': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL8a(page, 125);
+    return captureLab(page, 'l8a-lab-log');
+  } },
+  'l8a-lab-log-loop': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL8a(page, 126);
+    return captureLab(page, 'l8a-lab-log-loop');
+  } },
+  'l8a-baseline': { site: true, viewport: [1600, 1200], dpr: 1, async run(page) {
+    await labL8a(page, 127);
+    return captureLab(page, 'l8a-baseline');
+  } },
 
 };
 
@@ -10028,7 +11389,7 @@ async function captureLab(page, id) {
   await page.viewport(vw, 1200, 1);
   await sleep(700);
   const m = await rects(page, `{ y: P.domRect('.lab').y, h: P.domRect('.lab').h }`);
-  const vh = Math.min(2800, Math.ceil(m.y + m.h + 40));
+  const vh = Math.min(3400, Math.ceil(m.y + m.h + 40));
   await page.viewport(vw, vh, 1);
   await sleep(600);
   await page.evaluate(`window.scrollTo(0, 0); true`);
@@ -16382,6 +17743,544 @@ async function labL7g(page, upto) {
   return st;
 }
 
+
+// ---------- 05-03 的步骤图（l8a-*）：辅助。机制照 05-02 的 *L7g，三段状态机在 l8a-stage.mjs（l8aGridStage / l8aLoopStage / l8aT2tStage） ----------
+const L8AXX_DIR = join(ROOT, 'figures-out', 'coldrun', 'l8xx', 'shoot46');
+const L8A_L4_SRC = join(ROOT, 'figures-out', 'coldrun', 'l4xx', 'baseline', 'L4-built-r7.json');
+const L8A_T2T_SRC = join(ROOT, 'figures-out', 'coldrun', 'l3bxx', 'baseline', 'T2T-built-r3b.json');
+const L8A_L4_SHA = '8e9ec5f4a27a0adef411b1814da96d7b8f91372113643b0713353c66424be79b';
+const L8A_T2T_SHA = 'd35d4b593526e227278464b10dba5540f2d49991fa821877bb6ee27c3e29b0fa';
+const PROBE45 = join(ROOT, 'figures-out', 'coldrun', 'l8xx', 'draft45', 'probe45');
+const l8aGridTab = 'L8_grid', l8aLoopTab = 'L8_loop', l8aT2tTab = 'T2T';
+const L8A_LOOP_IGNORE = [['61', '62'], ['62', '63']];
+const l8aProducts = [], l8aDeferred = [], l8aDeferredDirs = [];
+/** 把起点 L4-built-r7.json / T2T-built-r3b.json 放进服务端 workflows/L4.json、T2T.json（放原文件不转换——侧栏打开时前端按口名接内层线）。只给走侧栏路径的几张用 */
+async function installL8a({ t2t = false } = {}) {
+  const before = await listWorkflows();
+  const names = t2t ? ['T2T.json'] : ['L4.json', 'L8_loop.json'];
+  for (const f of names) if (before.includes(f)) throw new Error(`workflows/ 里已经有 ${f}，不覆盖用户的文件`);
+  workflowsBaseline = before;
+  mkdirSync(join(USER_DIR, 'workflows'), { recursive: true });
+  const [src, dstName, sha] = t2t ? [L8A_T2T_SRC, 'T2T.json', L8A_T2T_SHA] : [L8A_L4_SRC, 'L4.json', L8A_L4_SHA];
+  const got = sha256Sync(src);
+  if (got !== sha) throw new Error(`起点 ${dstName} 的 sha256 是 ${got}，不是 ${sha.slice(0, 8)}…`);
+  const dst = join(USER_DIR, 'workflows', dstName);
+  if (existsSync(dst)) { const g = sha256Sync(dst); if (g !== sha) throw new Error(`workflows/${dstName} 已在且 sha256 是 ${g.slice(0, 8)}…，不覆盖`); }
+  else copyFileSync(src, dst);
+}
+/** 删 workflows/ 临时文件；起点 L4.json / T2T.json 删前核 sha256 没被改过 */
+async function removeL8a({ t2t = false, files = null } = {}) {
+  const list = files || (t2t ? ['T2T.json'] : ['L4.json', 'L8_loop.json']);
+  for (const f of list) {
+    const p = join(USER_DIR, 'workflows', f);
+    if (f === 'L4.json' && existsSync(p)) { const g = sha256Sync(p); if (g !== L8A_L4_SHA) throw new Error(`L4.json 删前 sha256 变了：${g}`); }
+    if (f === 'T2T.json' && existsSync(p)) { const g = sha256Sync(p); if (g !== L8A_T2T_SHA) throw new Error(`T2T.json 删前 sha256 变了：${g}`); }
+    rmSync(p, { force: true });
+  }
+  const after = await listWorkflows();
+  if (workflowsBaseline && JSON.stringify(after) !== JSON.stringify(workflowsBaseline)) console.log(`\n  ⚠ workflows/ 列表没回到开跑前：${JSON.stringify(after)}`);
+  workflowsBaseline = null;
+}
+/** 第 59–62 步真实走一遍：1 打开 L4（62% 面板开着）、2 收面板、3 往下拖画布露出路线 A 与 Anima T2T 标题、4 右键标签页「另存为」L8_loop */
+async function l8aLoopSteps59to62(page, stop = 4) {
+  await hideOverlays(page);
+  await page.call('rightPanel', false);
+  await openWorkflowPanel(page);
+  await clickWorkflowRow(page, 'L4', 19);
+  await hideOverlays(page);
+  if (stop === 1) return {};
+  await closeSidebarPanel(page);
+  await hideOverlays(page);
+  if (stop === 2) return {};
+  const from = await rects(page, `(() => { for (let y = 780; y >= 320; y -= 20) for (let x = 300; x <= 1400; x += 60) { const el = document.elementFromPoint(x, y); if (el && el.tagName === 'CANVAS' && el.getBoundingClientRect().width > 1000) return { x, y }; } return null; })()`);
+  if (!from) throw new Error('找不到空白画布往下拖');
+  const dy = 240;
+  await page.drag(from, { x: from.x, y: from.y + dy }, { steps: 14 }); await sleep(700);
+  const check = await rects(page, `({ sg: P.titleRect('46')?.y, a: P.titleRect('52')?.y })`);
+  if (!check.sg || check.sg < 50 || !check.a || check.a < 50) throw new Error(`往下拖之后标题栏还没露出来：${JSON.stringify(check)}`);
+  console.log(`\n  拖画布：Anima T2T 标题 y → ${check.sg.toFixed(0)}，Anima/L4_A 标题 y → ${check.a.toFixed(0)}`);
+  if (stop === 3) return { from, dy, check };
+  // 第 62 步：L4 标签页右键「另存为」→ 对话框输 L8_loop → 截对话框 + 回车确认
+  const menu = await openTabMenu(page, 'L4');
+  await page.click(menu.item.x + menu.item.w / 2, menu.item.y + menu.item.h / 2);
+  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存工作流', 5000);
+  if (!dlg) throw new Error('点「另存为」后没有保存对话框');
+  await page.parkMouse(800, 900); await sleep(400);
+  const r0 = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { val: i?.value, sel: i ? i.selectionEnd - i.selectionStart : 0 }; })()`);
+  if (r0.val !== 'L4' || r0.sel < 2) throw new Error(`另存对话框没有预填并全选 L4：${JSON.stringify(r0)}`);
+  await page.insertText('L8_loop'); await sleep(300);
+  const dr = await rects(page, `(() => { const d = document.querySelector('[role=dialog]'); const i = d?.querySelector('input'); return { dlg: P.rect(d), input: P.rect(i), ok: P.rect(P.byText(/^确认$/, d)), val: i?.value }; })()`);
+  const dlgPng = await shot(page, cropAround(dr.dlg, { pad: 120, minW: 700, minH: 420 }, VP), 'l8a-tab-l8loop-dlg', [pin(dr.input.right - 24, dr.input.y + dr.input.h / 2, '①'), pin(dr.ok.right - 24, dr.ok.y + dr.ok.h / 2, '②')]);
+  await page.key('Enter'); await sleep(1200);
+  await hideOverlays(page); await page.parkMouse(1500, 900);
+  const saved = await rects(page, `({ tabs: P.tabs(), t8: P.tabRect('L8_loop'), t4: P.tabRect('L4'), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, ov: P.overlays().map((o) => o.text.slice(0, 40)) })`);
+  if (!/L8_loop\.json$/.test(saved.active || '') || saved.nodes !== 19 || !saved.t8 || !saved.t4 || saved.ov.length) throw new Error('另存为 L8_loop 之后的状态不对：' + JSON.stringify(saved));
+  const wfList = await listWorkflows();
+  if (!wfList.includes('L4.json') || !wfList.includes('L8_loop.json')) throw new Error('另存为后服务端 workflows/ 缺文件：' + JSON.stringify(wfList));
+  return { from, dy, saved, dlgPng };
+}
+/** 从 history 解出指定 K采样器 节点实际提交给后端的采样器 / 步数 / cfg / 种子 */
+function l8aResolve(entry, ksIds) {
+  const prompt = entry?.prompt?.[2] || {};
+  return ksIds.map((id) => {
+    const inp = prompt[String(id)]?.inputs || {};
+    return { id, sampler: inp.sampler_name, scheduler: inp.scheduler, steps: inp.steps, cfg: inp.cfg, denoise: inp.denoise };
+  });
+}
+/** 画布上任意两个节点的 DOM 矩形（含标题带）不得相交（43 两轴评审 P1 的教训：存档里的 size 不可信，一律按界面实量）。ignorePairs：允许相叠的 id 对（L4 留下的三个 浮点数 本来就叠着） */
+async function assertNoOverlapL8a(page, { ignorePairs = [] } = {}) {
+  const r = JSON.parse(await page.evaluate(`JSON.stringify((() => {
+    const ds = { s: app.canvas.ds.scale, ox: app.canvas.ds.offset[0], oy: app.canvas.ds.offset[1] };
+    const rects = app.graph._nodes.map((n) => { const d = window.__shot.nodeRect(String(n.id)); return d ? { id: String(n.id), type: n.type, l: (d.x / ds.s) - ds.ox, t: (d.y / ds.s) - ds.oy, r: ((d.x + d.w) / ds.s) - ds.ox, b: ((d.y + d.h) / ds.s) - ds.oy } : null; }).filter(Boolean);
+    const ign = new Set(${JSON.stringify(ignorePairs.map((p) => [...p].sort().join('|')))}); const key = (a, b) => [a, b].sort().join('|');
+    const overlaps = [];
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+      const a = rects[i], b = rects[j]; if (ign.has(key(a.id, b.id))) continue;
+      const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l), oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (ox > 0 && oy > 0) overlaps.push({ a: a.id + ':' + a.type, b: b.id + ':' + b.type, ox: +ox.toFixed(1), oy: +oy.toFixed(1) });
+    }
+    return { overlaps, n: rects.length };
+  })())`));
+  if (r.overlaps.length) throw new Error(`节点摆位相叠（按界面实量）：${JSON.stringify(r.overlaps)}`);
+  return r.n;
+}
+/** 摆好某一步（kind：grid / loop / t2t），视图默认 scale 1 把 ids 摆进视口；loop 的 L4 留下的三个 浮点数 本来就叠着，不算 */
+async function l8aView(page, kind, step, ids = null, { scale = null, vw = VP, shift = [0, 0], view = null, panel = false, ignoreOverlap = null } = {}) {
+  const ign = ignoreOverlap ?? (kind === 'loop' ? L8A_LOOP_IGNORE : []);
+  const wf = kind === 'grid' ? l8aGridStage(step) : kind === 'loop' ? l8aLoopStage(step) : l8aT2tStage(step);
+  const tab = kind === 'grid' ? l8aGridTab : kind === 'loop' ? l8aLoopTab : l8aT2tTab;
+  await stage(page, wf, tab, { panel });
+  await resetCountersA(page, wf);
+  if (ids) { const s = scale ?? Math.min(1, await spanScaleG(page, ids, vw)); await centerOnG(page, ids, { scale: s, vw, shift }); }
+  else if (view) await setView(page, view);
+  await blurWidget(page);
+  if (!ids) await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
+  await assertNoOverlapL8a(page, { ignorePairs: ign });
+  return page.evaluate(`app.canvas.ds.scale`);
+}
+/** 外层的近景：摆好某一步，ids 入镜，读矩形、裁剪 */
+async function l8aFocus(page, kind, step, ids, rectExpr, { scale = null, pad = 90, minW = 900, minH = 500, vw = VP, shift = [0, 0], view = null, panel = false, ignoreOverlap = null } = {}) {
+  const s = await l8aView(page, kind, step, ids, { scale, vw, shift, view, panel, ignoreOverlap });
+  const r = await rects(page, rectExpr);
+  return { r, clip: l4lCrop(union(...l6Rects(r)), { pad, minW, minH }, vw), scale: s };
+}
+/** 第 N 步的搜索框：摆好上一步，相关节点和落点摆进视口，双击、输类名，第一条框出；Escape 收掉 */
+async function searchShotL8a(page, id, kind, step, typeName, firstRe, dropPos, { around = [], vw = VP, rows = [], maxScale = 1, panel = false, newSize = [270, 110], clickAt = null } = {}) {
+  const tab = kind === 'grid' ? l8aGridTab : kind === 'loop' ? l8aLoopTab : l8aT2tTab;
+  const wf = kind === 'grid' ? l8aGridStage(step - 1) : kind === 'loop' ? l8aLoopStage(step - 1) : l8aT2tStage(step - 1);
+  await stage(page, wf, tab, { panel });
+  await resetCountersA(page, wf);
+  await hideOverlays(page);
+  const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
+  await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
+  await openSearchAt(page, clickAt || dropPos, vw);
+  await page.insertText(typeName); await sleep(900);
+  const r = await searchRows(page);
+  console.log(`\n  搜「${typeName}」：${r.rows.map((q) => q.t.slice(0, 60)).join(' | ')}`);
+  if (!r.rows.length || !firstRe.test(r.rows[0].t)) throw new Error(`搜「${typeName}」的第一条不对：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  for (const [k, re] of rows) if (re && (!r.rows[k] || !re.test(r.rows[k].t))) throw new Error(`搜「${typeName}」的第 ${k + 1} 条不是 ${re}：${JSON.stringify(r.rows.map((q) => q.t))}`);
+  await page.parkMouse(120, 990); await page.call('nextFrame');
+  const png = await shot(page, searchClip(r.d), id, [{ kind: 'box', x: r.rows[0].r.x - 3, y: r.rows[0].r.y - 3, w: r.rows[0].r.w + 6, h: r.rows[0].r.h + 6, color: C.amber }]);
+  await page.key('Escape'); await sleep(400);
+  const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
+  if (left.length) throw new Error('Escape 之后搜索框没关：' + JSON.stringify(left));
+  return png;
+}
+/** 第 N 步在 dropPos（图坐标）加一个节点：摆好上一步、落点摆进视口、双击、输类名、回车、挪到位置点一下；核最后一个节点的 type 和位置 */
+async function addNodeL8a(page, kind, step, typeName, dropPos, { around = [], vw = VP, maxScale = 1, panel = false, newSize = [270, 110], noStage = false } = {}) {
+  const tab = kind === 'grid' ? l8aGridTab : kind === 'loop' ? l8aLoopTab : l8aT2tTab;
+  if (!noStage) {
+    const wf = kind === 'grid' ? l8aGridStage(step - 1) : kind === 'loop' ? l8aLoopStage(step - 1) : l8aT2tStage(step - 1);
+    await stage(page, wf, tab, { panel });
+    await resetCountersA(page, wf);
+  }
+  await hideOverlays(page);
+  const { want, scale } = await l6Around(page, dropPos, around, vw, maxScale, 'app.graph', newSize);
+  await page.call('place', scale, [(want[0] + want[2]) / 2, (want[1] + want[3]) / 2], [56 + (vw[0] - 56) / 2, 44 + (vw[1] - 44) / 2]);
+  const { at } = await openSearchAt(page, dropPos, vw);
+  const before = await page.evaluate(`app.graph._nodes.length`);
+  await page.insertText(typeName); await sleep(800);
+  await page.key('Enter'); await sleep(900);
+  const n = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.reduce((a, b) => (Number(a.id) > Number(b.id) ? a : b)); return { id: String(n.id), type: n.type, pos: [...n.pos], scale: app.canvas.ds.scale }; })())`));
+  if ((await page.evaluate(`app.graph._nodes.length`)) !== before + 1 || n.type !== typeName) throw new Error(`回车后没加上 ${typeName}：${JSON.stringify({ n, before })}`);
+  if ((await page.call('overlays')).length) throw new Error('回车后搜索框没关：' + JSON.stringify(await page.call('overlays')));
+  const dx = (dropPos[0] - n.pos[0]) * n.scale, dy = (dropPos[1] - n.pos[1]) * n.scale;
+  const target = { x: at.x + dx, y: at.y + dy };
+  if (target.x < 60 || target.y < 50 || target.x > vw[0] - 20 || target.y > vw[1] - 70) throw new Error(`放节点的鼠标位置出视口了：${JSON.stringify({ at, n, dropPos, target })}`);
+  await page.mouse('mouseMoved', at.x + dx / 2, at.y + dy / 2); await sleep(200);
+  await page.mouse('mouseMoved', target.x, target.y); await sleep(300);
+  await page.mouse('mouseMoved', target.x + 1, target.y + 1); await sleep(300);
+  await page.click(target.x, target.y); await sleep(500);
+  const fin = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.filter((x) => String(x.id) === '${n.id}').at(-1); return { id: String(n.id), type: n.type, pos: n.pos.map((v) => +v.toFixed(1)), last: String(app.graph._nodes.at(-1).id), count: app.graph._nodes.length, size: [...n.size], widgets: (n.widgets || []).map((w) => w.name + '=' + String(w.value).slice(0, 40)) }; })())`));
+  if (fin.type !== typeName || fin.last !== n.id || Math.abs(fin.pos[0] - dropPos[0]) > 3 || Math.abs(fin.pos[1] - dropPos[1]) > 3) throw new Error(`加 ${typeName} 之后不对：${JSON.stringify({ fin, dropPos })}`);
+  const left = await settleBlank(page, Math.min(vw[0] - 120, Math.max(80, at.x + 160)), Math.min(vw[1] - 70, at.y + 240), vw);
+  if (left.length) throw new Error(`放下 ${typeName} 之后还有弹层：${JSON.stringify(left)}`);
+  console.log(`\n  ${typeName}（${fin.id}）放在 ${JSON.stringify(fin.pos)} ${fin.size.join('×')}：${fin.widgets.join(' | ').slice(0, 200)}`);
+  return { id: Number(fin.id), fin, scale, at };
+}
+/** 摆好第 step - 1 步、把两头（和 extraIds）摆进视口，再真实拖线（dragLinkG 自带顶掉核） */
+async function dragLinkL8a(page, id, kind, step, outKey, inKey, { inNode = null, extraIds = [], outLinks = null, vw = VP, pad = 90, pins = true, shift = [0, 40], scale = null, view = null, noStage = false, ignoreOverlap = null } = {}) {
+  const ign = ignoreOverlap ?? (kind === 'loop' ? L8A_LOOP_IGNORE : []);
+  const [o] = [outKey.split('-')[0]];
+  const tab = kind === 'grid' ? l8aGridTab : kind === 'loop' ? l8aLoopTab : l8aT2tTab;
+  if (!noStage) {
+    const wf = kind === 'grid' ? l8aGridStage(step - 1) : kind === 'loop' ? l8aLoopStage(step - 1) : l8aT2tStage(step - 1);
+    await stage(page, wf, tab);
+    await resetCountersA(page, wf);
+  }
+  if (inNode != null && !/-in-/.test(inKey)) inKey = await liveInKey(page, inNode, inKey);
+  const t = inKey.split('-')[0];
+  if (view) await setView(page, view);
+  else { const sc = scale ?? await spanScaleG(page, [o, t, ...extraIds], vw); await centerOnG(page, [o, t, ...extraIds], { scale: sc, vw, shift }); }
+  await blurWidget(page);
+  const d = await dragLinkG(page, outKey, inKey, { outLinks, g: 'app.graph' });
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60);
+  await blurWidget(page);
+  await page.call('nextFrame');
+  if (id) await assertNoOverlapL8a(page, { ignorePairs: ign });
+  if (!id) return { png: null, ...d };
+  const r = await rects(page, `{ a: ${N(o)}, b: ${N(t)}, out: ${S(outKey)}, inn: ${S(inKey)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} }`);
+  const color = await page.call('slotColor', outKey) || C.blue;
+  const ps = !pins ? [] : r.inn.x - (r.out.x + r.out.w) < 160 ? [pin(r.out.x + r.out.w + 20, r.out.y - 18, '①', color), pin(r.inn.x - 20, r.inn.y + r.inn.h + 18, '②', color)] : [dotPin(r.out, '①', color), dotPin(r.inn, '②', color, 'left')];
+  const clip = l4lCrop(union(...flatten(r)), { pad, minW: 900, minH: 500 }, vw);
+  return { png: await shot(page, clip, id, ps), r, color, ...d };
+}
+/** 数字框 / 文本框真填（点一下、Ctrl+A、输入、回车），框住那一栏截近景 */
+async function typeWidgetShotL8a(page, id, kind, step, nodeId, widgetName, text, { extraIds = [], vw = VP, pad = 100, expect = null, minW = 900, minH = 500, view = null, pinColor = C.green, ignoreOverlap = null } = {}) {
+  const expr = `({ n: ${N(nodeId)}, w: ${W(nodeId, widgetName)}${extraIds.map((i) => `, x${i}: ${N(i)}`).join('')} })`;
+  await l8aFocus(page, kind, step, [nodeId, ...extraIds], expr, { vw, pad, minW, minH, view, ignoreOverlap });
+  await typeWidget(page, nodeId, widgetName, text, { expect });
+  const left = await settleBlank(page, vw[0] - 150, vw[1] - 80, vw);
+  if (left.length) throw new Error(`填完「${widgetName}」后还有弹层：${JSON.stringify(left)}`);
+  const r2 = await rects(page, expr);
+  console.log(`\n  「${widgetName}」填成 ${JSON.stringify(await page.evaluate(`window.__shot.widget(${nodeId}, ${JSON.stringify(widgetName)})`))}`);
+  return shot(page, l4lCrop(union(...l6Rects(r2)), { pad, minW, minH }, vw), id, [...rowPin(r2.w, '①', pinColor)]);
+}
+/** 输出圆点拖到控件行上（真实拖动；核连线 +1、该输入口出现带 link、控件没了）。近景 ① 输出圆点外、② 输入圆点外 */
+async function toInputShotL8a(page, id, kind, step, outKey, nodeId, widgetName, { extraIds = [], vw = VP, pad = 90, ignoreOverlap = null } = {}) {
+  const ign = ignoreOverlap ?? (kind === 'loop' ? L8A_LOOP_IGNORE : []);
+  const tab = kind === 'grid' ? l8aGridTab : l8aLoopTab;
+  const wf = kind === 'grid' ? l8aGridStage(step - 1) : l8aLoopStage(step - 1);
+  await stage(page, wf, tab);
+  await resetCountersA(page, wf);
+  const sc = await spanScaleG(page, [outKey.split('-')[0], nodeId, ...extraIds], vw);
+  await centerOnG(page, [outKey.split('-')[0], nodeId, ...extraIds], { scale: sc, vw, shift: [0, 30] });
+  await blurWidget(page);
+  const r = await rects(page, `(() => { const el = P.nodeEl(${nodeId})?.querySelector('[data-widget-name="${widgetName}"]'); return { out: ${S(outKey)}, row: P.rect(el), ctrl: P.rect(el?.querySelector('input, textarea, button[role=combobox]')) }; })()`);
+  if (!r.out || !r.ctrl) throw new Error(`找不到 ${outKey} 或 ${nodeId} 的「${widgetName}」控件`);
+  const before = await page.evaluate(`app.graph.links.size`);
+  await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700 });
+  await sleep(800);
+  const after = await rects(page, `(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); const el = P.nodeEl(${nodeId}); const si = n.inputs.findIndex((i) => i.name === '${widgetName}'); const dot = el?.querySelector('[data-widget-name="${widgetName}"] [data-testid=slot-dot]'); return { inn: dot ? P.slotRect(String(${nodeId}), ${nodeId} + '-in-' + si) : null, links: app.graph.links.size, hasInput: si >= 0 && n.inputs[si].link != null, inputGone: !el?.querySelector('[data-widget-name="${widgetName}"] input, [data-widget-name="${widgetName}"] textarea, [data-widget-name="${widgetName}"] button[role=combobox]'), inputs: n.inputs.map((i) => i.name) }; })()`);
+  if (after.links !== before + 1 || !after.hasInput || !after.inputGone) throw new Error(`「${widgetName}」没变成输入口：${JSON.stringify({ before, after })}`);
+  await page.parkMouse(Math.round(vw[0] / 2), vw[1] - 60); await blurWidget(page); await page.call('nextFrame');
+  await assertNoOverlapL8a(page, { ignorePairs: ign });
+  console.log(`\n  「${widgetName}」变成输入口（inputs：${after.inputs.join('/')}，连线 ${before} → ${after.links}）`);
+  const r2 = await rects(page, `{ a: ${N(outKey.split('-')[0])}, b: ${N(nodeId)}, out: ${S(outKey)}, inn: ${JSON.stringify(after.inn)} }`);
+  const color = await page.call('slotColor', outKey) || C.pink;
+  return shot(page, l4lCrop(union(...flatten(r2)), { pad, minW: 900, minH: 500 }, vw), id, [dotPin(r2.out, '①', color), ...(after.inn ? [pin(after.inn.x - 20, after.inn.y + after.inn.h + 18, '②', color)] : [])]);
+}
+/** 按住标题栏把节点拖到图坐标（dragNodeToL7g 同款，量一次拖一次、偏了补拖） */
+async function dragNodeToL8a(page, nodeId, gx, gy) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const S = JSON.parse(await page.evaluate(`JSON.stringify((() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); const t = window.__shot.titleRect('${nodeId}'); return { sc: app.canvas.ds.scale, off: app.canvas.ds.offset, pos: [...n.pos], t: { x: t.x + t.w / 2, y: t.y + t.h / 2 } }; })())`));
+    const px = Math.round((gx + S.off[0]) * S.sc), py = Math.round((gy + S.off[1]) * S.sc);
+    const dx = px - Math.round((S.pos[0] + S.off[0]) * S.sc), dy = py - Math.round((S.pos[1] + S.off[1]) * S.sc);
+    if (Math.abs(dx) > 1400 || Math.abs(dy) > 900) {
+      const mid = [(S.pos[0] + gx) / 2, (S.pos[1] + gy) / 2];
+      await page.call('place', Math.min(S.sc, 0.42), mid, [56 + (VP[0] - 56) / 2, 44 + (VP[1] - 44) / 2]);
+      await sleep(600); continue;
+    }
+    const from = { x: Math.round(S.t.x), y: Math.round(S.t.y) };
+    await page.parkMouse(800, 960); await sleep(200);
+    await page.mouse('mouseMoved', from.x, from.y); await sleep(200);
+    await page.drag(from, { x: from.x + dx, y: from.y + dy }, { steps: 16 }); await sleep(800);
+    await page.parkMouse(800, 960); await sleep(300);
+    const pos = JSON.parse(await page.evaluate(`JSON.stringify(app.graph._nodes.find((x) => String(x.id) === '${nodeId}').pos.map((v) => Math.round(v)))`));
+    if (Math.abs(pos[0] - gx) <= 24 && Math.abs(pos[1] - gy) <= 24) { console.log(`\n  节点 ${nodeId} 拖到 ${JSON.stringify(pos)}${attempt > 1 ? `（补拖 ${attempt - 1} 次）` : ''}`); return pos; }
+    console.log(`\n  第 ${attempt} 拖后节点在 ${JSON.stringify(pos)}（应 [${gx}, ${gy}]），重测再补`);
+  }
+  throw new Error(`节点 ${nodeId} 三次都没拖到 [${gx}, ${gy}]`);
+}
+/** 「显示高级输入」（真点，不翻再程序点）。wantRows：展开后要有的控件名 */
+async function clickAdvancedRealL8a(page, nodeId, wantRows) {
+  const find = `(() => { const el = [...(window.__shot.nodeEl(${nodeId})?.querySelectorAll('button') || [])].find((b) => /显示高级输入|隐藏高级输入/.test(b.innerText || '')); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, text: el.innerText.trim() }; })()`;
+  const b = await rects(page, find);
+  if (!b) throw new Error(`节点 ${nodeId} 上没有「显示高级输入」按钮`);
+  const vh = await page.evaluate(`innerHeight`);
+  if (b.y + b.h / 2 > vh - 20) {
+    await centerOnG(page, [nodeId], { scale: Math.min(0.8, await spanScaleG(page, [nodeId], VP)), vw: VP, shift: [0, -60] });
+    await blurWidget(page);
+  }
+  const b2 = (await rects(page, find)) || b;
+  await page.parkMouse(300, 820); await sleep(200);
+  await page.click(b2.x, b2.y); await sleep(900);
+  let adv = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); return !!n.showAdvanced; })()`);
+  if (!adv) {
+    console.log(`\n  （真点没翻，程序 .click() 翻）`);
+    await page.evaluate(`(() => { const el = [...(window.__shot.nodeEl(${nodeId})?.querySelectorAll('button') || [])].find((b) => /显示高级输入|隐藏高级输入/.test(b.innerText || '')); el?.click(); return !!el; })()`);
+    await sleep(900);
+    adv = await page.evaluate(`(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); return !!n.showAdvanced; })()`);
+  }
+  if (!adv) throw new Error(`点「显示高级输入」没翻开`);
+  const rows = JSON.parse(await page.evaluate(`JSON.stringify([...(document.querySelector('[data-node-id="${nodeId}"]')?.querySelectorAll('[data-widget-name]') || [])].map((r) => r.getAttribute('data-widget-name')))`));
+  for (const w of wantRows) if (!rows.includes(w)) throw new Error(`展开后没有 ${w}：${JSON.stringify(rows)}`);
+  const btn = await rects(page, `(() => { const el = [...(window.__shot.nodeEl(${nodeId})?.querySelectorAll('button') || [])].find((b) => /高级输入/.test(b.innerText || '')); return el ? P.rect(el) : null; })()`);
+  console.log(`\n  「显示高级输入」翻开（${rows.join(' / ')}；按钮「${btn ? '隐藏高级输入' : '?'}」）`);
+  return { adv: true, rows, btn };
+}
+/** 点标题栏选中再按 Ctrl+B（真实动作）：核 mode 0 ↔ 4、节点 opacity 0.5、Bypassed 角标 */
+async function bypassToggleL8a(page, nodeId, want) {
+  const t = await rects(page, `P.titleRect('${nodeId}')`);
+  if (!t) throw new Error(`节点 ${nodeId} 没有标题栏矩形`);
+  await page.click(t.x + t.w / 2, t.y + t.h / 2);
+  await sleep(300);
+  await page.key('b', { ctrl: true });
+  await sleep(800);
+  const st = await rects(page, `(() => { const n = app.graph._nodes.find((x) => String(x.id) === '${nodeId}'); const el = document.querySelector('[data-node-id="${nodeId}"]'); const badge = [...(el?.querySelectorAll('[data-part=node-status-badge]') || [])].map((e) => e.innerText.trim()).join(''); return { mode: n.mode, opacity: getComputedStyle(el).opacity, badge }; })()`);
+  if (st.mode !== want) throw new Error(`Ctrl+B 之后节点 ${nodeId} 的 mode 是 ${st.mode}，不是 ${want}`);
+  if (want === 4 && (st.opacity !== '0.5' || !/Bypassed/.test(st.badge))) throw new Error(`节点 ${nodeId} 绕过的样子不对（opacity ${st.opacity}，角标「${st.badge}」）：${JSON.stringify(st)}`);
+  console.log(`\n  Ctrl+B：节点 ${nodeId} mode → ${st.mode}${want === 4 ? `，opacity ${st.opacity}，角标「${st.badge}」` : '（亮回来）'}`);
+  return st;
+}
+/** 真按 Ctrl 依次点几个标题栏（clickmod：rawKeyDown Control 真按下），返回选中集 */
+async function clickmodSelectL8a(page, nodeIds) {
+  const mod = { key: 'Control', code: 'ControlLeft', windowsVirtualKeyCode: 17, nativeVirtualKeyCode: 17, modifiers: 2 };
+  await page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...mod });
+  for (const id of nodeIds) {
+    const t = await rects(page, `P.titleRect('${id}')`);
+    if (!t) throw new Error(`节点 ${id} 没有标题栏（多选时节点别叠）`);
+    await page.mouse('mouseMoved', t.x + t.w / 2, t.y + t.h / 2, { modifiers: 2 });
+    await page.mouse('mousePressed', t.x + t.w / 2, t.y + t.h / 2, { button: 'left', clickCount: 1, modifiers: 2, buttons: 1 });
+    await sleep(60);
+    await page.mouse('mouseReleased', t.x + t.w / 2, t.y + t.h / 2, { button: 'left', clickCount: 1, modifiers: 2, buttons: 1 });
+    await sleep(400);
+  }
+  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', ...mod });
+  const sel = await rects(page, `P.selectedIds()`);
+  console.log(`\n  Ctrl 多选：${JSON.stringify(sel)}`);
+  return sel;
+}
+/** 双击标题栏原地改名（真实动作；双击 → 全选的输入框 → 输入新名 → 回车），核标题 */
+async function renameNodeL8a(page, nodeId, title) {
+  const t = await rects(page, `P.titleRect('${nodeId}')`);
+  if (!t) throw new Error(`节点 ${nodeId} 没有标题栏矩形`);
+  await page.doubleClick(t.x + t.w / 2, t.y + t.h / 2);
+  await sleep(600);
+  const inp = await rects(page, `(() => { const i = document.querySelector('input[data-testid=node-title-input]'); return i ? { r: P.rect(i), selected: i.selectionEnd - i.selectionStart } : null; })()`);
+  if (!inp) throw new Error(`双击节点 ${nodeId} 的标题后没有出现输入框`);
+  await page.insertText(title);
+  await sleep(150);
+  await page.key('Enter');
+  await sleep(700);
+  const got = await page.evaluate(`app.graph._nodes.find((x) => String(x.id) === '${nodeId}').title`);
+  if (got !== title) throw new Error(`改名之后节点 ${nodeId} 的标题是「${got}」，不是「${title}」`);
+  console.log(`\n  节点 ${nodeId} 改名 → ${got}`);
+  return got;
+}
+/** 真出图的逐像素判据（pixeldiff39 口径，42 / 43 / 44 共用） */
+function pixelDiffL8a(ref, product, label) { return pixelDiffL7a(ref, product, label); }
+/** 一趟 history 的产物登记：临时文件跳过；不在 output/Anima/ 下的 L8_*、L8_hires_子目录/img 或 Anima/T2T_* 的报错；其余进 l8aDeferred / l8aProducts */
+function collectL8aOutputs(outs, secs, { allow = /^L8_/ } = {}) {
+  console.log(`\n  出图：${outs.map((f) => `${f.subfolder}/${f.filename}`).join(', ')}（${secs} s）`);
+  for (const f of outs) {
+    if (/^ComfyUI_temp_|^comfy\.compare\./.test(f.filename)) { console.log(`\n  ${f.filename} 是预览 / 图像对比 的临时文件，不算产物`); continue; }
+    const sub = f.subfolder.replace(/\\/g, '/');
+    const rel = `${sub}/${f.filename}`.replace(/^Anima\//, '');
+    if (!/^Anima/.test(sub) || !allow.test(rel)) throw new Error(`产物不在预期范围（${allow}）：${sub}/${f.filename}`);
+    const local = join(OUTPUT_DIR, sub, f.filename);
+    if (!existsSync(local)) { console.log(`\n  ${f.filename} 是缓存命中的输出节点列出来的，没有新文件`); continue; }
+    l8aDeferred.push(local);
+    if (/^Anima\/L8_hires_/.test(sub)) l8aDeferredDirs.push(join(OUTPUT_DIR, sub));
+    l8aProducts.push(`${sub}/${f.filename}`);
+  }
+}
+/** 摆好某一步，点 Run 栏「运行」，等 waitNode 报进度时截运行中（画幅带顶栏 Run 栏与进度面板、不画节点绿框——43 修订后的口径）；跑完核产物，after({ check, secs, entry }) 里比对 / 拍结果图 */
+async function l8aRunShot(page, id, kind, step, { minProgress = 0.1, ids = null, free = true, fast = false, after = null, vw = VP, waitNode = null, allow, ignoreOverlap = [] } = {}) {
+  await assertQueueEmpty({ free });
+  const shotIds = ids || [];
+  const tab = kind === 'grid' ? l8aGridTab : kind === 'loop' ? l8aLoopTab : l8aT2tTab;
+  const wf = kind === 'grid' ? l8aGridStage(step) : kind === 'loop' ? l8aLoopStage(step) : l8aT2tStage(step);
+  await stage(page, wf, tab);
+  await resetCountersA(page, wf);
+  const sc = await spanScaleG(page, shotIds, vw);
+  await centerOnG(page, shotIds, { scale: Math.min(0.9, sc), vw, shift: [0, 20] });
+  await page.call('nextFrame');
+  await blurWidget(page);
+  await settle(page, vw[0] - 150, vw[1] - 80);
+  await assertNoOverlapL8a(page, { ignorePairs: ignoreOverlap });
+  await page.evaluate(`(() => { window.__shotProgress = 0; window.__shotProgressNode = null; window.__shotProgressDisplay = null; window.__shotExecDone = false; app.api.addEventListener('progress', ({ detail }) => { window.__shotProgress = (detail.value || 0) / (detail.max || 1); window.__shotProgressNode = detail.node == null ? null : String(detail.node); window.__shotProgressDisplay = detail.display_node == null ? null : String(detail.display_node); }); app.api.addEventListener('execution_success', () => { window.__shotExecDone = true; }); return true; })()`);
+  const run = await clickRun(page);
+  const t0 = Date.now();
+  let st = { p: 0, n: null, dn: null, done: false };
+  const matchWait = (s) => {
+    if (waitNode == null) return true;
+    const w = String(waitNode);
+    return s.n === w || s.dn === w || (s.n != null && (s.n.endsWith(':' + w) || s.n.endsWith('.' + w) || s.n.endsWith('_' + w)));
+  };
+  if (id && !fast) {
+    while (Date.now() - t0 < 900000) {
+      st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode, dn: window.__shotProgressDisplay, done: window.__shotExecDone })`));
+      if (st.p >= minProgress && matchWait(st)) break;
+      if (st.done) throw new Error(`还没等到节点 ${waitNode} 的运行中进度就跑完了：${JSON.stringify(st)}`);
+      await sleep(120);
+    }
+    if (st.n == null) throw new Error(`没等到任何进度（900 秒）`);
+  } else if (id) {
+    await sleep(500);
+    st = JSON.parse(await page.evaluate(`JSON.stringify({ p: window.__shotProgress, n: window.__shotProgressNode, dn: window.__shotProgressDisplay, done: window.__shotExecDone })`));
+  }
+  const counterText = id ? await page.evaluate(`document.querySelector('button[data-testid=queue-overlay-toggle]')?.innerText.replace(/\\s+/g, ' ') || ''`) : '';
+  if (id && !fast && !/1 个活动任务|1 运行中/.test(counterText)) throw new Error(`Run 栏没显示「1 个活动任务」：「${counterText}」`);
+  await page.evaluate(`(() => { document.querySelectorAll('.p-toast').forEach((e) => e.remove()); const mm = document.querySelector('.litegraph-minimap'); if (mm) mm.style.display = 'none'; return true; })()`);
+  await page.call('deselect'); await page.call('nextFrame');
+  let png = null;
+  if (id) {
+    const ui = await rects(page, `(() => { const P = window.__shot; const cancel = document.querySelector('button[aria-label="取消当前任务"]'); const panel = [...document.querySelectorAll('div')].find((d) => /全部\\s*[：:]\\s*\\d+%/.test(d.innerText || '') && d.getBoundingClientRect().height > 0 && d.getBoundingClientRect().height < 200 && d.innerText.length < 200); return { cancel: P.rect(cancel), counter: P.domRect('button[data-testid=queue-overlay-toggle]'), panel: panel ? P.rect(panel) : null, panelText: panel ? panel.innerText.replace(/\\s+/g, ' ').slice(0, 80) : null, nodes: [${shotIds.join(', ')}].map((i) => P.nodeRect(i)), cancelOpacity: cancel ? getComputedStyle(cancel).opacity : null, cancelDisabled: cancel?.disabled, p: window.__shotProgress, n: window.__shotProgressNode }; })()`);
+    const red = ui.cancelOpacity === '1' && ui.cancelDisabled === false;
+    console.log(`\n  运行中：进度 ${st.p.toFixed(2)}（节点 ${st.n}），Run 栏「${counterText}」，取消按钮 opacity ${ui.cancelOpacity}${ui.panel ? `，进度面板「${ui.panelText}」` : ''}`);
+    if (!fast && !red) throw new Error('运行中的样子不对（要「1 个活动任务」、× 是红的）：' + JSON.stringify({ counterText, cancelOpacity: ui.cancelOpacity }));
+    const nodes = ui.nodes.filter(Boolean);
+    const clip = { x: CANVAS_MIN.x, y: 0, width: vw[0] - CANVAS_MIN.x, height: Math.min(vw[1], Math.ceil(Math.max(...nodes.map((n) => n.y + n.h)) + 50)) };
+    const inClip = (rr) => rr && rr.x >= clip.x - 1 && rr.y >= clip.y - 1 && rr.x + rr.w <= clip.x + clip.width + 1 && rr.y + rr.h <= clip.y + clip.height + 1;
+    if (!fast && !(inClip(ui.counter) && inClip(ui.cancel))) throw new Error(`Run 栏没进画幅：clip ${JSON.stringify(clip)}，counter ${JSON.stringify(ui.counter)}，cancel ${JSON.stringify(ui.cancel)}`);
+    if (!fast && ui.panel && !inClip(ui.panel)) throw new Error(`进度面板没进画幅：panel ${JSON.stringify(ui.panel)}，clip ${JSON.stringify(clip)}`);
+    png = await shot(page, clip, id, [
+      ...(ui.counter ? [{ kind: 'box', x: ui.counter.x - 4, y: ui.counter.y - 4, w: ui.counter.w + 8, h: ui.counter.h + 8, color: C.amber }] : []),
+    ]);
+  }
+  const entry = await waitHistory(run.before, 15 * 60 * 1000);
+  const outs = outputFiles(entry);
+  const secs = ((Date.now() - t0) / 1000).toFixed(1);
+  collectL8aOutputs(outs, secs, { allow });
+  const check = (re) => {
+    const hit = outs.map((f) => ({ f, local: join(OUTPUT_DIR, f.subfolder.replace(/\\/g, '/'), f.filename) })).filter((q) => re.test(`${q.f.subfolder}/${q.f.filename}`.replace(/\\/g, '/')) && existsSync(q.local)).map((q) => ({ ...q, file: q.f.filename }));
+    if (!hit.length) throw new Error(`产物里没有匹配 ${re} 的新文件：${JSON.stringify(outs.map((f) => `${f.subfolder}/${f.filename}`))}`);
+    return hit[0];
+  };
+  const more = after ? await after({ outs, check, secs, entry }) : {};
+  return { png, file: outs.map((f) => `${f.subfolder}/${f.filename}`).join(', '), compare: true, stats: more || {}, check, secs, entry };
+}
+/** 真出图之后两个 保存图像（或其中之一）带预览的近景：节点框出（savePreviewShotL7g 同款） */
+async function savePreviewShotL8a(page, id, saveIds, { vw = VP, pad = 90 } = {}) {
+  const expr = `{ nodes: [${saveIds.join(', ')}].map((i) => P.nodeRect(i)), prefixes: [${saveIds.join(', ')}].map((i) => P.widgetRect(i, 'filename_prefix')) }`;
+  const r = await rects(page, expr);
+  const pins = [];
+  r.prefixes.forEach((p, i) => { if (p?.row) pins.push(pinBeside(p.row, '①②'.charAt(i) || String(i + 1), C.green, 'left')); });
+  const boxes = r.nodes.filter(Boolean).map((n, i) => ({ kind: 'box', x: n.x - 3, y: n.y - 3, w: n.w + 6, h: n.h + 6, color: i ? C.blue : C.green }));
+  const all = union(...r.nodes.filter(Boolean));
+  return shot(page, cropAround(all, { pad, minW: 900, minH: 700 }, vw), id, [...boxes, ...pins]);
+}
+/** 整幅画布（05-03）：全部节点摆进 vw，左上角在 anchor；返回 { all, clip, ...rectExpr } */
+async function l8aCanvas(page, kind, step, rectExpr, { vw, maxScale = 0.85, anchor = [106, 94], ignoreOverlap = [] } = {}) {
+  const tab = kind === 'grid' ? l8aGridTab : l8aLoopTab;
+  const wf = kind === 'grid' ? l8aGridStage(step) : l8aLoopStage(step);
+  await stage(page, wf, tab);
+  await resetCountersA(page, wf);
+  const bb = JSON.parse(await page.evaluate(`JSON.stringify((() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return b; })())`));
+  const s = Math.min(maxScale, (vw[0] - anchor[0] - 40) / (bb.x1 - bb.x0), (vw[1] - anchor[1] - 50) / (bb.y1 - bb.y0));
+  await page.call('place', s, [bb.x0, bb.y0], anchor); await page.call('nextFrame');
+  await blurWidget(page);
+  await assertNoOverlapL8a(page, { ignorePairs: ignoreOverlap });
+  const all = await page.evaluate(`(() => { const P = window.__shot; const b = P.bbox(false, false); b.y0 -= 30; for (const n of app.graph._nodes) b.x1 = Math.max(b.x1, n.pos[0] + Math.max(n.size[0], 225)); return P.rectOf(b); })()`);
+  const clip = { x: CANVAS_MIN.x, y: CANVAS_MIN.y, width: Math.min(vw[0], Math.ceil(all.x + all.w + 60)) - CANVAS_MIN.x, height: Math.min(vw[1], Math.max(Math.ceil(all.y + all.h + 60), CANVAS_MIN.y + 700)) - CANVAS_MIN.y };
+  return { all, scale: s, ...(rectExpr ? await rects(page, rectExpr) : {}), clip };
+}
+/** 点 Run 栏「运行」右侧下拉触发器，点选队列模式（mode: 'change' = 运行 (更改时), 'normal' = 运行）。1.61.16 下拉是 PrimeVue .p-popover，选完菜单打勾不自动收起 */
+async function pickQueueModeL8a(page, mode, { close = true } = {}) {
+  const trig = await rects(page, `(() => { const qb = document.querySelector('[data-testid=queue-button]'); const t = document.querySelector('[data-testid=queue-mode-menu-trigger]') || [...(qb?.parentElement?.querySelectorAll('button') || [])].find((b) => b !== qb); return t ? P.rect(t) : null; })()`);
+  if (!trig) throw new Error('Run 栏没有队列模式下拉的触发器');
+  await page.click(trig.x + trig.w / 2, trig.y + trig.h / 2);
+  await sleep(500);
+  const items = await rects(page, `(() => { const els = [...document.querySelectorAll('[role=menuitemradio], [role=menuitem], [role=option], .p-popover button, .p-popover li')].filter((e) => e.getBoundingClientRect().height > 0 && /运行/.test(e.innerText || '')); return els.map((e) => ({ t: e.innerText.trim().replace(/\\s+/g, ' '), c: P.center(e), r: P.rect(e) })); })()`);
+  const hit = mode === 'change' ? items.find((i) => /更改时/.test(i.t)) : items.find((i) => /^运行$/.test(i.t));
+  if (!hit) throw new Error(`队列模式菜单里没有 ${mode}：${JSON.stringify(items.map((i) => i.t))}`);
+  await page.click(hit.c.x, hit.c.y);
+  await sleep(700);
+  const qb = await page.evaluate(`document.querySelector('[data-testid=queue-button]')?.innerText.trim()`);
+  if (close) { await page.mouse('mouseMoved', 300, 820); await sleep(100); await page.click(300, 820); await sleep(400); }
+  return { hit, qb };
+}
+/** Run 栏的「批次数量」数字框（aria-label=批次数量） */
+const batchCountInput = `input[aria-label="批次数量"]`;
+/** T2T 队列演示：打开 T2T（真实路径：侧栏 → T2T → 收面板）。返回量测 */
+async function openT2tFromSidebarL8a(page) {
+  await hideOverlays(page);
+  await page.call('rightPanel', false);
+  await openWorkflowPanel(page);
+  await clickWorkflowRow(page, 'T2T', 3);
+  await hideOverlays(page);
+  await page.parkMouse(1500, 900);
+  const r = await rects(page, `(() => { const b = P.bbox(false, false); b.y0 -= 30; return { row: P.workflowRow('T2T'), panel: P.domRect('[data-testid=workflows-sidebar]'), all: P.rectOf(b), tabs: P.tabs(), active: app.extensionManager.workflow.activeWorkflow?.path, nodes: app.graph._nodes.length, scale: app.canvas.ds.scale, sgTitle: P.titleRect('46'), sg: ${N(46)} }; })()`);
+  if (!/T2T\.json$/.test(r.active || '') || r.nodes !== 3 || !r.row || !r.panel?.w) throw new Error(`点列表里的 T2T 后画布不是 3 个节点：` + JSON.stringify(r));
+  console.log(`\n  打开 T2T：${r.nodes} 节点，${(r.scale * 100).toFixed(0)}%，面板开着`);
+  return r;
+}
+/** 点 Anima T2T 上 seed 行中间的生成后控制按钮，等「自动更新该值」面板出现；返回面板和四项 */
+async function openSeedMenuL8a(page, nodeId = 46) {
+  const b = await rects(page, `{ btn: P.domRect('[data-node-id="${nodeId}"] [data-widget-name="seed"] button[data-testid=value-control]'), n: ${N(nodeId)} }`);
+  if (!b.btn) throw new Error(`节点 ${nodeId} 的 seed 行没有控制按钮`);
+  await page.click(b.btn.x + b.btn.w / 2, b.btn.y + b.btn.h / 2);
+  const pop = await page.call('waitOverlay', '固定值.*递增值|递增值.*固定值', 4000);
+  if (!pop) throw new Error('点按钮后没有看到「自动更新该值」面板：' + JSON.stringify(await page.call('overlays')));
+  await page.parkMouse(b.n.x - 80, b.n.y + 320);
+  return { btn: b.btn, node: b.n, popper: pop.rect };
+}
+/** T2T 上 Anima T2T 的 value 开关（实例的 布尔值 控件） */
+const t2tValueSwitch = (page) => rects(page, `({ sw: P.domRect('[data-node-id="46"] [data-widget-name="value"] button[role=switch]'), n: ${N(46)}, row: P.widgetRect(46, 'value') })`);
+/** 关 T2T 标签页：点 × → 对话框 → 点「仍然关闭」/「不保存」（真实点击） */
+async function closeT2tTabL8a(page) {
+  const b = await rects(page, `(() => { const t = [...document.querySelectorAll('[data-testid=workflow-tab]')].find((t) => (t.innerText || '').trim().startsWith('T2T')); const b = t?.querySelector('[data-testid=close-workflow-button]')?.getBoundingClientRect(); return b ? { x: b.left, y: b.top, w: b.width, h: b.height } : null; })()`);
+  if (!b) throw new Error('顶栏没有 T2T 标签页的 ×');
+  await page.click(b.x + b.w / 2, b.y + b.h / 2);
+  const dlg = await page.call('waitOverlay', '^\\[role=dialog\\].*保存更改', 5000);
+  if (!dlg) throw new Error('关 T2T 标签页时没有「保存更改？」对话框：' + JSON.stringify(await page.call('overlays')));
+  const keep = await rects(page, `(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find((b) => /^仍然关闭$|^不保存$/.test((b.innerText || '').trim())); return b ? P.rect(b) : null; })()`);
+  if (!keep) throw new Error('对话框里没有「仍然关闭」/「不保存」');
+  return { dlg: dlg.rect, keep, x: b };
+}
+/** 实验记录本（05-03 的三张：先 labL7g(page, 85) 补到 05-02 课尾的 35 行 + 7 条基线，再两次「生成扫描」各一行、今日基线 → 37 行 + 8 条基线） */
+const LAB_VALUE_L8A_GRID = '3 模型 × 4 种子对比网格';
+const LAB_VALUE_L8A_LOOP = '3 轮渐进放大循环 1280 / 1600 / 2000';
+async function labL8a(page, upto) {
+  await labL7g(page, 85);
+  const st0 = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length })`);
+  if (st0.rows !== 35 || st0.baselines !== 7) throw new Error(`补完 05-02 记录本应该是 35 行 + 7 条基线：${JSON.stringify(st0)}`);
+  const tr = (row) => `.lab-table tbody tr:nth-child(${row})`;
+  await scrollToToolbar(page);
+  await labScan(page, 'other', LAB_VALUE_L8A_GRID);
+  await typeInto(page, `${tr(36)} input[aria-label="目的"]`, '对比网格');
+  await typeInto(page, `${tr(36)} input[aria-label="分辨率"]`, '832 × 1248');
+  await typeInto(page, `${tr(36)} input[aria-label="采样器 / 调度器"]`, 'er_sde / simple');
+  await typeInto(page, `${tr(36)} input[aria-label="文件名或目录"]`, 'Anima/L8_grid');
+  await typeInto(page, `${tr(36)} input[aria-label="结论（好 / 坏 / 为什么）"]`, 'Base 稳，Aesthetic 偏暖，Turbo 8 步草稿快');
+  if (upto >= 126) {
+    await scrollToToolbar(page);
+    await labScan(page, 'other', LAB_VALUE_L8A_LOOP);
+    await typeInto(page, `${tr(37)} input[aria-label="目的"]`, '渐进放大循环');
+    await typeInto(page, `${tr(37)} input[aria-label="分辨率"]`, '1024 → 2000');
+    await typeInto(page, `${tr(37)} input[aria-label="采样器 / 调度器"]`, 'euler / simple');
+    await typeInto(page, `${tr(37)} input[aria-label="denoise"]`, '0.35');
+    await typeInto(page, `${tr(37)} input[aria-label="文件名或目录"]`, 'Anima/L8_loop_r');
+    await typeInto(page, `${tr(37)} input[aria-label="结论（好 / 坏 / 为什么）"]`, '前两轮细节递增，2000² 未挂 highres LoRA 发雾');
+  }
+  if (upto >= 127) {
+    await scrollToToolbar(page);
+    const b = await rects(page, `{ btn: P.center(P.byText(/^\\+ 今日基线$/, document.querySelector('.lint-toolbar'), 'button')) }`);
+    if (!b.btn) throw new Error('工具条上没找到「+ 今日基线」');
+    await page.click(b.btn.x, b.btn.y);
+    await sleep(600);
+    const btr = '[aria-labelledby="lab-baseline-h"] tbody tr:nth-child(8)';
+    for (const [label, v] of [['模型 / LoRA', 'base-v1.0'], ['采样器 / 调度器', 'euler / simple'], ['cfg', '4'], ['steps', '30'], ['denoise', '1'], ['复盘', '对比网格 → 渐进放大循环 → 文件名变量 → 队列模式']]) await typeInto(page, `${btr} input[aria-label="${label}"]`, v);
+  }
+  await page.evaluate(`document.activeElement?.blur?.(); true`);
+  const st = await page.evaluate(`({ rows: document.querySelectorAll('.lab-table tbody tr').length, baselines: document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr').length, findings: [...document.querySelectorAll('.lint-finding')].map((e) => e.className + ' ' + e.innerText.slice(0, 60)), text: document.querySelector('.lint-summary')?.innerText.replace(/\\s+/g, ' '), last: [...document.querySelectorAll('.lab-table tbody tr')].slice(35).map((tr) => [...tr.querySelectorAll('input')].map((i) => i.value).join(' | ')), base: (() => { const trs = document.querySelectorAll('[aria-labelledby="lab-baseline-h"] tbody tr'); const last = trs[trs.length - 1]; return last ? [...last.querySelectorAll('input')].map((i) => i.value).join(' | ') : ''; })() })`);
+  console.log(`\n  检查结果：${st.text}${st.findings.length ? '；' + st.findings.join(' | ') : ''}\n  新两行：${st.last.join('\n          ')}\n  今日基线：${st.base}`);
+  const wantRows = upto >= 126 ? 37 : 36;
+  if (st.rows !== wantRows || st.baselines !== (upto >= 127 ? 8 : 7)) throw new Error(`实验记录本的行数不对（${st.rows} 行、${st.baselines} 条基线，应 ${wantRows} / ${upto >= 127 ? 8 : 7}）`);
+  if (upto >= 127 && st.findings.some((f) => /error|warn/.test(f))) throw new Error(`实验记录本写完今日基线还有提醒：${st.findings.join(' | ')}`);
+  return st;
+}
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
@@ -16530,9 +18429,10 @@ const serverAfter = await snapshotServer();
 const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
 if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
 else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
-if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length || l4Products.length || l4lProducts.length || l5Products.length || l6Products.length || l7aProducts.length || l7gProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts, ...l4Products, ...l4lProducts, ...l5Products, ...l6Products, ...l7aProducts, ...l7gProducts])].join(', ')}`);
+if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length || l4Products.length || l4lProducts.length || l5Products.length || l6Products.length || l7aProducts.length || l7gProducts.length || l8aProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts, ...l4Products, ...l4lProducts, ...l5Products, ...l6Products, ...l7aProducts, ...l7gProducts, ...l8aProducts])].join(', ')}`);
 // 03-04 / 03-05 / 04-01 / 04-02 的真出图产物整批跑完再删（见 l4RunShot / l4lRunShot / l5RunShot / l6RunShot）
-for (const local of [...l4Deferred, ...l4lDeferred, ...l5Deferred, ...l6Deferred, ...l7aDeferred, ...l7gDeferred]) await removeProduct(local);
+for (const local of [...l4Deferred, ...l4lDeferred, ...l5Deferred, ...l6Deferred, ...l7aDeferred, ...l7gDeferred, ...l8aDeferred]) await removeProduct(local);
+for (const dir of [...new Set(l8aDeferredDirs)]) rmSync(dir, { recursive: true, force: true });
 const queueNow = await (await fetch(`${COMFY}/queue`)).json();
 if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

@@ -4,7 +4,7 @@ category: 工具与逻辑
 first_level: L1
 sources:
   - { badge: 源码, url: https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_toolkit.py, note: 参数 }
-verified: 2026-12-11
+verified: 2026-12-12
 inputs: []
 params:
   - { name: value, default: "0", range: "小数", desc: "要传给下游控件的值" }

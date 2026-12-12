@@ -4,7 +4,7 @@ category: Latent
 first_level: L4
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: "tile_size / overlap 范围；2026-12-05 按本机 ComfyUI 0.47.3 核过四个参数都标为 advanced" }
-verified: 2026-12-05
+verified: 2026-12-12
 inputs:
   - { name: samples, type: LATENT, desc: "接 K采样器 的 LATENT" }
   - { name: vae, type: VAE, desc: "接 加载VAE" }
