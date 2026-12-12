@@ -24,7 +24,7 @@
 
 **Blocked by:** 45
 
-**Status:** done（2026-12-12 实现完毕：fix(figures) 5919e33 + docs(handholding) 本条；130 张 `l8a-*` 步骤图全拍 + `l8-loop` 用学习者循环实出的 1544 × 512 三格拼图重出替换写回 `src`，待补图 136 → 5、05-03 清零；七次真出图判据全过；课文按 1.61.16 界面实拍改三处★请作者看；节点卡复核 12 张更新 6 张；两份对照 `L8_grid-46*.json` / `L8_loop-46*.json` 已存并对 45 走查终态归一 0 处不同；四项检查全过；`restore46.sh` RESTORED OK；47 转 ready-for-agent）
+**Status:** done（2026-12-12 实现完毕：fix(figures) 5919e33 + docs(handholding) ac42627 + 同日两轴评审后的修订 fix(figures) 08f6594 + docs(handholding) 本条；130 张 `l8a-*` 步骤图全拍 + `l8-loop` 用学习者循环实出的 1544 × 512 三格拼图重出替换写回 `src`，待补图 136 → 5、05-03 清零；七次真出图判据全过；课文按 1.61.16 界面实拍改三处★请作者看；节点卡复核 12 张更新 6 张；两份对照 `L8_grid-46*.json` / `L8_loop-46*.json` 已存并对 45 走查终态归一 0 处不同；四项检查全过；`restore46.sh` RESTORED OK；47 转 ready-for-agent）
 
 - [x] 45 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-03
 - [x] 走真实路径的几张是动作之后的（新建 `L8_grid`、`PrimitiveNode` 搜放与连 3 支、`ImageStitch` / `ImageGrid`、另存 `L8_loop` 与三次 `Ctrl+B`、`StartLoop` / `EndLoop` / `StringFormat`、改标题与 `%变量%` 真跑、Run 栏「批次数量」与「运行 (更改时)」、记录本、`Ctrl+S`）
@@ -93,3 +93,5 @@
   - `shoot46/scripts/compare46.mjs` 实测四份文件分别对 `walk45/baseline/L8_grid-walk45.json` 与 `L8_loop-walk45.json` 归一后均 **0 处不同**。
 - 新摸清的 1.61.16 / 0.48.2 驱动坑：① `Primitive` 变身后下拉控件 `[data-widget-name]` 是 `value`（不是 `sampler_name`）；② `StartLoop` / `EndLoop` 展开节点在 WebSocket `progress` 里的 `detail.node` 是 `<startLoopId>.0.0.<round>_<nodeId>`（如 `67.0.0.0_54`），匹配须兼容 `_<id>` 后缀；③ Run 栏队列模式菜单项是 `<div role="menuitemradio">`（不是 `menuitem`），且 JS 正则 `/^运行\b/` 不匹配中文（须 `/^运行$/`）；④ `SaveImage` 3 张小图排两行；⑤ 平移空白画布在 1.61.16 不标脏（需动节点或改控件）；⑥ 关未保存标签页对话框按钮是「仍然关闭」；⑦ `L4-built-r7.json` 经 `loadGraphData` 须同时重排顶层 #54/#58/#64 与内层子图（侧栏打开由前端自动重映射）。
 - 服务端收尾：`bash figures-out/coldrun/l8xx/shoot46/scripts/restore46.sh` → **RESTORED OK**（workflows `["测试1.json"]`、settings `1cb2b3ba…` 整份写回并核 sha、作者蓝图 `68c229a0…` 未动、input 32 项 / output/Anima 30 行 / output 顶层与基线一致、队列空、dev 4322 / Chrome / 临时目录清）。
+
+**2026-12-12 · 两轴评审处置（固定点 ecffe56，评 5919e33 + ac42627；规范轴 b6c45f80 OK with notes（P2×2）、票面轴 945e6811 OK（仅 2 条不需处理备注）；零 P0 / 零 P1）。** 修订 fix(figures) 08f6594 + docs(handholding) 本条。两轴均核验通过、未碰：130 张 `l8a-*.webp` 与课文引用双向 0 差、`l8-loop.webp` 1544 × 512 实拍核对无误、七次真出图日志与 Comments 一致、两份终态对照 sha256 与 `compare46.mjs` 0 差、`restore46.log` RESTORED OK、五处数字与 12 张节点卡 / 三处★改法对齐、四项检查与 `check:tracker` 全过。**采纳两条 P2**：① `screenshots.mjs:9746` 分解注释改自洽（59 + 40 + 15 + 13 + 3 = 130，其中整幅 4 / 运行中 4；126 条目 + 4 张 extra）；② `l8a-stage.mjs` 抽出 `reorderSubgraph(wf)` 消除 `toLiveOrderL4` / `toLiveOrderT2t` 内层重排循环重复。**记一笔**：`G` / `L` / `G_POS` 短名导入时已别名 `GRID` / `LOOP`，不改；`b8.log` / `b8c9b.log` 保留中途排查记录与 `L8_grid` `last_link_id` 42 均如实记载，无需改动。修订后 `l8a-stage.mjs` 自检 0 差、四项检查与 `check:tracker` 全过。
