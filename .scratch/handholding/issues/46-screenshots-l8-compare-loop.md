@@ -14,13 +14,13 @@
 - **真出图（D，Run 栏「运行」，出图前 `POST /free`；长任务带 `timeout 900`）**：
   1. `L8_grid`（3 模型 × 4 种子，约 224 s）：产物 `Anima/L8_grid_00001_.png`（2048 × 4108）对 `draft45/probe45/g1/full/grid_raw_00001_.png` 解 RGBA **0 差**（并核缩至 1600 × 3212 与页尾 `l8-grid` 同内容）；
   2. `L8_loop`（3 轮渐进放大循环，约 301 s）：产物 `Anima/L8_loop_r_00001_`～`_00003_`（1280 / 1600 / 2000）与拼图 `Anima/L8_loop_00001_`（1544 × 512）对 `draft45/probe45/g2v/loop_labeled/`（若作者定不贴字则对 `g2/loop_latent/` 及 `figures-out/l8-loop/round1~3`）解 RGBA **各 0 差**；
-  3. 文件名变量两组（1 轮模式，每趟 ~40–60 s）：核真实产物路径落进 `output/Anima/L8_hires_<当天日期>_d0.35_s1.25/img_00001_.png` 与 `…_d0.4_s1.5/img_00001_.png`，路径里不含未替换的 `%`；
+  3. 文件名变量两组（1 轮模式，每趟约 40–60 秒，以实测为准）：核真实产物路径落进 `output/Anima/L8_hires_<当天日期>_d0.35_s1.25/img_00001_.png` 与 `…_d0.4_s1.5/img_00001_.png`，路径里不含未替换的 `%`；
   4. 队列演示（Turbo 1024²，约 6 s / 张）：核「批次数量 2 + 随机值」出 2 张不同图、「运行 (更改时)」改参自动入队 1 张。
   对照产物开拍前核 `probe45-sha256.txt`。耗时记进 Comments。
 - **方案 §7.1 与 README（E）**：待补图数跟上（全站 5 + 45 登记数 → 5，05-03 清零）；README 迁移状态加 05-03 一行、界面截图数跟上；`screenshots.mjs` 头注释补 05-03 一段。
 - **课文与节点卡复核 ★（F）**：拍完对照 45 的 caption 核一遍 1.61.16 界面文字，有出入以界面为准改课文并记入 Comments（★请作者看）；复核全部涉及节点卡（`ImageStitch`、`StartLoop`、`EndLoop`、`StringFormat`、`StringConcatenate`、`PrimitiveNode`、`TextOverlay`、`ImageGrid`、`LatentUpscaleBy`、`PrimitiveInt`、`PrimitiveFloat`、`VAEDecodeTiled`）并更新 `verified`。
 
-固定值与对照：起点 `L4-built-r7.json` sha256 `8e9ec5f4…`（及 `T2T-built-r3b.json` `d35d4b59…`）；对照产物 `figures-out/coldrun/l8xx/draft45/probe45/`、`figures-out/l8b-grid/l8b-grid_00002_.png`、`figures-out/l8-loop/round1~3`。服务端收尾：`comfy.settings.json` 整份写回并核 sha；`workflows/` 起点删前核 sha、`L8_grid.json` / `L8_loop.json` 已删；作者蓝图 `68c229a0…` 未动；`output/Anima/L8_*`（含日期子目录）及队列演示产物全部按文件名删净（作者旧产物一律不动）；`input\` 未动；队列空；无头 Chrome 与临时目录已清。收尾前把两份终态 JSON 存到 `figures-out/coldrun/l8xx/baseline/`（不入库，记 sha256）给 47 当对照：`L8_grid-46.json`、`L8_loop-46.json`（及真 `Ctrl+S` 存盘副本），与 45 走查终态归一比过 0 处不同。四项检查全过再提交。
+固定值与对照：起点 `L4-built-r7.json` sha256 `8e9ec5f4…`（及 `T2T-built-r3b.json` `d35d4b59…`）；对照产物 `figures-out/coldrun/l8xx/draft45/probe45/`、`figures-out/l8b-grid/l8b-grid_00002_.png`、`figures-out/l8-loop/round1~3`。服务端收尾：`comfy.settings.json` 整份写回并核 sha；`workflows/` 起点删前核 sha、`L8_grid.json` / `L8_loop.json` 已删；作者蓝图 `68c229a0…` 未动；`output/Anima/L8_*`（含日期子目录）按文件名删净；`Anima/T2T_*` 等队列演示产物删前对照开拍前 output 清单，只删本次新增（作者旧产物一律不动）；`input\` 未动；队列空；无头 Chrome 与临时目录已清。收尾前把两份终态 JSON 存到 `figures-out/coldrun/l8xx/baseline/`（不入库，记 sha256）给 47 当对照：`L8_grid-46.json`、`L8_loop-46.json`（及真 `Ctrl+S` 存盘副本），与 45 走查终态归一比过 0 处不同。四项检查全过再提交。
 
 **Blocked by:** 45
 
@@ -30,7 +30,7 @@
 - [ ] 走真实路径的几张是动作之后的（新建 `L8_grid`、`PrimitiveNode` 搜放与连 3 支、`ImageStitch` / `ImageGrid`、另存 `L8_loop` 与三次 `Ctrl+B`、`StartLoop` / `EndLoop` / `StringFormat`、改标题与 `%变量%` 真跑、Run 栏「批次数量」与「运行 (更改时)」、记录本、`Ctrl+S`）
 - [ ] 真出图结果、对照来历、产物文件名与耗时记在 Comments（网格 0 差、循环 3 轮 + 拼图 0 差、文件名变量两组真实子目录无残留 `%`、队列演示验证）
 - [ ] `l8-grid`、`l8-loop`、`l8-filenames` 按作者定的第二、三件处置，记在 Comments
-- [ ] 服务端收尾与基线一致（起点文件删前 sha256 没变、`L8_grid.json` / `L8_loop.json` 已删、作者蓝图 `68c229a0…` 没动、本课产物与带日期子目录删净、作者旧产物未动）
+- [ ] 服务端收尾与基线一致（起点文件删前 sha256 没变、`L8_grid.json` / `L8_loop.json` 已删、作者蓝图 `68c229a0…` 没动、本课产物与带日期子目录删净、`Anima/T2T_*` 等队列演示产物对照开拍前清单只删本次新增、作者旧产物未动）
 - [ ] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
 - [ ] 节点卡、方案 §7.1、README、`screenshots.mjs` 头注释跟着改；两份终态对照存盘并记 sha256 给 47
 
