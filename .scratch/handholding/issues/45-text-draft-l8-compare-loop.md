@@ -34,7 +34,7 @@
 
 **Blocked by:** 05（顺序表已定；44 已结，05-02 全结）
 
-**Status:** ready-for-human（文字稿 dc768a7 + 两轴评审后的修订 9b6494c 已提交，127 步、131 个待补图 id / 131 个占位实例、加粗 8 处，待作者通读；开工核出的界面事实与 ★ 见 Comments「开工前核的事实」「文字稿」「留给 46 / 47 的」「两轴评审处置」；46 / 47 等前置）
+**Status:** done（文字稿 dc768a7 + 两轴评审后的修订 9b6494c；2026-12-12 作者通读通过结票——★八处都按课文现状，课文不动：127 步、131 个待补图 id / 131 个占位实例、加粗 8 处；开工核出的事实与 ★ 见 Comments「开工前核的事实」「文字稿」，评审与处置见 Comments「两轴评审处置」，结票见 Comments「2026-12-12 · 45 结票」；46 转 ready-for-agent、47 等 46）
 
 - [x] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿）
 - [x] lint 全绿；加粗 ≤ 4 处 / 千字；弯引号 H6、标题 H3、导语 H4 全过
@@ -44,7 +44,7 @@
 - [x] 验收清单顺序跟新排法；`nodes` 与「这一课加的节点」表逐项一致
 - [x] 常见问题每条有「回到」列；按源码勘误与 0.48.2 / 1.61.16 界面事实改写
 - [x] 节点卡跟着改（`StringFormat.md`、`StringConcatenate.md`、`TextOverlay.md`、`PrimitiveNode.md`、`ImageStitch.md`、`StartLoop.md`、`EndLoop.md`）；方案 §7.1 待补图数跟上
-- [ ] 作者通读的反馈写在下面的 Comments 里
+- [x] 作者通读的反馈写在下面的 Comments 里
 
 ## Comments
 
@@ -107,3 +107,5 @@
 - **1.61.16 界面与驱动坑（给 46 / 47）**：① `L4-built-r7.json` 为 1.59.15 存盘，`l8a-stage.mjs` 走 `loadGraphData` 时核是否需 `toLiveOrder`（侧栏打开自动重映射）；② `PrimitiveNode` 下拉弹层在 `[data-reka-popper-content-wrapper]`，顶部有搜索框输 `er_sde`；③ `StringFormat` 和 `TextOverlay` 宽 400 px，摆位间距 ≥ 460 防重叠；④ 双击空画布加节点前核 `elementFromPoint` 为 `CANVAS`；⑤ `Ctrl+Shift+V` 第二次粘贴落在鼠标位置，先挪鼠标；⑥ Run 栏批次框 `input[aria-label="批次数量"]`、下拉触发器 `[data-testid=queue-mode-menu-trigger]`、选「运行 (更改时)」前必先改回 seed「固定值」且选后先点一次蓝色按钮启动监听；⑦ 记录本 dev server 带 base `/anima-course/`，两行分两次「生成扫描」得「37 行实验、8 条基线，记录合格。」；⑧ 收场删 `output/Anima/` 须对照开跑前清单只删本次新增（含 `L8_hires_*` 子目录与本次新增 `T2T_*`）。
 
 **2026-12-12 · 两轴评审处置（固定点 f1f63be，评 dc768a7 + 24af5de；规范轴 8743c724 + 票面轴 38a4f20b 并行，两轴 verdict 均为 OK with notes，零 P0 / 零 P1，共 4 条 P2；修订 fix(content) 9b6494c + 本处置）。** 4 条 P2 全部采纳：①【规范 P2】05-03 第 115 步括号去箭头 `（1 → 2 → 4）` → `（按 1、2、4、8 跳）`（守 S3）；②【规范 P2】两张排错卡跟上节点卡新名与源码实测：`filename-variable-ignored.md` 改「格式化文本」与先类名再标题规则、`grid-axes-swapped.md` 改「绘制文字覆盖」（`05-01:1547` 已结票，留给作者通读时看）；③【票面 P2】第 97 步「每趟只要不到一分钟」与第 105 步 73 秒对齐为「每趟约 45 到 75 秒」；④【票面 P2】本票 Comments「七次真出图判据」括注明细拆清（网格与循环 5 张在 `walk45/products/`，变量与队列产物已按收场规则删除，证据在 `facts.md` 与 `history-*.json`）。步数（127）、待补图数（131 / 全站 136）、加粗（8 处）均不变；四项检查与 check:tracker 全过；仍 `ready-for-human` 待作者通读。
+
+**2026-12-12 · 45 结票（作者通读「通过」，★八处都按课文现状）。** 课文 dc768a7 + 两轴评审后的修订 9b6494c 不动（127 步、131 个待补图 id / 131 个占位实例、加粗 8 处）。★八处（「文字稿」里与票面的出入 ①–⑧）都按课文现状，作者通读没有要改的，明细见 Comments「2026-12-12 · 开工前核的事实」「2026-12-12 · 文字稿」「2026-12-12 · 两轴评审处置」。46 转 ready-for-agent，Comments 加「2026-12-12 · 45 结票，46 可以开工」（跟着 45 变了的事实以本票 Comments「留给 46 / 47 的」和那条为准：两份走查终态 `walk45/baseline/L8_grid-walk45.json` c719b76c… 与 `L8_loop-walk45.json` 19b4025d…、127 步与 131 个待补图 id、Base 支搭完后 `Ctrl+C` / `Ctrl+Shift+V` 带线贴出另两支、打开 `L4` 后先往下拖画布、`StartLoop` 切 `For` 只改 `start_iteration_index` 为 `1`、`StringFormat` 放下已有空口 `a`、队列监听前必先改回 seed「固定值」且选完点一次蓝色按钮启动监听、记录本分两次「生成扫描」、七次真出图的判据与耗时、界面事实与驱动坑）；47 等 46，票面里过期的说法在 47 Comments 记了一笔。下一步是 46 开工（新开一个窗口做）：先读本票 Comments「留给 46 / 47 的」和 46 自己的 Comments「2026-12-12 · 45 结票，46 可以开工」，按 comfyui 技能核连通与基线（0.48.2 / 1.61.16），把 `L4-built-r7.json`（`8e9ec5f4…`）与 `T2T-built-r3b.json`（`d35d4b59…`）放进服务端 `workflows/`，写 `l8a-stage.mjs` 分管新建空白的 `L8_grid` 与内嵌 `L4-built-r7.json` 的 `L8_loop`，按 127 步拍 130 张 `l8a-*` 步骤图并用学习者循环出的 `Anima/L8_loop_00001_.png` 替换写回 `l8-loop` 的 `src`（全站待补图 136 → 5、05-03 清零），真出图七次核判据，收尾存 `L8_grid-46.json` / `L8_loop-46.json` 给 47 当对照，收场项照票面。
