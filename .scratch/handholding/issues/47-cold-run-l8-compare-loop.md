@@ -56,7 +56,7 @@
 **轮次与冷跑记录**：
 - **w1 交互式（s1–s127，分段走完）**：
   - **课文记录（1 条，涉及第 26 / 27 步，已修订 310ba0a）**：
-    - **第 26 / 27 步**：从空白画布现建 `K采样器` 与 `Primitive` 并把圆点拖到 `采样器名称` 行时，`Primitive` 实际长出的下拉行标签与 `[data-widget-name]` 是 **`sampler_name`**（210 px 默认宽度里截断显示成 `samp…`），不是 46 改成的那句 `value`。核前端源码（`inputSpecInterpreter-YUcdbWJU.js` 的 `transformInputSpecV1ToV2(e, { name: 'value' })`）：它把 `{ name: 'value', isOptional: false, ...e[1] }` 展开，现建 V2 `KSampler` 的 `e[1]` 带 `name: "sampler_name"` 覆盖了 `'value'`；只有保存工作流再重开（`loadGraphData`）时 `e[1]` 不再带 `name`，标签才会变成 `value`（46 拍图时走 `stage()` 经 `loadGraphData` 载入 `KSampler` 才看到 `value`，并在 w1 尾实测重开 `L8_grid` 复证确实变 `value`）。**修订（310ba0a）**：① `05-03-l8-compare-loop.md` 第 26 / 27 步正文、两条 caption 与总结节点表改回 `sampler_name`（注明默认宽度截断显示 `samp…`、重开存档时变为 `value`）；② `src/content/nodes/PrimitiveNode.md` 同步说明两种态；③ `scripts/figures/screenshots.mjs` 新增 `wireLivePrimitiveL8a` 换现建 `KSampler` 后真拖线，重拍 `l8a-primitive-combo.webp` 与 `l8a-primitive-ersde.webp` 并写回（两张图已看图核过，明确显示 `samp…` / `sa…`）。
+    - **第 26 / 27 步**：从空白画布现建 `K采样器` 与 `Primitive` 并把圆点拖到 `采样器名称` 行时，`Primitive` 实际长出的下拉行标签与 `[data-widget-name]` 是 **`sampler_name`**（210 px 默认宽度里截断显示成 `samp…`），不是 46 改成的那句 `value`。核前端源码（`inputSpecInterpreter-YUcdbWJU.js` 的 `transformInputSpecV1ToV2(e, { name: 'value' })`）：它把 `{ name: 'value', isOptional: false, ...e[1] }` 展开，现建 V2 `KSampler` 的 `e[1]` 带 `name: "sampler_name"` 覆盖了 `'value'`；只有保存工作流再重开（`loadGraphData`）时 `e[1]` 不再带 `name`，标签才会变成 `value`（46 拍图时走 `stage()` 经 `loadGraphData` 载入 `KSampler` 才看到 `value`，并在 w1 尾实测重开 `L8_grid` 复证确实变 `value`——这次复证是现场探针、没有落盘；落盘的旁证是 46 改前的原图经 `loadGraphData` 拍出 `value`（46 Comments「实现完毕」第 1 处★）与前端 `transformInputSpecV1ToV2` 源码分析）。**修订（310ba0a）**：① `05-03-l8-compare-loop.md` 第 26 / 27 步正文、两条 caption 与总结节点表改回 `sampler_name`（注明默认宽度截断显示 `samp…`、重开存档时变为 `value`）；② `src/content/nodes/PrimitiveNode.md` 同步说明两种态；③ `scripts/figures/screenshots.mjs` 新增 `wireLivePrimitiveL8a` 换现建 `KSampler` 后真拖线，重拍 `l8a-primitive-combo.webp` 与 `l8a-primitive-ersde.webp` 并写回（两张图已看图核过，明确显示 `samp…` / `sa…`）。
   - 其余 125 步「你会看到」与 1.61.16 界面完全一致；第 127 步「+ 今日基线」预填 `denoise` 为 `0.35`（取自第 126 步最后一行循环实验），课文已明写「照预填核对：… denoise 填 `1`」，无需改。
   - w1 踩出的 4 处驱动/脚本坑（均修在脚本里，记入 comfyui 技能 §6 第 74 条）：① `click` 后隔 180 ms 紧接 `dblclick` 变三击，第 3 击点中搜索框左侧 `Latent` 分类（s5）；② `Anima T2T` 子图实例的 `control_after_generate` 在内层 `KSampler` 里，不在顶层 `n.widgets`（s114）；③ Reka UI 队列模式下拉菜单打开时 `elementFromPoint === 'CANVAS'` 找不到空白点，须直点 `(200, 300)` 收起（s123）；④ 站点记录本页面 `scroll-behavior: smooth` 下 `scrollIntoView()` 须传 `behavior: 'instant'` 防点偏（s125）。
 - **r2 验收轮（s1–s127，21:06:09 → 21:29:47，一次到底零失败）**：**157 ok / 0 FAIL / 18 note**（分类合计 3 + 11 + 3 + 1 = 18：全新配置目录首次打开弹层 ×3（s1：引导框、Agent 面板、新增开源模型支持面板）、放节点前拖画布把落点挪进可见区 ×11（s7 / s8 / s17 / s18 / s28 / s31 / s43 / s49 / s53 / s69 / s74）、文件管理器查看输出目录 ×3（s57 / s96 / s106）、记录本预补前课 ×1（s125））；`coverage47.mjs` 核 **127 / 127 步**全部有 `ok` 行，且两条记录步骤（26、27）均由修订后的严格 `[data-widget-name=sampler_name]` 断言覆盖。
@@ -79,3 +79,15 @@
 3. 拖 `Primitive` 到 `K采样器.采样器名称` 变身时默认宽度下 `samp…` 截断显示的可读性（以及保存重开后标签变 `value` 的观感）、双击节点标题栏改名 `ks` / `up` 和 `Ctrl+Shift+V` 贴出另两支在真屏上的手感。
 4. 在 Windows 文件管理器里查看 `Anima/L8_grid_00001_.png`、`Anima/L8_loop_r_00001_`～`_00003_` 与 `Anima/L8_hires_<日期>_d0.35_s1.25` / `_d0.4_s1.5` 两级子目录（机器以文件系统核对与解 RGBA 代替）。
 5. 第 127 步点「+ 今日基线」后预填 `denoise` 是上一行循环留下的 `0.35`（需照课文改回 `1`），作者真做时看这句提示够不够顺眼。
+
+**2026-12-12 · 两轴评审处置（固定点 4689042，评 310ba0a + 6899961；规范轴 d369aabc OK（P2×1）、票面轴 c86cbec4 OK（P2×1），workflow 06c7075b 并行，零 P0 / 零 P1）。**
+
+**两轴均核验通过、未碰**：Status 与 05 顺序表合规、三处数字全对齐；w1 第 26 / 27 步 FAIL 实况确为 `sampler_name`（真课文↔界面差异，310ba0a 修订闭环且未波及 46 另两处★），w1 另 4 个 FAIL（s5 / s114 / s123 / s125）均为脚本坑并与技能 §6 第 74 条一一对应；两张重拍图两轴亲眼核对与修订课文及 `PrimitiveNode.md` 一致；r2 仅一个 `round=r2 steps 1..127` 头（21:06:09 → 21:29:47 ALL PASS），逐行 157 ok / 0 FAIL / 18 note（3 + 11 + 3 + 1 = 18），`coverage47` 127/127（含记录步骤 26 / 27），抽查约 20 步（含 s26 / s27 严格 `[data-widget-name=sampler_name]`）无放水；E 阶段复算全中（两份 baseline 字节数 20,647 / 37,786 与 sha256 `9860331f…` / `a1f9faf3…`、resolve47 八趟耗时与缓存、`probe45-sha256.txt` 23 条）；`state47` 八项 sha256 逐一 IDENTICAL、`restore47.sh` 删前核 sha 且只删本次新增；`l8xx` 全脚本裸说明符 import、`wireLivePrimitiveL8a` 消重；四项检查日志与只读复跑 `npm test` / `check:tracker` / `check-site` 全过。
+
+**采纳全部两条 P2**：
+1. **【规范轴 P2】** `~/.agents/skills/comfyui/SKILL.md` §6 第 73 条那条 `PrimitiveNode` `value` 事实已被第 74 条推翻但缺更正指针→按该文件 L405 先例就地加「2026-12-12 更正（票 47）：仅对存档重开 / `loadGraphData` 态成立，现建态是 `sampler_name`（`samp…`），见第 74 条」，第 74 条验证句同步指认落盘旁证。
+2. **【票面轴 P2】** 上面 Comments 轮次段第 26 / 27 步写了「在 w1 尾实测重开 `L8_grid` 复证确实变 `value`」，但 `run-w1.log` / `l8xx` 证据目录里没有这次复证的落盘记录→该句已括注说明是未落盘现场探针，并指明两处落盘旁证（46 改前原图 `5919e33` 经 `loadGraphData` 拍出 `value` + 前端 `transformInputSpecV1ToV2` 源码分析）；课文该句不因此失效。
+
+**记一笔（不在本票做）**：「截图脚本走 `loadGraphData` 建图与学习者现建路径不一致」在 40 / 46 / 47 出现多次，留作 `/retro` 候选与 `.scratch/retro/spec.md` 第三批一起交作者定；本票不动 `docs/agents/`。
+
+修订仅改 tracker 与技能文件，课文、重拍图与 r2 所有数字不变；`check:tracker` 0 error 0 warning、`npm test` 71 pass。
