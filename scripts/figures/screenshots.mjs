@@ -9743,7 +9743,7 @@ const FIGURES = {
     return shot(page, { x: 0, y: 0, width: VP[0], height: 120 }, 'l7g-saved',
       [{ kind: 'box', x: t7b.x - 4, y: t7b.y - 4, w: t7b.w + 8, h: t7b.h + 8, color: C.green }]);
   } },
-  // ---------- 05-03 的步骤图（l8a-*：127 步 130 张 id = 对比网格 59（含 l8-grid 引用）+ 循环 38 + 变量 15 + 队列 13 + 记录本 3 + 整幅 4；真实路径的见各条注释；七次真出图的判据与耗时在各条） ----------
+  // ---------- 05-03 的步骤图（l8a-*：127 步 130 张 id = 对比网格 59 + 渐进放大循环 40 + 文件名变量 15 + 队列演示 13 + 记录本 3，其中整幅 4 / 运行中 4；126 条目 + 4 张 extra；真实路径的见各条注释；七次真出图的判据与耗时在各条） ----------
   /** 第 1 步：点顶栏「+」，多出 Unsaved Workflow (2) 标签页（真实点击） */
   'l8a-new-tab': { fresh: true, viewport: VP, async run(page) {
     await tidy(page);

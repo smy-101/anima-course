@@ -92,6 +92,20 @@ function reorderInputs(n, order) {
   return m;
 }
 
+function reorderSubgraph(wf) {
+  const sg = wf.definitions.subgraphs[0];
+  const sgMap = {};
+  for (const [id, ord] of Object.entries(INNER_ORDER)) {
+    const n = sg.nodes.find((x) => x.id === Number(id));
+    if (n) sgMap[Number(id)] = reorderInputs(n, ord);
+  }
+  for (const l of sg.links) {
+    const m = sgMap[l.target_id];
+    if (m && l.target_slot in m) l.target_slot = m[l.target_slot];
+  }
+  return wf;
+}
+
 /** L4-built-r7.json 是 1.59.15 存的：重排顶层 54/58（KSampler）、64（CreateList 补占位口）和内层子图 20/21/31/36/41/42 */
 export function toLiveOrderL4(wf) {
   const topMap = {};
@@ -108,33 +122,11 @@ export function toLiveOrderL4(wf) {
     const m = topMap[l[3]];
     if (m && l[4] in m) l[4] = m[l[4]];
   }
-  const sg = wf.definitions.subgraphs[0];
-  const sgMap = {};
-  for (const [id, ord] of Object.entries(INNER_ORDER)) {
-    const n = sg.nodes.find((x) => x.id === Number(id));
-    if (n) sgMap[Number(id)] = reorderInputs(n, ord);
-  }
-  for (const l of sg.links) {
-    const m = sgMap[l.target_id];
-    if (m && l.target_slot in m) l.target_slot = m[l.target_slot];
-  }
-  return wf;
+  return reorderSubgraph(wf);
 }
 
 /** T2T-built-r3b.json 是 1.59 存的：重排内层子图 20/21/31/36/41/42 */
-export function toLiveOrderT2t(wf) {
-  const sg = wf.definitions.subgraphs[0];
-  const sgMap = {};
-  for (const [id, ord] of Object.entries(INNER_ORDER)) {
-    const n = sg.nodes.find((x) => x.id === Number(id));
-    if (n) sgMap[Number(id)] = reorderInputs(n, ord);
-  }
-  for (const l of sg.links) {
-    const m = sgMap[l.target_id];
-    if (m && l.target_slot in m) l.target_slot = m[l.target_slot];
-  }
-  return wf;
-}
+export function toLiveOrderT2t(wf) { return reorderSubgraph(wf); }
 
 function setW(n, name, v) {
   const k = n.inputs.findIndex((i) => i.widget?.name === name);
