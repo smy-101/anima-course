@@ -36,3 +36,5 @@
 ## Comments
 
 **2026-12-12 起草（代理写）。** 等 48 三个问题由作者拍板并完成文字稿通读结票后，按 48 定稿与「留给 49 / 50 的」核对本票（步数、节点清单、是否换 Aesthetic、是否收嵌套子图 `Anima Pipeline v1`、`L6-built-r3.json` 经 `loadGraphData` 是否需 `toLiveOrder`）。
+
+**2026-12-12 · 作者定了 48 的三件（都按草稿，记在这里）。** 对本票的影响：单层扁平改造 `L6` 的 `#46` 发布 `Anima Inpaint`（不解开重框选、不嵌套）；`Pipeline v1` 用 `Base` 出 2048²（`FaceDetailer 0.35` 共用整图条件、`ResizeImageMaskNode 2.25 MP`、仅第二段挂 `highres LoRA 1.0`、`Anima Inpaint` 串入后 `Ctrl+B` 绕过、`ImageSharpen 0.4` 主线存 2048² + 旁路 16:9 裁切），真出图直接对 `draft48/probe48/g_v1_stage2/out/v1_2048_00001_.png` 与 `v1_crop169_00001_.png` 0 差，补上 `l8-pipeline-canvas` 与 `l8-pipeline-final` 写回 `src`（全站待补图 → 3，16 篇操作课清零）；课尾不收嵌套子图 `Anima Pipeline v1`，拍 `Pipeline v1` 便签 / 单段调试 + 常见误区页 + 实验记录本（38 行 / 9 基线）。48 文字稿定稿后，再按 48 Comments「留给 49 / 50 的」固化条目与判据。

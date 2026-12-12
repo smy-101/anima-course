@@ -34,3 +34,5 @@
 ## Comments
 
 **2026-12-12 起草（代理写）。** 等 48 定稿与 49 完成后，按 48 Comments「留给 49 / 50 的」与 49 Comments「实现完毕」核对本票的前提、驱动项、判据与对照清单。
+
+**2026-12-12 · 作者定了 48 的三件（都按草稿，记在这里）。** 对本票的影响：冷跑两份工作流（`L6_inpaint_sub` 进 `#46` 改造单层 `Anima Inpaint` 发布 + `Pipeline v1` Base 出 2048² + 旁路 16:9 裁切，不收嵌套子图 `Anima Pipeline v1`），产物判据直接对 `draft48/probe48/g_v1_stage2/out/v1_2048_00001_.png` 与 `v1_crop169_00001_.png` 0 差，外加 `Anima Inpaint` 1024² 验证与 Turbo 试稿；收尾验 `/resources/misconceptions/` 32 题与实验记录本「38 行实验、9 条基线，记录合格。」；收场核 `L6.json` 未变并还原作者原版 `subgraphs/Anima T2T.json`（`68c229a0…`）。48 定稿、49 拍完后再按 48「留给 49 / 50 的」与 49「实现完毕」固化细项。
