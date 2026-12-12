@@ -125,10 +125,10 @@ figures:
     caption: "值 4.0 的 浮点数 连到第一个 K采样器 的 cfg 行：cfg 数字框变成输入圆点"
   - id: l8a-primitive-combo
     src: ../../assets/figures/l8a-primitive-combo.webp
-    caption: "Primitive 的 connect to widget input 圆点拖到第一个 K采样器 的 采样器名称 行上松手：下拉框变成输入圆点，Primitive 长出 value 下拉（euler）与行内控制图标，输出圆点改成 COMBO"
+    caption: "Primitive 的 connect to widget input 圆点拖到第一个 K采样器 的 采样器名称 行上松手：下拉框变成输入圆点，Primitive 长出 sampler_name 下拉（默认宽度截断成 samp…，值 euler）与行内控制图标，输出圆点改成 COMBO"
   - id: l8a-primitive-ersde
     src: ../../assets/figures/l8a-primitive-ersde.webp
-    caption: "点 Primitive 的 value 下拉框，列表顶上搜索框输 er_sde 并点选，框里显示 er_sde"
+    caption: "点 Primitive 的 sampler_name 下拉框，列表顶上搜索框输 er_sde 并点选，框里显示 er_sde"
   - id: l8a-dec1-placed
     src: ../../assets/figures/l8a-dec1-placed.webp
     caption: "第一个 K采样器 右边新加的 VAE解码①，左边 Latent、vae，右边 图像"
@@ -692,13 +692,13 @@ worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, s
 
 从 Primitive 右边的 connect to widget input 圆点按住左键，拖到第一个 K采样器 的「采样器名称」行上松手。
 
-你会看到：K采样器 的「采样器名称」下拉没了、变成输入圆点；Primitive 变身，输出圆点改成 COMBO，中间长出 `value` 下拉（euler）和行内「固定值」图标，下面多出一栏「生成后控制」过滤框（留空不动）。
+你会看到：K采样器 的「采样器名称」下拉没了、变成输入圆点；Primitive 变身，输出圆点改成 COMBO，中间长出 `sampler_name` 下拉（默认宽度里截断显示成 `samp…`，默认 euler）和行内「固定值」图标，下面多出一栏「生成后控制」过滤框（留空不动）。保存后重新打开工作流时，这一栏标签会变成 `value`，功能一样。
 
 ![l8a-primitive-combo](figure:l8a-primitive-combo)
 
-#### 第 27 步 点 Primitive 的 `value` 下拉框，选 `er_sde`
+#### 第 27 步 点 Primitive 的 `sampler_name` 下拉框，选 `er_sde`
 
-点 Primitive 的 `value` 下拉框。在列表顶上的搜索框里输入 `er_sde`，点选 `er_sde`。
+点 Primitive 的 `sampler_name` 下拉框。在列表顶上的搜索框里输入 `er_sde`，点选 `er_sde`。
 
 你会看到：下拉收起，框里显示 er_sde。K采样器 的 调度器（simple）和 降噪（1.00）本来就是默认值，不用改。
 
@@ -1599,7 +1599,7 @@ Anima/L8_hires_%date:yyyy-MM-dd%_d%ks.denoise%_s%up.scale_by%/img
 | [开始循环](/nodes/StartLoop/)（`StartLoop`） | mode `For`、start_iteration_index `1`、max_iteration `4`、step `1`；initial_iteration_value ← Anima T2T 的 `latent` |
 | [结束循环](/nodes/EndLoop/)（`EndLoop`） | accumulate 开；output_value ← 绘制文字覆盖，next_iteration_value ← K采样器 |
 | [格式化文本](/nodes/StringFormat/)（`StringFormat`） | f_string `Round {a}`；a ← 开始循环 的 iteration_index |
-| [通用 Primitive](/nodes/PrimitiveNode/)（`PrimitiveNode`） | 接 K采样器 的 采样器名称 后长出 `value` 下拉，选 `er_sde` |
+| [通用 Primitive](/nodes/PrimitiveNode/)（`PrimitiveNode`） | 接 K采样器 的 采样器名称 后长出 `sampler_name` 下拉（重开存档时显示 `value`），选 `er_sde` |
 | [UNet加载器](/nodes/UNETLoader/)（`UNETLoader`），两个 | `anima-base-v1.0.safetensors` / `anima-aesthetic-v1.1.safetensors` |
 | [加载CLIP](/nodes/CLIPLoader/)（`CLIPLoader`） | `qwen_3_06b_base.safetensors` / `stable_diffusion` |
 | [加载VAE](/nodes/VAELoader/)（`VAELoader`） | `qwen_image_vae.safetensors` |

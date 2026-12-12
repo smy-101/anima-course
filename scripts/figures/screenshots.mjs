@@ -9957,30 +9957,20 @@ const FIGURES = {
   'l8a-ks1-cfg': { fresh: true, viewport: VP, async run(page) {
     return toInputShotL8a(page, 'l8a-ks1-cfg', 'grid', 25, `${GRID.cfg4}-out-0`, GRID.ks1, 'cfg', { extraIds: [GRID.steps30] });
   } },
-  /** 第 26 步：Primitive 的圆点拖到 K采样器 的 采样器名称 行上松手（真实拖动；下拉框变输入圆点、Primitive 长出 sampler_name + 控制图标、输出圆点变 COMBO） */
+  /** 第 26 步：Primitive 的圆点拖到 K采样器 的 采样器名称 行上松手（真实拖动；现建 KSampler 保住 V2 规格，下拉框变输入圆点、Primitive 长出 sampler_name + 控制图标、输出圆点变 COMBO） */
   'l8a-primitive-combo': { fresh: true, viewport: VP, async run(page) {
-    const wf = l8aGridStage(25);
-    await stage(page, wf, l8aGridTab); await resetCountersA(page, wf);
-    const sc = await spanScaleG(page, [GRID.prim, GRID.ks1], VP);
-    await centerOnG(page, [GRID.prim, GRID.ks1], { scale: sc, vw: VP, shift: [0, 30] });
-    await blurWidget(page);
-    const r = await rects(page, `(() => { const el = P.nodeEl(${GRID.ks1})?.querySelector('[data-widget-name="sampler_name"]'); return { out: ${S(`${GRID.prim}-out-0`)}, row: P.rect(el), ctrl: P.rect(el?.querySelector('button[role=combobox]')) }; })()`);
-    if (!r.out || !r.ctrl) throw new Error(`找不到 ${GRID.prim}-out-0 或 ${GRID.ks1} 的「sampler_name」下拉框`);
-    await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700 });
-    await sleep(900);
-    const after = await rects(page, `(() => { const p = app.graph._nodes.find((x) => String(x.id) === '${GRID.prim}'); const k = app.graph._nodes.find((x) => String(x.id) === '${GRID.ks1}'); const pel = P.nodeEl('${GRID.prim}'); const wRow = pel?.querySelector('[data-widget-name="sampler_name"], [data-widget-name="value"]'); const combo = wRow?.querySelector('button[role=combobox]'); const ctl = wRow?.querySelector('button[data-testid=value-control]'); const filter = pel?.querySelector('[data-widget-name="control_filter_list"]'); const outDot = pel?.querySelector('[data-testid=slot-dot][data-slot-key$="-out-0"]'); return { pWidgets: p.widgets.map((w) => w.name + '=' + w.value), pText: (pel?.innerText || '').replace(/\\s+/g, ' '), pOutType: p.outputs[0].type, pOutName: p.outputs[0].name, combo: P.rect(combo), comboText: combo?.innerText.trim(), ctl: P.rect(ctl), ctlLabel: ctl?.getAttribute('aria-label'), filter: P.rect(filter), outColor: outDot ? getComputedStyle(outDot).backgroundColor : null, kSamplerInput: k.inputs.find((i) => i.name === 'sampler_name')?.link != null, kComboGone: !P.nodeEl('${GRID.ks1}')?.querySelector('[data-widget-name="sampler_name"] button[role=combobox]'), kDot: P.slotRect('${GRID.ks1}', '${GRID.ks1}-in-4'), links: app.graph.links.size }; })()`);
-    if (!after.kSamplerInput || !after.kComboGone || after.pOutType !== 'COMBO' || !after.combo) throw new Error(`Primitive 拖到 采样器名称 上之后不对：${JSON.stringify(after)}`);
+    const after = await wireLivePrimitiveL8a(page);
     await page.parkMouse(Math.round(VP[0] / 2), VP[1] - 60); await blurWidget(page); await page.call('nextFrame');
     console.log(`\n  Primitive 变身：${after.pWidgets.join(' | ')}；节点文字「${after.pText}」；输出圆点 ${after.pOutName}（${after.pOutType}），控制图标「${after.ctlLabel}」`);
-    const r2 = await rects(page, `{ a: ${N(GRID.prim)}, b: ${N(GRID.ks1)}, out: ${S(`${GRID.prim}-out-0`)}, inn: ${after.kDot ? JSON.stringify(after.kDot) : 'null'}, w: ${W(GRID.prim, 'value')} }`);
+    const r2 = await rects(page, `{ a: ${N(GRID.prim)}, b: ${N(GRID.ks1)}, out: ${S(`${GRID.prim}-out-0`)}, inn: ${after.kDot ? JSON.stringify(after.kDot) : 'null'}, w: ${W(GRID.prim, 'sampler_name')} }`);
     return shot(page, l4lCrop(union(r2.a, r2.b), { pad: 90, minW: 1000, minH: 700 }, VP), 'l8a-primitive-combo',
       [dotPin(r2.out, '①', after.outColor || C.amber), ...(r2.w?.row ? rowPin(r2.w, '②', C.green) : []), ...(r2.inn ? [pin(r2.inn.x - 20, r2.inn.y + r2.inn.h + 18, '③', after.outColor || C.amber)] : [])]);
   } },
-  /** 第 27 步：点 Primitive 的 sampler_name 下拉，顶部搜索框输 er_sde、点选（真实点选） */
+  /** 第 27 步：点 Primitive 的 sampler_name 下拉，顶部搜索框输 er_sde、点选（真实点选；从现建拖线态接续，行标签为 sampler_name） */
   'l8a-primitive-ersde': { fresh: true, viewport: VP, async run(page) {
-    await l8aView(page, 'grid', 26, [GRID.prim, GRID.ks1]);
-    const b = await rects(page, `(() => { const pel = P.nodeEl('${GRID.prim}'); const wRow = pel?.querySelector('[data-widget-name="sampler_name"], [data-widget-name="value"]'); const btn = wRow?.querySelector('button[role=combobox]'); return { btn: btn ? P.center(btn) : null, wName: wRow?.getAttribute('data-widget-name'), n: ${N(GRID.prim)}, ks: ${N(GRID.ks1)} }; })()`);
-    if (!b.btn) throw new Error('Primitive 上没有 sampler_name/value 下拉框');
+    await wireLivePrimitiveL8a(page);
+    const b = await rects(page, `(() => { const pel = P.nodeEl('${GRID.prim}'); const wRow = pel?.querySelector('[data-widget-name="sampler_name"]'); const btn = wRow?.querySelector('button[role=combobox]'); return { btn: btn ? P.center(btn) : null, wName: wRow?.getAttribute('data-widget-name'), n: ${N(GRID.prim)}, ks: ${N(GRID.ks1)} }; })()`);
+    if (!b.btn) throw new Error('Primitive 上没有 sampler_name 下拉框');
     await page.click(b.btn.x, b.btn.y);
     const pop = await page.call('waitOverlay', 'listbox|option|euler', 5000);
     if (!pop) throw new Error('点 sampler_name 下拉框后没有列表：' + JSON.stringify(await page.call('overlays')));
@@ -9998,12 +9988,12 @@ const FIGURES = {
       [{ kind: 'box', x: hit.r.x - 3, y: hit.r.y - 3, w: hit.r.w + 6, h: hit.r.h + 6, color: C.amber }]);
     await page.click(hit.c.x, hit.c.y); await sleep(700);
     await page.parkMouse(VP[0] - 150, VP[1] - 80); await sleep(500);
-    const v = await page.evaluate(`window.__shot.widget(${GRID.prim}, ${JSON.stringify(b.wName)})`);
+    const v = await page.evaluate(`window.__shot.widget(${GRID.prim}, 'sampler_name')`);
     if (v !== 'er_sde') throw new Error(`sampler_name 选完是「${v}」，不是 er_sde`);
     const left = (await page.call('overlays')).filter((o) => !/控制逐渐|噪波/.test(o.text));
     if (left.length) throw new Error('选完之后下拉没关：' + JSON.stringify(left));
     console.log(`\n  Primitive 的 ${b.wName} 选成 ${v}`);
-    const r2 = await rects(page, `({ n: ${N(GRID.prim)}, row: ${W(GRID.prim, b.wName)} })`);
+    const r2 = await rects(page, `({ n: ${N(GRID.prim)}, row: ${W(GRID.prim, 'sampler_name')} })`);
     const donePng = await shot(page, cropAround(r2.n, { pad: 90, minW: 700, minH: 560 }, VP), 'l8a-primitive-ersde-done', [...rowPin(r2.row, '①', C.green)]);
     return stitchPair(dropPng, donePng);
   } },
@@ -17844,6 +17834,44 @@ async function assertNoOverlapL8a(page, { ignorePairs = [] } = {}) {
   if (r.overlaps.length) throw new Error(`节点摆位相叠（按界面实量）：${JSON.stringify(r.overlaps)}`);
   return r.n;
 }
+/** 第 26–27 步专用：loadGraphData 会让 KSampler 丢掉 V2 inputSpec 的 name 字段（Primitive 变身写成 value）；把 KSampler #13 换成现建节点再真拖线，还原学习者从空白画布搭出的 sampler_name 行标签 */
+async function wireLivePrimitiveL8a(page) {
+  const wf = l8aGridStage(25);
+  await stage(page, wf, l8aGridTab); await resetCountersA(page, wf);
+  await page.evaluate(`(() => {
+    const old = app.graph._nodes.find((x) => String(x.id) === '${GRID.ks1}');
+    const pos = [...old.pos];
+    const incoming = old.inputs.map((inp) => {
+      if (inp.link == null) return null;
+      const l = app.graph.links.get(inp.link);
+      return l ? { originId: String(l.origin_id), originSlot: l.origin_slot, inName: inp.name } : null;
+    }).filter(Boolean);
+    app.graph.remove(old);
+    const ks = LiteGraph.createNode('KSampler');
+    ks.id = ${GRID.ks1};
+    ks.pos = pos;
+    app.graph.add(ks);
+    for (const c of incoming) {
+      const src = app.graph._nodes.find((x) => String(x.id) === c.originId);
+      const slot = ks.inputs.findIndex((i) => i.name === c.inName);
+      if (src && slot >= 0) src.connect(c.originSlot, ks, slot);
+    }
+    app.canvas.setDirty(true, true);
+    return true;
+  })()`);
+  await sleep(300);
+  const sc = await spanScaleG(page, [GRID.prim, GRID.ks1], VP);
+  await centerOnG(page, [GRID.prim, GRID.ks1], { scale: sc, vw: VP, shift: [0, 30] });
+  await blurWidget(page);
+  const r = await rects(page, `(() => { const el = P.nodeEl(${GRID.ks1})?.querySelector('[data-widget-name="sampler_name"]'); return { out: ${S(`${GRID.prim}-out-0`)}, row: P.rect(el), ctrl: P.rect(el?.querySelector('button[role=combobox]')) }; })()`);
+  if (!r.out || !r.ctrl) throw new Error(`找不到 ${GRID.prim}-out-0 或 ${GRID.ks1} 的「sampler_name」下拉框`);
+  await page.drag({ x: r.out.x + 4, y: r.out.y + 4 }, { x: r.ctrl.x + r.ctrl.w / 2, y: r.ctrl.y + r.ctrl.h / 2 }, { steps: 24, hold: 700 });
+  await sleep(900);
+  const after = await rects(page, `(() => { const p = app.graph._nodes.find((x) => String(x.id) === '${GRID.prim}'); const k = app.graph._nodes.find((x) => String(x.id) === '${GRID.ks1}'); const pel = P.nodeEl('${GRID.prim}'); const wRow = pel?.querySelector('[data-widget-name="sampler_name"]'); const combo = wRow?.querySelector('button[role=combobox]'); const ctl = wRow?.querySelector('button[data-testid=value-control]'); const filter = pel?.querySelector('[data-widget-name="control_filter_list"]'); const outDot = pel?.querySelector('[data-testid=slot-dot][data-slot-key$="-out-0"]'); return { pWidgets: p.widgets.map((w) => w.name + '=' + w.value), pText: (pel?.innerText || '').replace(/\\s+/g, ' '), pOutType: p.outputs[0].type, pOutName: p.outputs[0].name, combo: P.rect(combo), comboText: combo?.innerText.trim(), ctl: P.rect(ctl), ctlLabel: ctl?.getAttribute('aria-label'), filter: P.rect(filter), outColor: outDot ? getComputedStyle(outDot).backgroundColor : null, kSamplerInput: k.inputs.find((i) => i.name === 'sampler_name')?.link != null, kComboGone: !P.nodeEl('${GRID.ks1}')?.querySelector('[data-widget-name="sampler_name"] button[role=combobox]'), kDot: P.slotRect('${GRID.ks1}', '${GRID.ks1}-in-4'), links: app.graph.links.size }; })()`);
+  if (!after.kSamplerInput || !after.kComboGone || after.pOutType !== 'COMBO' || !after.combo) throw new Error(`Primitive 拖到 采样器名称 上之后不对（应长出 sampler_name）：${JSON.stringify(after)}`);
+  return after;
+}
+
 /** 摆好某一步（kind：grid / loop / t2t），视图默认 scale 1 把 ids 摆进视口；loop 的 L4 留下的三个 浮点数 本来就叠着，不算 */
 async function l8aView(page, kind, step, ids = null, { scale = null, vw = VP, shift = [0, 0], view = null, panel = false, ignoreOverlap = null } = {}) {
   const ign = ignoreOverlap ?? (kind === 'loop' ? L8A_LOOP_IGNORE : []);
