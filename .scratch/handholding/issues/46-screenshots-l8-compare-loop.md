@@ -24,7 +24,7 @@
 
 **Blocked by:** 45
 
-**Status:** pending（等 45 作者通读通过结票再开工；起草 2026-12-12，票面按草稿写，45 的三个问题定了且文字稿定稿后再以 45 定稿与 Comments「留给 46 / 47 的」为准）
+**Status:** pending（等 45 作者通读通过结票再开工；45 文字稿 dc768a7 已提交——127 步、131 个待补图 id = 130 个 `l8a-*` + `l8-loop` 待重出替换，两份走查终态与判据见 45 Comments「留给 46 / 47 的」）
 
 - [ ] 45 登记的待补图全拍，`npm run check:site` 的待补图清单里没有 05-03
 - [ ] 走真实路径的几张是动作之后的（新建 `L8_grid`、`PrimitiveNode` 搜放与连 3 支、`ImageStitch` / `ImageGrid`、另存 `L8_loop` 与三次 `Ctrl+B`、`StartLoop` / `EndLoop` / `StringFormat`、改标题与 `%变量%` 真跑、Run 栏「批次数量」与「运行 (更改时)」、记录本、`Ctrl+S`）
