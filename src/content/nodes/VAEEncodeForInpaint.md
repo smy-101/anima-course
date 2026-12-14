@@ -4,7 +4,7 @@ category: Latent
 first_level: L6
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: "grow_mask_by 默认 6、范围 0 ~ 64" }
-verified: 2026-12-07
+verified: 2026-12-12
 inputs:
   - { name: pixels, type: IMAGE, desc: "界面上叫 像素；原图（1024² 不用缩，比 1 MP 大得多才缩）" }
   - { name: vae, type: VAE, desc: "接 加载VAE" }

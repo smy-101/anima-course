@@ -453,6 +453,49 @@ const MAP = {
     'l8a-onchange-seed11', 'l8a-queue-mode-back', 'l8a-t2t-closed', 'l8a-lab-log',
     'l8a-lab-log-loop', 'l8a-baseline',
   ].map((id) => [id, { lesson: '05-03-l8-compare-loop', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
+  // 05-04 的步骤图与原有 l8-pipeline-canvas（screenshots.mjs + l8p-shots.mjs + l8p-stage.mjs，2026-12-12 票 49：143 条目 + 3 张 extra = 146 张 screens，另 1 张 saveResult('l8-pipeline-final') 在下面登记；
+  //  真实路径的 L6 另存 L6_inpaint_sub / Ctrl 多选删 8 节点 / 进子图删空Latent 与右键 Remove Slot 删三口 / 加扩展遮罩、VAE编码局部重绘、VAE解码分块并连线 / 改名 Anima Inpaint 并发布蓝图 / 选 L0 与遮罩编辑器涂脸验证 /
+  //  新建 Pipeline v1 拖 Anima T2T 改短名 t2t / Turbo 试稿 / 进 t2t 露 5 输出口并改显示名 / 接修脸、路线 C 1536²(2.25 MP)、第二段 2048²(highres LoRA)、拖 Anima Inpaint Ctrl+B 绕过、锐化图像/蒙版 0.4、双保存带 %t2t.seed% 与 16:9 裁切 /
+  //  Markdown Note 便签、部分执行蓝色播放三角跑完、常见误区两张（右列遮罩样式）与实验记录本 38 行 9 基线）：按 2 倍分辨率存
+  ...Object.fromEntries([
+    'l8p-open-l6', 'l8p-l6-panel-closed', 'l8p-l6-saved-as', 'l8p-l6-cleaned',
+    'l8p-enter-subgraph', 'l8p-subgraph-shifted', 'l8p-delete-empty-latent', 'l8p-remove-latent-slot',
+    'l8p-remove-width-slot', 'l8p-remove-height-slot', 'l8p-search-growmask', 'l8p-growmask-placed',
+    'l8p-growmask-expand', 'l8p-vaeencode-inpaint-placed', 'l8p-link-mask-grow', 'l8p-link-grow-lllite',
+    'l8p-link-grow-encode', 'l8p-link-image-encode', 'l8p-link-vae-encode', 'l8p-link-encode-ksampler',
+    'l8p-delete-vaedecode', 'l8p-vaedecode-tiled-placed', 'l8p-link-ksampler-tiled', 'l8p-link-vae-tiled',
+    'l8p-link-tiled-output', 'l8p-back-to-top', 'l8p-rename-inpaint', 'l8p-inpaint-text',
+    'l8p-inpaint-seed', 'l8p-inpaint-turbo-off', 'l8p-inpaint-strength', 'l8p-publish-dialog',
+    'l8p-publish-toast', 'l8p-loadimage-l0', 'l8p-mask-editor-open', 'l8p-mask-painted',
+    'l8p-mask-saved', 'l8p-link-mask-inpaint', 'l8p-prefix-check', 'l8p-inpaint-saved',
+    'l8p-inpaint-running', 'l8p-inpaint-check-result', 'l8p-canvas-inpaint', 'l8p-new-tab',
+    'l8p-tab-pipeline', 'l8p-search-t2t', 'l8p-t2t-placed', 'l8p-rename-t2t',
+    'l8p-resolution-placed', 'l8p-resolution-multiple', 'l8p-link-resolution', 'l8p-save-draft-placed',
+    'l8p-link-t2t-save', 'l8p-prefix-draft', 'l8p-turbo-on', 'l8p-draft-running',
+    'l8p-draft-result', 'l8p-turbo-off', 'l8p-enter-t2t', 'l8p-t2t-shifted',
+    'l8p-link-model-output', 'l8p-link-clip-output', 'l8p-link-positive-output', 'l8p-link-negative-output',
+    'l8p-link-vae-output', 'l8p-bracket-zoomed', 'l8p-rename-model', 'l8p-rename-positive',
+    'l8p-rename-negative', 'l8p-t2t-exposed', 'l8p-detector-placed', 'l8p-facedetailer-placed',
+    'l8p-link-t2t-face', 'l8p-link-model-face', 'l8p-link-clip-face', 'l8p-link-vae-face',
+    'l8p-link-positive-face', 'l8p-link-negative-face', 'l8p-link-detector-face', 'l8p-facedetailer-params',
+    'l8p-upscale-loader-placed', 'l8p-upscale-model-placed', 'l8p-link-upscale-model', 'l8p-link-face-upscale',
+    'l8p-resize-placed', 'l8p-resize-type', 'l8p-resize-megapixels', 'l8p-resize-method',
+    'l8p-link-upscale-resize', 'l8p-vaeencode-placed', 'l8p-link-resize-encode', 'l8p-link-vae-encode2',
+    'l8p-ks2-placed', 'l8p-ks2-seed-fixed', 'l8p-link-model-ks2', 'l8p-link-positive-ks2',
+    'l8p-link-negative-ks2', 'l8p-link-encode-ks2', 'l8p-ks2-params', 'l8p-latentupscale-placed',
+    'l8p-link-ks2-latent', 'l8p-latentupscale-params', 'l8p-hires-lora-placed', 'l8p-link-model-lora',
+    'l8p-hires-lora-name', 'l8p-ks3-placed', 'l8p-ks3-seed-fixed', 'l8p-link-lora-ks3',
+    'l8p-link-positive-ks3', 'l8p-link-negative-ks3', 'l8p-link-latent-ks3', 'l8p-ks3-params',
+    'l8p-decode-tiled-placed', 'l8p-link-ks3-decode', 'l8p-link-vae-decode', 'l8p-inpaint-placed',
+    'l8p-link-decode-inpaint', 'l8p-inpaint-bypassed', 'l8p-sharpen-placed', 'l8p-link-inpaint-sharpen',
+    'l8p-sharpen-alpha', 'l8p-link-sharpen-save', 'l8p-prefix-final', 'l8p-crop-placed',
+    'l8p-link-sharpen-crop', 'l8p-crop-params', 'l8p-save-crop-placed', 'l8p-link-crop-save',
+    'l8p-prefix-crop', 'l8p-pipeline-saved', 'l8-pipeline-canvas', 'l8p-running',
+    'l8p-note-added', 'l8p-note-editing', 'l8p-note-pasted', 'l8p-note-rendered',
+    'l8p-note-widened', 'l8p-saved-with-note', 'l8p-save-selected', 'l8p-partial-hover',
+    'l8p-partial-running', 'l8p-deselected', 'l8p-misconceptions', 'l8p-self-test',
+    'l8p-lab-log', 'l8p-baseline',
+  ].map((id) => [id, { lesson: '05-04-l8-pipeline', dir: 'screens', pattern: new RegExp(`^${id}\\.png$`), edge: 3200 }])),
 
   // 04-02 的步骤图（screenshots.mjs 里的 l6-*：侧栏「工作流」点 L5 / 另存为 L6 / 收面板的整幅、按住 Ctrl 框选两次 + Delete 三次（线被接回来）、进子图 / 下拉选 inpainting-v2 / 露 mask 和 latent_image 口（Ctrl + Alt 点断开）/ 面包屑回外面的整幅、
   //  遮罩编辑器四张（右键菜单滚到最下「用遮罩编辑器打开」/ 厚度 100 / CDP 画笔涂脸 / 保存后 加载图像 换成 clipspace 文件）、路线 B 和路线 A 各步的搜索框 / 放置 / 连线（含顶掉）/ 拖成输入口 / 数字框 / 提示词 / 前缀的近景、三张整幅、运行中两张、
@@ -562,6 +605,8 @@ const MAP = {
 
   // 05-03 的 l8-loop：2026-12-12 票 46 换成学习者 3 轮循环真出的 L8_loop_00001_.png（1544 × 512，Round 1/2/3 = 1280²/1600²/2000²）；11-28 旧版 figures-out/l8-loop/grid_00001_.png 上印错 2048，留在原处不再进站
   'l8-loop': { lesson: '05-03-l8-compare-loop', dir: 'l8-loop-46', pattern: /^l8-loop-46_00001_\.png$/ },
+  // 05-04 的 l8-pipeline-final：2026-12-12 票 49 用学习者成品流程 v1 真出的 Anima/v1_s42/final_00001_.png（2048 × 2048，对 walk48/products/v1_s42_final_00001_.png 0 差，内嵌 prompt / workflow）补上原有待补图
+  'l8-pipeline-final': { lesson: '05-04-l8-pipeline', dir: 'l8-pipeline-final', pattern: /^l8-pipeline-final_00001_\.png$/ },
   // ---- B 类：需要额外模型（figures.py 的 l1 / l3b / l4b / l5 / l6b / l7b / l8b 组）
   'l1-turbo-vs-full': { lesson: '01-02-l1-controllable', dir: 'l1-turbo-vs-full', pattern: /^l1-turbo-vs-full_.*\.png$/ },
   'l1-lora-strength': { lesson: '01-02-l1-controllable', dir: 'l1-lora-strength', pattern: /^l1-lora-strength_.*\.png$/ },

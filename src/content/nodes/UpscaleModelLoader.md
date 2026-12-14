@@ -5,7 +5,7 @@ first_level: L4
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_upscale_model.py", note: 参数 }
   - { badge: 社区, url: "https://huggingface.co/circlestone-labs/Anima/discussions/204", note: "动漫向放大模型在 Anima 上更干净" }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs: []
 params:
   - { name: model_name, default: "—", range: "upscale_models 目录下的文件", desc: "文件放 ComfyUI/models/upscale_models/" }

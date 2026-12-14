@@ -4,7 +4,7 @@ category: 图像
 first_level: L4
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_upscale_model.py", note: "内部自动分块 512、重叠 32" }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs:
   - { name: upscale_model, type: UPSCALE_MODEL, desc: "接 加载放大模型" }
   - { name: image, type: IMAGE, desc: "接 VAE解码 的 IMAGE" }

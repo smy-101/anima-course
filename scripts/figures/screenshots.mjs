@@ -131,6 +131,8 @@
  * 摆位：节点位置按 1.61.16 真实 DOM 矩形（含 30 px 标题带）算，画布上任意两个节点不相交（assertNoOverlapL8a 按界面实量断言；43 两轴评审 P1 的教训——存档里的 size 不可信）；
  * L4 留下的三个 浮点数（#61–#63）在起点里本来就叠着，不算（L8A_LOOP_IGNORE）。坑：Ctrl+Shift+V 贴出的位置由前端定（相对鼠标），贴完按课文方位拖到位；Primitive 搜「PrimitiveNode」第一条显示「Primitive」；
  * 「运行 (更改时)」选完菜单打勾不自动收起，点空白处收；切它之前必须先把种子改回「固定值」（否则无限循环），且要先点一次蓝色按钮跑完一趟才进监听态（45 核出，课文第 119 / 121 步）。
+ *
+ * 05-04 的步骤图与两张待补图（l8p-*、l8-pipeline-canvas、l8-pipeline-final，2026-12-12 票 49）：两套状态机在 l8p-stage.mjs——l8pInpaintStage(step)（第 1–42 步，起点 04-02 课尾存下的 L6-built-r3.json 8dd87b64…，经 toLiveOrderL6 重排内层 20/21/31/36/41/42/49 与外层 #46 / sg.inputs 无控件口前置，删顶层 8 节点、进子图删空Latent 与 width/height/latent_image 三口、加扩展遮罩 / VAE编码局部重绘 / VAE解码分块、改名 Anima Inpaint 并发布蓝图）和 l8pPipeStage(step)（第 43–141 步，从空白画布搭 Pipeline v1，起点学习者蓝图 Anima-T2T-learner-r3b.json c281cb6b…，19 节点 / 31 线，摆位按 1.61.16 真实 DOM 实量保证全画布 0 重叠）。全部 143 条 FIGURES + 3 张 extra + 1 张 saveResult('l8-pipeline-final') = 147 张图的实现拆在 scripts/figures/l8p-shots.mjs。三次真出图 + 第 140 步部分执行跑完：Anima Inpaint 1024² 验证（遮罩内均值 ≥ 20、遮罩外 < 2.5）、Turbo 6 秒试稿、Pipeline v1 完整 2048²（final 与 crop169 对 walk48/products/ 0 差，Anima Inpaint 绕过未执行，登记 l8-pipeline-final 写回 src）、部分执行（只跑主线落盘 final_00002_.png 且旁路 #108/#109 不执行）；常见误区两张（l8p-self-test 用页面样式盖住右列）、实验记录本两张（38 行 / 9 基线，dev 4322）。开拍前须备份作者原版 subgraphs/Anima T2T.json（68c229a0…）放入学习者蓝图，收场还原并核 sha256。
 
  * 调试：
  *   node scripts/figures/screenshots.mjs --eval probe.js     # 页面就绪后在页面里跑这段 async 函数体，打印返回值
@@ -158,6 +160,7 @@ import { l6oStage, L6O_VIEW, TPL_A as TPL_AO, TPL_SCENE as TPL_SCENE_O, TPL_HAND
 import { l7gStage, L7G_VIEW, L7G_POS, PREFIX_SHIFT_S, PREFIX_SHIFT, PREFIX_SHIFT1536_S, PREFIX_SHIFT1536, PREFIX_APG as L7G_PREFIX_APG, PREFIX_CFG6 as L7G_PREFIX_CFG6, PREFIX_NAG, TEXT_SPRING, TEXT1_TAIL, SG_ID as L7G_SG, RS_ID as L7G_RS, SAVE1_ID as L7G_SAVE1, KS_ID as L7G_KS, EMPTY_ID as L7G_EMPTY, DEC1_ID as L7G_DEC1, DEC2_ID as L7G_DEC2, SAVE2_ID as L7G_SAVE2, CMP_ID as L7G_CMP, AF_ID as L7G_AF, FLOAT3_ID as L7G_FLOAT3, FLOAT5_ID as L7G_FLOAT5, FLOAT7_ID as L7G_FLOAT7, LIST_ID as L7G_LIST, GRID_ID as L7G_GRID, APG_ID as L7G_APG, CFO_ID as L7G_CFO, NAG_ID as L7G_NAG } from './l7g-stage.mjs';
 import { l7aStage, L7A_VIEW, L7A_POS, PORTS as L7A_PORTS, OUTER_OUTPUTS as L7A_OUTER_OUTPUTS, PREFIX_KSAMPLER, PREFIX_GUIDER, PREFIX_TWO, PREFIX_BASE, PREFIX_SPLIT, SG_ID as L7A_SG, RS_ID as L7A_RS, SAVE1_ID as L7A_SAVE1, KS_ID as L7A_KS, EMPTY_ID as L7A_EMPTY, DEC1_ID as L7A_DEC1, SEL_ID as L7A_SEL, SCHED_ID as L7A_SCHED, NOISE_ID as L7A_NOISE, GUIDER1_ID as L7A_GUIDER1, SCA0_ID as L7A_SCA0, DEC2_ID as L7A_DEC2, SAVE2_ID as L7A_SAVE2, CMP_ID as L7A_CMP, KSA1_ID as L7A_KSA1, CFO_ID as L7A_CFO, KSA2_ID as L7A_KSA2, SPLIT_ID as L7A_SPLIT, GUIDER2_ID as L7A_GUIDER2, SCA1_ID as L7A_SCA1, DISNOISE_ID as L7A_DISNOISE, CFGG_ID as L7A_CFGG, SCA2_ID as L7A_SCA2 } from './l7a-stage.mjs';
 import { l8aGridStage, l8aLoopStage, l8aT2tStage, TPL_A_L8, NEG_L8, PREFIX_GRID as L8A_PREFIX_GRID, PREFIX_LOOP_R as L8A_PREFIX_LOOP_R, PREFIX_LOOP as L8A_PREFIX_LOOP, PREFIX_VARS as L8A_PREFIX_VARS, G as GRID, G_POS, L as LOOP, L_POS } from './l8a-stage.mjs';
+import { createL8pModule } from './l8p-shots.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'figures-out', 'screens');
@@ -11379,7 +11382,7 @@ async function captureLab(page, id) {
   await page.viewport(vw, 1200, 1);
   await sleep(700);
   const m = await rects(page, `{ y: P.domRect('.lab').y, h: P.domRect('.lab').h }`);
-  const vh = Math.min(3400, Math.ceil(m.y + m.h + 40));
+  const vh = Math.min(3800, Math.ceil(m.y + m.h + 40));
   await page.viewport(vw, vh, 1);
   await sleep(600);
   await page.evaluate(`window.scrollTo(0, 0); true`);
@@ -18309,6 +18312,19 @@ async function labL8a(page, upto) {
   if (upto >= 127 && st.findings.some((f) => /error|warn/.test(f))) throw new Error(`实验记录本写完今日基线还有提醒：${st.findings.join(' | ')}`);
   return st;
 }
+const l8p = createL8pModule({
+  ROOT, OUTPUT_DIR, USER_DIR, INPUT_DIR, SITE, VP, VP_TALL, CANVAS_MIN, C, TABC, MASKD, MASK_THICK,
+  sleep, stage, rects, shot, cropAround, l4lCrop, insideClip, union, l6Rects, l6Around, searchClip,
+  pin, pinBeside, rowPin, dotPin, label, N, W, S, spanScaleG, centerOnG, setView, blurWidget,
+  settle, settleBlank, hideOverlays, clickBlank, openWorkflowPanel, clickWorkflowRow, closeSidebarPanel,
+  openTabMenu, clickBreadcrumbRoot, openSearchAt, searchRows, dragLinkG, typeWidget, selectComboL4,
+  openImagePicker, pickImage, clickRun, waitHistory, outputFiles, assertQueueEmpty,
+  resetCountersA, liveInKey, clickmodSelectL8a, renameNodeL8a, bypassToggleL8a, clickAdvancedRealL8a,
+  dragNodeToL8a, pixelDiffL7a, saveResult, pngTexts, pngSize, sha256Sync, listWorkflows, stitchPair,
+  closeWorkflowTabs, pageSource, labL8a, labScan, scrollToToolbar, typeInto, captureLab, l7aDialog,
+  clickPlusT2T, setThicknessL6, paintFaceL6, closeSeedMenu, historyIds,
+});
+Object.assign(FIGURES, l8p.figures);
 // ---------- 主流程 ----------
 const args = process.argv.slice(2);
 if (args.includes('--dump-wf')) { console.log(JSON.stringify(hiresWorkflow(), null, 1)); process.exit(0); }
@@ -18457,10 +18473,10 @@ const serverAfter = await snapshotServer();
 const serverChanged = Object.keys(serverBefore).filter((k) => JSON.stringify(serverBefore[k]) !== JSON.stringify(serverAfter[k]));
 if (serverChanged.length) { console.log(`⚠ 服务端状态变了：${serverChanged.join(', ')}`); process.exitCode = 1; }
 else console.log('服务端设置、workflows/、subgraphs/ 与开跑前一致');
-if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length || l4Products.length || l4lProducts.length || l5Products.length || l6Products.length || l7aProducts.length || l7gProducts.length || l8aProducts.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts, ...l4Products, ...l4lProducts, ...l5Products, ...l6Products, ...l7aProducts, ...l7gProducts, ...l8aProducts])].join(', ')}`);
-// 03-04 / 03-05 / 04-01 / 04-02 的真出图产物整批跑完再删（见 l4RunShot / l4lRunShot / l5RunShot / l6RunShot）
-for (const local of [...l4Deferred, ...l4lDeferred, ...l5Deferred, ...l6Deferred, ...l7aDeferred, ...l7gDeferred, ...l8aDeferred]) await removeProduct(local);
-for (const dir of [...new Set(l8aDeferredDirs)]) rmSync(dir, { recursive: true, force: true });
+if (l1Products.length || l2Products.length || l3Products.length || l3lProducts.length || t2tProducts.length || l4Products.length || l4lProducts.length || l5Products.length || l6Products.length || l7aProducts.length || l7gProducts.length || l8aProducts.length || l8p.products.length) console.log(`真出图的产物（都已删）：${[...new Set([...l1Products, ...l2Products, ...l3Products, ...l3lProducts, ...t2tProducts, ...l4Products, ...l4lProducts, ...l5Products, ...l6Products, ...l7aProducts, ...l7gProducts, ...l8aProducts, ...l8p.products])].join(', ')}`);
+// 03-04 / 03-05 / 04-01 / 04-02 / 05-01 / 05-02 / 05-03 / 05-04 的真出图产物整批跑完再删
+for (const local of [...l4Deferred, ...l4lDeferred, ...l5Deferred, ...l6Deferred, ...l7aDeferred, ...l7gDeferred, ...l8aDeferred, ...l8p.deferred]) await removeProduct(local);
+for (const dir of [...new Set([...l8aDeferredDirs, ...l8p.deferredDirs])]) rmSync(dir, { recursive: true, force: true });
 const queueNow = await (await fetch(`${COMFY}/queue`)).json();
 if (queueNow.queue_running.length || queueNow.queue_pending.length) { console.log('⚠ 队列不空'); process.exitCode = 1; }
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ ...manifest, serverBefore, serverAfter, serverUnchanged: !serverChanged.length, figures: { ...prev.figures, ...manifest.figures } }, null, 2));

@@ -4,7 +4,7 @@ category: 图像
 first_level: L4
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_images.py", note: "crop_region 框选控件，越界自动收缩；2026-12-05 按本机 ComfyUI 0.47.3 核过面板上的控件" }
-verified: 2026-12-05
+verified: 2026-12-12
 inputs:
   - { name: image, type: IMAGE, desc: "原图" }
 params:

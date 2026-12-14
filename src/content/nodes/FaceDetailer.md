@@ -5,7 +5,7 @@ first_level: L6
 sources:
   - { badge: 社区, url: "https://github.com/ltdrdata/ComfyUI-Impact-Pack", note: "Impact Pack 9.4；界面名 面部细节修复，必填含 bbox_detector" }
   - { badge: 社区, url: "https://github.com/ltdrdata/ComfyUI-Impact-Subpack", note: "检测器节点在 Impact Subpack（只有 UltralyticsDetectorProvider 一个类）" }
-verified: 2026-12-08
+verified: 2026-12-12
 inputs:
   - { name: image, type: IMAGE, desc: "要修的整图" }
   - { name: model, type: MODEL, desc: "与 K采样器 相同（实例不露模型口时单独加 UNet加载器）" }
@@ -22,6 +22,7 @@ params:
   - { name: denoise, default: "0.5", range: "0 ~ 1", desc: "重绘强度。0.35 起步：再高容易换脸" }
   - { name: feather, default: "5", range: "像素", desc: "贴回时的羽化" }
   - { name: bbox_threshold, default: "0.5", range: "0 ~ 1", desc: "检测阈值，漏检就降" }
+  - { name: noise_mask_feather, default: "20", range: "0 ~ 100", desc: "前端可选参数默认 20（触发 differential diffusion）；写 API 脚本省略它会走 Python 形参默认 0，结果和前端略有差别" }
 outputs:
   - { name: image, type: IMAGE, desc: "贴回后的整图" }
   - { name: cropped_refined, type: IMAGE, desc: "单独的重绘小脸，接 预览图像 看效果" }

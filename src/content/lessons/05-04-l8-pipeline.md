@@ -37,300 +37,447 @@ acceptance:
   - 社区节点只装了用得到的，并能说出每个包是哪一课用到的
 figures:
   - id: l8p-open-l6
+    src: ../../assets/figures/l8p-open-l6.webp
     caption: 画布上是 04-02 存下时的样子，标签页叫 L6
   - id: l8p-l6-panel-closed
+    src: ../../assets/figures/l8p-l6-panel-closed.webp
     caption: 面板收起来，画布从左边图标栏旁边开始，画板、加载图像、Anima T2T、保存图像 都露出来
   - id: l8p-l6-saved-as
+    src: ../../assets/figures/l8p-l6-saved-as.webp
     caption: 多出一个叫 L6_inpaint_sub 的标签页，L6 的标签页还在
   - id: l8p-l6-cleaned
+    src: ../../assets/figures/l8p-l6-cleaned.webp
     caption: 八个节点全删掉，画布上只剩 加载图像、Anima T2T、保存图像 三个
   - id: l8p-enter-subgraph
+    src: ../../assets/figures/l8p-enter-subgraph.webp
     caption: 顶栏多出一条面包屑，写着 L6_inpaint_sub / Anima T2T
   - id: l8p-subgraph-shifted
-    caption: 子图里的节点整体往右挪，输入括号和每行右边的名字都看得清
+    src: ../../assets/figures/l8p-subgraph-shifted.webp
+    caption: 子图里的节点整体往右挪，输入括号和每行的名字都看得清
   - id: l8p-delete-empty-latent
+    src: ../../assets/figures/l8p-delete-empty-latent.webp
     caption: "点 空Latent图像 的标题栏，按 `Delete`：空Latent图像 没了"
   - id: l8p-remove-latent-slot
+    src: ../../assets/figures/l8p-remove-latent-slot.webp
     caption: 括号里少了一行，K采样器 的 Latent图像 圆点空了
   - id: l8p-remove-width-slot
+    src: ../../assets/figures/l8p-remove-width-slot.webp
     caption: "在 宽度 那一行上点右键，点 `Remove Slot`：宽度 那一行没了"
   - id: l8p-remove-height-slot
+    src: ../../assets/figures/l8p-remove-height-slot.webp
     caption: "在 高度 那一行上点右键，点 `Remove Slot`：高度 那一行也没了"
   - id: l8p-search-growmask
+    src: ../../assets/figures/l8p-search-growmask.webp
     caption: "在 加载VAE 下方双击，输入 `GrowMask`，回车：搜索框里第一条 扩展遮罩"
   - id: l8p-growmask-placed
+    src: ../../assets/figures/l8p-growmask-placed.webp
     caption: 一个 扩展遮罩，左边 遮罩 圆点，右边 遮罩 圆点，一栏 扩展，默认 0
   - id: l8p-growmask-expand
+    src: ../../assets/figures/l8p-growmask-expand.webp
     caption: "点 扩展 的数字框，`Ctrl+A`，输入 `8`，回车：扩展 一栏显示 8"
   - id: l8p-vaeencode-inpaint-placed
+    src: ../../assets/figures/l8p-vaeencode-inpaint-placed.webp
     caption: 一个 VAE编码（局部重绘），左边 像素、vae、遮罩 三个圆点，一栏 扩展遮罩 默认 6，右边 Latent 圆点
   - id: l8p-link-mask-grow
+    src: ../../assets/figures/l8p-link-mask-grow.webp
     caption: 把输入括号的 mask 连到 扩展遮罩 的 遮罩：绿线连上了
   - id: l8p-link-grow-lllite
+    src: ../../assets/figures/l8p-link-grow-lllite.webp
     caption: 原来从括号直接过来的那条线被顶掉，换成经过 扩展遮罩 的
   - id: l8p-link-grow-encode
+    src: ../../assets/figures/l8p-link-grow-encode.webp
     caption: 把 扩展遮罩 的 遮罩 连到 VAE编码（局部重绘）的 遮罩：绿线连上了
   - id: l8p-link-image-encode
+    src: ../../assets/figures/l8p-link-image-encode.webp
     caption: 把输入括号的 image 连到 VAE编码（局部重绘）的 像素：蓝线连上了
   - id: l8p-link-vae-encode
+    src: ../../assets/figures/l8p-link-vae-encode.webp
     caption: 把 加载VAE 的 VAE 连到 VAE编码（局部重绘）的 vae：红线连上了
   - id: l8p-link-encode-ksampler
+    src: ../../assets/figures/l8p-link-encode-ksampler.webp
     caption: 把 VAE编码（局部重绘）的 Latent 连到 K采样器 的 Latent图像：粉色的线连上了
   - id: l8p-delete-vaedecode
+    src: ../../assets/figures/l8p-delete-vaedecode.webp
     caption: "点 VAE解码 的标题栏，按 `Delete`：VAE解码 没了"
   - id: l8p-vaedecode-tiled-placed
+    src: ../../assets/figures/l8p-vaedecode-tiled-placed.webp
     caption: 一个 VAE解码（分块），左边 Latent、vae，右边 图像，底下「显示高级输入」
   - id: l8p-link-ksampler-tiled
+    src: ../../assets/figures/l8p-link-ksampler-tiled.webp
     caption: 把 K采样器 的 Latent 连到 VAE解码（分块）的 Latent：粉色的线连上了
   - id: l8p-link-vae-tiled
+    src: ../../assets/figures/l8p-link-vae-tiled.webp
     caption: 把 加载VAE 的 VAE 连到 VAE解码（分块）的 vae：红线连上了
   - id: l8p-link-tiled-output
+    src: ../../assets/figures/l8p-link-tiled-output.webp
     caption: 把 VAE解码（分块）的 图像 连到右边括号的 图像：蓝线连上了
   - id: l8p-back-to-top
+    src: ../../assets/figures/l8p-back-to-top.webp
     caption: 回到外面，方块上少了 width、height、latent_image 三栏，左边只剩 image、mask 两个圆点，其余控件都在
   - id: l8p-rename-inpaint
+    src: ../../assets/figures/l8p-rename-inpaint.webp
     caption: "双击 Anima T2T 的标题，输入 `Anima Inpaint`，回车：标题变成 Anima Inpaint"
   - id: l8p-inpaint-text
+    src: ../../assets/figures/l8p-inpaint-text.webp
     caption: "text 框里只剩这一句，没有 `a red paper umbrella` 那一段了"
   - id: l8p-inpaint-seed
+    src: ../../assets/figures/l8p-inpaint-seed.webp
     caption: "点 seed 数字框，`Ctrl+A`，输入 `7`，回车：seed 一栏显示 7"
   - id: l8p-inpaint-turbo-off
+    src: ../../assets/figures/l8p-inpaint-turbo-off.webp
     caption: 点一下 value 的开关，关掉 Turbo：开关变成关着
   - id: l8p-inpaint-strength
+    src: ../../assets/figures/l8p-inpaint-strength.webp
     caption: "点 strength 数字框，`Ctrl+A`，输入 `1`，回车：strength 一栏显示 1.00"
   - id: l8p-publish-dialog
+    src: ../../assets/figures/l8p-publish-dialog.webp
     caption: 弹出「保存子工作流到节点库」对话框，「子图名称」一栏预填着 Anima Inpaint
   - id: l8p-publish-toast
+    src: ../../assets/figures/l8p-publish-toast.webp
     caption: 对话框关掉，右上角出现绿色对勾的提示「已保存到节点库」
   - id: l8p-loadimage-l0
+    src: ../../assets/figures/l8p-loadimage-l0.webp
     caption: 下拉框里换成 L0_00001_.png，节点上的预览换成第一张图
   - id: l8p-mask-editor-open
+    src: ../../assets/figures/l8p-mask-editor-open.webp
     caption: 在 加载图像 上点右键，点「用遮罩编辑器打开」：弹出全屏的遮罩编辑器，中间是 L0 那张图
   - id: l8p-mask-painted
+    src: ../../assets/figures/l8p-mask-painted.webp
     caption: "点 厚度 的数字框，输入 `100`，在脸上涂一圈：涂到的地方盖着一层暗色"
   - id: l8p-mask-saved
+    src: ../../assets/figures/l8p-mask-saved.webp
     caption: 点「保存」：遮罩编辑器关了
   - id: l8p-link-mask-inpaint
+    src: ../../assets/figures/l8p-link-mask-inpaint.webp
     caption: 把 加载图像 的 遮罩 连到 Anima Inpaint 的 遮罩：绿线连上了
   - id: l8p-prefix-check
+    src: ../../assets/figures/l8p-prefix-check.webp
     caption: 框里显示 Anima/L6_inpaint_check
   - id: l8p-inpaint-saved
+    src: ../../assets/figures/l8p-inpaint-saved.webp
     caption: 标签页上的小圆点没了，标题是 L6_inpaint_sub
   - id: l8p-inpaint-running
+    src: ../../assets/figures/l8p-inpaint-running.webp
     caption: × 变红，「1 个活动任务」，Anima Inpaint 带上进度条
   - id: l8p-inpaint-check-result
+    src: ../../assets/figures/l8p-inpaint-check-result.webp
     caption: 保存图像 里出了一张笑脸，眼睛还是琥珀色，脸以外的樱花和衣服和原来一模一样
   - id: l8p-canvas-inpaint
+    src: ../../assets/figures/l8p-canvas-inpaint.webp
     caption: 整幅画布：L6_inpaint_sub 验证完的样子，加载图像、Anima Inpaint、保存图像 三个节点
   - id: l8p-new-tab
+    src: ../../assets/figures/l8p-new-tab.webp
     caption: 点顶栏的「+」：多出一张空白的标签页，画布上什么都没有
   - id: l8p-tab-pipeline
+    src: ../../assets/figures/l8p-tab-pipeline.webp
     caption: "按 `Ctrl+S`，输入 `Pipeline v1`，点「确认」：标签页的名字变成 Pipeline v1"
   - id: l8p-search-t2t
+    src: ../../assets/figures/l8p-search-t2t.webp
     caption: 搜索框里第一条写着 Anima T2T，下面 Subgraph Blueprints / User，右边一个 Blueprint 角标
   - id: l8p-t2t-placed
+    src: ../../assets/figures/l8p-t2t-placed.webp
     caption: 方块落下来，标题 Anima T2T，右边一个 图像 圆点，控件从 width 到开关，和 03-03 存下时一样
   - id: l8p-rename-t2t
+    src: ../../assets/figures/l8p-rename-t2t.webp
     caption: "双击 Anima T2T 的标题，输入 `t2t`，回车：标题变成 t2t"
   - id: l8p-resolution-placed
+    src: ../../assets/figures/l8p-resolution-placed.webp
     caption: 一个 分辨率选择器，宽高比 1:1 (Square)、百万像素 1.00，底下「显示高级输入」
   - id: l8p-resolution-multiple
+    src: ../../assets/figures/l8p-resolution-multiple.webp
     caption: "点「显示高级输入」，点 倍数 的数字框，`Ctrl+A`，输入 `16`，回车：一栏 倍数，显示 16"
   - id: l8p-link-resolution
+    src: ../../assets/figures/l8p-link-resolution.webp
     caption: width、height 两栏的数字框变成输入圆点，两条线从 分辨率选择器 过来
   - id: l8p-save-draft-placed
+    src: ../../assets/figures/l8p-save-draft-placed.webp
     caption: 一个 保存图像，左边「图片」圆点空着，文件名前缀 还是默认值
   - id: l8p-link-t2t-save
+    src: ../../assets/figures/l8p-link-t2t-save.webp
     caption: 把 t2t 的 图像 连到 保存图像 的 图片：蓝线连上了
   - id: l8p-prefix-draft
+    src: ../../assets/figures/l8p-prefix-draft.webp
     caption: "点 保存图像 的 文件名前缀，`Ctrl+A`，输入 `Anima/v1_draft`，回车：框里显示 Anima/v1_draft"
   - id: l8p-turbo-on
+    src: ../../assets/figures/l8p-turbo-on.webp
     caption: 点一下 t2t 的 value 开关，打开 Turbo：开关变成开着
   - id: l8p-draft-running
+    src: ../../assets/figures/l8p-draft-running.webp
     caption: 点「运行」：× 变红，「1 个活动任务」
   - id: l8p-draft-result
+    src: ../../assets/figures/l8p-draft-result.webp
     caption: 保存图像 里出了一张草图，1024 × 1024，眼睛颜色和构图都对
   - id: l8p-turbo-off
+    src: ../../assets/figures/l8p-turbo-off.webp
     caption: 再点一下 t2t 的 value 开关，关掉 Turbo：开关变回关着
   - id: l8p-enter-t2t
+    src: ../../assets/figures/l8p-enter-t2t.webp
     caption: 顶栏多出面包屑 Pipeline v1 / t2t，画布上是子图里面那 17 个节点，右边输出括号里只有 图像 一行
   - id: l8p-t2t-shifted
+    src: ../../assets/figures/l8p-t2t-shifted.webp
     caption: 子图里的节点整体往左挪，输出括号露在右侧面板左边
   - id: l8p-link-model-output
+    src: ../../assets/figures/l8p-link-model-output.webp
     caption: 括号里多一行 output，紫色的线从 切换 过来
   - id: l8p-link-clip-output
+    src: ../../assets/figures/l8p-link-clip-output.webp
     caption: 括号里多一行 CLIP，黄色的线从 加载CLIP 过来
   - id: l8p-link-positive-output
+    src: ../../assets/figures/l8p-link-positive-output.webp
     caption: 括号里多一行 CONDITIONING，橙色的线从 Positive 过来
   - id: l8p-link-negative-output
+    src: ../../assets/figures/l8p-link-negative-output.webp
     caption: 括号里又多一行 CONDITIONING_1
   - id: l8p-link-vae-output
+    src: ../../assets/figures/l8p-link-vae-output.webp
     caption: 把 加载VAE 的 VAE 拖到灰点上：括号里多一行 VAE
   - id: l8p-bracket-zoomed
+    src: ../../assets/figures/l8p-bracket-zoomed.webp
     caption: 在括号上滚轮向上滚，放大：括号变大，六行的字看得清
   - id: l8p-rename-model
+    src: ../../assets/figures/l8p-rename-model.webp
     caption: "双击括号右边 output 那几个字，输入 `model`，回车：那一行的字变成 model"
   - id: l8p-rename-positive
+    src: ../../assets/figures/l8p-rename-positive.webp
     caption: "双击 CONDITIONING 那几个字，输入 `positive`，回车：那一行的字变成 positive"
   - id: l8p-rename-negative
+    src: ../../assets/figures/l8p-rename-negative.webp
     caption: "双击 CONDITIONING_1 那几个字，输入 `negative`，回车：那一行的字变成 negative"
   - id: l8p-t2t-exposed
+    src: ../../assets/figures/l8p-t2t-exposed.webp
     caption: 回到外面，t2t 右边从上到下六个圆点 图像、model、CLIP、positive、negative、VAE，方块比原来高了一截
   - id: l8p-detector-placed
+    src: ../../assets/figures/l8p-detector-placed.webp
     caption: "一个 UltralyticsDetectorProvider，界面名就是英文，控件 model_name 默认就是 `bbox/face_yolov8m.pt`，右边 BBOX_DETECTOR、SEGM_DETECTOR 两个圆点"
   - id: l8p-facedetailer-placed
+    src: ../../assets/figures/l8p-facedetailer-placed.webp
     caption: 一个大节点，标题 面部细节修复，输入 图像 / 模型 / clip / vae / 正面条件 / 负面条件 / bbox 检测器，输出 增强图像、裁剪增强图像 等；控件从 引导尺寸 512 到 循环次数 全露着
   - id: l8p-link-t2t-face
+    src: ../../assets/figures/l8p-link-t2t-face.webp
     caption: 把 t2t 的 图像 连到 面部细节修复 的 图像：蓝线连上了
   - id: l8p-link-model-face
+    src: ../../assets/figures/l8p-link-model-face.webp
     caption: 把 t2t 的 model 连到 面部细节修复 的 模型：紫色的线连上了
   - id: l8p-link-clip-face
+    src: ../../assets/figures/l8p-link-clip-face.webp
     caption: 把 t2t 的 CLIP 连到 面部细节修复 的 clip：黄色的线连上了
   - id: l8p-link-vae-face
+    src: ../../assets/figures/l8p-link-vae-face.webp
     caption: 把 t2t 的 VAE 连到 面部细节修复 的 vae：红色的线连上了
   - id: l8p-link-positive-face
+    src: ../../assets/figures/l8p-link-positive-face.webp
     caption: 把 t2t 的 positive 连到 面部细节修复 的 正面条件：橙色的线连上了
   - id: l8p-link-negative-face
+    src: ../../assets/figures/l8p-link-negative-face.webp
     caption: 把 t2t 的 negative 连到 面部细节修复 的 负面条件：橙色的线连上了
   - id: l8p-link-detector-face
+    src: ../../assets/figures/l8p-link-detector-face.webp
     caption: 把 UltralyticsDetectorProvider 的 BBOX_DETECTOR 连到 面部细节修复 的 bbox 检测器：棕色的线连上了
   - id: l8p-facedetailer-params
-    caption: 种子行右边是铅笔图标，种子 42、步数 30、cfg 4.0、降噪 0.35；采样器名称 euler、调度器 simple 是默认的，不动
+    src: ../../assets/figures/l8p-facedetailer-params.webp
+    caption: 种子行右边是带斜杠的交叉箭头，种子 42、步数 30、CFG 4.0、降噪 0.35；采样器名称 euler、调度器 simple 是默认的，不动
   - id: l8p-upscale-loader-placed
+    src: ../../assets/figures/l8p-upscale-loader-placed.webp
     caption: "一个 加载放大模型，右边 放大模型 圆点，模型名称 默认是 `4x_IllustrationJaNai_V1_ESRGAN_135k.pth`，不动"
   - id: l8p-upscale-model-placed
+    src: ../../assets/figures/l8p-upscale-model-placed.webp
     caption: 一个 使用模型放大图像，左边 放大模型、图像 两个圆点，右边 图像
   - id: l8p-link-upscale-model
+    src: ../../assets/figures/l8p-link-upscale-model.webp
     caption: 把 加载放大模型 的 放大模型 连到 使用模型放大图像 的 放大模型：线连上了
   - id: l8p-link-face-upscale
+    src: ../../assets/figures/l8p-link-face-upscale.webp
     caption: 把 面部细节修复 的 增强图像 连到 使用模型放大图像 的 图像：蓝线连上了
   - id: l8p-resize-placed
+    src: ../../assets/figures/l8p-resize-placed.webp
     caption: 一个 调整图像/掩码大小，左边 输入 圆点，右边 已调整大小 圆点；调整类型 默认 scale dimensions，下面 宽度 512、高度 512、裁剪 center，缩放方法 area
   - id: l8p-resize-type
+    src: ../../assets/figures/l8p-resize-type.webp
     caption: 宽度、高度、裁剪 三栏换成一行 megapixels，默认 1
   - id: l8p-resize-megapixels
+    src: ../../assets/figures/l8p-resize-megapixels.webp
     caption: "点 megapixels 的数字框，`Ctrl+A`，输入 `2.25`，回车：megapixels 一栏显示 2.25"
   - id: l8p-resize-method
+    src: ../../assets/figures/l8p-resize-method.webp
     caption: "点 缩放方法 下拉，选 `lanczos`：缩放方法 一栏显示 lanczos"
   - id: l8p-link-upscale-resize
+    src: ../../assets/figures/l8p-link-upscale-resize.webp
     caption: 把 使用模型放大图像 的 图像 连到 调整图像/掩码大小 的 输入：蓝线连上了
   - id: l8p-vaeencode-placed
+    src: ../../assets/figures/l8p-vaeencode-placed.webp
     caption: 一个 VAE编码，左边 像素、vae，右边 Latent
   - id: l8p-link-resize-encode
+    src: ../../assets/figures/l8p-link-resize-encode.webp
     caption: 把 调整图像/掩码大小 的 已调整大小 连到 VAE编码 的 像素：蓝线连上了
   - id: l8p-link-vae-encode2
+    src: ../../assets/figures/l8p-link-vae-encode2.webp
     caption: 把 t2t 的 VAE 连到 VAE编码 的 vae：红色的线从 t2t 一直连过来
   - id: l8p-ks2-placed
+    src: ../../assets/figures/l8p-ks2-placed.webp
     caption: 一个 K采样器，左边 模型、正面条件、负面条件、Latent图像 四个圆点，控件从 种子 到 降噪，种子行右边是骰子图标
   - id: l8p-ks2-seed-fixed
+    src: ../../assets/figures/l8p-ks2-seed-fixed.webp
     caption: 点这个 K采样器 种子 行中间的骰子图标，选「固定值」：图标变成带斜杠的交叉箭头
   - id: l8p-link-model-ks2
+    src: ../../assets/figures/l8p-link-model-ks2.webp
     caption: 把 t2t 的 model 连到这个 K采样器 的 模型：紫色的线连上了
   - id: l8p-link-positive-ks2
+    src: ../../assets/figures/l8p-link-positive-ks2.webp
     caption: 把 t2t 的 positive 连到这个 K采样器 的 正面条件：橙色的线连上了
   - id: l8p-link-negative-ks2
+    src: ../../assets/figures/l8p-link-negative-ks2.webp
     caption: 把 t2t 的 negative 连到这个 K采样器 的 负面条件：橙色的线连上了
   - id: l8p-link-encode-ks2
+    src: ../../assets/figures/l8p-link-encode-ks2.webp
     caption: 把 VAE编码 的 Latent 连到这个 K采样器 的 Latent图像：粉色的线连上了
   - id: l8p-ks2-params
+    src: ../../assets/figures/l8p-ks2-params.webp
     caption: 种子 42、步数 30、cfg 4.0、降噪 0.40
   - id: l8p-latentupscale-placed
+    src: ../../assets/figures/l8p-latentupscale-placed.webp
     caption: 一个 缩放Latent，左边 Latent，中间四栏 缩放算法 nearest-exact、宽度 512、高度 512、裁剪 disabled，右边 Latent
   - id: l8p-link-ks2-latent
+    src: ../../assets/figures/l8p-link-ks2-latent.webp
     caption: 把 K采样器 的 Latent 连到 缩放Latent 的 Latent：粉色的线连上了
   - id: l8p-latentupscale-params
+    src: ../../assets/figures/l8p-latentupscale-params.webp
     caption: 四栏 bislerp、2048、2048、disabled
   - id: l8p-hires-lora-placed
+    src: ../../assets/figures/l8p-hires-lora-placed.webp
     caption: 一个 LoRA加载器（仅模型），左边 模型，右边 MODEL，两栏 LoRA名称、模型强度
   - id: l8p-link-model-lora
+    src: ../../assets/figures/l8p-link-model-lora.webp
     caption: 把 t2t 的 model 连到 LoRA加载器（仅模型）的 模型：紫色的线连上了
   - id: l8p-hires-lora-name
+    src: ../../assets/figures/l8p-hires-lora-name.webp
     caption: LoRA名称 一栏换成 anima-highres-aesthetic-boost.safetensors，模型强度 1.00
   - id: l8p-ks3-placed
+    src: ../../assets/figures/l8p-ks3-placed.webp
     caption: "在 LoRA加载器（仅模型）右边双击，输入 `KSampler`，回车，放到它右边点一下：又一个 K采样器，种子行右边是骰子图标"
   - id: l8p-ks3-seed-fixed
+    src: ../../assets/figures/l8p-ks3-seed-fixed.webp
     caption: 点这个 K采样器 种子 行中间的骰子图标，选「固定值」：图标变成带斜杠的交叉箭头
   - id: l8p-link-lora-ks3
+    src: ../../assets/figures/l8p-link-lora-ks3.webp
     caption: 把 LoRA加载器（仅模型）的 MODEL 连到这个 K采样器 的 模型：紫色的线连上了
   - id: l8p-link-positive-ks3
+    src: ../../assets/figures/l8p-link-positive-ks3.webp
     caption: 把 t2t 的 positive 连到这个 K采样器 的 正面条件：橙色的线连上了
   - id: l8p-link-negative-ks3
+    src: ../../assets/figures/l8p-link-negative-ks3.webp
     caption: 把 t2t 的 negative 连到这个 K采样器 的 负面条件：橙色的线连上了
   - id: l8p-link-latent-ks3
+    src: ../../assets/figures/l8p-link-latent-ks3.webp
     caption: 把 缩放Latent 的 Latent 连到这个 K采样器 的 Latent图像：粉色的线连上了
   - id: l8p-ks3-params
+    src: ../../assets/figures/l8p-ks3-params.webp
     caption: 种子 42、步数 25、cfg 4.0、降噪 0.30
   - id: l8p-decode-tiled-placed
+    src: ../../assets/figures/l8p-decode-tiled-placed.webp
     caption: 一个 VAE解码（分块），左边 Latent、vae，右边 图像
   - id: l8p-link-ks3-decode
+    src: ../../assets/figures/l8p-link-ks3-decode.webp
     caption: 把 K采样器 的 Latent 连到 VAE解码（分块）的 Latent：粉色的线连上了
   - id: l8p-link-vae-decode
+    src: ../../assets/figures/l8p-link-vae-decode.webp
     caption: 把 t2t 的 VAE 连到 VAE解码（分块）的 vae：红色的线连上了
   - id: l8p-inpaint-placed
+    src: ../../assets/figures/l8p-inpaint-placed.webp
     caption: 搜索框里第一条 Anima Inpaint，Blueprint 角标
   - id: l8p-link-decode-inpaint
+    src: ../../assets/figures/l8p-link-decode-inpaint.webp
     caption: 把 VAE解码（分块）的 图像 连到 Anima Inpaint 的 image：蓝线连上了
   - id: l8p-inpaint-bypassed
+    src: ../../assets/figures/l8p-inpaint-bypassed.webp
     caption: 方块变暗，标题旁多了 Bypassed 角标
   - id: l8p-sharpen-placed
+    src: ../../assets/figures/l8p-sharpen-placed.webp
     caption: 一个 锐化图像/蒙版，左边 图像，右边 已锐化，底下「显示高级输入」
   - id: l8p-link-inpaint-sharpen
+    src: ../../assets/figures/l8p-link-inpaint-sharpen.webp
     caption: 把 Anima Inpaint 的 图像 连到 锐化图像/蒙版 的 图像：蓝线连上了
   - id: l8p-sharpen-alpha
+    src: ../../assets/figures/l8p-sharpen-alpha.webp
     caption: 多出三栏 锐化半径 1、Sigma 1.00、alpha 0.40
   - id: l8p-link-sharpen-save
+    src: ../../assets/figures/l8p-link-sharpen-save.webp
     caption: 原来从 t2t 直接过来的那条线没了，换成从 锐化图像/蒙版 来的
   - id: l8p-prefix-final
+    src: ../../assets/figures/l8p-prefix-final.webp
     caption: "框里显示 Anima/v1_s%t2t.seed%/final"
   - id: l8p-crop-placed
+    src: ../../assets/figures/l8p-crop-placed.webp
     caption: 一个 图像裁剪，面板上一行「未连接输入图像」、比例 自定义、X 0、Y 0、宽度 512、高度 512
   - id: l8p-link-sharpen-crop
+    src: ../../assets/figures/l8p-link-sharpen-crop.webp
     caption: 把 锐化图像/蒙版 的 已锐化 连到 图像裁剪 的 图像：蓝线连上了
   - id: l8p-crop-params
+    src: ../../assets/figures/l8p-crop-params.webp
     caption: 面板上 比例 自定义、X 0、Y 448、宽度 2048、高度 1152
   - id: l8p-save-crop-placed
+    src: ../../assets/figures/l8p-save-crop-placed.webp
     caption: "在 图像裁剪 右边双击，输入 `SaveImage`，回车，放到它右边点一下：又一个 保存图像，左边「图片」圆点空着"
   - id: l8p-link-crop-save
+    src: ../../assets/figures/l8p-link-crop-save.webp
     caption: 把 图像裁剪 的 图像 连到这个 保存图像 的 图片：蓝线连上了
   - id: l8p-prefix-crop
+    src: ../../assets/figures/l8p-prefix-crop.webp
     caption: "框里显示 Anima/v1_s%t2t.seed%/crop169"
   - id: l8p-pipeline-saved
+    src: ../../assets/figures/l8p-pipeline-saved.webp
     caption: "按 `Ctrl+S`：标签页上的小圆点没了"
   - id: l8-pipeline-canvas
+    src: ../../assets/figures/l8-pipeline-canvas.webp
     caption: 成品流程 v1 全图：从蓝图 t2t、修脸、两段放大、重绘槽位、锐化裁切到两个保存图像
     group: 流水线
   - id: l8p-running
+    src: ../../assets/figures/l8p-running.webp
     caption: × 变红，「1 个活动任务」，进度面板显示 当前节点 在 K采样器 上走
   - id: l8-pipeline-final
+    src: ../../assets/figures/l8-pipeline-final.webp
     caption: 照课文做出来的成品流程 v1，实际出的图：2048 × 2048，放大前修脸、两段放大、锐化，Anima Inpaint 绕过
     group: 流水线
   - id: l8p-note-added
+    src: ../../assets/figures/l8p-note-added.webp
     caption: 便签落下来，标题 Markdown Note，很小，里面空着
   - id: l8p-note-editing
+    src: ../../assets/figures/l8p-note-editing.webp
     caption: 双击便签的正文：便签变成一个空白的编辑框，光标在里面
   - id: l8p-note-pasted
+    src: ../../assets/figures/l8p-note-pasted.webp
     caption: "编辑框里排满带 # 和竖线的原文，便签自己长高了"
   - id: l8p-note-rendered
+    src: ../../assets/figures/l8p-note-rendered.webp
     caption: 在空白处点一下：便签里排好了标题和一张表，字还折着
   - id: l8p-note-widened
+    src: ../../assets/figures/l8p-note-widened.webp
     caption: 按住便签右下角往右下拖，拖到表格不折行：便签变宽变高，表格两列各自一行
   - id: l8p-saved-with-note
+    src: ../../assets/figures/l8p-saved-with-note.webp
     caption: "按 `Ctrl+S`：标签页上的小圆点没了"
   - id: l8p-save-selected
+    src: ../../assets/figures/l8p-save-selected.webp
     caption: 方块带上白边，上方浮出工具栏，从左到右 删除、节点信息、颜色、收成子图、遮罩编辑器、绕过、一个蓝色的播放三角、更多
   - id: l8p-partial-hover
+    src: ../../assets/figures/l8p-partial-hover.webp
     caption: 悬停提示「执行到选定的输出节点（用橙色边框高亮显示）」
   - id: l8p-partial-running
+    src: ../../assets/figures/l8p-partial-running.webp
     caption: 点一下蓝色播放三角：× 变红，「1 个活动任务」
   - id: l8p-deselected
+    src: ../../assets/figures/l8p-deselected.webp
     caption: 在空白处点一下：保存图像 的白边和工具栏都没了
   - id: l8p-misconceptions
+    src: ../../assets/figures/l8p-misconceptions.webp
     caption: 一张 32 行的表，左列是流传的说法，右列是实际情况
   - id: l8p-self-test
+    src: ../../assets/figures/l8p-self-test.webp
     caption: 答对的不用管，拿不准或答错的在左列旁边做个记号
   - id: l8p-lab-log
+    src: ../../assets/figures/l8p-lab-log.webp
     caption: 回到实验记录本，用「生成扫描」记下成品流水线一行：表里多了一行，一个实验 ID
   - id: l8p-baseline
+    src: ../../assets/figures/l8p-baseline.webp
     caption: 实验记录本最下面的「今日基线」表多了一行，检查结果是“38 行实验、9 条基线，记录合格。”
 transfers: false
 sources:
@@ -416,7 +563,7 @@ L6 留着是 04-02 的成品，这一课的前半段都做在 L6_inpaint_sub 上
 
 在画布下方的空白处按住左键，往右拖。拖到左边的输入括号整个从左边图标栏后面露出来，再松手。
 
-你会看到：子图里的节点整体往右挪，输入括号和每行右边的名字都看得清。
+你会看到：子图里的节点整体往右挪，输入括号和每行的名字都看得清。
 
 不对的话：拖出了一个框，节点带上白边。按着 `Ctrl`，那是框选。在空白处点一下取消，松开 `Ctrl` 再拖。
 
@@ -1064,7 +1211,7 @@ Turbo 8 步出图快，先用它看构图。构图不对就改 t2t 的 text 或 
 
 点 面部细节修复 的 种子 行中间的控制按钮，在弹层里点「固定值」，点一下空白处收起。种子 数字框 `Ctrl+A` 输入 `42` 回车；步数 填 `30`，cfg 填 `4`，降噪 填 `0.35`。
 
-你会看到：种子行右边是铅笔图标，种子 42、步数 30、cfg 4.0、降噪 0.35；采样器名称 euler、调度器 simple 是默认的，不动。
+你会看到：种子行右边是带斜杠的交叉箭头，种子 42、步数 30、CFG 4.0、降噪 0.35；采样器名称 euler、调度器 simple 是默认的，不动。
 
 ![l8p-facedetailer-params](figure:l8p-facedetailer-params)
 

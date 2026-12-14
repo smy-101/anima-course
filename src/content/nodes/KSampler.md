@@ -5,7 +5,7 @@ first_level: L0
 sources:
   - { badge: 源码, url: https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py, note: 参数默认值与范围 }
   - { badge: 源码, url: https://github.com/comfyanonymous/ComfyUI/blob/master/comfy/samplers.py, note: "KSampler.set_steps：denoise 不减步数" }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs:
   - { name: model, type: MODEL, desc: "去噪模型（可带 LoRA、补丁）" }
   - { name: positive, type: CONDITIONING, desc: "正向条件，接 CLIP文本编码（正向）" }

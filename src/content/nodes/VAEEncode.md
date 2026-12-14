@@ -4,7 +4,7 @@ category: Latent
 first_level: L3
 sources:
   - { badge: 源码, url: "https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py", note: 参数 }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs:
   - { name: pixels, type: IMAGE, desc: "接 加载图像 或 调整图像/掩码大小 的 IMAGE" }
   - { name: vae, type: VAE, desc: "接 加载VAE，要与模型配套" }

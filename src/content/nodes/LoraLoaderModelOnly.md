@@ -5,7 +5,7 @@ first_level: L1
 sources:
   - { badge: 源码, url: https://github.com/comfyanonymous/ComfyUI/blob/master/nodes.py, note: 参数 }
   - { badge: 官方, url: https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_anima_base_v1.json, note: 模板用它挂 anima-turbo-lora-v0.2 }
-verified: 2026-11-24
+verified: 2026-12-12
 inputs:
   - { name: model, type: MODEL, desc: "接 UNet加载器 或上一个 LoRA 的 MODEL" }
 params:
