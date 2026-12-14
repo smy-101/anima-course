@@ -29,7 +29,7 @@ nodes:
 tags: []
 deliverable: "成品流程 v1：从节点库拖出 Anima T2T 与本课发布的 Anima Inpaint 两个蓝图，串起修脸、两段放大、重绘槽位、锐化裁切与双保存，存成带基线便签的 Pipeline v1 工作流，出一张 2048² 成品。"
 acceptance:
-  - L6 的重绘子图改造成了蓝图 Anima Inpaint，对外只留 image、mask、提示词、模型名、开关与 strength
+  - L6 的重绘子图改造成了蓝图 Anima Inpaint，对外只留 image、mask、提示词、种子、模型名、开关与 strength
   - 完整流水线能从一个空画布搭起来：拖两个蓝图、接修脸、两段放大、重绘槽位、锐化裁切、保存
   - 用成品流程 v1 从一句提示词出了一张 2048² 的成品，放大前修过脸
   - 便签里写着流程各段的基线参数；文件名带变量
@@ -346,6 +346,9 @@ sources:
   - badge: 源码
     url: https://github.com/comfyanonymous/ComfyUI/blob/master/comfy_extras/nodes_post_processing.py
     note: "ResizeImageMaskNode 与 ImageScaleToTotalPixels 都按 megapixels × 1024² 算总像素；2.25 MP 才是 1536²"
+  - badge: 源码
+    url: https://github.com/Comfy-Org/ComfyUI_frontend/blob/main/src/lib/litegraph/src/subgraph/ExecutableNodeDTO.ts
+    note: "子图节点按 Ctrl+B 绕过时，resolveOutput 按输出类型找同类型的输入口透传（IMAGE 直通）"
   - badge: 社区
     note: 社区节点清单来自各包 README 与 HF 讨论区
 verified: 2026-12-12
@@ -363,7 +366,7 @@ verified: 2026-12-12
 
 你会看到：画布上是 04-02 存下时的样子，标签页叫 L6。左边「工作流」面板开着。
 
-不对的话：找不到 L6。04-02 的成品没有存。回 04-02 第 65 步把它存好再回来。
+不对的话：找不到 L6。04-02 的成品没有存。回 04-02 课尾把 L6 存一下再来。
 
 ![l8p-open-l6](figure:l8p-open-l6)
 
@@ -779,6 +782,16 @@ Anima T2T 和 Anima Inpaint 两个蓝图都在节点库了。现在从一张空�
 
 ![l8p-t2t-placed](figure:l8p-t2t-placed)
 
+方块上的 text 是模板 A 全文，text_1 是官方负向全文，都是 03-03 发布蓝图时带着的，这一课不用改。要核对自己的蓝图是不是这两句，对照下面：
+
+```text
+masterpiece, best quality, score_7, newest, highres, safe, 1girl, solo, long black hair, amber eyes, white sailor dress, hair ribbon, standing, looking at viewer, gentle smile, upper body, outdoors, cherry blossoms, wind, sunlight, depth of field
+```
+
+```text
+worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia
+```
+
 #### 第 47 步 双击 Anima T2T 的标题，输入 `t2t`，回车
 
 双击 Anima T2T 的标题，输入 `t2t`，回车。
@@ -1163,7 +1176,7 @@ megapixels 以 1024 × 1024 为 1 算：1536 × 1536 是 2.25。别按百万像�
 
 你会看到：一个 K采样器，左边 模型、正面条件、负面条件、Latent图像 四个圆点，控件从 种子 到 降噪，种子行右边是骰子图标。
 
-不对的话：种子行右边是带斜杠的交叉箭头。这台机器记住了上次的设置。不用改，第 97 步照填 42。
+不对的话：种子行右边是带斜杠的交叉箭头。这台机器记住了上次的设置。不用改，第 98 步照填 42。
 
 ![l8p-ks2-placed](figure:l8p-ks2-placed)
 
@@ -1656,7 +1669,7 @@ highres LoRA 只挂在第二段上，和 03-05 一样。第一段 1536² 不挂�
 
 #### 第 145 步 点「+ 今日基线」，照预填核对，复盘 一栏写成品流程 v1 的配方和自测错题
 
-往下滚到最下面，点「+ 今日基线」。它从最后一行预填：模型 / LoRA `base-v1.0`，采样器 / 调度器 `euler / simple`，cfg `4`，steps `30`，denoise `1`。复盘 一栏写成品流程 v1 各段的参数，和自测里记下的错题。
+往下滚到最下面，点「+ 今日基线」。它从最后一行预填：模型 / LoRA `base-v1.0`，采样器 / 调度器 `euler / simple`，cfg `4`，steps `30`，denoise 预填的是刚才那行的 `0.3`。把 denoise 改回 `1`。复盘 一栏写成品流程 v1 各段的参数，和自测里记下的错题。
 
 你会看到：「今日基线」表多了一行，检查结果是“38 行实验、9 条基线，记录合格。”做过 00-01 到 05-03 的学习者就是这个数。
 
@@ -1668,7 +1681,7 @@ highres LoRA 只挂在第二段上，和 03-05 一样。第一段 1536² 不挂�
 
 ## 总结
 
-你在 L6 上另存出 L6_inpaint_sub，删掉顶层的加物件路线，进子图把 空Latent图像 换成 扩展遮罩 和 VAE编码（局部重绘），把 VAE解码 换成 VAE解码（分块），删掉三个用不上的输入口，改名 Anima Inpaint 发布成蓝图，用 L0 涂脸验证过一遍。然后从空白画布搭出 Pipeline v1：拖出 Anima T2T 改名 t2t，用 Turbo 6 秒试稿，进子图露出 model、CLIP、positive、negative、VAE 五个口；接 面部细节修复 在放大前修脸，走路线 C 放大到 1536² 再采样，缩放Latent 到 2048² 挂 highres LoRA 精修，串进 Anima Inpaint 当重绘槽位并绕过，锐化后主线存 2048² 方图、旁路裁 16:9 存横图，文件名用 `%t2t.seed%` 分文件夹。最后写了基线便签，试了部分执行，做了常见误区自测，在实验记录本写下结业基线。
+你在 L6 上另存出 L6_inpaint_sub，删掉顶层的加物件路线。进子图把 空Latent图像 换成 扩展遮罩 和 VAE编码（局部重绘），把 VAE解码 换成 VAE解码（分块），删掉三个用不上的输入口。回外面改名 Anima Inpaint 发布成蓝图，用 L0 涂脸验证过一遍。然后从空白画布搭出 Pipeline v1。拖出 Anima T2T 改名 t2t，用 Turbo 6 秒试稿，进子图露出 model、CLIP、positive、negative、VAE 五个口。接 面部细节修复 在放大前修脸，走路线 C 放大到 1536² 再采样。缩放Latent 到 2048² 挂 highres LoRA 精修，串进 Anima Inpaint 当重绘槽位并绕过。锐化后主线存 2048² 方图，旁路裁 16:9 存横图，文件名用 `%t2t.seed%` 分文件夹。最后写了基线便签，试了部分执行，做了常见误区自测，在实验记录本写下结业基线。
 
 这一课碰到的名字：
 
@@ -1702,7 +1715,9 @@ highres LoRA 只挂在第二段上，和 03-05 一样。第一段 1536² 不挂�
 | [锐化图像/蒙版](/nodes/ImageSharpen/)（`ImageSharpen`） | 锐化半径 1、Sigma 1.00、alpha 0.4（高级输入） |
 | [图像裁剪](/nodes/ImageCropV2/)（`ImageCropV2`） | 自定义、X 0、Y 448、宽度 2048、高度 1152 |
 | [保存图像](/nodes/SaveImage/)（`SaveImage`），两个 | `Anima/v1_s%t2t.seed%/final`、`Anima/v1_s%t2t.seed%/crop169` |
-| [Markdown 便签](/nodes/MarkdownNote/)（`MarkdownNote`） | 界面名 Markdown Note，各段基线 |
+| [Markdown Note](/nodes/MarkdownNote/)（`MarkdownNote`） | 各段基线 |
+
+还有三个节点这一课没进步骤，只在别处用过：`LatentUpscaleBy`（缩放Latent（比例），路线 B 按倍率放大用它）、`UltimateSDUpscale`（Ultimate SD Upscale，03-05 的分块放大）、`StringFormat`（格式化文本，05-03 拼文件名用）。
 
 ### 零件收蓝图，整链存工作流
 
