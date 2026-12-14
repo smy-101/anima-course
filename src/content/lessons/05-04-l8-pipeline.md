@@ -149,7 +149,7 @@ figures:
     caption: 点「保存」：遮罩编辑器关了
   - id: l8p-link-mask-inpaint
     src: ../../assets/figures/l8p-link-mask-inpaint.webp
-    caption: 把 加载图像 的 遮罩 连到 Anima Inpaint 的 遮罩：绿线连上了
+    caption: 把 加载图像 的 遮罩 连到 Anima Inpaint 的 mask：绿线连上了
   - id: l8p-prefix-check
     src: ../../assets/figures/l8p-prefix-check.webp
     caption: 框里显示 Anima/L6_inpaint_check
@@ -651,9 +651,9 @@ L6 留着是 04-02 的成品，这一课的前半段都做在 L6_inpaint_sub 上
 
 ![l8p-link-mask-grow](figure:l8p-link-mask-grow)
 
-#### 第 16 步 把 扩展遮罩 的 遮罩 连到 应用 Anima LLLite 的 遮罩
+#### 第 16 步 把 扩展遮罩 的 遮罩 连到 应用 Anima LLLite 的 掩码
 
-从 扩展遮罩 右边的「遮罩」圆点按住左键，拖到 应用 Anima LLLite 的「遮罩」圆点上松手。
+从 扩展遮罩 右边的「遮罩」圆点按住左键，拖到 应用 Anima LLLite 的「掩码」圆点上松手。
 
 你会看到：原来从括号直接过来的那条线被顶掉，换成经过 扩展遮罩 的。
 
@@ -725,7 +725,7 @@ L6 留着是 04-02 的成品，这一课的前半段都做在 L6_inpaint_sub 上
 
 从 加载VAE 右边的「VAE」圆点按住左键，再拖一条，连到 VAE解码（分块） 的「vae」圆点上松手。
 
-你会看到：红线连上了。加载VAE 的 VAE 现在接着三个节点。
+你会看到：红线连上了。加载VAE 的 VAE 现在接着两个节点。
 
 ![l8p-link-vae-tiled](figure:l8p-link-vae-tiled)
 
@@ -843,9 +843,9 @@ smile, open mouth, blush, amber eyes
 
 ![l8p-mask-saved](figure:l8p-mask-saved)
 
-#### 第 38 步 把 加载图像 的 遮罩 连到 Anima Inpaint 的 遮罩
+#### 第 38 步 把 加载图像 的 遮罩 连到 Anima Inpaint 的 mask
 
-从 加载图像 右边的「遮罩」圆点按住左键，拖到 Anima Inpaint 的「遮罩」圆点上松手。
+从 加载图像 右边的「遮罩」圆点按住左键，拖到 Anima Inpaint 的「mask」圆点上松手。
 
 你会看到：绿线连上了。
 
@@ -1563,7 +1563,7 @@ highres LoRA 只挂在第二段上，和 03-05 一样。第一段 1536² 不挂�
 
 #### 第 120 步 点 锐化图像/蒙版 底部的「显示高级输入」，点 alpha 数字框，`Ctrl+A`，输入 `0.4`，回车
 
-点 锐化图像/蒙版 底部的「显示高级输入」。多点出来的 alpha 数字框，`Ctrl+A`，输入 `0.4`，回车。
+点 锐化图像/蒙版 底部的「显示高级输入」。点多出来的 alpha 数字框，`Ctrl+A`，输入 `0.4`，回车。
 
 你会看到：多出三栏 锐化半径 1、Sigma 1.00、alpha 0.40。按钮变成「隐藏高级输入」。
 
