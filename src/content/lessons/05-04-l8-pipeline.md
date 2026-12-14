@@ -1736,6 +1736,8 @@ Anima T2T 和 Anima Inpaint 各是一个蓝图：零件级的复用，改一句�
 | comfyui_ultimatesdupscale | Ultimate SD Upscale，分块放大 | 03-05 |
 | comfyui_controlnet_aux | DWPose、线稿、HED 预处理，给 LLLite 的控制路线用 | 选修 |
 | rgthree-comfy | 给 K采样器 加配置预设 | 选修 |
+| RES4LYF | `beta57` 调度器，模型作者推荐用于绘画质感 | 没进课，按需 |
+| ComfyUI-ppm | NegPip，让 CFG 1 下也能用负向 | 没进课，按需 |
 
 修手没有 HandDetailer 这个节点，用 BboxDetectorSEGS 加 DetailerForEach 拼，04-03 拼过。只装可信作者、用得到的；装多了启动变慢，报 import failed 时逐个停用排查。
 

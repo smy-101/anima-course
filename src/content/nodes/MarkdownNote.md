@@ -1,7 +1,7 @@
 ---
 name_zh: Markdown Note
 category: 工具
-first_level: L8
+first_level: L3
 sources:
   - { badge: 官方, url: "https://docs.comfy.org/zh/interface/features/note", note: "Note 与 MarkdownNote 的区别" }
 verified: 2026-12-12
