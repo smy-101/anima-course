@@ -38,7 +38,7 @@
 
 **Blocked by:** 05（顺序表已定；47 已结，05-03 全结）
 
-**Status:** ready-for-human（2026-12-12 文字稿已提交 c407701：145 步、147 个待补图 id、加粗 4 处，转待作者通读，见 Comments「2026-12-12 · 文字稿」；49 / 50 等前置）
+**Status:** ready-for-human（2026-12-12 文字稿已提交 c407701：145 步、147 个待补图 id、加粗 4 处，转待作者通读，见 Comments「2026-12-12 · 文字稿」；同日两轴评审（固定点 1627571）两轴 NEEDS REVISION，修订 e128669 采纳 9 条、不采纳 1 条，见 Comments「2026-12-12 · 两轴评审处置」；49 / 50 等前置）
 
 - [x] 结构先做后讲，步骤全课连续编号，每步有动作 / 你会看到 / 图引用（H7 全绿）
 - [x] lint 全绿；加粗 ≤ 4 处 / 千字；弯引号 H6、标题 H3、导语 H4 全过
@@ -102,9 +102,9 @@
 - **三份走查终态（不入库，`Ctrl+S` 存盘副本，供 `compare49` / `compare50` 归一比对）**：
   - `figures-out/coldrun/l8px/walk48/baseline/L6_inpaint_sub-walk48.json`（sha256 `37b3174474bb22514f04e2b4e1070590b5bbd86f8b763b3400bce2f55a3160f7`）：顶层 3 节点 / 3 线（`加载图像` #51 值 `clipspace/clipspace-painted-masked-*.png`、`Anima Inpaint` #46 `image` + `mask` 接线、`保存图像` #48 前缀 `Anima/L6_inpaint_check`），内含 `Anima Inpaint` 子图 20 节点 / 38 线 / 11 输入 / 1 输出（新增 `GrowMask` #103 扩展 8、`VAEEncodeForInpaint` #104 扩展遮罩 6、`VAEDecodeTiled` #105 512 / 64 / 64 / 8，#30 `EmptyLatentImage` 与 #32 `VAEDecode` 已删）；外层控件 `text` = `smile, open mouth, blush, amber eyes`、`text_1` 官方负向、`seed` 7、`unet_name` Base、`value` false、`strength` 1。
   - `figures-out/coldrun/l8px/walk48/baseline/Anima-Inpaint-walk48.json`（sha256 `40f5459fdfc1a7fac8781a5091c1090d461d2c102a68c357eb2f3c200b00c14b`）：发布的蓝图，顶层 1 节点，子图同上（子图 id `e6fb867b-bfae-48b0-b74e-7f83fcd55aba`）。
-  - `figures-out/coldrun/l8px/walk48/baseline/Pipeline-v1-walk48.json`（sha256 `0e29a12a3719b147e26bb6979d1739f01159eef663d073549dd879d7fc5a4613`）：顶层 19 节点 / 31 线——`t2t` #46（子图 id `682a94c5-…`，title 与 subgraph.name 都是 `t2t`，6 个输出口 `IMAGE / output(label model) / CLIP / CONDITIONING(label positive) / CONDITIONING_1(label negative) / VAE`）、`分辨率选择器` #47（1:1 / 1 / 16）、`保存图像` #48 `Anima/v1_s%t2t.seed%/final`、`UltralyticsDetectorProvider` #49、`FaceDetailer` #50（42 / fixed / 30 / 4 / euler / simple / 0.35，`noise_mask_feather` 20）、`UpscaleModelLoader` #51、`ImageUpscaleWithModel` #52、`ResizeImageMaskNode` #53（`scale total pixels` / 2.25 / lanczos）、`VAEEncode` #54、`KSampler` #55（42 / 30 / 4 / 0.4）、`LatentUpscale` #56（bislerp / 2048 / 2048 / disabled）、`LoraLoaderModelOnly` #57（highres 1.0）、`KSampler` #58（42 / 25 / 4 / 0.3）、`VAEDecodeTiled` #59、`Anima Inpaint` #106 **`mode: 4`**（只接 `image`）、`ImageSharpen` #107（1 / 1 / 0.4）、`ImageCropV2` #108（`crop_region` 0 / 448 / 2048 / 1152）、`保存图像` #109 `Anima/v1_s%t2t.seed%/crop169`、`MarkdownNote` #110（pos `[-85, -260]`，size `[680, 302]`，便签全文见课文第 134 步代码块）。
+  - `figures-out/coldrun/l8px/walk48/baseline/Pipeline-v1-walk48.json`（sha256 `0e29a12a3719b147e26bb6979d1739f01159eef663d073549dd879d7fc5a4613`）：顶层 19 节点 / 31 线——`t2t` #46（子图 id `682a94c5-…`，title 与 subgraph.name 都是 `t2t`，6 个输出口 `IMAGE / output(label model) / CLIP / CONDITIONING(label positive) / CONDITIONING_1(label negative) / VAE`）、`分辨率选择器` #47（1:1 / 1 / 16）、`保存图像` #48 `Anima/v1_s%t2t.seed%/final`、`UltralyticsDetectorProvider` #49、`FaceDetailer` #50（42 / fixed / 30 / 4 / euler / simple / 0.35，`noise_mask_feather` 20）、`UpscaleModelLoader` #51、`ImageUpscaleWithModel` #52、`ResizeImageMaskNode` #53（`scale total pixels` / 2.25 / lanczos）、`VAEEncode` #54、`KSampler` #55（42 / 30 / 4 / 0.4）、`LatentUpscale` #56（bislerp / 2048 / 2048 / disabled）、`LoraLoaderModelOnly` #57（highres 1.0）、`KSampler` #58（42 / 25 / 4 / 0.3）、`VAEDecodeTiled` #59、`Anima Inpaint` #106 **`mode: 4`**（只接 `image`）、`ImageSharpen` #107（1 / 1 / 0.4）、`ImageCropV2` #108（`crop_region` 0 / 448 / 2048 / 1152）、`保存图像` #109 `Anima/v1_s%t2t.seed%/crop169`、`MarkdownNote` #110（pos `[-85, -260]`，size `[680, 302]`；**走查终态里 #110 的文本是走查时的草稿，和课文第 134 步的定稿不一样**（标题「Pipeline v1 基线（起点值，按实测更新）」对「Pipeline v1 各段基线（起点值，按你自己的改）」、列名「阶段 / 起点参数」对「段 / 起点参数」、尾句位置不同），**便签文本以课文为准**：49 粘课文那份，`compare49` / `compare50` 的便签文本对 `-49.json` 核、不对 walk48）。
 - **步数、待补图与前缀**：145 步；待补图 147 个唯一 id / 147 个占位实例（145 个 `l8p-*` + `l8-pipeline-canvas` + `l8-pipeline-final`；整幅两张 `l8p-canvas-inpaint` / `l8-pipeline-canvas`；全站待补图 150 = 3 + 147）；前缀：验证 `Anima/L6_inpaint_check`、试稿 `Anima/v1_draft`、成品 `Anima/v1_s%t2t.seed%/final` 与 `Anima/v1_s%t2t.seed%/crop169`（落盘 `Anima/v1_s42/`）。
-- **真出图判据与参照（四次，产物与 sha256 在 `walk48/products/` 与 `products-sha256.txt`，history 三份在同目录）**：
+- **真出图判据与参照（三次真出图 + 部分执行一趟只确认入队，产物与 sha256 在 `walk48/products/` 与 `products-sha256.txt`，history 三份在同目录）**：
   1. `Anima Inpaint` 验证（33.1 s）：`L6_inpaint_check_00001_.png`（sha256 `bb3ca4d7…`）遮罩内 `in_mean ≥ 20`、遮罩外 `out_mean < 2.5`，眼色不变（手涂遮罩不逐字节比）；
   2. Turbo 试稿（6.1 s）：`v1_draft_00001_.png`（sha256 `9c3a7dc5…`，1024²），history 里 `KSampler` 8 步 / cfg 1；
   3. `Pipeline v1` 2048²（267.7 s）：`final_00001_.png` 对 `walk48/products/v1_s42_final_00001_.png`（`5dc34a09…`）解 RGBA **0 差**，`crop169_00001_.png` 对 `walk48/products/v1_s42_crop169_00001_.png`（`96ffbae2…`）**0 差**；目录 `Anima/v1_s42` 无 `%` 残留；**不再对 `draft48/probe48/g_v1_stage2/out/`**（差在 `FaceDetailer` 的 `noise_mask_feather` 20 vs 0，见上）；
@@ -112,3 +112,24 @@
 - **`resolve50` 清单（从 history 解参数）**：验证趟内层 `GrowMask expand 8` / `VAEEncodeForInpaint grow_mask_by 6` / `ModelPatchLoader inpainting-v2` / `AnimaLLLiteApply strength 1.0` / `KSampler seed 7 / 30 / 4 / 1.0` / `VAEDecodeTiled 512 / 64`；试稿趟 `KSampler steps 8 / cfg 1`；2048² 趟 `t2t` 30 / 4 / 42、`FaceDetailer` `face_yolov8m.pt` / denoise 0.35 / **`noise_mask_feather 20`**、`ResizeImageMaskNode` `scale total pixels` / 2.25 / lanczos、`KSampler` #55 30 / 4 / 0.4、`LatentUpscale` bislerp / 2048 / 2048 / disabled、`LoraLoaderModelOnly` highres 1.0、`KSampler` #58 25 / 4 / 0.3、`VAEDecodeTiled` 512 / 64、提交里**没有 `106:` 开头的节点**、`ImageSharpen` `sharpen_radius 1 / sigma 1 / alpha 0.4`、`ImageCropV2` `crop_region {0, 448, 2048, 1152}`、两张产物 `subfolder` = `Anima\v1_s42`；部分执行趟 `partial_execution_targets ["48"]`。
 - **`compare50` 口径**：三份终态（`L6_inpaint_sub.json`、`subgraphs/Anima Inpaint.json`、`Pipeline v1.json`）对 49 的 `-49.json` 对照归一 0 处不同，含 `#106` 的 `mode: 4`、`t2t` 的标题与 6 个输出口的 label、便签 #110 全文与尺寸、两个前缀。
 - **界面事实与驱动坑（给 49 / 50）**：① 顶栏标签页 DOM 有隐藏副本（`rect.w === 0`），点标签页滤 `rect.w > 0`；② 子图输入括号的右键菜单是 LiteGraph 英文菜单 `.litemenu-entry`，`Remove Slot` 带 `danger` 类；③ 控件下拉行里第一个 `<button>` 是「<」切换箭头，点下拉优先查 `[role=combobox]`；弹层选项在 `[data-reka-popper-content-wrapper]` 里，`加载图像` 选图面板也是它，按叶子节点文本点；④ 种子行「固定值」弹层里选项是 `<span>`（不是 button / menuitemradio），按文本「固定值」找；⑤ 子图里 `grow` / `encode` 节点别贴着输入括号放，先放右边空地连线后再挪；⑥ `graphToPrompt()` 在 `eval` 里要写成 `(async () => (await app.graphToPrompt()).output)()`；⑦ 遮罩编辑器画笔用 `stroke`，涂完点「保存」会在 `input/clipspace/` 落 4 个文件，收场对照清单删；⑧ 关闭右侧「Comfy Agent」面板用顶栏「智能代理」按钮，初次打开还会弹「认识 Comfy Agent」引导框（点「暂时跳过」）和版本说明浮层（点 `Later`），学习者 Desktop 重置后同样会有，★请作者看要不要在 00-01 补一句；⑨ 收场删 `output/Anima/` 须对照开跑前清单只删本次新增（含 `v1_s42/` 子目录）。
+
+**2026-12-12 · 两轴评审处置（固定点 1627571，评 c407701 + 07096dd；规范轴 6c83d872 与票面与事实轴 fca2d7c8 两个 reviewer 并行，两轴 verdict 均为 NEEDS REVISION，零 P0，P1 规范轴 1 条 + 票面轴 4 条，P2 共 8 条；修订 fix(content) e128669 + 本处置）。**
+
+采纳（9 条）：
+1. 【规范 P1】第 1 步「不对的话」「回 04-02 第 65 步把它存好」指错步：04-02 第 65 步是「图像对比 左右挪」，`Ctrl+S` 存 L6 在那一课课尾不占步号 → 改成「回 04-02 课尾把 L6 存一下再来」。
+2. 【票面 P1】第 92 步「不对的话」「第 97 步照填 42」→ 第 98 步（填参在 98，97 是连 Latent 线）。
+3. 【票面 P1】第 145 步：「+ 今日基线」的 denoise 预填不是 1。`src/components/LabLog.tsx` 的 `addBaseline` 从最后一行实验预填，就是第 144 步刚填的 `0.3` → 改成「denoise 预填的是刚才那行的 `0.3`。把 denoise 改回 `1`」；页尾速查「今日基线」一行写的是目标值 `1`，不动。
+4. 【票面 P1】验收复选框「模板 A 正向与官方负向全文」打了 [x] 而课文没有全文 → 第 46 步图后补一段「核对用」的两段全文（蓝图自带、这一课不用改），复选框照旧。
+5. 【票面 P1】`sources` 漏了票面要求的 `ExecutableNodeDTO.resolveOutput`（绕过透传）→ 补一条源码徽章；文件路径 `src/lib/litegraph/src/subgraph/ExecutableNodeDTO.ts` 对着 GitHub raw 核过存在（第 325 行 `mode === LGraphEventMode.BYPASS` 分支）。
+6. 【票面 P2】`acceptance` 第 1 条漏「种子」→ 补。
+7. 【规范 P2 / S7】总结首段前两句 127 / 216 字 → 在句号处拆成短句。
+8. 【规范 P2】节点表链接文字「Markdown 便签」与节点卡新名 `Markdown Note` 不一致 → 改。
+9. 【票面 P2】票面要求 `LatentUpscaleBy` / `UltimateSDUpscale` / `StringFormat`「移出 `nodes` 放总结里提」，总结里没提 → 节点表后补一句。
+
+采纳但改了方向（1 条）：
+10. 【规范 P2】方案 §7.1「真出图三次」对票 48 / 05 / 提交信息的「四次」不一致。评审建议统一成四次，但实数是三次：跑完的是 `Anima Inpaint` 验证、Turbo 试稿、2048² 全链三趟，部分执行那一趟只确认入队就中断了 → 把票 48 Comments、05 顺序表第 18 行与 Comments、spec Status 里的「四次」改成「三次（另部分执行一趟只确认入队）」；`07096dd` 提交信息里的「四次」改不了，以本条为准。
+
+不采纳（1 条）：
+11. 【规范 P2】「第 58 步 17 个节点、第 117 步 20 个节点、速查内层 20 节点前后矛盾」不成立：第 58 步进的是 `t2t`（03-03 发布的 `Anima T2T` 蓝图，内层实数 17，见 `Anima-T2T-learner-r3b.json`）；第 117 步与速查说的是 `Anima Inpaint`（19 − 2 + 3 = 20，见 `Anima-Inpaint-walk48.json`）。两个子图不同，三处都对。
+
+随附（评审认定不算错）：【票面 P2】总结社区节点表删 `RES4LYF` / `ComfyUI-ppm`、加「哪一课用到」列超出票面「保留并挪位」，已在「文字稿」出入⑨披露待作者定。另按评审核出改了本票 Comments 一处说法：`Pipeline-v1-walk48.json` 里便签 #110 的文本是走查时的草稿，和课文第 134 步的定稿不一样，便签文本以课文为准（见「留给 49 / 50 的」）。评审员的判断项结论：跨课「回 03-03 第 30 步」这类修复指引不违「每课自足」（spec 那条管的是概念解释，已结课的 03-03 / 04-02 / 04-03 / 05-01 / 05-02 都这么用）。步数 145、待补图 147 / 全站 150、加粗 4 处不变；四项检查与 check:tracker 全过（build 463 页；check:site 待补图 150、死链 0、文风 506 全过；astro check 0 错 0 警告；npm test 71 pass）；仍 `ready-for-human` 待作者通读。
