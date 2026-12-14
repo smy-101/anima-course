@@ -23,15 +23,15 @@
 
 **Blocked by:** 48
 
-**Status:** ready-for-agent（2026-12-12 48 结票，可以开工；50 等前置）
+**Status:** done（2026-12-12 实现完毕：fix(figures) 40e6319 + docs(handholding) 本条；145 张 `l8p-*` 步骤图全拍 + 补上原有 `l8-pipeline-canvas` 整幅与 `l8-pipeline-final` 2048² 成品写回 `src`，待补图 150 → 3、05-04 与全站 16 篇操作课清零；四趟真出图判据全过（含第 140 步部分执行跑完）；课文按 1.61.16 界面实拍改两处★请作者看；节点卡复核 17 张更新 14 张；三对终态对照 `L6_inpaint_sub-49*.json` / `Anima-Inpaint-49*.json` / `Pipeline-v1-49*.json` 已存并对 48 走查终态归一 0 处不同；四项检查全过；`restore49.sh` RESTORED OK；50 转 ready-for-agent）
 
-- [ ] 48 登记的待补图（`l8p-*` 与原有的 `l8-pipeline-canvas` / `l8-pipeline-final`）全拍，`npm run check:site` 的待补图清单里没有 05-04（全站剩 3 张非操作课）
-- [ ] 走真实路径的几张是动作之后的（`L6` 另存与进子图改造、删输入口、发布 `Anima Inpaint`、遮罩验证、拖 `Anima T2T` 露 5 口、Turbo 试稿、接修脸/放大/2048²/`Anima Inpaint` `Ctrl+B` 绕过/锐化/裁切/变量前缀/便签、误区页与记录本、`Ctrl+S`）
-- [ ] 真出图结果、对照来历、产物文件名与耗时记在 Comments（`Anima Inpaint` 1024² 验证、Turbo 试稿、2048² 成品 + 16:9 裁切 0 差、变量目录无 `%` 残留）
-- [ ] `l8-pipeline-canvas` 与 `l8-pipeline-final` 写回 `src` 并记在 Comments
-- [ ] 服务端收尾与基线一致（起点 `L6.json` 删前 sha256 没变、工作流与临时蓝图已删、作者原版 `subgraphs/Anima T2T.json` 恢复并核 sha256 `68c229a0…`、本课新增 output 与 input 产物对照开拍前清单删净、作者旧产物未动）
-- [ ] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
-- [ ] 节点卡、方案 §7.1、README、`screenshots.mjs` 头注释跟着改；三份终态对照存盘并记 sha256 给 50
+- [x] 48 登记的待补图（`l8p-*` 与原有的 `l8-pipeline-canvas` / `l8-pipeline-final`）全拍，`npm run check:site` 的待补图清单里没有 05-04（全站剩 3 张非操作课）
+- [x] 走真实路径的几张是动作之后的（`L6` 另存与进子图改造、删输入口、发布 `Anima Inpaint`、遮罩验证、拖 `Anima T2T` 露 5 口、Turbo 试稿、接修脸/放大/2048²/`Anima Inpaint` `Ctrl+B` 绕过/锐化/裁切/变量前缀/便签、误区页与记录本、`Ctrl+S`）
+- [x] 真出图结果、对照来历、产物文件名与耗时记在 Comments（`Anima Inpaint` 1024² 验证、Turbo 试稿、2048² 成品 + 16:9 裁切 0 差、变量目录无 `%` 残留）
+- [x] `l8-pipeline-canvas` 与 `l8-pipeline-final` 写回 `src` 并记在 Comments
+- [x] 服务端收尾与基线一致（起点 `L6.json` 删前 sha256 没变、工作流与临时蓝图已删、作者原版 `subgraphs/Anima T2T.json` 恢复并核 sha256 `68c229a0…`、本课新增 output 与 input 产物对照开拍前清单删净、作者旧产物未动）
+- [x] 四项检查全过；课文按界面事实改的地方记在 Comments（★请作者看）
+- [x] 节点卡、方案 §7.1、README、`screenshots.mjs` 头注释跟着改；三份终态对照存盘并记 sha256 给 50
 
 ## Comments
 
@@ -42,3 +42,37 @@
 **2026-12-12 · 跟着 48 变了的事实（48 文字稿 c407701 已提交，以它和 48 Comments「留给 49 / 50 的」为准）。** ① 步数 **145**、待补图 **147 个 id / 147 个占位实例** = 145 个 `l8p-*` + 原有 `l8-pipeline-canvas`（第 129 步整幅）/ `l8-pipeline-final`（第 131 步成品）；全站待补图 150 → 3。② **★ 0 差参照换了**：`Pipeline v1` 2048² 成品不再对 `draft48/probe48/g_v1_stage2/out/`，改对 `figures-out/coldrun/l8px/walk48/products/v1_s42_final_00001_.png`（sha256 `5dc34a096eb198e16e9c5a6c6116dc148f3e9770154afd161eeca0fb9a98b83c`）与 `v1_s42_crop169_00001_.png`（sha256 `96ffbae21691bf91b55ca375c43a5fc57a81e755ee8ba6c664d57787bebf04dd`）——真实前端跑出来的 `FaceDetailer` 带 `noise_mask_feather: 20`（`INPUT_TYPES` 的 optional 默认值；`probe48.py` 省略后走 Python 形参默认 0），两者互比 `mean 1.4331`，不是同一张图。`l8-pipeline-final` 用真出的 `Anima/v1_s42/final_00001_.png` 补 `src`。③ **★ `ImageSharpen` 在 0.48.2 叫「锐化图像/蒙版」**（`Sharpen Image/Mask`），输出口「已锐化」（`sharpened`），课文第 118–125 步和节点卡 `ImageSharpen.md` 已按界面写；拍图与 `l8p-stage.mjs` 的连线查找用 `sharpened` / `已锐化`。④ `调整图像/掩码大小` 选 `scale total pixels` 后多出的那栏界面标签是英文 **`megapixels`**，输出口叫 `已调整大小`。⑤ 子图输入括号的右键菜单是英文 LiteGraph 菜单（`.litemenu-entry`，`Remove Slot` 红字末项）；`MarkdownNote` 界面标题是 `Markdown Note`。⑥ 第 140 步的部分执行（选中 `保存图像` 点工具栏蓝色播放三角「执行到选定的输出节点」）48 走查时只确认了入队（`partial_execution_targets ["48"]`）就中断，**拍图时让它跑完**，核 `final_00002_.png` 落盘且 `#108` / `#109` 不执行，顺带核第 139 步「横图那条旁路不动」。⑦ 走查终态三份在 `walk48/baseline/`（`L6_inpaint_sub-walk48.json` `37b31744…`、`Anima-Inpaint-walk48.json` `40f5459f…`、`Pipeline-v1-walk48.json` `0e29a12a…`，明细见 48 Comments），拍完的 `-49.json` 对它们归一比。⑧ 驱动坑与界面细节（标签页隐藏副本、下拉行「<」箭头、种子弹层选项是 span、`graphToPrompt` 要 async IIFE、`Comfy Agent` 引导框）见 48 Comments「留给 49 / 50 的」末条与 comfyui 技能 §6 第 76 条。
 
 **2026-12-12 · 48 结票，49 可以开工。** 跟着 48 变了的事实以本票 Comments「跟着 48 变了的事实」和 48 Comments「留给 49 / 50 的」「2026-12-12 · 48 结票」为准：145 步、147 个待补图 id / 147 个占位实例；0 差参照是 `figures-out/coldrun/l8px/walk48/products/v1_s42_final_00001_.png`（sha256 `5dc34a09…`）与 `v1_s42_crop169_00001_.png`（`96ffbae2…`），不是 `draft48/probe48/`；`ImageSharpen` 在 0.48.2 叫 锐化图像/蒙版、输出口 已锐化；`调整图像/掩码大小` 的 `megapixels` 标签是英文、输出口 已调整大小；便签文本以课文第 134 步为准（walk48 终态里是草稿）；第 140 步的部分执行拍图时让它跑完，核 `final_00002_.png` 落盘、`#108` / `#109` 不执行；`l8p-self-test` 用页面样式盖住右列拍。开工前按 comfyui 技能核连通与基线（0.48.2 / 1.61.16），备份作者蓝图 `68c229a0…`、放学习者蓝图 `c281cb6b…` 与 `L6-built-r3.json`（`8dd87b64…`），`L0_00001_.png` 拷进 `input/`。
+
+**2026-12-12 · 实现完毕（代理写；提交 fix(figures) 40e6319 + docs(handholding) 本条，开工固定点 3abe038）。** 145 张 `l8p-*` 步骤图 + 原有 `l8-pipeline-canvas` 整幅（共 146 张 screens：143 条目 + 3 张 extra）全部落盘 `figures-out/screens/`，另 `saveResult('l8-pipeline-final', ...)` 存成品流程 v1 真出的 `Anima/v1_s42/final_00001_.png`（2048 × 2048，内嵌 `prompt` / `workflow`）到 `figures-out/l8-pipeline-final/` 补上原有待补图；`prepare-site.mjs` 转 147 张 WebP 并写回 `05-04-l8-pipeline.md` 147 个 `src`，`check:site` 待补图 **150 → 3**（仅剩 `01-03` 1、`02-02` 2 三张非操作课旧清单）、05-04 与全站 16 篇操作课待补图全部清零、死链 0、文风 506 全过；manifest 前端 **1.61.16**、服务端 ComfyUI **0.48.2**。四项检查全过：build（472 页 / 463 索引页）、check:site（待补图 3 / 其余 0）、astro check（0 错 0 警，新增 `l8p-stage.mjs` / `l8p-shots.mjs` 清理后 0 hint）、npm test（71 pass）、check:tracker（0 error 0 warning）。
+
+**怎么拍的**：
+- 新写 `scripts/figures/l8p-stage.mjs` 两套状态机：`l8pInpaintStage(1–42)`（内嵌 `L6-built-r3.json` 去视图副本，经 `toLiveOrderL6` 同时重排内层子图 20/21/31/36/41/42/49 与外层 `#46 / sg.inputs` 无控件口前置；终态 3 节点 / 3 线、内层 20 节点 / 38 线，并导出发布蓝图 `l8pInpaintBlueprint()`）、`l8pPipeStage(43–141)`（起点学习者蓝图 `Anima-T2T-learner-r3b.json`，顶层全部 17 类节点体在 1.61.16 真放下后 serialize 取得，见 `shoot49/bodies-a0.json`；终态 19 节点 / 31 线，便签正文精确等于课文第 134 步定稿）。自检 `node scripts/figures/l8p-stage.mjs` 三份终态对 `walk48` 归一 0 处不同。
+- 摆位按 A-0 界面实测 DOM 矩形（`shoot49/measure-a0.json`，含 30 px 标题带）算，严格贴合课文方位词（`Anima Inpaint` 放 `VAEDecodeTiled` 右边 `[3400, 270]`，`ImageSharpen` `[3740, 270]`，挪过来的主线 `SaveImage` `[4160, 120]`，`ImageCropV2` `[3740, 560]`，旁路 `SaveImage` `[4160, 560]`，`MarkdownNote` `[-85, -280]`），由 `assertNoOverlapL8p` 在每步断言顶层与子图内层全画布 0 重叠。
+- 拆出独立模块 `scripts/figures/l8p-shots.mjs`（143 条 FIGURES + 3 张 extra + `saveResult('l8-pipeline-final')` = 147 张），由 `scripts/figures/screenshots.mjs` 接入（头注释补 05-04 一段；`captureLab` 高度上限 3400 → 3800 容纳 38 行 + 9 基线）。全部关键动作走 CDP 真实路径：侧栏开 `L6` / 收面板 / 标签页右键「另存为」`L6_inpaint_sub` / `Ctrl` 多选删 8 节点、进子图拖画布 / 删 `EmptyLatentImage` / 右键输入括号 `s.boundingRect` 中心点英文 `Remove Slot` 删三口、子图内搜放 `GrowMask` / `VAEEncodeForInpaint` / `VAEDecodeTiled` 与 9 条连线（含顶掉）、回顶层改名 `Anima Inpaint` / 调路线 B 起点值 /「发布子图」落盘 `Anima-Inpaint-49-real.json`、选 `L0` + 遮罩编辑器厚度 100 涂脸保存、接 mask 与前缀、`Ctrl+S` 存 `L6_inpaint_sub-49-real.json`；顶栏「+」新建 `Pipeline v1` / 搜放 `Anima T2T` 改名 `t2t` / `ResolutionSelector` 高级输入与连线 / Turbo 开关试稿 / 进 `t2t` 露 5 输出口并双击改 3 个显示名 / 接 `UltralyticsDetectorProvider` + `FaceDetailer` + 路线 C 1536²（`scale total pixels / 2.25 / lanczos`）+ 第二段 2048²（`highres LoRA`）+ 搜放 `Anima Inpaint` 并 `Ctrl+B` 绕过 + `ImageSharpen`（`锐化图像/蒙版`）高级输入 `0.4` + 拖挪主线 `SaveImage` 填 `%t2t.seed%/final` + 旁路 `ImageCropV2` 16:9 填 4 数 + `Ctrl+S`、整幅 `l8-pipeline-canvas`（2600 × 1000 视口 54% 缩放）、`Markdown Note` 粘课文全文与拉宽、`Ctrl+S` 存 `Pipeline-v1-49-real.json`、选中主线 `SaveImage` 悬停并点蓝色播放三角真正跑完部分执行、常见误区页两张（`l8p-self-test` 用页面 CSS 斜纹遮罩盖右列）、实验记录本第 38 行 + 第 9 条结业基线（「38 行实验、9 条基线，记录合格。」）。
+
+**四趟真出图结果（开拍前核 `walk48/products-sha256.txt` 7/7 OK、`draft48/probe48-sha256.txt` 14/14 OK；产物均由脚本收场删净）**：
+
+| 趟 | 耗时 | 产物（`output/` 下） | 判据与核对结果 |
+|---|---|---|---|
+| 1 `Anima Inpaint` 1024² 验证 | 30.5 s | `Anima/L6_inpaint_check_00001_.png`（1024²） | 遮罩内 `inMean = 39.48`（`>16` 占 `52.4%`），遮罩外 `outMean = 1.202`（`>16` 占 `0.61%`），目视笑脸自然、琥珀眼不变、脸外樱花与衣服原样 |
+| 2 `Pipeline v1` Turbo 试稿 | 7.9 s | `Anima/v1_draft_00001_.png`（1024²） | 1024 × 1024 草图构图与琥珀眼正常，history 确认 `t2t` 内层 `46:31 KSampler` 走 Turbo 路线 |
+| 3 `Pipeline v1` 完整 2048² | 264.2 s | `Anima/v1_s42/final_00001_.png`（2048²）、`Anima/v1_s42/crop169_00001_.png`（2048 × 1152） | `final_00001_.png` 对 `walk48/products/v1_s42_final_00001_.png` 解 RGBA **0 / 12,582,912（0.0000%）**；`crop169_00001_.png` 对 `v1_s42_crop169_00001_.png` 解 RGBA **0 / 7,077,888（0.0000%）**；目录 `Anima/v1_s42` 无 `%` 残留；history 33 节点无 `#106 Anima Inpaint`（绕过未执行）、`FaceDetailer.noise_mask_feather = 20`；用 `final_00001_.png` 补上 **`l8-pipeline-final`** 写回 `src` |
+| 4 第 140 步部分执行（蓝色播放三角） | 264.7 s | `Anima/v1_s42/final_00002_.png`（2048²） | `partial_execution_targets = ["48"]`、`outputs = ["48"]`（旁路 `#108 ImageCropV2` / `#109 SaveImage` 未执行，无 `crop169_00002_.png`）；`final_00002_.png` 对参照解 RGBA **0 / 12,582,912（0.0000%）** |
+
+**两张原有待补图写回 `src`**：`l8-pipeline-canvas`（第 129 步 `Pipeline v1` 完整 18 节点全图，`figures-out/screens/l8-pipeline-canvas.png` → `src/assets/figures/l8-pipeline-canvas.webp`）与 `l8-pipeline-final`（第 131 步真出 2048² 成品，`figures-out/l8-pipeline-final/l8-pipeline-final_00001_.png` 含内嵌 `prompt`/`workflow` → `src/assets/figures/l8-pipeline-final.webp`）均已写回 `05-04-l8-pipeline.md`。
+
+**课文按 1.61.16 界面实拍微调两处（★请作者看）**：
+1. **第 6 步与 `l8p-subgraph-shifted` caption**：1.61.16 Nodes 2.0 中子图输入括号渲染成右大括号 `}`、每行卡片在括号**左侧**（而非旧版 1.59 的右边）→「输入括号和每行右边的名字都看得清」改为「输入括号和每行的名字都看得清」。
+2. **第 79 步与 `l8p-facedetailer-params` caption**：1.61.16 `FaceDetailer` 的种子行「固定值」图标是**带斜杠的交叉箭头**（不是旧版 1.59 的「铅笔图标」，与 `KSampler` 一致），且界面上 `CFG` 标签为大写 `CFG` →「种子行右边是铅笔图标，种子 42、步数 30、cfg 4.0、降噪 0.35」改为「种子行右边是带斜杠的交叉箭头，种子 42、步数 30、CFG 4.0、降噪 0.35」。
+- **另记一笔（未改课文）**：第 138 步 `l8p-save-selected` 在未出图预览态下工具栏为 7 个按钮（不含「遮罩编辑器」），出过图带预览后（学习者紧接第 131 步所见）才多出「遮罩编辑器」为 8 个按钮；课文维持学习者连续操作看到的 8 个按钮未改。
+
+**节点卡、方案 §7.1、README、`screenshots.mjs` 头注释**：
+- 复核 05-04 涉及的全部 17 张节点卡，更新 14 张（其余 3 张 `VAEDecodeTiled` / `ImageSharpen` / `MarkdownNote` 46 / 48 已更新为 `2026-12-12`）：`GrowMask.md`（0.48.2 口名 掩码 → 遮罩）、`FaceDetailer.md`（补 `noise_mask_feather` 前端默认 20）、`ResizeImageMaskNode.md`（补输出口 `已调整大小` 与 `megapixels` 按 1024² 计 2.25）、`LatentUpscale.md`（`upscale_method` 默认 `—` → `nearest-exact`）、`ResolutionSelector.md`（补 `multiple` 在「显示高级输入」里）、`SaveImage.md`（补 0.48.2 右侧 `images` 口与 `%节点标题.参数%`），连同 `VAEEncodeForInpaint` / `UltralyticsDetectorProvider` / `UpscaleModelLoader` / `ImageUpscaleWithModel` / `VAEEncode` / `KSampler` / `LoraLoaderModelOnly` / `ImageCropV2` 统一更新 `verified: 2026-12-12`。
+- 方案 §7.1：对照图 `56 → 57`、界面截图 `1247 → 1393`、仍占位 `150 → 3`（05-04 与全站 16 篇操作课清零）；README 迁移状态新增 05-04 一行并同步示例图计数；`screenshots.mjs` 头注释补 05-04 一段。
+
+**给 50 的三对终态对照与驱动坑（同步写进 50 Comments 与 comfyui 技能 §6 第 77 条）**：
+- 对照存在 `figures-out/coldrun/l8px/baseline/`（不入库，`shoot49/scripts/compare49.mjs` 实测六份均与 `walk48` 归一 **0 处不同**，且 `Pipeline-v1-49*.json` 便签正文 = 课文第 134 步定稿）：
+  - `L6_inpaint_sub-49.json`（stage，sha256 `733be20af44efe3b253482870603d151f19ef47f00d8babe271a9aaf6a1e97fc`）与 `L6_inpaint_sub-49-real.json`（真实 `Ctrl+S`，sha256 `2b121cf1e64a158d899c0a773e9c055113a003a221a5b2a33ec9104f9e2e2812`）：3 节点 / 3 线，内层 20 节点 / 38 线
+  - `Anima-Inpaint-49.json`（stage，sha256 `36f9f30b9c31819e690a41945b2e0117d4bc87d5000629c1f4ca42324fc8df04`）与 `Anima-Inpaint-49-real.json`（真实发布蓝图，sha256 `5178a2d7c64f158a80b568a9ec11ed7c3bfed308ac95b64baf53faccf34247cc`）：1 节点 / 0 线，内层 20 节点 / 38 线
+  - `Pipeline-v1-49.json`（stage，sha256 `7de1522606ab26d6344ce4042edd855e14786a5273d904f8124d72524951a5c9`）与 `Pipeline-v1-49-real.json`（真实 `Ctrl+S`，sha256 `6ede4454419519592937ffe0b07b81dbe89c722a7542ac57283794e7e1ffb9f4`）：19 节点 / 31 线，`#106` `mode: 4`
+- 服务端收尾：`bash figures-out/coldrun/l8px/shoot49/scripts/restore49.sh` → **RESTORED OK**（workflows `["测试1.json"]`、subgraphs `["Anima T2T.json"]` 作者原版还原 `68c229a0…`、settings `1cb2b3ba…` 整份写回并核 sha、input 32 项 / output/Anima 30 行 / output 顶层与基线一致、队列空、dev 4322 / Chrome / 临时目录全清）。
