@@ -59,7 +59,7 @@
 
 **Blocked by:** 50
 
-**Status:** ready-for-agent（2026-12-15 作者定了三件事，都按草稿，见 Comments「2026-12-15 · 作者定了 51 的三件事」——重置三层都做、00-01 首次打开的弹层冷跑时定、修订后作者只重做有记录的课并由机器重放 16 课兜底；★ 三样与措辞十二样都按草稿；重置脚本 2026-12-15 已写好（`figures-out/coldrun/unified/unified.sh`，不入库，见 Comments「重置脚本写好」），不等冷跑的几笔已改完（2026-12-15，五项检查全过，见 Comments「不等冷跑的几笔改完」），两轴评审后作者跑 prepare 开跑；「要做」的 A–F 与通过标准照草稿。各课「留给统一冷跑的」100 条已带进票里：跨课的归成九类在 E，早就在等你定的措辞列成表在 Comments，不等冷跑就能改的三笔站内过期事实也在 E）
+**Status:** ready-for-agent（2026-12-15 作者定了三件事，都按草稿，见 Comments「2026-12-15 · 作者定了 51 的三件事」——重置三层都做、00-01 首次打开的弹层冷跑时定、修订后作者只重做有记录的课并由机器重放 16 课兜底；★ 三样与措辞十二样都按草稿；重置脚本 2026-12-15 已写好（`figures-out/coldrun/unified/unified.sh`，不入库，见 Comments「重置脚本写好」），不等冷跑的几笔已改完（2026-12-15，五项检查全过，见 Comments「不等冷跑的几笔改完」），两轴评审 OK with notes、七条已处置（见 Comments「两轴评审处置」），等作者跑 prepare 开跑；「要做」的 A–F 与通过标准照草稿。各课「留给统一冷跑的」100 条已带进票里：跨课的归成九类在 E，早就在等你定的措辞列成表在 Comments，不等冷跑就能改的三笔站内过期事实也在 E）
 
 - [x] 重置脚本（`/wizard`）写好、`bash -n` 过，阶段和核对项照 A（`figures-out/coldrun/unified/unified.sh`，2026-12-15，不入库；沙盘空跑通过）
 - [ ] 备份齐，sha256 记在 `figures-out/coldrun/unified/backup/`（作者跑 prepare 的第 3 步）
@@ -154,5 +154,17 @@
 - 节点标题左边多了折叠箭头（K采样器、保存图像 等）。
 - 搜 `ImageCropV2` 出两条（图像裁剪 / 按遮罩裁剪图像），课文第 49 步早就这么写。
 
-接着：两轴评审（固定点 `5dc07c0`）→ 处置 → 作者跑 `bash figures-out/coldrun/unified/unified.sh` 开跑。
+**2026-12-15 · 两轴评审处置。** 固定点 `5dc07c0`，评 `a86385b` / `e8108d9` / `60fa9f3` / `db46378` 和不入库的 `unified.sh`（评审 run 规范轴 b56e44a4 + 票面轴 69fbc8c4，两个只读评审员并行）：**两轴都是 OK with notes，零 P0**。规范轴 P1×1、P2×4，票面轴 P2×2，七条全部采纳（修订都在不入库的脚本和 tracker 里，四个提交不动）：
+
+- **P1（规范轴）`archive_tree` 没有「补删原件」这条路**：上一遍复制完了、删原件时被打断，重跑只会报「目的地已有同名的东西」，收场第 2 步中途失败后就卡死。改成：目的地已有同名时两边逐文件比 sha256，一样就只补「删原件」这一步，不一样才停；要挪的东西不在就跳过；救出循环里也先判存在。
+- P2（规范轴）prepare 第 8 步裸调 `site_steps`，它返回 1 时 `set -e` 会跳过收尾提示，而那些警告在终端里还会被 `finish` 的清屏擦掉：改成 `site_steps || true`，三个失败分支都记进 SKIPPED、由 finish 列在「still to do by hand」里。
+- P2（规范轴）restore 重新认会话分区、没和重置时比：prepare 把分区记进 `state/inst`，restore 不一致就停（Desktop 中途换了安装时，作者的 localStorage 不能放进新分区）。
+- P2（规范轴）`workflows/` 不是空的又不是基线时只报「没放」：报错里给出手工出路（要留的挪到 `learner/<run-id>/manual/` 再重跑）。
+- P2（规范轴）03-05 三张运行中的图还是旧名：记一笔，已在 ★ 里，冷跑修订时连 prepare / restore 一起重拍。
+- P2（票面轴）05 顺序表第 21 行还写着「代理写重置脚本」：已改。
+- P2（票面轴）模型改名有失败时仍把 `state/models` 记成 hidden：有失败就不记（第 7 步照旧会 FAIL 退出）。
+
+另：shellcheck 抓到 `npx astro dev status | grep -q` 在 `set -o pipefail` 下的竞态，改成先存输出再判。验证：`archive_tree` 定向 9 例（新原件、目的地已有相同的一份只删原件、内容不同则停且原件不动、原件不在跳过、空目录）全对；沙盘整条重跑通过，并加了「`last-session.json` 指向别的安装时 restore 应停」的场景（如期停下、阶段不变），两轮收场后与原状逐文件 sha256 一致。规范轴另核过：`L2-list-sweeps.json` 的 sha256、72 pass、check:tracker、徽章枚举、tracker 三处同步；票面轴另核过：03-05 无残留旧名（只剩「未锐化」）、`baselineDateFor` 四个分支、NAG 四处与 05-02 一致、三处数字一致。评审员认为范围蔓延：无。
+
+下一步：作者跑 `bash figures-out/coldrun/unified/unified.sh` 开跑。
 
