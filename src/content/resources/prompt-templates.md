@@ -158,7 +158,7 @@ Turbo 试稿选定 seed 后，换 Aesthetic 出成品时提示词要跟着改。
 1. **第一轮不要填负向，先看裸提示词出什么问题，再针对性加。**
 2. 先检查标准负向会不会破坏你的场景，比如追黑白风却负向里有 `monochrome`。
 3. 不要堆 SDXL 时代那套一两百词的负向。Anima 对负向敏感，过大的负向会抹掉细节或引入意外偏移。
-4. Turbo / CFG 1 下负向无效。要用负向就用 NegPip（`(worst quality:-1)` 语法，ComfyUI-ppm）或 NAG（核心已有 `NAGuidance`，阶段 5 讲）。
+4. Turbo / CFG 1 下负向无效。要用负向就用 NegPip（`(worst quality:-1)` 语法，社区节点包 ComfyUI-ppm）。NAG（`NAGuidance`）在 Anima 上不起作用，别挂，见[L7 · 调 shift，叠引导补丁](/lessons/05-02-l7-shift-guidance/)。
 5. 负向里也可以写自然语言。
 
 正负向都写好后，用[提示词检查器](/tools/prompt-lint/)过一遍。拼写、空格、`@`、陷阱词、等级冲突、Aesthetic 上的 `score_*`、Turbo 下的负向，它都查得到。“看不见的东西”和句数还是要你自己看。

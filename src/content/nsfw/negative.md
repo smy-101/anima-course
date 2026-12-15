@@ -61,7 +61,7 @@ verified: 2026-11-24
 1. **第一轮不要填负向**，先看裸提示词出什么问题，再针对性加（Volnovik）。
 2. 先检查标准负向会不会破坏你的场景（追黑白风却负向里有 `monochrome`）。
 3. 不要堆一两百词的负向——Anima 对负向敏感，过大的负向会抹掉细节或引入意外偏移。
-4. **Turbo / CFG 1 下负向无效**；要用负向就 NegPip（`(worst quality:-1)` 语法）或 [NAGuidance](/nodes/NAGuidance/)。
+4. **Turbo / CFG 1 下负向无效**；要用负向就 NegPip（`(worst quality:-1)` 语法，ComfyUI-ppm）。NAG（[NAGuidance](/nodes/NAGuidance/)）在 Anima 上不起作用，见[L7 · 调 shift，叠引导补丁](/lessons/05-02-l7-shift-guidance/)。
 5. 负向里也可以写自然语言。
 
 各条逐词含义在主线的[提示词模板与负向](/resources/prompt-templates/)；单个标签的卡片在[标签字典](/tags/)。

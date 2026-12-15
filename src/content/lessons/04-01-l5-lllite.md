@@ -156,7 +156,7 @@ figures:
     caption: "整幅画布：Canny 路线接完的样子。上面一排从左到右 加载图像、Canny边缘检测、反转图像、预览图像，获取图像尺寸 在 反转图像 下面；Anima T2T 的 image 连着 反转图像，width / height 连着 获取图像尺寸；分辨率选择器 的两条线被顶掉了，圆点空着；保存图像 的前缀是 Anima/L5_canny"
   - id: l5-running-canny
     src: ../../assets/figures/l5-running-canny.webp
-    caption: "运行中：「运行」旁边的 × 是红色（取消），「1 个活动任务」；Anima T2T 带蓝框、顶上一条细进度条"
+    caption: "运行中：「运行」旁边的 × 是红色（取消），「1 个活动任务」；Anima T2T 带绿框、顶上一条蓝色细进度条"
   - id: l5-canny-control
     src: ../../assets/figures/l5-canny-control.webp
     caption: "照课文做出来的控制图：Canny 0.17 / 0.45 再反转，白底黑线，1024 × 1024。脸的轮廓、发丝、裙褶都是线，背景的花是一团团的"
@@ -726,7 +726,7 @@ Canny 是找边缘的算法，两个阈值决定哪些明暗变化算线。调�
 
 点顶栏的「运行」。
 
-你会看到：「运行」旁边的 × 变成红色（取消），「0 个活动任务」变成「1 个活动任务」。Anima T2T 方块带上蓝框，顶上一条细细的进度条。
+你会看到：「运行」旁边的 × 变成红色（取消），「0 个活动任务」变成「1 个活动任务」。Anima T2T 方块带上绿框，顶上一条蓝色细进度条。
 
 ![l5-running-canny](figure:l5-running-canny)
 
@@ -1094,7 +1094,7 @@ depth-1 是按深度图训的那一代 LLLite 权重。LLLite 的权重按吃的
 
 点顶栏的「运行」。
 
-你会看到：× 变成红色，「1 个活动任务」。Anima T2T 带蓝框和进度条，这次它要跑三遍，队列浮层里「全部」那一条走得比往常慢。
+你会看到：× 变成红色，「1 个活动任务」。Anima T2T 带绿框和蓝色进度条，这次它要跑三遍，队列浮层里「全部」那一条走得比往常慢。
 
 ![l5-running-scan](figure:l5-running-scan)
 
