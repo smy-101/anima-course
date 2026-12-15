@@ -3,6 +3,7 @@ import {
   BASELINE_FIELDS,
   COLUMNS,
   VARIABLE_KEYS,
+  baselineDateFor,
   emptyBaseline,
   emptyExperiment,
   emptyLog,
@@ -211,7 +212,7 @@ export default function LabLog({ basePath }: Props) {
         baselines: [
           ...l.baselines,
           emptyBaseline({
-            date: today(),
+            date: baselineDateFor(l),
             model: last?.model || bl?.model || '',
             sampler: last?.sampler || bl?.sampler || '',
             cfg: last?.cfg || bl?.cfg || '',
@@ -432,7 +433,7 @@ export default function LabLog({ basePath }: Props) {
             </table>
           </div>
         ) : (
-          <p className="muted">还没有基线。每天最后一行写当前认定的最佳组合，第二天的实验从它出发——「+ 今日基线」会从最后一行预填。</p>
+          <p className="muted">还没有基线。每天最后一行写当前认定的最佳组合，第二天的实验从它出发——「+ 今日基线」会从最后一行预填，日期记在最近一个还没基线的实验日（过了零点再收尾也归那一天）。</p>
         )}
       </section>
 

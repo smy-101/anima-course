@@ -133,6 +133,14 @@ export function today(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** 「+ 今日基线」给新基线的日期：最近一个有实验、还没基线的日子；没有这样的日子（表是空的、那天的基线已写过）就取今天。
+ *  过了零点才来收尾时，钟表的已是新的一天，但要收的是实验那一天的尾，日期得归那一天，不然那天一直报「还没写今日基线」。now 只为测试 */
+export function baselineDateFor(log: LabLog, now: string = today()): string {
+  const have = new Set(log.baselines.map((b) => b.date.trim()).filter(Boolean));
+  const latest = log.experiments.map((r) => r.date.trim()).filter(Boolean).sort().at(-1);
+  return latest && !have.has(latest) ? latest : now;
+}
+
 /** 下一个实验 ID：E001、E002… */
 export function nextExpId(log: LabLog): string {
   let max = 0;
@@ -243,7 +251,7 @@ export function validateLog(log: LabLog): LabFinding[] {
   const dates = new Set(rows.map((r) => r.date.trim()).filter(Boolean));
   const baselineDates = new Set(log.baselines.map((b) => b.date.trim()));
   const missing = [...dates].filter((d) => !baselineDates.has(d)).sort();
-  if (missing.length) push({ rule: 'baseline-missing', severity: 'info', title: `${missing.join('、')} 还没写今日基线`, detail: '每天最后一行写当前认定的最佳组合（模型 / 采样器 / cfg / steps / denoise），第二天的实验从它出发。' });
+  if (missing.length) push({ rule: 'baseline-missing', severity: 'info', title: `${missing.join('、')} 还没写今日基线`, detail: '每天最后一行写当前认定的最佳组合（模型 / 采样器 / cfg / steps / denoise），第二天的实验从它出发。「+ 今日基线」会把它记在实验那一天。' });
 
   const order: Record<Severity, number> = { error: 0, warn: 1, info: 2 };
   return out.sort((a, b) => order[a.severity] - order[b.severity]);

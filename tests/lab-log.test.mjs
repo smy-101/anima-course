@@ -1,13 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  expandScan, emptyExperiment, emptyBaseline, emptyLog, inheritRows, nextExpId, parseCSV, parseJSON, parseValues,
+  baselineDateFor, expandScan, emptyExperiment, emptyBaseline, emptyLog, inheritRows, nextExpId, parseCSV, parseJSON, parseValues,
   sortRows, toCSV, toJSON, toMarkdown, validateLog, today,
 } from '../src/lib/lab-log.ts';
 
 const row = (o) => emptyExperiment({ date: '2026-11-25', expId: 'E001', purpose: '找 cfg 甜点', model: 'base-v1.0', prompt: '樱花少女 A', seed: '12345', resolution: '1024²', steps: '30', cfg: '4', sampler: 'euler / simple', denoise: '1', other: '—', ...o });
 const rules = (log) => validateLog(log).map((f) => f.rule);
 
+test('baselineDateFor：最近一个有实验的日子还没基线，新基线归那一天（跨零点才收尾也记在实验那天）；那天已有基线、表是空的或没填日期，取今天', () => {
+  const now = '2026-11-26';
+  assert.equal(baselineDateFor(emptyLog(), now), now);
+  const log = emptyLog();
+  log.experiments.push(row({ date: '2026-11-25', expId: 'E001' }), row({ date: '2026-11-24', expId: 'E002' }));
+  assert.equal(baselineDateFor(log, now), '2026-11-25');
+  log.baselines.push(emptyBaseline({ date: '2026-11-25' }));
+  assert.equal(baselineDateFor(log, now), now);
+  const noDate = emptyLog();
+  noDate.experiments.push(row({ date: ' ', expId: 'E001' }));
+  assert.equal(baselineDateFor(noDate, now), now);
+  const padded = emptyLog();
+  padded.experiments.push(row({ date: ' 2026-11-24 ', expId: 'E001' }));
+  padded.baselines.push(emptyBaseline({ date: '2026-11-24' }));
+  assert.equal(baselineDateFor(padded, now), now);
+});
 test('today 是 YYYY-MM-DD', () => {
   assert.match(today(), /^\d{4}-\d{2}-\d{2}$/);
 });
