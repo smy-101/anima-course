@@ -59,7 +59,7 @@
 
 **Blocked by:** 50
 
-**Status:** ready-for-agent（2026-12-15 作者定了三件事，都按草稿，见 Comments「2026-12-15 · 作者定了 51 的三件事」——重置三层都做、00-01 首次打开的弹层冷跑时定、修订后作者只重做有记录的课并由机器重放 16 课兜底；★ 三样与措辞十二样都按草稿；重置脚本 2026-12-15 已写好（`figures-out/coldrun/unified/unified.sh`，不入库，见 Comments「重置脚本写好」），不等冷跑的几笔在改，之后作者跑 prepare 开跑；「要做」的 A–F 与通过标准照草稿。各课「留给统一冷跑的」100 条已带进票里：跨课的归成九类在 E，早就在等你定的措辞列成表在 Comments，不等冷跑就能改的三笔站内过期事实也在 E）
+**Status:** ready-for-agent（2026-12-15 作者定了三件事，都按草稿，见 Comments「2026-12-15 · 作者定了 51 的三件事」——重置三层都做、00-01 首次打开的弹层冷跑时定、修订后作者只重做有记录的课并由机器重放 16 课兜底；★ 三样与措辞十二样都按草稿；重置脚本 2026-12-15 已写好（`figures-out/coldrun/unified/unified.sh`，不入库，见 Comments「重置脚本写好」），不等冷跑的几笔已改完（2026-12-15，五项检查全过，见 Comments「不等冷跑的几笔改完」），两轴评审后作者跑 prepare 开跑；「要做」的 A–F 与通过标准照草稿。各课「留给统一冷跑的」100 条已带进票里：跨课的归成九类在 E，早就在等你定的措辞列成表在 Comments，不等冷跑就能改的三笔站内过期事实也在 E）
 
 - [x] 重置脚本（`/wizard`）写好、`bash -n` 过，阶段和核对项照 A（`figures-out/coldrun/unified/unified.sh`，2026-12-15，不入库；沙盘空跑通过）
 - [ ] 备份齐，sha256 记在 `figures-out/coldrun/unified/backup/`（作者跑 prepare 的第 3 步）
@@ -137,3 +137,22 @@
 - 1.61.21 上前端 installed = required，「新增开源模型支持」面板先前推断的触发条件不成立了，弹不弹冷跑时看。
 
 事实已写回 comfyui 技能（§2 版本与 Desktop 数据目录、§6 第 79 条）。下一步：不等冷跑的几笔改完、检查过以后，作者在终端里跑 `bash figures-out/coldrun/unified/unified.sh`（要按回车确认；第 2 步退出 Desktop、第 8 步打开 Desktop 要你动手），然后从 00-01 开始，记录从下一个日期小节起。
+
+**2026-12-15 · 不等冷跑的几笔改完（五项检查全过：build、check:site 待补图 3 / 死链 0 / 文风 506 全过、astro check 0 错 0 警、npm test 72 pass、check:tracker 0 error）。**
+
+- **E①**：00-01 末段「这些到对应课程再装」改成实情：这门课用到 UltimateSDUpscale（03-05）和 Impact Pack 加 Impact Subpack（04-03），到那一课搜不到节点时课文会告诉你怎么装（03-05 第 60 步的「不对的话」和常见问题、04-03 的常见问题都写着）；RES4LYF 这类没进课，用不上就别装。
+- **E②**：`resources/prompt-templates.md`「负向使用原则」第 4 条、`nsfw/negative.md` 第 4 条改成只用 NegPip，NAG 注明在 Anima 上不起作用并指回 05-02。★ 票面列了两处，另外两张排错卡也把 NAG 当办法，一并改了：`troubleshooting/negative-ignored.md`（负向不生效）的「再调」从 NAGuidance 换成 NegPip；`nag-slow-or-silent.md`（挂 NAG 后速度掉一半 / 没效果）改成「没效果是正常的」。NegPip 在 Anima 上的效果没有实测，照原稿的社区来源（HF #165），这两张卡里只有后者的 `verified` 改成 2026-12-15（它的结论都有 12-11 的实测和源码撑着）。
+- **E③**：03-05 全篇 `锐化图像` → `锐化图像/蒙版`（30 处），锐化节点的输出口 → `已锐化`（5 处），第 40 步「你会看到」改成「节点的结果只有一条，锐化图像/蒙版」；在 0.49.0 / 1.61.21 上重拍 15 张（`screenshots.mjs --only`：第 40–72 步里锐化节点入镜的静态图 14 张 + `l4-decode-tiled-advanced`），`prepare-site.mjs` 写回；节点卡 `ImageSharpen.md` 与 05-04 第 118 步后那句同步；README 的 03-05 行加一笔。`VAEDecodeTiled` 的高级输入驱动自己断言过：分块尺寸 512 / 重叠 64 / 时间尺寸 64 / 时间重叠 8，和 03-05 图注一致。重拍前后服务端设置、workflows/、subgraphs/ 一致。★ 没重拍的三张：`l4-running-sharpen` / `l4-running-crop` / `l4-running-tiled`（运行中的画面，要真出图、会在 `output/Anima/` 里多出编号），锐化节点在 `l4-running-sharpen` 里还是旧名，留到修订时连 prepare / restore 一起做。
+- **措辞第 4 条**：`public/workflows/L2-list-sweeps.json` 换成 14 存下的第 96 步终态 `l2xx/baseline/L2-built-r2.json`（sha256 `08679db9…`），`resources/workflows.md` 那一行同步（三个 创建列表 各接一处，steps 的列表按第 90 步拔掉、步数 是数字框 30）。
+- **措辞第 7 条**：04-01 三处、04-02 两处「带蓝框」改成「带绿框，顶上一条蓝色细进度条」。05-03 里 K采样器 的「带蓝框」不在这一条的范围，冷跑时看。
+- **措辞第 9 条**：05-02 第 45 步补「不对的话」那句（44 的建议句）。
+- **措辞第 11 条**：记录本跨零点。原因在 `addBaseline`：新基线一律记成钟表的今天，过了零点才点就挂到还没有实验的新一天名下，昨天那批实验仍然缺基线。改法：`src/lib/lab-log.ts` 加纯函数 `baselineDateFor(log, now)`，取最近一个有实验、还没基线的日子，没有（表是空的、那天的基线已写过）才取今天；`LabLog.tsx` 的「+ 今日基线」「补今日基线」用它，日期框照旧可手改；「还没写今日基线」的提示和空表说明各补一句。先红后绿：`tests/lab-log.test.mjs` 加一条（71 → 72 pass）。
+
+**★ 重拍时看到的 1.61.21 新事实（没改课文，等冷跑在真 Desktop 上看）：**
+
+- 加节点搜索框多了一行「让 Agent 查找并安装它」（带 Agent 角标，在 Subgraph Blueprints 下面）。各课「搜索框里只有一条 / 第一条是…」说的是节点结果，仍然对；但几十张搜索框的图还是 ≤1.61.16 的样子，没有这一行。驱动走真实路径回车加节点，加的仍是第一条节点（`addNodeL4L` 实测）。只在 03-05 第 40 步的新图注里照实写了这一行。这一行在全新学习者的 Desktop 上出不出现没核（作者的 Desktop 开着测试版功能 `--enable-agent`）。
+- 节点标题左边多了折叠箭头（K采样器、保存图像 等）。
+- 搜 `ImageCropV2` 出两条（图像裁剪 / 按遮罩裁剪图像），课文第 49 步早就这么写。
+
+接着：两轴评审（固定点 `5dc07c0`）→ 处置 → 作者跑 `bash figures-out/coldrun/unified/unified.sh` 开跑。
+
