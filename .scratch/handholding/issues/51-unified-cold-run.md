@@ -59,9 +59,10 @@
 
 **Blocked by:** 50
 
-**Status:** ready-for-agent（2026-12-15 作者定了三件事，都按草稿，见 Comments「2026-12-15 · 作者定了 51 的三件事」——重置三层都做、00-01 首次打开的弹层冷跑时定、修订后作者只重做有记录的课并由机器重放 16 课兜底；★ 三样与措辞十二样都按草稿；重置脚本现在写。代理先核环境事实、写脚本，再改不等冷跑的几笔，之后作者开跑；「要做」的 A–F 与通过标准照草稿。各课「留给统一冷跑的」100 条已带进票里：跨课的归成九类在 E，早就在等你定的措辞列成表在 Comments，不等冷跑就能改的三笔站内过期事实也在 E）
+**Status:** ready-for-agent（2026-12-15 作者定了三件事，都按草稿，见 Comments「2026-12-15 · 作者定了 51 的三件事」——重置三层都做、00-01 首次打开的弹层冷跑时定、修订后作者只重做有记录的课并由机器重放 16 课兜底；★ 三样与措辞十二样都按草稿；重置脚本 2026-12-15 已写好（`figures-out/coldrun/unified/unified.sh`，不入库，见 Comments「重置脚本写好」），不等冷跑的几笔在改，之后作者跑 prepare 开跑；「要做」的 A–F 与通过标准照草稿。各课「留给统一冷跑的」100 条已带进票里：跨课的归成九类在 E，早就在等你定的措辞列成表在 Comments，不等冷跑就能改的三笔站内过期事实也在 E）
 
-- [ ] 重置脚本（`/wizard`）写好、`bash -n` 过，阶段和核对项照 A；备份齐，sha256 记在 `figures-out/coldrun/unified/backup/`
+- [x] 重置脚本（`/wizard`）写好、`bash -n` 过，阶段和核对项照 A（`figures-out/coldrun/unified/unified.sh`，2026-12-15，不入库；沙盘空跑通过）
+- [ ] 备份齐，sha256 记在 `figures-out/coldrun/unified/backup/`（作者跑 prepare 的第 3 步）
 - [ ] 作者从重置后的 Desktop 起，16 篇操作课（1368 步）按顺序做完一遍，记录在 Comments 里（一课一个小节，按步骤号）
 - [ ] 非操作课（`01-03`、`02-02`、`05-05`、`05-06`）要填的值核过能复制
 - [ ] 每条记录都已修订，或写明为什么不改；E 带过去的事（九类、等你定的措辞、不等冷跑就能改的三笔）都有处置
@@ -122,3 +123,17 @@
 **开工的排法（代理定，★请作者看一条）：** 核环境事实 → 写重置脚本（`figures-out/coldrun/unified/`，不入库）→ 改不等冷跑的几笔 → 五项检查 → 两轴评审 → 提交，然后作者开跑。不等冷跑的几笔是 E 的三笔过期事实（00-01 的 RES4LYF、两处 NAG、03-05 的 `锐化图像` 旧名并重拍）和措辞第 11 条（记录本跨零点，草稿说冷跑前就改）。★ 措辞第 4 / 7 / 9 条草稿写的是「修订时做 / 处置」，这里提到冷跑前：三条的建议都是确定的改法（重导 `L2-list-sweeps.json`、04-01 / 04-02 的「蓝框」改成「绿框 + 顶上一条蓝色细进度条」、05-02 第 45 步补一句「不对的话」），不依赖冷跑的发现；提到前面，作者冷跑到那几课时核的就是新措辞，不必把已知的五处「蓝框」再记一遍。第 1 / 8 / 10 条照课文现状、不动；第 2 / 3 / 6 条冷跑时看；第 5 条修订时核；第 12 条就是问题 2。`.scratch/retro/spec.md` 第三批第一条（冷跑工具「记录步骤号 ↔ 断言」核对）管的是机器重放那一轮，排在修订之后、不挡开跑，做不做仍等作者点头。
 
 下一步：代理核事实、写脚本、改上面几笔；写完在下面记一条「重置脚本写好」，作者照那一条开跑。
+
+**2026-12-15 · 重置脚本写好（不入库：`figures-out/coldrun/unified/unified.sh`，`/wizard` 模板，`bash -n` 与 shellcheck 过）。** 五个用法：不带参数 = `prepare`（八步：预检记版本 → 你退出 Desktop → 备份并逐文件记 sha256 → 服务端重置 → Desktop 的 localStorage → 专用浏览器配置目录 → 核对 → 你打开 Desktop，脚本核第一次打开并打开课程页）；`unhide`（00-01 第 11 步：四个模型文件改回原名并核大小）；`site`（每天开跑：dev server 没起就 `astro dev --background` 起，用专用配置目录 `%LOCALAPPDATA%\anima-course-coldrun\chrome-profile` 打开课程页）；`status`（只读看现状）；`restore`（五步：你退出 Desktop → 救出学习者存的（workflows、subgraphs、`output\Anima\`、顶层新名字和同名的 `Anima_*.png`、input 的新文件、这几天的 Local Storage）→ 放回作者的并逐项核 sha256 / 清单 → 你打开 Desktop 后核接口（设置、workflows / subgraphs 清单、队列）→ `RESTORED OK`）。每一步的结果写进 `logs/<用法>-<时间>.txt`。重置到一半或收场到一半都能接着跑：`prepare` 认得出没做完的备份和已收场的备份（问一句后归档到 `done-<run-id>/`），`restore` 记子步骤（`state/rstep`），失败后从没做完的那步接着做、做过的不会重搬。在 `%TEMP%` 的假环境里配假服务端整条空跑过（两轮重置与收场、第 4 步失败后重跑、基线文件被改时停下），每轮收场后和原状逐文件 sha256 一致；真机上只读地跑过 `status` 和进程 / 分区 / 版本 / `%LOCALAPPDATA%` 的探测，dev server 的起、探、停也单独试过。
+
+**写脚本时核出的事（★请作者看）：**
+
+- **服务端升到了 0.49.0 / 前端 1.61.21**（今早 08:07 重启带的）。0.48.2 → 0.49.0 像素不变（五张参照解像素 0 差，`figures-out/coldrun/l7xx/pixel049.py`）。统一冷跑就在这版上做；16 篇的图和机器冷跑核的是 ≤1.61.16。
+- **Desktop 的 localStorage 在 `Partitions\inst-<安装 id>\Local Storage\leveldb\`**（安装 id 读 `last-session.json`），31 条，正是 Agent 面板、引导框（`AgentConsent.IntroductionResponded`）、上次开着的工作流和草稿。前端判「全新用户」（`checkIsNewUser`）要求这里没有旧工作流和草稿，所以这一层必须清：Desktop 完全退出后（你的设置是关窗口即退出）把 `Local Storage`、`Session Storage` 两个目录整个挪进备份，下次启动自己重建。
+- ★ **没动的两样**：同一分区里的 IndexedDB（只有 Comfy 账号的登录态）和 Desktop 外壳自己的首次使用流程（`settings.json` 里 `homeTourDone` / `firstUseCompleted` / `chineseMirrorsPrompted` 都是真；Comfy Agent 面板来自 `betaFeaturesEnabled: true` + `--enable-agent`）。重置后者会触发 Desktop 的首次安装流程，没做。00-01 如果写到这些，冷跑时照实记。
+- **第一次打开写出什么设置**（把服务端设置换成 `{}`、全新配置目录的无头 Chrome 打开一次、15 秒后读回、再整份写回基线核 sha）：前端自己写 `InstalledVersion` = 当前版本、`TutorialCompleted: true`、`Templates.HasOpenedLibrary: true`，没有别的键；`VueNodes.Enabled` 和 `RightSidePanel.IsOpen` 默认都是 false。所以重置写的四个键就是票面那四个，`InstalledVersion` 取当时的版本号。`prepare` 第 8 步和 `status` 会看 `TutorialCompleted` 是不是被前端写回了 true，是就说明走的是全新用户那条路。
+- ★ **输出目录顶层的 8 张 `Anima_0000N_.png` 也挪走**：00-01 模板的前缀是 `Anima`（没有斜杠），第一张图落在顶层；作者顶层有 11 月的 8 张，不挪走学习者出的是 `Anima_00009_`、第 19 步拖回画布的是旧图。决定 ①(a) 只写了 `output/Anima/`，这是照它的意思加的。收场时学习者出的同名图按 sha256 认出来，单独存到 `learner\<run-id>\output-top-same\`。
+- `input/` 顶层现在没有作者自己的文件（只有自带的 `3d/` 和代理放的 `anima-course/`），`prepare` 会先列出来；有的话挪走、收场放回。
+- 1.61.21 上前端 installed = required，「新增开源模型支持」面板先前推断的触发条件不成立了，弹不弹冷跑时看。
+
+事实已写回 comfyui 技能（§2 版本与 Desktop 数据目录、§6 第 79 条）。下一步：不等冷跑的几笔改完、检查过以后，作者在终端里跑 `bash figures-out/coldrun/unified/unified.sh`（要按回车确认；第 2 步退出 Desktop、第 8 步打开 Desktop 要你动手），然后从 00-01 开始，记录从下一个日期小节起。
